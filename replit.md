@@ -7,6 +7,7 @@ This is a comprehensive barbershop booking platform that connects clients with b
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+UI Requirements: No simulated phone system elements (status bars, home indicators, etc.) - the real phone will show its own system UI.
 
 ## System Architecture
 
