@@ -363,6 +363,8 @@ export const insertPostSchema = createInsertSchema(posts).omit({
   likesCount: true,
   commentsCount: true,
   sharesCount: true,
+}).extend({
+  userId: z.string(), // Allow any string, not just UUID
 });
 
 export const insertReviewSchema = createInsertSchema(reviews).omit({

@@ -205,7 +205,9 @@ export default function Search() {
               onClick={(e) => {
                 e.stopPropagation();
                 if (isBarber) {
-                  setLocation(`/book-appointment?barberId=${result.userId}`);
+                  requireAuth(() => {
+                    setLocation(`/book-appointment?barberId=${result.userId}`);
+                  }, "Para reservar citas necesitas una cuenta");
                 } else {
                   setLocation(`/business/${result.id}`);
                 }

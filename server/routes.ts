@@ -441,8 +441,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Posts with real-time updates (with optional authentication for isLiked status)
-  app.get("/api/posts", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  // Posts with real-time updates (public access, authentication optional for like status)
+  app.get("/api/posts", async (req: any, res) => {
     try {
       const { barberId, limit } = req.query;
       const currentUserId = req.user?.id;

@@ -50,68 +50,9 @@ export default function Home() {
     queryKey: ["/api/posts"],
   });
 
-  // Mock data for posts - this will come from API
-  const mockPosts: Post[] = [
-    {
-      id: "1",
-      userId: "user-1",
-      userName: "Carlos Rodriguez",
-      userRole: "barbero",
-      businessName: "Classic Cuts Barber Shop",
-      content: "Nuevo corte fade para el fin de semana 🔥 ¿Qué opinan?",
-      imageUrls: ["/api/placeholder/400/300"],
-      likesCount: 24,
-      commentsCount: 8,
-      sharesCount: 3,
-      isLiked: false,
-      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
-    },
-    {
-      id: "2", 
-      userId: "user-2",
-      userName: "Maria Silva",
-      userRole: "duenno",
-      businessName: "Bella Vista Salon",
-      content: "Promoción especial: 20% de descuento en todos los servicios este martes! 💇‍♂️✨",
-      likesCount: 47,
-      commentsCount: 12,
-      sharesCount: 8,
-      isLiked: true,
-      createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
-    },
-    {
-      id: "3",
-      userId: "user-3",
-      userName: "Luis Martinez", 
-      userRole: "barbero",
-      businessName: "Downtown Barber",
-      content: "Trabajando en un nuevo estilo de barba. El detalle es lo que marca la diferencia 💪",
-      imageUrls: ["/api/placeholder/400/250", "/api/placeholder/400/300"],
-      likesCount: 18,
-      commentsCount: 5,
-      sharesCount: 2,
-      isLiked: false,
-      createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000) // 6 hours ago
-    }
-  ];
+  // No more mock posts - using only real data from API
 
-  // Mock comments data
-  const mockComments: Comment[] = [
-    {
-      id: "c1",
-      userId: "user-4",
-      userName: "Ana Gonzalez",
-      content: "¡Excelente trabajo!",
-      createdAt: new Date(Date.now() - 30 * 60 * 1000) // 30 min ago
-    },
-    {
-      id: "c2", 
-      userId: "user-5",
-      userName: "Pedro Lopez",
-      content: "Me gusta mucho ese estilo",
-      createdAt: new Date(Date.now() - 15 * 60 * 1000) // 15 min ago
-    }
-  ];
+  // No more mock comments - using only real data from API
 
   const handleShareWork = () => {
     if (!isAuthenticated) {
@@ -126,8 +67,8 @@ export default function Home() {
     }
   };
 
-  // Combine API posts with mock posts for now (will be only API posts later)
-  const allPosts = [...(apiPosts || []), ...mockPosts];
+  // Use only API posts - no more mock data
+  const allPosts = apiPosts || [];
 
   const handleLike = async (postId: string) => {
     requireAuth(() => {
@@ -193,7 +134,7 @@ export default function Home() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); // Update current user data
       
       // Refresh user data from auth hook
-      if (user && (user.id === userId || user.id === currentUserId)) {
+      if (user && user.id === userId) {
         // Trigger a refresh of the current user's data too
         setTimeout(() => {
           queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -322,17 +263,38 @@ export default function Home() {
         {/* Feed Content */}
         {activeTab === "feed" && (
           <div className="space-y-6">
-            {allPosts.map((post) => (
-              <PostCard 
-                key={post.id} 
-                post={post}
-                onLike={handleLike}
-                onComment={handleComment}
-                onShare={handleShare}
-                onFollow={handleFollow}
-                isFollowing={followingUsers.has(post.userId)}
-              />
-            ))}
+            {allPosts.length > 0 ? (
+              allPosts.map((post) => (
+                <PostCard 
+                  key={post.id} 
+                  post={post}
+                  onLike={handleLike}
+                  onComment={handleComment}
+                  onShare={handleShare}
+                  onFollow={handleFollow}
+                  isFollowing={followingUsers.has(post.userId)}
+                />
+              ))
+            ) : (
+              <div className="text-center py-12">
+                <div className="text-gray-400 mb-4">
+                  <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
+                    <span className="text-gray-500">📱</span>
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  No hay publicaciones aún
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  Sé el primero en compartir tu trabajo
+                </p>
+                {!isAuthenticated && (
+                  <Button onClick={() => setLocation("/signup")} variant="outline">
+                    Únete ahora
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -356,7 +318,7 @@ export default function Home() {
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}
           onAddComment={handleAddComment}
-          postOwnerId={allPosts.find(p => p.id === selectedPost)?.userId}
+          postOwnerId={allPosts.find(p => p.id === selectedPost)?.userId || ""}
         />
       )}
 
