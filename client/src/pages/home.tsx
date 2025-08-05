@@ -15,7 +15,7 @@ interface Post {
   userRole: "barbero" | "duenno";
   businessName?: string;
   content: string;
-  imageUrl?: string;
+  imageUrls?: string[]; // Updated to array for multiple images
   likesCount: number;
   commentsCount: number;
   sharesCount: number;
@@ -52,7 +52,7 @@ export default function Home() {
       userRole: "barbero",
       businessName: "Classic Cuts Barber Shop",
       content: "Nuevo corte fade para el fin de semana 🔥 ¿Qué opinan?",
-      imageUrl: "/api/placeholder/400/300",
+      imageUrls: ["/api/placeholder/400/300"],
       likesCount: 24,
       commentsCount: 8,
       sharesCount: 3,
@@ -79,7 +79,7 @@ export default function Home() {
       userRole: "barbero",
       businessName: "Downtown Barber",
       content: "Trabajando en un nuevo estilo de barba. El detalle es lo que marca la diferencia 💪",
-      imageUrl: "/api/placeholder/400/250",
+      imageUrls: ["/api/placeholder/400/250", "/api/placeholder/400/300"],
       likesCount: 18,
       commentsCount: 5,
       sharesCount: 2,

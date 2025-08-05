@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,7 +22,7 @@ interface Post {
   userRole: "barbero" | "duenno";
   businessName?: string;
   content: string;
-  imageUrl?: string;
+  imageUrls?: string[]; // Changed to array with max 3 images
   likesCount: number;
   commentsCount: number;
   sharesCount: number;
@@ -47,10 +48,14 @@ export default function PostCard({
   isFollowing = false 
 }: PostCardProps) {
   const { user } = useAuth();
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const [, setLocation] = useLocation();
+  const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
 
   const isOwnPost = user?.id === post.userId;
   const canFollow = user?.rol === "cliente" || (user?.rol !== "cliente" && post.userRole !== "cliente");
+
+  // Limit images to maximum 3
+  const displayImages = post.imageUrls?.slice(0, 3) || [];
 
   const handleLike = () => {
     onLike(post.id);
@@ -70,13 +75,25 @@ export default function PostCard({
     }
   };
 
+  const handleProfileClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Navigate to barber profile when clicking on avatar or name
+    setLocation(`/barber-profile/${post.userId}`);
+  };
+
+  const handlePostClick = () => {
+    // Make the whole post clickable for future post detail view
+    // For now, this could expand the post or show more details
+    console.log("Post clicked:", post.id);
+  };
+
   return (
-    <Card className="border-gray-200 bg-white">
+    <Card className="border-gray-200 bg-white cursor-pointer" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
           <div className="flex items-center space-x-3">
-            <Avatar className="w-10 h-10">
+            <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity" onClick={handleProfileClick}>
               <AvatarImage src={post.userAvatar} alt={post.userName} />
               <AvatarFallback className="bg-gray-200">
                 <User className="w-5 h-5 text-gray-500" />
@@ -84,7 +101,12 @@ export default function PostCard({
             </Avatar>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="font-semibold text-gray-900 text-sm">{post.userName}</h3>
+                <h3 
+                  className="font-semibold text-gray-900 text-sm cursor-pointer hover:text-blue-600 transition-colors" 
+                  onClick={handleProfileClick}
+                >
+                  {post.userName}
+                </h3>
                 {!isOwnPost && canFollow && (
                   <Button
                     onClick={handleFollow}
@@ -121,23 +143,46 @@ export default function PostCard({
           <p className="text-gray-900 text-sm leading-relaxed">{post.content}</p>
         </div>
 
-        {/* Image */}
-        {post.imageUrl && (
-          <div className="relative">
-            <img
-              src={post.imageUrl}
-              alt="Post content"
-              className={`w-full object-cover transition-opacity duration-300 ${
-                imageLoaded ? "opacity-100" : "opacity-0"
-              }`}
-              style={{ maxHeight: "400px" }}
-              onLoad={() => setImageLoaded(true)}
-            />
-            {!imageLoaded && (
-              <div className="w-full h-64 bg-gray-200 animate-pulse flex items-center justify-center">
-                <div className="text-gray-400">Cargando imagen...</div>
-              </div>
-            )}
+        {/* Images - Maximum 3 */}
+        {displayImages.length > 0 && (
+          <div className="px-4 pb-3">
+            <div className={`grid gap-2 ${
+              displayImages.length === 1 
+                ? 'grid-cols-1' 
+                : displayImages.length === 2 
+                ? 'grid-cols-2' 
+                : 'grid-cols-2'
+            }`}>
+              {displayImages.map((imageUrl, index) => (
+                <div 
+                  key={index} 
+                  className={`relative aspect-square rounded-lg overflow-hidden bg-gray-100 ${
+                    displayImages.length === 3 && index === 0 ? 'row-span-2' : ''
+                  }`}
+                >
+                  {!imagesLoaded[index] && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="animate-spin w-6 h-6 border-2 border-gray-300 border-t-transparent rounded-full"></div>
+                    </div>
+                  )}
+                  <img 
+                    src={imageUrl}
+                    alt={`Post content ${index + 1}`}
+                    className={`w-full h-full object-cover transition-opacity duration-300 ${
+                      imagesLoaded[index] ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    onLoad={() => {
+                      setImagesLoaded(prev => {
+                        const newLoaded = [...prev];
+                        newLoaded[index] = true;
+                        return newLoaded;
+                      });
+                    }}
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

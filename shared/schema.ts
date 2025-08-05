@@ -84,7 +84,7 @@ export const posts = pgTable("posts", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: uuid("user_id").references(() => users.id).notNull(),
   content: text("content").notNull(),
-  imageUrl: text("image_url"),
+  imageUrls: text("image_urls").array(), // Array of image URLs (max 3)
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
   sharesCount: integer("shares_count").default(0),
