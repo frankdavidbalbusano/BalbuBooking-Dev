@@ -444,6 +444,24 @@ export class DatabaseStorage implements IStorage {
       .where(eq(posts.id, postId));
   }
 
+  async toggleLike(postId: string, userId: string): Promise<{ isLiked: boolean }> {
+    // Check if user already liked the post
+    const [existingLike] = await db
+      .select()
+      .from(postLikes)
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)));
+
+    if (existingLike) {
+      // Unlike the post
+      await this.unlikePost(postId, userId);
+      return { isLiked: false };
+    } else {
+      // Like the post
+      await this.likePost(postId, userId);
+      return { isLiked: true };
+    }
+  }
+
   async commentOnPost(postId: string, userId: string, content: string): Promise<void> {
     await db.insert(postComments).values({ postId, userId, content });
     await db

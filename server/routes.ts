@@ -401,33 +401,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Like/Unlike posts with real-time updates
+  // Toggle like/unlike posts with real-time updates
   app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      await storage.likePost(req.params.id, req.user!.id);
+      const result = await storage.toggleLike(req.params.id, req.user!.id);
       const post = await storage.getPost(req.params.id);
       
-      // Broadcast real-time update
-      broadcastUpdate("post_liked", { postId: req.params.id, userId: req.user!.id, post });
+      // Broadcast real-time update with correct event type
+      const eventType = result.isLiked ? "post_liked" : "post_unliked";
+      broadcastUpdate(eventType, { postId: req.params.id, userId: req.user!.id, post, isLiked: result.isLiked });
       
-      res.json({ message: "Post liked successfully" });
+      res.json({ 
+        message: result.isLiked ? "Post liked successfully" : "Post unliked successfully",
+        isLiked: result.isLiked 
+      });
     } catch (error) {
-      console.error("Error liking post:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.delete("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      await storage.unlikePost(req.params.id, req.user!.id);
-      const post = await storage.getPost(req.params.id);
-      
-      // Broadcast real-time update
-      broadcastUpdate("post_unliked", { postId: req.params.id, userId: req.user!.id, post });
-      
-      res.json({ message: "Post unliked successfully" });
-    } catch (error) {
-      console.error("Error unliking post:", error);
+      console.error("Error toggling like:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

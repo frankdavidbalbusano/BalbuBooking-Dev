@@ -133,17 +133,8 @@ export default function Home() {
     }
 
     try {
-      // Find the post to check if it's already liked
-      const post = allPosts.find(p => p.id === postId);
-      if (!post) return;
-
-      if (post.isLiked) {
-        // Unlike the post
-        await apiRequest("DELETE", `/api/posts/${postId}/like`);
-      } else {
-        // Like the post
-        await apiRequest("POST", `/api/posts/${postId}/like`);
-      }
+      // Use POST endpoint which now toggles like/unlike automatically
+      await apiRequest("POST", `/api/posts/${postId}/like`);
     } catch (error) {
       console.error("Error toggling like:", error);
     }
