@@ -152,7 +152,7 @@ export default function MyServices() {
 
   return (
     <div className="mobile-container">
-      <div className="px-6 py-4">
+      <div className="px-6 py-4 pb-32">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center">
@@ -341,6 +341,9 @@ export default function MyServices() {
             ))}
           </div>
         )}
+        
+        {/* Extra bottom padding to ensure content is visible above navigation */}
+        <div className="h-32"></div>
       </div>
     </div>
   );

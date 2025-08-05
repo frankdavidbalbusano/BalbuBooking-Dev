@@ -115,7 +115,7 @@ export default function BusinessManagement() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto p-4 space-y-4">
+      <div className="max-w-md mx-auto p-4 pb-32 space-y-4">
         {/* Basic Information */}
         <Card>
           <CardHeader>
@@ -291,6 +291,9 @@ export default function BusinessManagement() {
             </div>
           </CardContent>
         </Card>
+        
+        {/* Extra bottom padding to ensure content is visible above navigation */}
+        <div className="h-32"></div>
       </div>
     </div>
   );

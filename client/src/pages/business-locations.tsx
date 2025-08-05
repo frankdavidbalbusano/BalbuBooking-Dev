@@ -177,7 +177,7 @@ export default function BusinessLocations() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto p-4">
+      <div className="max-w-md mx-auto p-4 pb-32">
         {/* Summary Stats */}
         <Card className="mb-4">
           <CardContent className="p-4">
@@ -278,6 +278,9 @@ export default function BusinessLocations() {
             </Card>
           )}
         </div>
+        
+        {/* Extra bottom padding to ensure content is visible above navigation */}
+        <div className="h-32"></div>
       </div>
     </div>
   );

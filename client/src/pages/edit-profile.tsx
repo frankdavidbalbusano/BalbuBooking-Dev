@@ -85,7 +85,7 @@ export default function EditProfile() {
 
   return (
     <div className="mobile-container">
-      <div className="px-6 py-4">
+      <div className="px-6 py-4 pb-32">
         {/* Header */}
         <div className="flex items-center mb-8">
           <button
@@ -202,6 +202,9 @@ export default function EditProfile() {
             {updateProfileMutation.isPending ? "Guardando..." : "Guardar Cambios"}
           </Button>
         </form>
+        
+        {/* Extra bottom padding to ensure content is visible above navigation */}
+        <div className="h-32"></div>
       </div>
     </div>
   );
