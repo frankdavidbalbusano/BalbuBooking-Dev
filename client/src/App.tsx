@@ -19,6 +19,7 @@ import BottomNav from "@/components/bottom-nav";
 const Signup = lazy(() => import("./pages/signup"));
 const Login = lazy(() => import("./pages/login"));
 const Register = lazy(() => import("./pages/register"));
+const Welcome = lazy(() => import("./pages/welcome"));
 const ProfileSetup = lazy(() => import("./pages/profile-setup"));
 const EditProfile = lazy(() => import("./pages/edit-profile"));
 const MyServices = lazy(() => import("./pages/my-services"));
@@ -80,7 +81,7 @@ function AppRouter() {
               <Route path="/availability" component={Availability} />
               <Route path="/appointments" component={Appointments} />
               <Route path="/chat" component={Chat} />
-          <Route path="/chat/:conversationId" component={Chat} />
+              <Route path="/chat/:conversationId" component={Chat} />
               
               {/* Dashboard and business management - only for barbers and shop owners */}
               {(user?.rol === "barbero" || user?.rol === "duenno") && (
@@ -97,8 +98,8 @@ function AppRouter() {
               )}
             </>
           ) : (
-            // Redirect unauthenticated users to login
-            <Route path="/:path*" component={Login} />
+            // Show welcome page for unauthenticated users
+            <Route path="/" component={Welcome} />
           )}
           
           <Route component={NotFound} />

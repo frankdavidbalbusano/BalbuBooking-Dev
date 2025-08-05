@@ -61,23 +61,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // Call logout endpoint
       await apiRequest("POST", "/api/auth/logout");
-      
-      // Clear local state
-      setIsAuthenticated(false);
-      localStorage.removeItem("user");
-      localStorage.removeItem("sessionId");
-      localStorage.setItem("hasLoggedOut", "true"); // Mark that user has logged out
-      
-      // Clear React Query cache
-      queryClient.clear();
     } catch (error) {
       console.error("Error during logout:", error);
-      
-      // Even if the request fails, clear local state
+    } finally {
+      // Always clear local state
       setIsAuthenticated(false);
       localStorage.removeItem("user");
       localStorage.removeItem("sessionId");
-      localStorage.setItem("hasLoggedOut", "true");
+      
+      // Clear React Query cache
       queryClient.clear();
     }
   };
@@ -90,8 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: user || null,
-        isLoading: isLoading || !isAuthenticated,
-        isAuthenticated: isAuthenticated && !!user,
+        isLoading: !hasCheckedAuth,
+        isAuthenticated,
         login,
         logout,
         refreshUser,
