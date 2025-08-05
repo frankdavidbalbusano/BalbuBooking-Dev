@@ -1,28 +1,62 @@
+import { Home, Search, Calendar, User, BarChart3 } from "lucide-react";
 import { useLocation } from "wouter";
-import { cn } from "@/lib/utils";
-import { 
-  Home, 
-  Search, 
-  BarChart3, 
-  Calendar, 
-  User 
-} from "lucide-react";
-
-const navItems = [
-  { path: "/", icon: Home, label: "Home" },
-  { path: "/search", icon: Search, label: "Search" },
-  { path: "/dashboard", icon: BarChart3, label: "Dashboard" },
-  { path: "/appointments", icon: Calendar, label: "Appointments" },
-  { path: "/profile", icon: User, label: "Profile" },
-];
+import { useAuth } from "@/hooks/useAuth";
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
+  const { isAuthenticated, user } = useAuth();
+
+  const navItems = [
+    {
+      icon: Home,
+      label: "Inicio",
+      path: "/",
+      showForAll: true,
+    },
+    {
+      icon: Search,
+      label: "Buscar",
+      path: "/search",
+      showForAll: true,
+    },
+    {
+      icon: Calendar,
+      label: "Citas",
+      path: "/appointments",
+      showForAll: false, // Only for authenticated users
+    },
+    {
+      icon: BarChart3,
+      label: "Dashboard",
+      path: "/dashboard",
+      showForAll: false, // Only for barbers and owners
+      restrictedRoles: ["barbero", "duenno"],
+    },
+    {
+      icon: User,
+      label: "Perfil",
+      path: isAuthenticated ? "/profile" : "/login",
+      showForAll: true,
+    },
+  ];
+
+  // Filter nav items based on authentication and role
+  const visibleNavItems = navItems.filter(item => {
+    if (item.showForAll) return true;
+    
+    if (!isAuthenticated) return false;
+    
+    if (item.restrictedRoles) {
+      return item.restrictedRoles.includes(user?.rol || "");
+    }
+    
+    return true;
+  });
 
   return (
-    <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
-      <div className="flex justify-around py-2">
-        {navItems.map((item) => {
+    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-2 z-50">
+      <div className="flex items-center justify-around max-w-md mx-auto">
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = location === item.path;
           
@@ -30,21 +64,19 @@ export default function BottomNavigation() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={cn(
-                "flex flex-col items-center py-2 px-4 transition-colors",
-                isActive ? "text-primary" : "text-gray-500"
-              )}
+              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 ${
+                isActive
+                  ? "text-primary"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
             >
-              <Icon className="w-5 h-5 mb-1" />
-              <span className="text-xs">{item.label}</span>
+              <Icon className={`w-5 h-5 mb-1 ${isActive ? "text-primary" : ""}`} />
+              <span className={`text-xs font-medium ${isActive ? "text-primary" : ""}`}>
+                {item.label}
+              </span>
             </button>
           );
         })}
-      </div>
-      
-      {/* iOS Home Indicator */}
-      <div className="flex justify-center py-2">
-        <div className="w-32 h-1 bg-black rounded-full"></div>
       </div>
     </div>
   );
