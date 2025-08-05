@@ -6,6 +6,14 @@ This is a comprehensive barbershop booking platform that connects clients with b
 
 **PRODUCTION TRANSITION**: As of August 5, 2025, the application has been fully converted from mock/demo data to real production data. All user authentication is now real - users must register new accounts via the registration system instead of using pre-populated demo accounts.
 
+**BUSINESS REGISTRATION UPDATE**: As of August 5, 2025, the business registration system has been enhanced:
+- Business phone is now optional (only personal phone is mandatory)
+- Barbershops can offer both physical location AND home services simultaneously (not either/or)
+- Physical location with address is always required as the base
+- Home service is an additional toggle option with radius coverage
+- Search now filters between "Físicos" and "a Domicilio" services
+- Role-based posting restrictions: only barbers and business owners can create posts
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

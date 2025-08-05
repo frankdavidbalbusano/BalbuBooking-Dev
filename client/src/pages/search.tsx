@@ -63,6 +63,7 @@ export default function Search() {
       lat: userLocation?.lat, 
       lng: userLocation?.lng, 
       type: searchType,
+      serviceType: serviceType,
       tipoServicio: serviceType
     }],
     enabled: !!searchTerm && searchTerm.length > 2,

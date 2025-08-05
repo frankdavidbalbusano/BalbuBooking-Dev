@@ -36,7 +36,7 @@ const BusinessProfile = lazy(() => import("./pages/business-profile"));
 const BusinessManagement = lazy(() => import("./pages/business-management"));
 const BusinessLocations = lazy(() => import("./pages/business-locations"));
 const ServicesManagement = lazy(() => import("./pages/services-management"));
-const BusinessSetup = lazy(() => import("./pages/business-setup"));
+const BusinessSetup = lazy(() => import("./pages/business-setup-new"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();

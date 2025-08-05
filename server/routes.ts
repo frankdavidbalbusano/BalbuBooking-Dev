@@ -304,8 +304,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const businessData = {
         nombre: req.body.nombre,
         descripcion: req.body.descripcion,
-        phone: req.body.phone,
+        phone: req.body.phone || null, // Business phone is optional
         tipoServicio: req.body.tipoServicio || 'fisico',
+        ofreceServicioDomicilio: req.body.ofreceServicioDomicilio || false,
         direccion: req.body.direccion,
         latitude: req.body.latitude ? parseFloat(req.body.latitude) : undefined,
         longitude: req.body.longitude ? parseFloat(req.body.longitude) : undefined,

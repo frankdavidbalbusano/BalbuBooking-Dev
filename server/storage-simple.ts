@@ -383,6 +383,7 @@ export class MemStorage implements IStorage {
       duennoId: businessData.duennoId,
       logoUrl: businessData.logoUrl,
       tipoServicio: businessData.tipoServicio || "fisico",
+      ofreceServicioDomicilio: businessData.ofreceServicioDomicilio || false,
       latitude: businessData.latitude,
       longitude: businessData.longitude,
       radioCobertura: businessData.radioCobertura || 5
@@ -449,7 +450,21 @@ export class MemStorage implements IStorage {
     
     // Filter by service type if specified
     if (tipoServicio) {
-      results = results.filter(b => b.tipoServicio === tipoServicio);
+      if (tipoServicio === 'fisico') {
+        // Show businesses that offer physical service (fisico or fisico_y_domicilio)
+        results = results.filter(b => 
+          b.tipoServicio === 'fisico' || 
+          b.tipoServicio === 'fisico_y_domicilio' ||
+          (b.direccion && b.direccion.trim().length > 0) // Has physical location
+        );
+      } else if (tipoServicio === 'domicilio') {
+        // Show businesses that offer home service
+        results = results.filter(b => 
+          b.ofreceServicioDomicilio === true ||
+          b.tipoServicio === 'domicilio' ||
+          b.tipoServicio === 'fisico_y_domicilio'
+        );
+      }
     }
     
     // Calculate distance and sort if user location provided
