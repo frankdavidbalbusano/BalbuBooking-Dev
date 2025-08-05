@@ -7,6 +7,8 @@ import {
   posts,
   reviews,
   follows,
+  chatConversations,
+  chatMessages,
   type User,
   type InsertUser,
   type Business,
@@ -21,9 +23,13 @@ import {
   type InsertPost,
   type Review,
   type InsertReview,
+  type ChatConversation,
+  type InsertChatConversation,
+  type ChatMessage,
+  type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, like, and, gte, lte, sql } from "drizzle-orm";
+import { eq, desc, asc, like, and, gte, lte, sql, or, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -444,6 +450,121 @@ export class DatabaseStorage implements IStorage {
       rating: Number(barber?.rating || 0),
       completionRate: Math.round(completionRate),
     };
+  }
+
+  // Chat methods
+  async createChatConversation(conversation: InsertChatConversation): Promise<ChatConversation> {
+    const [newConversation] = await db.insert(chatConversations).values(conversation).returning();
+    return newConversation;
+  }
+
+  async getChatConversationsByUser(userId: string): Promise<any[]> {
+    return await db
+      .select({
+        id: chatConversations.id,
+        clienteId: chatConversations.clienteId,
+        barberId: chatConversations.barberId,
+        appointmentId: chatConversations.appointmentId,
+        status: chatConversations.status,
+        lastMessageAt: chatConversations.lastMessageAt,
+        participantName: sql<string>`CASE 
+          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.nombre
+          ELSE cliente_user.nombre
+        END`,
+        participantAvatar: sql<string>`CASE 
+          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.avatar_url
+          ELSE cliente_user.avatar_url
+        END`,
+        participantRole: sql<string>`CASE 
+          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.rol
+          ELSE cliente_user.rol
+        END`,
+        lastMessage: sql<string>`(
+          SELECT message FROM ${chatMessages} 
+          WHERE conversation_id = ${chatConversations.id} 
+          ORDER BY creado_en DESC LIMIT 1
+        )`,
+        unreadCount: sql<number>`(
+          SELECT COUNT(*) FROM ${chatMessages} 
+          WHERE conversation_id = ${chatConversations.id} 
+          AND sender_id != ${userId}
+          AND is_read = false
+        )`,
+      })
+      .from(chatConversations)
+      .leftJoin(users.as('cliente_user'), eq(chatConversations.clienteId, users.as('cliente_user').id))
+      .leftJoin(users.as('barber_user'), eq(chatConversations.barberId, users.as('barber_user').id))
+      .where(or(eq(chatConversations.clienteId, userId), eq(chatConversations.barberId, userId)))
+      .orderBy(desc(chatConversations.lastMessageAt));
+  }
+
+  async getChatMessages(conversationId: string): Promise<any[]> {
+    return await db
+      .select({
+        id: chatMessages.id,
+        conversationId: chatMessages.conversationId,
+        senderId: chatMessages.senderId,
+        message: chatMessages.message,
+        messageType: chatMessages.messageType,
+        isRead: chatMessages.isRead,
+        createdAt: chatMessages.creadoEn,
+        senderName: users.nombre,
+        senderAvatar: users.avatarUrl,
+      })
+      .from(chatMessages)
+      .leftJoin(users, eq(chatMessages.senderId, users.id))
+      .where(eq(chatMessages.conversationId, conversationId))
+      .orderBy(asc(chatMessages.creadoEn));
+  }
+
+  async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
+    const [newMessage] = await db.insert(chatMessages).values(message).returning();
+    
+    // Update last message timestamp
+    await db
+      .update(chatConversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(chatConversations.id, message.conversationId));
+    
+    return newMessage;
+  }
+
+  async getChatConversation(conversationId: string): Promise<any | null> {
+    const [conversation] = await db
+      .select({
+        id: chatConversations.id,
+        clienteId: chatConversations.clienteId,
+        barberId: chatConversations.barberId,
+        appointmentId: chatConversations.appointmentId,
+        status: chatConversations.status,
+        lastMessageAt: chatConversations.lastMessageAt,
+        participantName: sql<string>`COALESCE(barber_user.nombre, cliente_user.nombre)`,
+        participantAvatar: sql<string>`COALESCE(barber_user.avatar_url, cliente_user.avatar_url)`,
+        participantRole: sql<string>`COALESCE(barber_user.rol, cliente_user.rol)`,
+      })
+      .from(chatConversations)
+      .leftJoin(users.as('cliente_user'), eq(chatConversations.clienteId, users.as('cliente_user').id))
+      .leftJoin(users.as('barber_user'), eq(chatConversations.barberId, users.as('barber_user').id))
+      .where(eq(chatConversations.id, conversationId));
+    
+    return conversation || null;
+  }
+
+  async hasAppointmentBetweenUsers(clienteId: string, barberId: string): Promise<boolean> {
+    const [appointment] = await db
+      .select({ id: appointments.id })
+      .from(appointments)
+      .leftJoin(barbers, eq(appointments.barberId, barbers.id))
+      .where(
+        and(
+          eq(appointments.clienteId, clienteId),
+          eq(barbers.userId, barberId),
+          inArray(appointments.estado, ["confirmada", "completada"])
+        )
+      )
+      .limit(1);
+    
+    return !!appointment;
   }
 }
 

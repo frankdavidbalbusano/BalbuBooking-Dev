@@ -128,6 +128,27 @@ export const reviews = pgTable("reviews", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+// Chat system
+export const chatConversations = pgTable("chat_conversations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clienteId: uuid("cliente_id").references(() => users.id).notNull(),
+  barberId: uuid("barber_id").references(() => users.id).notNull(),
+  appointmentId: uuid("appointment_id").references(() => appointments.id), // null if no appointment
+  status: text("status", { enum: ["active", "pending", "blocked"] }).default("pending").notNull(),
+  lastMessageAt: timestamp("last_message_at").defaultNow().notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+export const chatMessages = pgTable("chat_messages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: uuid("conversation_id").references(() => chatConversations.id).notNull(),
+  senderId: uuid("sender_id").references(() => users.id).notNull(),
+  message: text("message").notNull(),
+  messageType: text("message_type", { enum: ["text", "image", "system"] }).default("text").notNull(),
+  isRead: boolean("is_read").default(false).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
 export const follows = pgTable("follows", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   followerId: uuid("follower_id").references(() => users.id).notNull(),
@@ -154,6 +175,13 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   followers: many(follows, {
     relationName: "userFollowers",
   }),
+  clienteConversations: many(chatConversations, {
+    relationName: "clienteConversations",
+  }),
+  barberConversations: many(chatConversations, {
+    relationName: "barberConversations",
+  }),
+  sentMessages: many(chatMessages),
 }));
 
 export const businessesRelations = relations(businesses, ({ one, many }) => ({
@@ -203,6 +231,39 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
   review: one(reviews, {
     fields: [appointments.id],
     references: [reviews.appointmentId],
+  }),
+  conversation: one(chatConversations, {
+    fields: [appointments.id],
+    references: [chatConversations.appointmentId],
+  }),
+}));
+
+export const chatConversationsRelations = relations(chatConversations, ({ one, many }) => ({
+  cliente: one(users, {
+    fields: [chatConversations.clienteId],
+    references: [users.id],
+    relationName: "clienteConversations",
+  }),
+  barber: one(users, {
+    fields: [chatConversations.barberId],
+    references: [users.id],
+    relationName: "barberConversations",
+  }),
+  appointment: one(appointments, {
+    fields: [chatConversations.appointmentId],
+    references: [appointments.id],
+  }),
+  messages: many(chatMessages),
+}));
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  conversation: one(chatConversations, {
+    fields: [chatMessages.conversationId],
+    references: [chatConversations.id],
+  }),
+  sender: one(users, {
+    fields: [chatMessages.senderId],
+    references: [users.id],
   }),
 }));
 
@@ -277,6 +338,17 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
   creadoEn: true,
 });
 
+export const insertChatConversationSchema = createInsertSchema(chatConversations).omit({
+  id: true,
+  creadoEn: true,
+  lastMessageAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
+  id: true,
+  creadoEn: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -292,3 +364,7 @@ export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Review = typeof reviews.$inferSelect;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type ChatConversation = typeof chatConversations.$inferSelect;
+export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;

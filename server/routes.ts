@@ -14,6 +14,13 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 
+// Middleware to check authentication (simplified for demo)
+const isAuthenticated = (req: any, res: any, next: any) => {
+  // TODO: Implement real authentication
+  req.user = { id: "1", rol: "cliente" }; // Mock user for now
+  next();
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Users
@@ -270,6 +277,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(reviews);
     } catch (error) {
       console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Chat routes
+  app.get("/api/chat/conversations", isAuthenticated, async (req, res) => {
+    try {
+      const conversations = await storage.getChatConversationsByUser(req.user.id);
+      res.json(conversations);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/chat/conversations/:id", isAuthenticated, async (req, res) => {
+    try {
+      const conversation = await storage.getChatConversation(req.params.id);
+      if (!conversation) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      // Check if user is participant
+      if (conversation.clienteId !== req.user.id && conversation.barberId !== req.user.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("Error fetching conversation:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/chat/messages/:conversationId", isAuthenticated, async (req, res) => {
+    try {
+      const messages = await storage.getChatMessages(req.params.conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/chat/conversations", isAuthenticated, async (req, res) => {
+    try {
+      const { barberId, appointmentId } = req.body;
+      
+      if (req.user.rol !== "cliente") {
+        return res.status(403).json({ message: "Only clients can start conversations" });
+      }
+
+      // Check if user has appointment with barber
+      const hasAppointment = await storage.hasAppointmentBetweenUsers(req.user.id, barberId);
+      
+      if (!hasAppointment) {
+        return res.status(400).json({ 
+          message: "You need an appointment with this barber to start a conversation" 
+        });
+      }
+
+      const conversation = await storage.createChatConversation({
+        clienteId: req.user.id,
+        barberId,
+        appointmentId,
+        status: hasAppointment ? "active" : "pending"
+      });
+
+      res.json({ conversationId: conversation.id });
+    } catch (error) {
+      console.error("Error creating conversation:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/chat/conversations/:id/messages", isAuthenticated, async (req, res) => {
+    try {
+      const { message } = req.body;
+      const conversationId = req.params.id;
+
+      const conversation = await storage.getChatConversation(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+
+      // Check if user is participant
+      if (conversation.clienteId !== req.user.id && conversation.barberId !== req.user.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const newMessage = await storage.createChatMessage({
+        conversationId,
+        senderId: req.user.id,
+        message,
+        messageType: "text"
+      });
+
+      res.json(newMessage);
+    } catch (error) {
+      console.error("Error sending message:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
