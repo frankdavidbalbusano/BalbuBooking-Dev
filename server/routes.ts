@@ -389,6 +389,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user followers
+  app.get("/api/users/:id/followers", async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const followers = await storage.getFollowers(userId);
+      res.json(followers);
+    } catch (error) {
+      console.error("Error fetching followers:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get user following
+  app.get("/api/users/:id/following", async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const following = await storage.getFollowing(userId);
+      res.json(following);
+    } catch (error) {
+      console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Get comments for a post
   app.get("/api/posts/:id/comments", async (req, res) => {
     try {
