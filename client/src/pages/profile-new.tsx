@@ -177,6 +177,15 @@ export default function ProfileNew() {
               </button>
               <div className="border-t border-gray-100">
                 <button 
+                  onClick={() => setLocation("/change-password")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <span className="text-gray-900">Cambiar Contraseña</span>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
+              </div>
+              <div className="border-t border-gray-100">
+                <button 
                   onClick={() => setLocation("/payment-methods")}
                   className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
                 >

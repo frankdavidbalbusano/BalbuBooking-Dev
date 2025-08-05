@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 const loginSchema = z.object({
   email: z.string().email("Email inválido"),
+  password: z.string().min(1, "La contraseña es requerida"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -27,6 +28,7 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
+      password: "",
     },
   });
 
@@ -82,6 +84,24 @@ export default function Login() {
                       <Input
                         type="email"
                         placeholder="tu@email.com"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contraseña</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Tu contraseña"
                         {...field}
                       />
                     </FormControl>

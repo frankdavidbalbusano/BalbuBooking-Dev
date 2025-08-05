@@ -17,6 +17,7 @@ const registerSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
   telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
   rol: z.enum(["cliente", "barbero", "duenno"], {
     required_error: "Selecciona un rol",
   }),
@@ -36,6 +37,7 @@ export default function Register() {
       nombre: "",
       email: "",
       telefono: "",
+      password: "",
       rol: "cliente",
     },
   });
@@ -115,6 +117,24 @@ export default function Register() {
                       <Input
                         type="email"
                         placeholder="tu@email.com"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contraseña</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Mínimo 6 caracteres"
                         {...field}
                       />
                     </FormControl>

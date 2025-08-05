@@ -1,8 +1,11 @@
+import bcrypt from "bcryptjs";
+
 // Simple in-memory storage for production start
 interface User {
   id: string;
   nombre: string;
   email: string;
+  passwordHash: string;
   telefono?: string;
   rol: "cliente" | "barbero" | "duenno";
   profileImageUrl?: string;
@@ -69,6 +72,8 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
+  authenticateUser(email: string, password: string): Promise<User | null>;
+  changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean>;
   
   // Posts
   createPost(post: any): Promise<Post>;
@@ -136,11 +141,18 @@ export class MemStorage implements IStorage {
     return this.users.find(u => u.email === email);
   }
 
-  async createUser(userData: Partial<User>): Promise<User> {
+  async createUser(userData: Partial<User> & { password?: string }): Promise<User> {
+    // Hash password if provided
+    let passwordHash = "";
+    if (userData.password) {
+      passwordHash = await bcrypt.hash(userData.password, 10);
+    }
+
     const newUser: User = {
       id: `user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       nombre: userData.nombre || "",
       email: userData.email || "",
+      passwordHash,
       telefono: userData.telefono,
       rol: userData.rol || "cliente",
       profileImageUrl: userData.profileImageUrl,
@@ -150,6 +162,33 @@ export class MemStorage implements IStorage {
     
     this.users.push(newUser);
     return newUser;
+  }
+
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = this.users.find(u => u.email === email);
+    if (!user || !user.passwordHash) {
+      return null;
+    }
+    
+    const isValidPassword = await bcrypt.compare(password, user.passwordHash);
+    return isValidPassword ? user : null;
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean> {
+    const user = this.users.find(u => u.id === userId);
+    if (!user || !user.passwordHash) {
+      return false;
+    }
+    
+    // Verify current password
+    const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isCurrentPasswordValid) {
+      return false;
+    }
+    
+    // Hash and set new password
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    return true;
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User> {

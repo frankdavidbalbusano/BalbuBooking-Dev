@@ -136,7 +136,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register new user
   app.post("/api/auth/register", async (req, res) => {
     try {
-      const { nombre, email, telefono, rol } = req.body;
+      const { nombre, email, telefono, rol, password } = req.body;
+      
+      // Validate input
+      if (!nombre || !email || !rol || !password) {
+        return res.status(400).json({ message: "Faltan campos requeridos" });
+      }
+      
+      // Validate password length
+      if (password.length < 6) {
+        return res.status(400).json({ message: "La contraseña debe tener al menos 6 caracteres" });
+      }
       
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(email);
@@ -144,12 +154,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "El email ya está registrado" });
       }
 
-      // Create new user
+      // Create new user with hashed password
       const user = await storage.createUser({
         nombre,
         email,
         telefono,
         rol,
+        password,
         followersCount: 0,
         followingCount: 0,
       });
@@ -159,12 +170,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
 
       res.json({
-        user,
+        user: {
+          id: user.id,
+          nombre: user.nombre,
+          email: user.email,
+          telefono: user.telefono,
+          rol: user.rol,
+          profileImageUrl: user.profileImageUrl,
+          followersCount: user.followersCount,
+          followingCount: user.followingCount
+        },
         sessionId,
       });
     } catch (error) {
       console.error("Error creating user:", error);
       res.status(500).json({ message: "Error al crear la cuenta" });
+    }
+  });
+
+  // Login endpoint
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      // Validate input
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email y contraseña son requeridos" });
+      }
+      
+      // Authenticate user
+      const user = await storage.authenticateUser(email, password);
+      if (!user) {
+        return res.status(401).json({ message: "Email o contraseña incorrectos" });
+      }
+      
+      // Create session
+      const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+      
+      res.json({
+        user: {
+          id: user.id,
+          nombre: user.nombre,
+          email: user.email,
+          telefono: user.telefono,
+          rol: user.rol,
+          profileImageUrl: user.profileImageUrl,
+          followersCount: user.followersCount,
+          followingCount: user.followingCount
+        },
+        sessionId,
+      });
+    } catch (error) {
+      console.error("Error in login:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Logout endpoint
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      const sessionId = req.headers['x-session-id'] as string;
+      
+      if (sessionId && activeSessions.has(sessionId)) {
+        activeSessions.delete(sessionId);
+      }
+      
+      res.json({ message: "Sesión cerrada exitosamente" });
+    } catch (error) {
+      console.error("Error in logout:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Change password endpoint
+  app.post("/api/auth/change-password", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const userId = req.user!.id;
+      
+      // Validate input
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Contraseña actual y nueva son requeridas" });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "La nueva contraseña debe tener al menos 6 caracteres" });
+      }
+      
+      // Change password
+      const success = await storage.changePassword(userId, currentPassword, newPassword);
+      if (!success) {
+        return res.status(400).json({ message: "Contraseña actual incorrecta" });
+      }
+      
+      res.json({ message: "Contraseña cambiada exitosamente" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
 
