@@ -39,7 +39,7 @@ export default function Home() {
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
 
-  const { data: posts = [], isLoading } = useQuery({
+  const { data: apiPosts = [], isLoading } = useQuery({
     queryKey: ["/api/posts"],
   });
 
@@ -118,6 +118,9 @@ export default function Home() {
       alert("Solo los barberos y dueños de barbería pueden compartir posts");
     }
   };
+
+  // Combine API posts with mock posts for now (will be only API posts later)
+  const allPosts = [...(apiPosts || []), ...mockPosts];
 
   const handleLike = (postId: string) => {
     console.log("Like post:", postId);
@@ -243,7 +246,7 @@ export default function Home() {
         {/* Feed Content */}
         {activeTab === "feed" && (
           <div className="space-y-6">
-            {mockPosts.map((post) => (
+            {allPosts.map((post) => (
               <PostCard 
                 key={post.id} 
                 post={post}

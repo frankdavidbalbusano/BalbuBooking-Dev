@@ -1,5 +1,6 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { 
   insertUserSchema, 
@@ -9,17 +10,43 @@ import {
   insertAppointmentSchema,
   insertPostSchema,
   insertReviewSchema,
+  insertChatConversationSchema,
+  insertChatMessageSchema,
   type Business,
   type Barber,
+  type User,
+  type Post,
+  type ChatMessage
 } from "@shared/schema";
 import { z } from "zod";
 
+// Extended request interface for authenticated requests
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    rol: string;
+  };
+}
+
+// WebSocket clients management
+const wsClients = new Map<string, WebSocket>();
+
 // Middleware to check authentication (simplified for demo)
-const isAuthenticated = (req: any, res: any, next: any) => {
+const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
   // TODO: Implement real authentication
-  req.user = { id: "1", rol: "cliente" }; // Mock user for now
+  req.user = { id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b", rol: "cliente" }; // Mock user with valid UUID
   next();
 };
+
+// Broadcast real-time updates to all connected clients
+function broadcastUpdate(type: string, data: any) {
+  const message = JSON.stringify({ type, data });
+  wsClients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -85,9 +112,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/businesses", async (req, res) => {
+  app.post("/api/businesses", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const businessData = insertBusinessSchema.parse(req.body);
+      const businessData = insertBusinessSchema.parse({
+        ...req.body,
+        duennoId: req.user!.id
+      });
       const business = await storage.createBusiness(businessData);
       res.status(201).json(business);
     } catch (error) {
@@ -100,9 +130,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Services
-  app.get("/api/businesses/:businessId/services", async (req, res) => {
+  app.get("/api/services", async (req, res) => {
     try {
-      const services = await storage.getServicesByBusiness(req.params.businessId);
+      const { businessId } = req.query;
+      if (!businessId) {
+        return res.status(400).json({ message: "businessId is required" });
+      }
+      
+      const services = await storage.getServicesByBusiness(businessId as string);
       res.json(services);
     } catch (error) {
       console.error("Error fetching services:", error);
@@ -110,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/services", async (req, res) => {
+  app.post("/api/services", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const serviceData = insertServiceSchema.parse(req.body);
       const service = await storage.createService(serviceData);
@@ -124,30 +159,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/services/:id", async (req, res) => {
-    try {
-      const serviceData = insertServiceSchema.partial().parse(req.body);
-      const service = await storage.updateService(req.params.id, serviceData);
-      res.json(service);
-    } catch (error) {
-      console.error("Error updating service:", error);
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid data", errors: error.errors });
-      }
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
   // Barbers
   app.get("/api/barbers", async (req, res) => {
     try {
-      const { search, business } = req.query;
-      
+      const { search } = req.query;
       let barbers: Barber[];
+      
       if (search) {
         barbers = await storage.searchBarbers(search as string);
-      } else if (business) {
-        barbers = await storage.getBarbersByBusiness(business as string);
       } else {
         barbers = [];
       }
@@ -172,9 +191,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/barbers", async (req, res) => {
+  app.post("/api/barbers", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const barberData = insertBarberSchema.parse(req.body);
+      const barberData = insertBarberSchema.parse({
+        ...req.body,
+        userId: req.user!.id
+      });
       const barber = await storage.createBarber(barberData);
       res.status(201).json(barber);
     } catch (error) {
@@ -187,19 +209,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Appointments
-  app.get("/api/appointments", async (req, res) => {
+  app.get("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { client, barber, upcoming } = req.query;
-      
+      const { barberId, clientId } = req.query;
       let appointments;
-      if (client) {
-        appointments = await storage.getAppointmentsByClient(client as string);
-      } else if (barber && upcoming) {
-        appointments = await storage.getUpcomingAppointments(barber as string);
-      } else if (barber) {
-        appointments = await storage.getAppointmentsByBarber(barber as string);
+      
+      if (barberId) {
+        appointments = await storage.getAppointmentsByBarber(barberId as string);
+      } else if (clientId) {
+        appointments = await storage.getAppointmentsByClient(clientId as string);
       } else {
-        return res.status(400).json({ message: "Client or barber parameter required" });
+        // Default to current user's appointments
+        appointments = await storage.getAppointmentsByClient(req.user!.id);
       }
       
       res.json(appointments);
@@ -209,10 +230,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/appointments", async (req, res) => {
+  app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const appointmentData = insertAppointmentSchema.parse(req.body);
+      const appointmentData = insertAppointmentSchema.parse({
+        ...req.body,
+        clienteId: req.user!.id
+      });
       const appointment = await storage.createAppointment(appointmentData);
+      
+      // Broadcast real-time update
+      broadcastUpdate("appointment_created", appointment);
+      
       res.status(201).json(appointment);
     } catch (error) {
       console.error("Error creating appointment:", error);
@@ -223,30 +251,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/appointments/:id", async (req, res) => {
-    try {
-      const appointmentData = insertAppointmentSchema.partial().parse(req.body);
-      const appointment = await storage.updateAppointment(req.params.id, appointmentData);
-      res.json(appointment);
-    } catch (error) {
-      console.error("Error updating appointment:", error);
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid data", errors: error.errors });
-      }
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Posts
+  // Posts with real-time updates
   app.get("/api/posts", async (req, res) => {
     try {
-      const { barber, limit } = req.query;
+      const { barberId, limit } = req.query;
+      let posts: Post[];
       
-      let posts;
-      if (barber) {
-        posts = await storage.getPostsByBarber(barber as string);
+      if (barberId) {
+        posts = await storage.getPostsByBarber(barberId as string);
       } else {
-        posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : undefined);
+        posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : 20);
       }
       
       res.json(posts);
@@ -256,10 +270,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/posts", async (req, res) => {
+  app.post("/api/posts", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const postData = insertPostSchema.parse(req.body);
+      const postData = insertPostSchema.parse({
+        ...req.body,
+        userId: req.user!.id
+      });
       const post = await storage.createPost(postData);
+      
+      // Broadcast real-time update
+      broadcastUpdate("post_created", post);
+      
       res.status(201).json(post);
     } catch (error) {
       console.error("Error creating post:", error);
@@ -270,21 +291,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Reviews
-  app.get("/api/barbers/:barberId/reviews", async (req, res) => {
+  // Like/Unlike posts with real-time updates
+  app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const reviews = await storage.getReviewsByBarber(req.params.barberId);
-      res.json(reviews);
+      await storage.likePost(req.params.id, req.user!.id);
+      const post = await storage.getPost(req.params.id);
+      
+      // Broadcast real-time update
+      broadcastUpdate("post_liked", { postId: req.params.id, userId: req.user!.id, post });
+      
+      res.json({ message: "Post liked successfully" });
     } catch (error) {
-      console.error("Error fetching reviews:", error);
+      console.error("Error liking post:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  // Chat routes
-  app.get("/api/chat/conversations", isAuthenticated, async (req, res) => {
+  app.delete("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const conversations = await storage.getChatConversationsByUser(req.user.id);
+      await storage.unlikePost(req.params.id, req.user!.id);
+      const post = await storage.getPost(req.params.id);
+      
+      // Broadcast real-time update
+      broadcastUpdate("post_unliked", { postId: req.params.id, userId: req.user!.id, post });
+      
+      res.json({ message: "Post unliked successfully" });
+    } catch (error) {
+      console.error("Error unliking post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Comment on posts with real-time updates
+  app.post("/api/posts/:id/comments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { content } = req.body;
+      if (!content) {
+        return res.status(400).json({ message: "Content is required" });
+      }
+      
+      await storage.commentOnPost(req.params.id, req.user!.id, content);
+      const post = await storage.getPost(req.params.id);
+      
+      // Broadcast real-time update
+      broadcastUpdate("post_commented", { 
+        postId: req.params.id, 
+        userId: req.user!.id, 
+        content, 
+        post 
+      });
+      
+      res.json({ message: "Comment added successfully" });
+    } catch (error) {
+      console.error("Error adding comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Chat system
+  app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const conversations = await storage.getConversationsByUser(req.user!.id);
       res.json(conversations);
     } catch (error) {
       console.error("Error fetching conversations:", error);
@@ -292,28 +359,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/chat/conversations/:id", isAuthenticated, async (req, res) => {
+  app.post("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const conversation = await storage.getChatConversation(req.params.id);
-      if (!conversation) {
-        return res.status(404).json({ message: "Conversation not found" });
-      }
+      const conversationData = insertChatConversationSchema.parse({
+        ...req.body,
+        clienteId: req.user!.id
+      });
+      const conversation = await storage.createConversation(conversationData);
       
-      // Check if user is participant
-      if (conversation.clienteId !== req.user.id && conversation.barberId !== req.user.id) {
-        return res.status(403).json({ message: "Access denied" });
-      }
+      // Broadcast real-time update
+      broadcastUpdate("conversation_created", conversation);
       
-      res.json(conversation);
+      res.status(201).json(conversation);
     } catch (error) {
-      console.error("Error fetching conversation:", error);
+      console.error("Error creating conversation:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  app.get("/api/chat/messages/:conversationId", isAuthenticated, async (req, res) => {
+  app.get("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const messages = await storage.getChatMessages(req.params.conversationId);
+      const messages = await storage.getMessages(req.params.id);
       res.json(messages);
     } catch (error) {
       console.error("Error fetching messages:", error);
@@ -321,67 +390,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/chat/conversations", isAuthenticated, async (req, res) => {
+  app.post("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { barberId, appointmentId } = req.body;
-      
-      if (req.user.rol !== "cliente") {
-        return res.status(403).json({ message: "Only clients can start conversations" });
-      }
-
-      // Check if user has appointment with barber
-      const hasAppointment = await storage.hasAppointmentBetweenUsers(req.user.id, barberId);
-      
-      if (!hasAppointment) {
-        return res.status(400).json({ 
-          message: "You need an appointment with this barber to start a conversation" 
-        });
-      }
-
-      const conversation = await storage.createChatConversation({
-        clienteId: req.user.id,
-        barberId,
-        appointmentId,
-        status: hasAppointment ? "active" : "pending"
+      const messageData = insertChatMessageSchema.parse({
+        ...req.body,
+        conversationId: req.params.id,
+        senderId: req.user!.id
       });
-
-      res.json({ conversationId: conversation.id });
-    } catch (error) {
-      console.error("Error creating conversation:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.post("/api/chat/conversations/:id/messages", isAuthenticated, async (req, res) => {
-    try {
-      const { message } = req.body;
-      const conversationId = req.params.id;
-
-      const conversation = await storage.getChatConversation(conversationId);
-      if (!conversation) {
-        return res.status(404).json({ message: "Conversation not found" });
-      }
-
-      // Check if user is participant
-      if (conversation.clienteId !== req.user.id && conversation.barberId !== req.user.id) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-
-      const newMessage = await storage.createChatMessage({
-        conversationId,
-        senderId: req.user.id,
-        message,
-        messageType: "text"
-      });
-
-      res.json(newMessage);
+      const message = await storage.createMessage(messageData);
+      
+      // Broadcast real-time update
+      broadcastUpdate("message_sent", message);
+      
+      res.status(201).json(message);
     } catch (error) {
       console.error("Error sending message:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  app.post("/api/reviews", async (req, res) => {
+  // Reviews
+  app.get("/api/reviews", async (req, res) => {
+    try {
+      const { barberId } = req.query;
+      if (!barberId) {
+        return res.status(400).json({ message: "barberId is required" });
+      }
+      
+      const reviews = await storage.getReviewsByBarber(barberId as string);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/reviews", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const reviewData = insertReviewSchema.parse(req.body);
       const review = await storage.createReview(reviewData);
@@ -395,40 +442,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Dashboard metrics
-  app.get("/api/barbers/:barberId/metrics", async (req, res) => {
+  // Follow system
+  app.post("/api/users/:id/follow", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const metrics = await storage.getBarberMetrics(req.params.barberId);
-      res.json(metrics);
-    } catch (error) {
-      console.error("Error fetching metrics:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Follow/Unfollow
-  app.post("/api/follow", async (req, res) => {
-    try {
-      const { followerId, followingId } = req.body;
-      await storage.followUser(followerId, followingId);
-      res.status(200).json({ message: "Followed successfully" });
+      await storage.followUser(req.user!.id, req.params.id);
+      res.json({ message: "User followed successfully" });
     } catch (error) {
       console.error("Error following user:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  app.delete("/api/follow", async (req, res) => {
+  app.delete("/api/users/:id/follow", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { followerId, followingId } = req.body;
-      await storage.unfollowUser(followerId, followingId);
-      res.status(200).json({ message: "Unfollowed successfully" });
+      await storage.unfollowUser(req.user!.id, req.params.id);
+      res.json({ message: "User unfollowed successfully" });
     } catch (error) {
       console.error("Error unfollowing user:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
+  // Create HTTP server
   const httpServer = createServer(app);
+
+  // Setup WebSocket server for real-time updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  wss.on('connection', (ws: WebSocket, req) => {
+    console.log('WebSocket client connected');
+    
+    // Store client connection with a unique ID
+    const clientId = Date.now().toString();
+    wsClients.set(clientId, ws);
+
+    ws.on('message', (message: string) => {
+      try {
+        const data = JSON.parse(message);
+        console.log('Received WebSocket message:', data);
+        
+        // Handle different message types
+        switch (data.type) {
+          case 'ping':
+            ws.send(JSON.stringify({ type: 'pong' }));
+            break;
+          case 'join_room':
+            // Join specific room (conversation, post, etc.)
+            // Implementation can be extended for room-based messaging
+            break;
+        }
+      } catch (error) {
+        console.error('Error processing WebSocket message:', error);
+      }
+    });
+
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+      wsClients.delete(clientId);
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      wsClients.delete(clientId);
+    });
+  });
+
   return httpServer;
 }

@@ -358,8 +358,9 @@ export const insertAppointmentSchema = createInsertSchema(appointments).omit({
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   creadoEn: true,
-  actualizadoEn: true,
-  likes: true,
+  likesCount: true,
+  commentsCount: true,
+  sharesCount: true,
 });
 
 export const insertReviewSchema = createInsertSchema(reviews).omit({

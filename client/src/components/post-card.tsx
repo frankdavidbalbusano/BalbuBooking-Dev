@@ -139,10 +139,13 @@ export default function PostCard({
                 <p className="text-xs text-gray-500">{post.businessName}</p>
               )}
               <p className="text-xs text-gray-400">
-                {formatDistanceToNow(post.createdAt, { 
-                  addSuffix: true, 
-                  locale: es 
-                })}
+                {post.createdAt && !isNaN(new Date(post.createdAt).getTime()) 
+                  ? formatDistanceToNow(new Date(post.createdAt), { 
+                      addSuffix: true, 
+                      locale: es 
+                    })
+                  : 'Hace un momento'
+                }
               </p>
             </div>
           </div>

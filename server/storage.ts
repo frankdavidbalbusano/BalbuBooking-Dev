@@ -5,6 +5,8 @@ import {
   barbers,
   appointments,
   posts,
+  postLikes,
+  postComments,
   reviews,
   follows,
   chatConversations,
@@ -75,24 +77,32 @@ export interface IStorage {
   createPost(post: InsertPost): Promise<Post>;
   updatePost(id: string, post: Partial<InsertPost>): Promise<Post>;
   deletePost(id: string): Promise<void>;
+  likePost(postId: string, userId: string): Promise<void>;
+  unlikePost(postId: string, userId: string): Promise<void>;
+  commentOnPost(postId: string, userId: string, content: string): Promise<void>;
 
   // Reviews
   getReview(id: string): Promise<Review | undefined>;
   getReviewsByBarber(barberId: string): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
 
+  // Chat
+  getConversation(id: string): Promise<ChatConversation | undefined>;
+  getConversationsBetween(userId1: string, userId2: string): Promise<ChatConversation[]>;
+  getConversationsByUser(userId: string): Promise<ChatConversation[]>;
+  createConversation(conversation: InsertChatConversation): Promise<ChatConversation>;
+  updateConversation(id: string, conversation: Partial<InsertChatConversation>): Promise<ChatConversation>;
+
+  getMessages(conversationId: string, limit?: number): Promise<ChatMessage[]>;
+  createMessage(message: InsertChatMessage): Promise<ChatMessage>;
+  markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
+
   // Follows
   followUser(followerId: string, followingId: string): Promise<void>;
   unfollowUser(followerId: string, followingId: string): Promise<void>;
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
-
-  // Dashboard metrics
-  getBarberMetrics(barberId: string): Promise<{
-    totalAppointments: number;
-    monthlyIncome: number;
-    rating: number;
-    completionRate: number;
-  }>;
+  getFollowers(userId: string): Promise<User[]>;
+  getFollowing(userId: string): Promise<User[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -107,18 +117,18 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
   }
 
-  async updateUser(id: string, updateUser: Partial<InsertUser>): Promise<User> {
-    const [user] = await db
+  async updateUser(id: string, user: Partial<InsertUser>): Promise<User> {
+    const [updatedUser] = await db
       .update(users)
-      .set(updateUser)
+      .set(user)
       .where(eq(users.id, id))
       .returning();
-    return user;
+    return updatedUser;
   }
 
   // Businesses
@@ -131,26 +141,25 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(businesses).where(eq(businesses.duennoId, ownerId));
   }
 
-  async createBusiness(insertBusiness: InsertBusiness): Promise<Business> {
-    const [business] = await db.insert(businesses).values(insertBusiness).returning();
-    return business;
+  async createBusiness(business: InsertBusiness): Promise<Business> {
+    const [newBusiness] = await db.insert(businesses).values(business).returning();
+    return newBusiness;
   }
 
-  async updateBusiness(id: string, updateBusiness: Partial<InsertBusiness>): Promise<Business> {
-    const [business] = await db
+  async updateBusiness(id: string, business: Partial<InsertBusiness>): Promise<Business> {
+    const [updatedBusiness] = await db
       .update(businesses)
-      .set(updateBusiness)
+      .set(business)
       .where(eq(businesses.id, id))
       .returning();
-    return business;
+    return updatedBusiness;
   }
 
   async searchBusinesses(query: string): Promise<Business[]> {
     return await db
       .select()
       .from(businesses)
-      .where(like(businesses.nombre, `%${query}%`))
-      .orderBy(asc(businesses.nombre));
+      .where(like(businesses.nombre, `%${query}%`));
   }
 
   // Services
@@ -163,26 +172,26 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(services)
-      .where(and(eq(services.businessId, businessId), eq(services.isActive, true)))
+      .where(eq(services.businessId, businessId))
       .orderBy(asc(services.nombre));
   }
 
-  async createService(insertService: InsertService): Promise<Service> {
-    const [service] = await db.insert(services).values(insertService).returning();
-    return service;
+  async createService(service: InsertService): Promise<Service> {
+    const [newService] = await db.insert(services).values(service).returning();
+    return newService;
   }
 
-  async updateService(id: string, updateService: Partial<InsertService>): Promise<Service> {
-    const [service] = await db
+  async updateService(id: string, service: Partial<InsertService>): Promise<Service> {
+    const [updatedService] = await db
       .update(services)
-      .set(updateService)
+      .set(service)
       .where(eq(services.id, id))
       .returning();
-    return service;
+    return updatedService;
   }
 
   async deleteService(id: string): Promise<void> {
-    await db.update(services).set({ isActive: false }).where(eq(services.id, id));
+    await db.delete(services).where(eq(services.id, id));
   }
 
   // Barbers
@@ -197,46 +206,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBarbersByBusiness(businessId: string): Promise<Barber[]> {
-    return await db
-      .select()
-      .from(barbers)
-      .where(eq(barbers.businessId, businessId))
-      .orderBy(desc(barbers.rating));
+    return await db.select().from(barbers).where(eq(barbers.businessId, businessId));
   }
 
-  async createBarber(insertBarber: InsertBarber): Promise<Barber> {
-    const [barber] = await db.insert(barbers).values(insertBarber).returning();
-    return barber;
+  async createBarber(barber: InsertBarber): Promise<Barber> {
+    const [newBarber] = await db.insert(barbers).values(barber).returning();
+    return newBarber;
   }
 
-  async updateBarber(id: string, updateBarber: Partial<InsertBarber>): Promise<Barber> {
-    const [barber] = await db
+  async updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber> {
+    const [updatedBarber] = await db
       .update(barbers)
-      .set(updateBarber)
+      .set(barber)
       .where(eq(barbers.id, id))
       .returning();
-    return barber;
+    return updatedBarber;
   }
 
   async searchBarbers(query: string): Promise<Barber[]> {
-    const results = await db
-      .select({
-        id: barbers.id,
-        businessId: barbers.businessId,
-        userId: barbers.userId,
-        bio: barbers.bio,
-        fotoUrl: barbers.fotoUrl,
-        disponibilidad: barbers.disponibilidad,
-        rating: barbers.rating,
-        totalReviews: barbers.totalReviews,
-        specialties: barbers.specialties,
-        creadoEn: barbers.creadoEn,
-      })
+    return await db
+      .select()
       .from(barbers)
       .innerJoin(users, eq(barbers.userId, users.id))
-      .where(like(users.nombre, `%${query}%`))
-      .orderBy(desc(barbers.rating));
-    return results;
+      .where(like(users.nombre, `%${query}%`));
   }
 
   // Appointments
@@ -270,25 +262,27 @@ export class DatabaseStorage implements IStorage {
         and(
           eq(appointments.barberId, barberId),
           gte(appointments.fecha, now),
-          eq(appointments.estado, "confirmada")
+          or(
+            eq(appointments.estado, "pendiente"),
+            eq(appointments.estado, "confirmada")
+          )
         )
       )
-      .orderBy(asc(appointments.fecha))
-      .limit(10);
+      .orderBy(asc(appointments.fecha));
   }
 
-  async createAppointment(insertAppointment: InsertAppointment): Promise<Appointment> {
-    const [appointment] = await db.insert(appointments).values(insertAppointment).returning();
-    return appointment;
+  async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
+    const [newAppointment] = await db.insert(appointments).values(appointment).returning();
+    return newAppointment;
   }
 
-  async updateAppointment(id: string, updateAppointment: Partial<InsertAppointment>): Promise<Appointment> {
-    const [appointment] = await db
+  async updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment> {
+    const [updatedAppointment] = await db
       .update(appointments)
-      .set(updateAppointment)
+      .set(appointment)
       .where(eq(appointments.id, id))
       .returning();
-    return appointment;
+    return updatedAppointment;
   }
 
   // Posts
@@ -297,38 +291,87 @@ export class DatabaseStorage implements IStorage {
     return post;
   }
 
-  async getFeedPosts(limit: number = 20): Promise<Post[]> {
-    return await db
-      .select()
+  async getFeedPosts(limit: number = 20): Promise<any[]> {
+    const results = await db
+      .select({
+        id: posts.id,
+        userId: posts.userId,
+        userName: users.nombre,
+        userAvatar: users.avatarUrl,
+        userRole: users.rol,
+        businessName: businesses.nombre,
+        content: posts.content,
+        imageUrls: posts.imageUrls,
+        likesCount: posts.likesCount,
+        commentsCount: posts.commentsCount,
+        sharesCount: posts.sharesCount,
+        isLiked: sql<boolean>`false`, // TODO: Check if current user liked the post
+        createdAt: posts.creadoEn,
+      })
       .from(posts)
+      .leftJoin(users, eq(posts.userId, users.id))
+      .leftJoin(barbers, eq(users.id, barbers.userId))
+      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
       .orderBy(desc(posts.creadoEn))
       .limit(limit);
+    
+    return results;
   }
 
   async getPostsByBarber(barberId: string): Promise<Post[]> {
     return await db
       .select()
       .from(posts)
-      .where(eq(posts.barberId, barberId))
+      .where(eq(posts.userId, barberId))
       .orderBy(desc(posts.creadoEn));
   }
 
-  async createPost(insertPost: InsertPost): Promise<Post> {
-    const [post] = await db.insert(posts).values(insertPost).returning();
-    return post;
+  async createPost(post: InsertPost): Promise<Post> {
+    const [newPost] = await db.insert(posts).values(post).returning();
+    return newPost;
   }
 
-  async updatePost(id: string, updatePost: Partial<InsertPost>): Promise<Post> {
-    const [post] = await db
+  async updatePost(id: string, post: Partial<InsertPost>): Promise<Post> {
+    const [updatedPost] = await db
       .update(posts)
-      .set({ ...updatePost, actualizadoEn: new Date() })
+      .set(post)
       .where(eq(posts.id, id))
       .returning();
-    return post;
+    return updatedPost;
   }
 
   async deletePost(id: string): Promise<void> {
     await db.delete(posts).where(eq(posts.id, id));
+  }
+
+  async likePost(postId: string, userId: string): Promise<void> {
+    try {
+      await db.insert(postLikes).values({ postId, userId });
+      await db
+        .update(posts)
+        .set({ likesCount: sql`${posts.likesCount} + 1` })
+        .where(eq(posts.id, postId));
+    } catch (error) {
+      // Ignore duplicate likes
+    }
+  }
+
+  async unlikePost(postId: string, userId: string): Promise<void> {
+    await db
+      .delete(postLikes)
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)));
+    await db
+      .update(posts)
+      .set({ likesCount: sql`${posts.likesCount} - 1` })
+      .where(eq(posts.id, postId));
+  }
+
+  async commentOnPost(postId: string, userId: string, content: string): Promise<void> {
+    await db.insert(postComments).values({ postId, userId, content });
+    await db
+      .update(posts)
+      .set({ commentsCount: sql`${posts.commentsCount} + 1` })
+      .where(eq(posts.id, postId));
   }
 
   // Reviews
@@ -345,182 +388,75 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(reviews.creadoEn));
   }
 
-  async createReview(insertReview: InsertReview): Promise<Review> {
-    const [review] = await db.insert(reviews).values(insertReview).returning();
-    
-    // Update barber rating
-    const avgRating = await db
-      .select({ avg: sql<number>`avg(${reviews.rating})` })
-      .from(reviews)
-      .where(eq(reviews.barberId, insertReview.barberId));
-    
-    const totalReviews = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(reviews)
-      .where(eq(reviews.barberId, insertReview.barberId));
-
-    await db
-      .update(barbers)
-      .set({ 
-        rating: avgRating[0].avg.toFixed(2),
-        totalReviews: totalReviews[0].count 
-      })
-      .where(eq(barbers.id, insertReview.barberId));
-
-    return review;
+  async createReview(review: InsertReview): Promise<Review> {
+    const [newReview] = await db.insert(reviews).values(review).returning();
+    return newReview;
   }
 
-  // Follows
-  async followUser(followerId: string, followingId: string): Promise<void> {
-    await db.insert(follows).values({ followerId, followingId });
+  // Chat
+  async getConversation(id: string): Promise<ChatConversation | undefined> {
+    const [conversation] = await db.select().from(chatConversations).where(eq(chatConversations.id, id));
+    return conversation;
   }
 
-  async unfollowUser(followerId: string, followingId: string): Promise<void> {
-    await db
-      .delete(follows)
-      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
-  }
-
-  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
-    const [result] = await db
+  async getConversationsBetween(userId1: string, userId2: string): Promise<ChatConversation[]> {
+    return await db
       .select()
-      .from(follows)
-      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
-    return !!result;
+      .from(chatConversations)
+      .where(
+        or(
+          and(
+            eq(chatConversations.clienteId, userId1),
+            eq(chatConversations.barberId, userId2)
+          ),
+          and(
+            eq(chatConversations.clienteId, userId2),
+            eq(chatConversations.barberId, userId1)
+          )
+        )
+      );
   }
 
-  // Dashboard metrics
-  async getBarberMetrics(barberId: string): Promise<{
-    totalAppointments: number;
-    monthlyIncome: number;
-    rating: number;
-    completionRate: number;
-  }> {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    
-    // Total appointments this month
-    const totalAppts = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(appointments)
+  async getConversationsByUser(userId: string): Promise<ChatConversation[]> {
+    return await db
+      .select()
+      .from(chatConversations)
       .where(
-        and(
-          eq(appointments.barberId, barberId),
-          gte(appointments.fecha, startOfMonth)
+        or(
+          eq(chatConversations.clienteId, userId),
+          eq(chatConversations.barberId, userId)
         )
-      );
-
-    // Monthly income
-    const income = await db
-      .select({ sum: sql<number>`sum(${appointments.totalPrice})` })
-      .from(appointments)
-      .where(
-        and(
-          eq(appointments.barberId, barberId),
-          gte(appointments.fecha, startOfMonth),
-          eq(appointments.estado, "completada")
-        )
-      );
-
-    // Get barber rating
-    const [barber] = await db
-      .select({ rating: barbers.rating })
-      .from(barbers)
-      .where(eq(barbers.id, barberId));
-
-    // Completion rate
-    const completedAppts = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(appointments)
-      .where(
-        and(
-          eq(appointments.barberId, barberId),
-          gte(appointments.fecha, startOfMonth),
-          eq(appointments.estado, "completada")
-        )
-      );
-
-    const totalAppointments = totalAppts[0].count || 0;
-    const completedCount = completedAppts[0].count || 0;
-    const completionRate = totalAppointments > 0 ? (completedCount / totalAppointments) * 100 : 0;
-
-    return {
-      totalAppointments,
-      monthlyIncome: Number(income[0].sum || 0),
-      rating: Number(barber?.rating || 0),
-      completionRate: Math.round(completionRate),
-    };
+      )
+      .orderBy(desc(chatConversations.lastMessageAt));
   }
 
-  // Chat methods
-  async createChatConversation(conversation: InsertChatConversation): Promise<ChatConversation> {
+  async createConversation(conversation: InsertChatConversation): Promise<ChatConversation> {
     const [newConversation] = await db.insert(chatConversations).values(conversation).returning();
     return newConversation;
   }
 
-  async getChatConversationsByUser(userId: string): Promise<any[]> {
-    return await db
-      .select({
-        id: chatConversations.id,
-        clienteId: chatConversations.clienteId,
-        barberId: chatConversations.barberId,
-        appointmentId: chatConversations.appointmentId,
-        status: chatConversations.status,
-        lastMessageAt: chatConversations.lastMessageAt,
-        participantName: sql<string>`CASE 
-          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.nombre
-          ELSE cliente_user.nombre
-        END`,
-        participantAvatar: sql<string>`CASE 
-          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.avatar_url
-          ELSE cliente_user.avatar_url
-        END`,
-        participantRole: sql<string>`CASE 
-          WHEN ${chatConversations.clienteId} = ${userId} THEN barber_user.rol
-          ELSE cliente_user.rol
-        END`,
-        lastMessage: sql<string>`(
-          SELECT message FROM ${chatMessages} 
-          WHERE conversation_id = ${chatConversations.id} 
-          ORDER BY creado_en DESC LIMIT 1
-        )`,
-        unreadCount: sql<number>`(
-          SELECT COUNT(*) FROM ${chatMessages} 
-          WHERE conversation_id = ${chatConversations.id} 
-          AND sender_id != ${userId}
-          AND is_read = false
-        )`,
-      })
-      .from(chatConversations)
-      .leftJoin(users.as('cliente_user'), eq(chatConversations.clienteId, users.as('cliente_user').id))
-      .leftJoin(users.as('barber_user'), eq(chatConversations.barberId, users.as('barber_user').id))
-      .where(or(eq(chatConversations.clienteId, userId), eq(chatConversations.barberId, userId)))
-      .orderBy(desc(chatConversations.lastMessageAt));
+  async updateConversation(id: string, conversation: Partial<InsertChatConversation>): Promise<ChatConversation> {
+    const [updatedConversation] = await db
+      .update(chatConversations)
+      .set(conversation)
+      .where(eq(chatConversations.id, id))
+      .returning();
+    return updatedConversation;
   }
 
-  async getChatMessages(conversationId: string): Promise<any[]> {
+  async getMessages(conversationId: string, limit: number = 50): Promise<ChatMessage[]> {
     return await db
-      .select({
-        id: chatMessages.id,
-        conversationId: chatMessages.conversationId,
-        senderId: chatMessages.senderId,
-        message: chatMessages.message,
-        messageType: chatMessages.messageType,
-        isRead: chatMessages.isRead,
-        createdAt: chatMessages.creadoEn,
-        senderName: users.nombre,
-        senderAvatar: users.avatarUrl,
-      })
+      .select()
       .from(chatMessages)
-      .leftJoin(users, eq(chatMessages.senderId, users.id))
       .where(eq(chatMessages.conversationId, conversationId))
-      .orderBy(asc(chatMessages.creadoEn));
+      .orderBy(desc(chatMessages.creadoEn))
+      .limit(limit);
   }
 
-  async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
+  async createMessage(message: InsertChatMessage): Promise<ChatMessage> {
     const [newMessage] = await db.insert(chatMessages).values(message).returning();
     
-    // Update last message timestamp
+    // Update conversation's last message time
     await db
       .update(chatConversations)
       .set({ lastMessageAt: new Date() })
@@ -529,42 +465,83 @@ export class DatabaseStorage implements IStorage {
     return newMessage;
   }
 
-  async getChatConversation(conversationId: string): Promise<any | null> {
-    const [conversation] = await db
-      .select({
-        id: chatConversations.id,
-        clienteId: chatConversations.clienteId,
-        barberId: chatConversations.barberId,
-        appointmentId: chatConversations.appointmentId,
-        status: chatConversations.status,
-        lastMessageAt: chatConversations.lastMessageAt,
-        participantName: sql<string>`COALESCE(barber_user.nombre, cliente_user.nombre)`,
-        participantAvatar: sql<string>`COALESCE(barber_user.avatar_url, cliente_user.avatar_url)`,
-        participantRole: sql<string>`COALESCE(barber_user.rol, cliente_user.rol)`,
-      })
-      .from(chatConversations)
-      .leftJoin(users.as('cliente_user'), eq(chatConversations.clienteId, users.as('cliente_user').id))
-      .leftJoin(users.as('barber_user'), eq(chatConversations.barberId, users.as('barber_user').id))
-      .where(eq(chatConversations.id, conversationId));
-    
-    return conversation || null;
-  }
-
-  async hasAppointmentBetweenUsers(clienteId: string, barberId: string): Promise<boolean> {
-    const [appointment] = await db
-      .select({ id: appointments.id })
-      .from(appointments)
-      .leftJoin(barbers, eq(appointments.barberId, barbers.id))
+  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    await db
+      .update(chatMessages)
+      .set({ isRead: true })
       .where(
         and(
-          eq(appointments.clienteId, clienteId),
-          eq(barbers.userId, barberId),
-          inArray(appointments.estado, ["confirmada", "completada"])
+          eq(chatMessages.conversationId, conversationId),
+          eq(chatMessages.senderId, userId)
         )
-      )
-      .limit(1);
-    
-    return !!appointment;
+      );
+  }
+
+  // Follows
+  async followUser(followerId: string, followingId: string): Promise<void> {
+    try {
+      await db.insert(follows).values({ followerId, followingId });
+    } catch (error) {
+      // Ignore duplicate follows
+    }
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    await db
+      .delete(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followingId, followingId)
+        )
+      );
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followingId, followingId)
+        )
+      );
+    return !!follow;
+  }
+
+  async getFollowers(userId: string): Promise<User[]> {
+    return await db
+      .select({
+        id: users.id,
+        nombre: users.nombre,
+        email: users.email,
+        profileImageUrl: users.profileImageUrl,
+        phone: users.phone,
+        rol: users.rol,
+        passwordHash: users.passwordHash,
+        creadoEn: users.creadoEn,
+      })
+      .from(follows)
+      .innerJoin(users, eq(follows.followerId, users.id))
+      .where(eq(follows.followingId, userId));
+  }
+
+  async getFollowing(userId: string): Promise<User[]> {
+    return await db
+      .select({
+        id: users.id,
+        nombre: users.nombre,
+        email: users.email,
+        profileImageUrl: users.profileImageUrl,
+        phone: users.phone,
+        rol: users.rol,
+        passwordHash: users.passwordHash,
+        creadoEn: users.creadoEn,
+      })
+      .from(follows)
+      .innerJoin(users, eq(follows.followingId, users.id))
+      .where(eq(follows.followerId, userId));
   }
 }
 

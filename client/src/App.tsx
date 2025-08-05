@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
@@ -35,6 +36,7 @@ const ServicesManagement = lazy(() => import("./pages/services-management"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const { isConnected } = useWebSocket(); // Initialize WebSocket connection
 
   if (isLoading) {
     return (
@@ -76,6 +78,7 @@ function AppRouter() {
               <Route path="/availability" component={Availability} />
               <Route path="/appointments" component={Appointments} />
               <Route path="/chat" component={Chat} />
+          <Route path="/chat/:conversationId" component={Chat} />
               
               {/* Dashboard and business management - only for barbers and shop owners */}
               {(user?.rol === "barbero" || user?.rol === "duenno") && (
