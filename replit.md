@@ -1,0 +1,105 @@
+# Barbería Booking Platform
+
+## Overview
+
+This is a comprehensive barbershop booking platform that connects clients with barbers and barbershop owners. The application serves three distinct user roles: clients who can search and book services, independent barbers who manage their own business, and barbershop owners who can manage multiple locations and invite barbers to work with them. The platform includes features for appointment management, service listings, reviews, posts/social content, and business analytics.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the build tool
+- **Routing**: Wouter for lightweight client-side routing
+- **UI Components**: Shadcn/UI component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **State Management**: TanStack Query (React Query) for server state management
+- **Mobile-First Design**: Responsive design with dedicated mobile container component and bottom navigation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js web framework
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **API Design**: RESTful API structure with dedicated routes for each entity
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL hosted on Neon (serverless)
+- **ORM**: Drizzle ORM with schema-first approach
+- **Migrations**: Drizzle Kit for database schema management
+- **Connection Pooling**: Built-in connection pooling via Neon's serverless driver
+
+### Authentication and Authorization
+- **Role-Based Access Control**: Three distinct user roles (cliente, barbero, duenno)
+- **User Management**: Built-in user registration and profile management
+- **Business Association**: Barbers can be associated with businesses through invitation system
+
+### Database Schema Design
+The application uses a comprehensive relational schema with the following key entities:
+
+- **Users**: Core user authentication and profile data with role-based differentiation
+- **Businesses**: Barbershop/salon information owned by users with "duenno" role
+- **Services**: Service offerings tied to specific businesses with pricing and duration
+- **Barbers**: Profile extension for users working as barbers, linked to businesses
+- **Appointments**: Booking system with status tracking and service association
+- **Posts**: Social content system for barbers and business owners to share updates
+- **Reviews**: Customer feedback system tied to completed appointments
+- **Follows**: Social following system between users
+
+### Core Features Architecture
+
+#### Multi-Role User System
+- **Cliente (Client)**: Can search, book services, leave reviews, and follow barbers
+- **Barbero (Independent Barber)**: Manages their own business, services, and appointments
+- **Duenno (Shop Owner)**: Can own multiple businesses and invite barbers to work with them
+
+#### Appointment Management
+- Status-based workflow: pendiente → confirmada → completada/cancelada
+- Service-specific booking with duration and pricing
+- Barber availability management through JSON-based scheduling
+
+#### Social Features
+- Post creation and sharing system for barbers and shop owners
+- Review and rating system for completed services
+- Following system to build barber-client relationships
+
+#### Business Management
+- Multi-business support for shop owners
+- Service catalog management with active/inactive states
+- Barber invitation and association system
+
+## External Dependencies
+
+### Core Framework Dependencies
+- **React Ecosystem**: React, React DOM, TypeScript support
+- **Build Tools**: Vite with React plugin and TypeScript configuration
+- **Routing**: Wouter for lightweight routing
+- **HTTP Client**: Native fetch API with TanStack Query wrapper
+
+### UI and Styling Dependencies
+- **Component Library**: Radix UI primitives for accessible components
+- **Styling**: Tailwind CSS with PostCSS processing
+- **Icons**: Lucide React for consistent iconography
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Dependencies
+- **Web Framework**: Express.js with TypeScript
+- **Database**: 
+  - Neon Database (serverless PostgreSQL)
+  - Drizzle ORM for type-safe database operations
+  - WebSocket support for real-time features
+- **Development Tools**: tsx for TypeScript execution, esbuild for production builds
+
+### File Upload and Storage
+- **Cloud Storage**: Google Cloud Storage integration
+- **File Upload**: Uppy.js with AWS S3 and drag-drop support
+
+### Payment Processing
+- **Payment Gateway**: Stripe integration with React Stripe.js
+
+### Development and Deployment
+- **Development Environment**: Replit-specific plugins and error handling
+- **Build Process**: Vite for frontend, esbuild for backend bundling
+- **Database Migrations**: Drizzle Kit for schema management
