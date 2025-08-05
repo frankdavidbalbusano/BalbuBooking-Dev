@@ -286,7 +286,11 @@ export default function Home() {
                   No hay publicaciones aún
                 </h3>
                 <p className="text-gray-600 mb-4">
-                  Sé el primero en compartir tu trabajo
+                  {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
+                    "Sé el primero en compartir tu trabajo"
+                  ) : (
+                    "Aquí podrás ver los trabajos de los barberos de nuestra comunidad"
+                  )}
                 </p>
                 {!isAuthenticated && (
                   <Button onClick={() => setLocation("/signup")} variant="outline">
