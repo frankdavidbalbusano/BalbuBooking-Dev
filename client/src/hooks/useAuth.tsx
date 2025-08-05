@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface User {
   id: string;
@@ -24,15 +25,19 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(true); // Auto-login for testing
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Check authentication status from localStorage first
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
-    if (savedUser) {
+    const sessionId = localStorage.getItem("sessionId");
+    
+    if (savedUser && sessionId) {
       setIsAuthenticated(true);
     } else {
-      // Auto-login with mock user for testing
+      // Auto-login with demo user for first time
+      const demoSessionId = 'default-session';
+      localStorage.setItem('sessionId', demoSessionId);
       localStorage.setItem("user", JSON.stringify({ 
         id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b",
         nombre: "Usuario Demo",
@@ -56,11 +61,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (userData: Partial<User>) => {
     setIsAuthenticated(true);
     localStorage.setItem("user", JSON.stringify(userData));
+    // SessionId should already be set by the login mutation
   };
 
-  const logout = () => {
-    setIsAuthenticated(false);
-    localStorage.removeItem("user");
+  const logout = async () => {
+    try {
+      // Call logout endpoint
+      await apiRequest("POST", "/api/auth/logout");
+      
+      // Clear local state
+      setIsAuthenticated(false);
+      localStorage.removeItem("user");
+      localStorage.removeItem("sessionId");
+      
+      // Clear React Query cache
+      queryClient.clear();
+    } catch (error) {
+      console.error("Error during logout:", error);
+      
+      // Even if the request fails, clear local state
+      setIsAuthenticated(false);
+      localStorage.removeItem("user");
+      localStorage.removeItem("sessionId");
+      queryClient.clear();
+    }
   };
 
   const refreshUser = () => {

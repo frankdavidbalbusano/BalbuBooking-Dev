@@ -35,6 +35,7 @@ import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull } from 
 
 export interface IStorage {
   // Users
+  getAllUsers(): Promise<User[]>;
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
@@ -111,6 +112,10 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   // Users
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(users.nombre);
+  }
+
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;

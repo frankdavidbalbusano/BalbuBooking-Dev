@@ -31,11 +31,25 @@ interface AuthenticatedRequest extends Request {
 // WebSocket clients management
 const wsClients = new Map<string, WebSocket>();
 
+// Simple session storage (in production this would be in a database or Redis)
+const activeSessions = new Map<string, { id: string; rol: string }>();
+
 // Middleware to check authentication (simplified for demo)
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
-  // TODO: Implement real authentication
-  req.user = { id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b", rol: "cliente" }; // Mock user with valid UUID
-  next();
+  const sessionId = req.headers['x-session-id'] as string || 'default-session';
+  
+  // Check if user has an active session
+  const session = activeSessions.get(sessionId);
+  if (session) {
+    req.user = session;
+    next();
+  } else {
+    // For demo purposes, auto-login with demo user if no session exists
+    const demoUser = { id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b", rol: "cliente" };
+    activeSessions.set(sessionId, demoUser);
+    req.user = demoUser;
+    next();
+  }
 };
 
 // Broadcast real-time updates to all connected clients
@@ -61,6 +75,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(user);
     } catch (error) {
       console.error("Error fetching current user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Logout endpoint
+  app.post("/api/auth/logout", (req: AuthenticatedRequest, res) => {
+    try {
+      const sessionId = req.headers['x-session-id'] as string || 'default-session';
+      
+      // Remove the session
+      activeSessions.delete(sessionId);
+      
+      res.json({ message: "Logged out successfully" });
+    } catch (error) {
+      console.error("Error during logout:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Login endpoint for demo users
+  app.post("/api/auth/login", async (req: AuthenticatedRequest, res) => {
+    try {
+      const { userId } = req.body;
+      const sessionId = req.headers['x-session-id'] as string || 'default-session';
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      // Get user from storage
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Create session
+      activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+      
+      res.json({ message: "Logged in successfully", user });
+    } catch (error) {
+      console.error("Error during login:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -92,6 +147,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating business profile:', error);
       res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get("/api/users", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 

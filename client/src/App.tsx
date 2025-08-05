@@ -57,21 +57,20 @@ function AppRouter() {
         }
       >
         <Switch>
-          {/* Public routes - accessible to all users including guests */}
-          <Route path="/" component={Home} />
-          <Route path="/search" component={Search} />
-          <Route path="/barber/:id" component={BarberDetail} />
-          <Route path="/business/:id" component={BusinessDetail} />
-          <Route path="/barber-profile/:id" component={BarberProfile} />
-          <Route path="/business-profile/:id" component={BusinessProfile} />
-          
-          {/* Authentication routes */}
+          {/* Authentication routes - always accessible */}
           <Route path="/signup" component={Signup} />
           <Route path="/login" component={Login} />
           
           {/* Protected routes - require authentication */}
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <>
+              {/* Public routes - accessible to authenticated users */}
+              <Route path="/" component={Home} />
+              <Route path="/search" component={Search} />
+              <Route path="/barber/:id" component={BarberDetail} />
+              <Route path="/business/:id" component={BusinessDetail} />
+              <Route path="/barber-profile/:id" component={BarberProfile} />
+              <Route path="/business-profile/:id" component={BusinessProfile} />
               <Route path="/profile" component={Profile} />
               <Route path="/profile-setup" component={ProfileSetup} />
               <Route path="/edit-profile" component={EditProfile} />
@@ -95,6 +94,9 @@ function AppRouter() {
                 </>
               )}
             </>
+          ) : (
+            // Redirect unauthenticated users to login
+            <Route path="/:path*" component={Login} />
           )}
           
           <Route component={NotFound} />
