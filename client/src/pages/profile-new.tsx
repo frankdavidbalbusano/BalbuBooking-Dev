@@ -56,7 +56,7 @@ export default function ProfileNew() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-32">
       {/* Header */}
       <div className="bg-white px-6 py-4 text-center border-b">
         <h1 className="text-lg font-semibold">Profile</h1>
@@ -254,26 +254,33 @@ export default function ProfileNew() {
         </>
       )}
 
-      {/* Footer Links */}
-      <div className="px-4 py-8 pb-24 text-center space-y-2">
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+      {/* Footer Links - with extra spacing */}
+      <div className="px-4 py-8 text-center space-y-3">
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
           Términos de Servicio
         </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
           Centro de Ayuda
         </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
           Política de Privacidad
         </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
           Contáctanos
         </button>
+        
+        {/* Extra spacing before logout button */}
+        <div className="py-4"></div>
+        
         <button 
           onClick={handleLogout}
-          className="text-red-600 text-sm hover:text-red-700 font-medium block w-full py-3 mt-4 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+          className="text-red-600 text-base hover:text-red-700 font-semibold block w-full py-4 border-2 border-red-300 rounded-lg hover:bg-red-50 transition-colors bg-white shadow-sm"
         >
-          Cerrar Sesión
+          🚪 Cerrar Sesión
         </button>
+        
+        {/* Extra bottom padding to ensure button is visible */}
+        <div className="h-32"></div>
       </div>
     </div>
   );
