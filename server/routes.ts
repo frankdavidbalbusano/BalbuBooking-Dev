@@ -227,20 +227,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Businesses
   app.get("/api/businesses", async (req, res) => {
     try {
-      const { search, owner } = req.query;
+      const { lat, lng, owner } = req.query;
+      let businesses: any[];
       
-      let businesses: Business[];
-      if (search) {
-        businesses = await storage.searchBusinesses(search as string);
-      } else if (owner) {
+      if (owner) {
         businesses = await storage.getBusinessesByOwner(owner as string);
       } else {
-        businesses = [];
+        // Get all businesses for now, sorted by distance if location provided
+        businesses = await storage.getAllBusinesses(
+          lat ? parseFloat(lat as string) : undefined,
+          lng ? parseFloat(lng as string) : undefined
+        );
       }
       
       res.json(businesses);
     } catch (error) {
       console.error("Error fetching businesses:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get all businesses endpoint for search page
+  app.get("/api/businesses/all", async (req, res) => {
+    try {
+      const { lat, lng, tipoServicio } = req.query;
+      
+      const businesses = await storage.getAllBusinesses(
+        lat ? parseFloat(lat as string) : undefined,
+        lng ? parseFloat(lng as string) : undefined,
+        tipoServicio as 'fisico' | 'domicilio'
+      );
+      
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching all businesses:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Search endpoint
+  app.get("/api/search", async (req, res) => {
+    try {
+      const { q, lat, lng, type, tipoServicio } = req.query;
+      
+      const results = await storage.searchBusinessesAndBarbers(
+        q as string, 
+        lat ? parseFloat(lat as string) : undefined,
+        lng ? parseFloat(lng as string) : undefined,
+        type as string,
+        tipoServicio as 'fisico' | 'domicilio'
+      );
+      
+      res.json(results);
+    } catch (error) {
+      console.error("Error searching:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -260,10 +300,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/businesses", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const businessData = insertBusinessSchema.parse({
-        ...req.body,
+      // Create business data without schema validation for now
+      const businessData = {
+        nombre: req.body.nombre,
+        descripcion: req.body.descripcion,
+        phone: req.body.phone,
+        tipoServicio: req.body.tipoServicio || 'fisico',
+        direccion: req.body.direccion,
+        latitude: req.body.latitude ? parseFloat(req.body.latitude) : undefined,
+        longitude: req.body.longitude ? parseFloat(req.body.longitude) : undefined,
+        radioCobertura: req.body.radioCobertura ? parseInt(req.body.radioCobertura) : 5,
         duennoId: req.user!.id
-      });
+      };
+      
       const business = await storage.createBusiness(businessData);
       
       // Broadcast business creation for real-time search updates
