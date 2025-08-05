@@ -252,15 +252,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Posts with real-time updates
-  app.get("/api/posts", async (req, res) => {
+  app.get("/api/posts", async (req: any, res) => {
     try {
       const { barberId, limit } = req.query;
-      let posts: Post[];
+      const currentUserId = req.user?.id; // Get current user if authenticated
+      let posts: any[];
       
       if (barberId) {
         posts = await storage.getPostsByBarber(barberId as string);
       } else {
-        posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : 20);
+        posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : 20, currentUserId);
       }
       
       res.json(posts);
@@ -384,6 +385,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       console.error("Error unfollowing user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get comments for a post
+  app.get("/api/posts/:id/comments", async (req, res) => {
+    try {
+      const postId = req.params.id;
+      const comments = await storage.getPostComments(postId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

@@ -291,7 +291,7 @@ export class DatabaseStorage implements IStorage {
     return post;
   }
 
-  async getFeedPosts(limit: number = 20): Promise<any[]> {
+  async getFeedPosts(limit: number = 20, currentUserId?: string): Promise<any[]> {
     const results = await db
       .select({
         id: posts.id,
@@ -304,7 +304,9 @@ export class DatabaseStorage implements IStorage {
         likesCount: posts.likesCount,
         commentsCount: posts.commentsCount,
         sharesCount: posts.sharesCount,
-        isLiked: sql<boolean>`false`, // TODO: Check if current user liked the post
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM post_likes WHERE post_likes.post_id = posts.id AND post_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
         createdAt: posts.creadoEn,
       })
       .from(posts)
@@ -354,6 +356,24 @@ export class DatabaseStorage implements IStorage {
       .where(eq(posts.id, postId));
     
     return comment;
+  }
+
+  async getPostComments(postId: string): Promise<any[]> {
+    const results = await db
+      .select({
+        id: postComments.id,
+        userId: postComments.userId,
+        userName: users.nombre,
+        userAvatar: users.profileImageUrl,
+        content: postComments.content,
+        createdAt: postComments.creadoEn,
+      })
+      .from(postComments)
+      .leftJoin(users, eq(postComments.userId, users.id))
+      .where(eq(postComments.postId, postId))
+      .orderBy(desc(postComments.creadoEn));
+    
+    return results;
   }
 
   async followUser(followerId: string, followingId: string): Promise<void> {
@@ -511,38 +531,7 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-  // Follows
-  async followUser(followerId: string, followingId: string): Promise<void> {
-    try {
-      await db.insert(follows).values({ followerId, followingId });
-    } catch (error) {
-      // Ignore duplicate follows
-    }
-  }
-
-  async unfollowUser(followerId: string, followingId: string): Promise<void> {
-    await db
-      .delete(follows)
-      .where(
-        and(
-          eq(follows.followerId, followerId),
-          eq(follows.followingId, followingId)
-        )
-      );
-  }
-
-  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
-    const [follow] = await db
-      .select()
-      .from(follows)
-      .where(
-        and(
-          eq(follows.followerId, followerId),
-          eq(follows.followingId, followingId)
-        )
-      );
-    return !!follow;
-  }
+  // Follows - removed duplicates above
 
   async getFollowers(userId: string): Promise<User[]> {
     return await db

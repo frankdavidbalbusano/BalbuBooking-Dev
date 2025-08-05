@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,7 +28,6 @@ interface CommentsModalProps {
   isOpen: boolean;
   onClose: () => void;
   postId: string;
-  comments: Comment[];
   onAddComment: (postId: string, content: string) => void;
 }
 
@@ -35,12 +35,17 @@ export default function CommentsModal({
   isOpen, 
   onClose, 
   postId, 
-  comments, 
   onAddComment 
 }: CommentsModalProps) {
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Fetch comments from API
+  const { data: comments = [], isLoading } = useQuery({
+    queryKey: ['/api/posts', postId, 'comments'],
+    enabled: isOpen && !!postId,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +69,11 @@ export default function CommentsModal({
 
         <ScrollArea className="flex-1 px-4 max-h-[400px]">
           <div className="space-y-4 py-4">
-            {comments.length === 0 ? (
+            {isLoading ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500">Cargando comentarios...</p>
+              </div>
+            ) : comments.length === 0 ? (
               <div className="text-center py-8">
                 <p className="text-gray-500">No hay comentarios aún</p>
                 <p className="text-gray-400 text-sm mt-1">Sé el primero en comentar</p>

@@ -329,7 +329,6 @@ export default function Home() {
           isOpen={!!selectedPost}
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}
-          comments={mockComments}
           onAddComment={handleAddComment}
         />
       )}

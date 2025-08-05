@@ -37,6 +37,8 @@ export function useWebSocket() {
           case 'post_unliked':
           case 'post_commented':
           case 'post_created':
+          case 'user_followed':
+          case 'user_unfollowed':
             // Invalidate posts queries to refresh data
             queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
             break;
