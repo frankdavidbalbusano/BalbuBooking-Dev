@@ -10,7 +10,16 @@ import {
   Mail,
   Phone,
   Star,
-  Settings
+  Settings,
+  Calendar,
+  MessageCircle,
+  CreditCard,
+  Bell,
+  Heart,
+  ChevronRight,
+  Search,
+  Plus,
+  BarChart3
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useState } from "react";
@@ -270,22 +279,131 @@ export default function ProfileNew() {
           </CardContent>
         </Card>
 
-        {/* Role restrictions notice for clients */}
+        {/* Client-specific sections */}
         {user.rol === 'cliente' && (
-          <Card className="border-yellow-200 bg-yellow-50">
-            <CardContent className="p-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-5 h-5 text-yellow-600 mt-0.5">ℹ️</div>
-                <div>
-                  <h4 className="font-medium text-yellow-800">Permisos de cliente</h4>
-                  <p className="text-sm text-yellow-700 mt-1">
-                    Como cliente, puedes buscar barberías, reservar citas, dar likes, comentar, 
-                    compartir publicaciones y chatear. Solo barberos y dueños pueden crear publicaciones.
-                  </p>
+          <>
+            {/* Following Section */}
+            <Card>
+              <CardContent className="p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <Heart className="w-5 h-5 mr-2 text-red-500" />
+                  Siguiendo
+                </h3>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-600">
+                      Barberos que sigues: <span className="font-medium">{user.followingCount || 0}</span>
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Mantente al día con los trabajos de tus barberos favoritos
+                    </p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation("/following")}
+                  >
+                    Ver todos
+                  </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            {/* Quick Access Menu */}
+            <Card>
+              <CardContent className="p-6">
+                <h3 className="text-lg font-semibold mb-4">Acceso rápido</h3>
+                <div className="space-y-3">
+                  {/* Appointments with Book option */}
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <button 
+                      className="flex items-center flex-1"
+                      onClick={() => setLocation("/appointments")}
+                    >
+                      <Calendar className="w-5 h-5 text-gray-400 mr-3" />
+                      <div className="text-left">
+                        <p className="font-medium text-gray-900">Citas</p>
+                        <p className="text-sm text-gray-600">Ver y gestionar tus citas</p>
+                      </div>
+                    </button>
+                    <div className="flex items-center space-x-2">
+                      <Button 
+                        size="sm" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLocation("/search");
+                        }}
+                      >
+                        Reservar
+                      </Button>
+                      <ChevronRight className="w-4 h-4 text-gray-400" />
+                    </div>
+                  </div>
+                  
+                  {/* Chats */}
+                  <button 
+                    className="w-full flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                    onClick={() => setLocation("/chat")}
+                  >
+                    <div className="flex items-center">
+                      <MessageCircle className="w-5 h-5 text-gray-400 mr-3" />
+                      <div className="text-left">
+                        <p className="font-medium text-gray-900">Chats</p>
+                        <p className="text-sm text-gray-600">Conversaciones con barberos</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                  </button>
+                  
+                  {/* Payment Methods */}
+                  <button 
+                    className="w-full flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                    onClick={() => setLocation("/payment-methods")}
+                  >
+                    <div className="flex items-center">
+                      <CreditCard className="w-5 h-5 text-gray-400 mr-3" />
+                      <div className="text-left">
+                        <p className="font-medium text-gray-900">Métodos de Pago</p>
+                        <p className="text-sm text-gray-600">Tarjetas y formas de pago</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                  </button>
+                  
+                  {/* Notifications */}
+                  <button 
+                    className="w-full flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                    onClick={() => setLocation("/notifications")}
+                  >
+                    <div className="flex items-center">
+                      <Bell className="w-5 h-5 text-gray-400 mr-3" />
+                      <div className="text-left">
+                        <p className="font-medium text-gray-900">Notificaciones</p>
+                        <p className="text-sm text-gray-600">Preferencias de notificaciones</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Role permissions notice */}
+            <Card className="border-yellow-200 bg-yellow-50">
+              <CardContent className="p-4">
+                <div className="flex items-start space-x-3">
+                  <div className="w-5 h-5 text-yellow-600 mt-0.5">ℹ️</div>
+                  <div>
+                    <h4 className="font-medium text-yellow-800">Permisos de cliente</h4>
+                    <p className="text-sm text-yellow-700 mt-1">
+                      Como cliente, puedes buscar barberías, reservar citas, dar likes, comentar, 
+                      compartir publicaciones y chatear. Solo barberos y dueños pueden crear publicaciones.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </>
         )}
 
         <div className="pb-20"></div>
