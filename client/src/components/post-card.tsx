@@ -4,7 +4,7 @@ import { Heart, MessageCircle, Share, MoreHorizontal, UserPlus } from "lucide-re
 
 interface PostCardProps {
   authorName: string;
-  authorRole: "barber" | "shop_owner";
+  authorRole: "barber" | "shop_owner" | string;
   timeAgo: string;
   location?: string;
   content: string;
@@ -14,6 +14,7 @@ interface PostCardProps {
   comments: number;
   shares: number;
   isFollowing?: boolean;
+  showInteractions?: boolean;
   onFollow?: () => void;
   onLike?: () => void;
   onComment?: () => void;
@@ -32,6 +33,7 @@ export default function PostCard({
   comments,
   shares,
   isFollowing = false,
+  showInteractions = true,
   onFollow,
   onLike,
   onComment,

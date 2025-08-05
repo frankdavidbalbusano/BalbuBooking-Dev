@@ -1,164 +1,302 @@
-import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { 
   Calendar, 
-  DollarSign, 
-  Star, 
+  Users, 
   TrendingUp, 
-  Clock 
+  DollarSign, 
+  Clock, 
+  MapPin,
+  Star,
+  Plus,
+  MoreHorizontal,
+  Eye,
+  MessageSquare
 } from "lucide-react";
-import MetricCard from "@/components/metric-card";
-import AppointmentCard from "@/components/appointment-card";
-
-// Mock data - in real app this would come from API
-const mockBarberId = "mock-barber-id";
+import { useLocation } from "wouter";
 
 export default function Dashboard() {
-  const { data: metrics, isLoading: metricsLoading } = useQuery({
-    queryKey: ["/api/barbers", mockBarberId, "metrics"],
-  });
+  const { user, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
 
-  const { data: upcomingAppointments = [], isLoading: appointmentsLoading } = useQuery({
-    queryKey: ["/api/appointments", { barber: mockBarberId, upcoming: true }],
-  });
+  // Redirect if not authenticated or not allowed
+  if (!isAuthenticated || user?.rol === "cliente") {
+    setLocation("/");
+    return null;
+  }
 
-  const currentDate = new Date().toLocaleDateString("es-ES", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
-  const handleConfirmAppointment = (appointmentId: string) => {
-    console.log("Confirming appointment:", appointmentId);
+  const handleCreatePost = () => {
+    setLocation("/create-post");
   };
 
-  const handleCancelAppointment = (appointmentId: string) => {
-    console.log("Cancelling appointment:", appointmentId);
+  const handleViewAppointments = () => {
+    setLocation("/appointments");
   };
+
+  const handleManageServices = () => {
+    setLocation("/services");
+  };
+
+  // Mock data for dashboard
+  const dashboardStats = {
+    todayAppointments: 8,
+    weekRevenue: 1250,
+    totalClients: 142,
+    avgRating: 4.8,
+    pendingAppointments: 3,
+    completedThisWeek: 12,
+  };
+
+  const recentAppointments = [
+    {
+      id: "1",
+      clientName: "Carlos Martinez",
+      service: "Fade + Beard Trim",
+      time: "10:00 AM",
+      status: "confirmed",
+      price: 45,
+    },
+    {
+      id: "2", 
+      clientName: "Roberto Silva",
+      service: "Classic Cut",
+      time: "11:30 AM",
+      status: "pending",
+      price: 30,
+    },
+    {
+      id: "3",
+      clientName: "Miguel Rodriguez",
+      service: "Hot Towel Shave",
+      time: "2:00 PM", 
+      status: "confirmed",
+      price: 35,
+    },
+  ];
+
+  const recentPosts = [
+    {
+      id: "1",
+      content: "Fresh cuts from today! 💯",
+      likes: 24,
+      comments: 5,
+      views: 89,
+      timeAgo: "2h ago",
+    },
+    {
+      id: "2",
+      content: "New beard styling technique 🔥",
+      likes: 31,
+      comments: 8,
+      views: 156,
+      timeAgo: "1d ago",
+    },
+  ];
 
   return (
     <div>
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <h1 className="font-semibold text-lg text-gray-900">Dashboard</h1>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-semibold text-lg text-gray-900">Dashboard</h1>
+            <p className="text-sm text-gray-600">
+              Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
+            </p>
+          </div>
+          <Button 
+            onClick={handleCreatePost}
+            className="bg-primary text-white"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Crear Post
+          </Button>
+        </div>
       </div>
 
-      <div className="px-6 py-6">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-1">¡Hola, Frank!</h2>
-          <p className="text-gray-500 capitalize">{currentDate}</p>
-        </div>
-
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          {metricsLoading ? (
-            <>
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="metric-card animate-pulse">
-                  <div className="w-12 h-12 bg-gray-200 rounded-lg mb-4"></div>
-                  <div className="h-8 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded"></div>
+      <div className="px-6 py-6 space-y-6">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 gap-4">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Hoy</p>
+                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.todayAppointments}</p>
+                  <p className="text-xs text-gray-500">Citas</p>
                 </div>
-              ))}
-            </>
-          ) : (
-            <>
-              <MetricCard
-                icon={<Calendar />}
-                value={(metrics as any)?.totalAppointments || 45}
-                label="Citas Totales"
-                iconColor="text-primary"
-              />
-              <MetricCard
-                icon={<DollarSign />}
-                value={`$${(metrics as any)?.monthlyIncome || 1251}`}
-                label="Ingresos Mes"
-                iconColor="text-green-600"
-              />
-              <MetricCard
-                icon={<Star />}
-                value={(metrics as any)?.rating || 4.7}
-                label="Calificación"
-                iconColor="text-yellow-500"
-              />
-              <MetricCard
-                icon={<TrendingUp />}
-                value={`${(metrics as any)?.completionRate || 84}%`}
-                label="Completadas"
-                iconColor="text-primary"
-              />
-            </>
-          )}
+                <Calendar className="w-8 h-8 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Esta semana</p>
+                  <p className="text-2xl font-bold text-gray-900">${dashboardStats.weekRevenue}</p>
+                  <p className="text-xs text-gray-500">Ingresos</p>
+                </div>
+                <DollarSign className="w-8 h-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Total</p>
+                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.totalClients}</p>
+                  <p className="text-xs text-gray-500">Clientes</p>
+                </div>
+                <Users className="w-8 h-8 text-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Calificación</p>
+                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.avgRating}</p>
+                  <p className="text-xs text-gray-500">Promedio</p>
+                </div>
+                <Star className="w-8 h-8 text-yellow-500" />
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Upcoming Appointments */}
-        <div>
-          <div className="flex items-center mb-4">
-            <Clock className="text-gray-600 mr-3 w-5 h-5" />
-            <h3 className="font-semibold text-lg text-gray-900">Próximas Citas</h3>
-          </div>
+        {/* Quick Actions */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Acciones rápidas</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Button 
+              onClick={handleViewAppointments}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <Calendar className="w-4 h-4 mr-3" />
+              Ver todas las citas ({dashboardStats.pendingAppointments} pendientes)
+            </Button>
+            <Button 
+              onClick={handleManageServices}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <TrendingUp className="w-4 h-4 mr-3" />
+              Gestionar servicios
+            </Button>
+            <Button 
+              onClick={() => setLocation("/analytics")}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <TrendingUp className="w-4 h-4 mr-3" />
+              Ver estadísticas
+            </Button>
+          </CardContent>
+        </Card>
 
-          <div className="space-y-4">
-            {appointmentsLoading ? (
-              <>
-                {[...Array(2)].map((_, i) => (
-                  <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 animate-pulse">
-                    <div className="flex justify-between">
-                      <div className="space-y-2">
-                        <div className="h-6 bg-gray-200 rounded w-16"></div>
-                        <div className="h-5 bg-gray-200 rounded w-12"></div>
-                        <div className="h-4 bg-gray-200 rounded w-20"></div>
-                      </div>
-                      <div className="h-8 bg-gray-200 rounded w-24"></div>
+        {/* Recent Appointments */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg">Citas de hoy</CardTitle>
+              <Button 
+                onClick={handleViewAppointments}
+                variant="ghost" 
+                size="sm"
+              >
+                Ver todas
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recentAppointments.map((appointment) => (
+                <div
+                  key={appointment.id}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{appointment.clientName}</p>
+                    <p className="text-sm text-gray-600">{appointment.service}</p>
+                    <div className="flex items-center text-xs text-gray-500 mt-1">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {appointment.time}
                     </div>
                   </div>
-                ))}
-              </>
-            ) : upcomingAppointments && Array.isArray(upcomingAppointments) && upcomingAppointments.length > 0 ? (
-              upcomingAppointments.map((appointment: any) => (
-                <AppointmentCard
-                  key={appointment.id}
-                  time={new Date(appointment.fecha).toLocaleTimeString("es-ES", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                  price={`$${appointment.totalPrice}`}
-                  type={appointment.service?.nombre || "Corte"}
-                  status="confirmada"
-                  showActions={appointment.estado === "pendiente"}
-                  onConfirm={() => handleConfirmAppointment(appointment.id)}
-                  onCancel={() => handleCancelAppointment(appointment.id)}
-                />
-              ))
-            ) : (
-              <>
-                {/* Mock upcoming appointments */}
-                <AppointmentCard
-                  time="10:00"
-                  price="$25"
-                  type="App"
-                  status="confirmada"
-                />
-                <AppointmentCard
-                  time="14:30"
-                  price="$35"
-                  type="Presencial"
-                  status="pendiente"
-                  showActions={true}
-                  onConfirm={() => handleConfirmAppointment("mock-1")}
-                  onCancel={() => handleCancelAppointment("mock-1")}
-                />
-              </>
-            )}
-          </div>
-
-          {(!upcomingAppointments || (Array.isArray(upcomingAppointments) && upcomingAppointments.length === 0)) && !appointmentsLoading && (
-            <div className="text-center py-8">
-              <p className="text-gray-500">No tienes citas próximas programadas.</p>
+                  <div className="text-right">
+                    <p className="font-semibold text-gray-900">${appointment.price}</p>
+                    <Badge 
+                      variant={appointment.status === "confirmed" ? "default" : "secondary"}
+                      className={appointment.status === "confirmed" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}
+                    >
+                      {appointment.status === "confirmed" ? "Confirmada" : "Pendiente"}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
-        </div>
+          </CardContent>
+        </Card>
+
+        {/* Recent Posts Performance */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg">Rendimiento de posts</CardTitle>
+              <Button 
+                onClick={handleCreatePost}
+                variant="ghost" 
+                size="sm"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Crear
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recentPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-900 mb-2">{post.content}</p>
+                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                      <div className="flex items-center">
+                        <Eye className="w-3 h-3 mr-1" />
+                        {post.views}
+                      </div>
+                      <div className="flex items-center">
+                        <Star className="w-3 h-3 mr-1" />
+                        {post.likes}
+                      </div>
+                      <div className="flex items-center">
+                        <MessageSquare className="w-3 h-3 mr-1" />
+                        {post.comments}
+                      </div>
+                      <span>{post.timeAgo}</span>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="sm">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

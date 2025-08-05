@@ -1,0 +1,202 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
+import { ArrowLeft } from "lucide-react";
+
+export default function Signup() {
+  const { login } = useAuth();
+  const [, setLocation] = useLocation();
+  
+  const [formData, setFormData] = useState({
+    nombre: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    rol: "" as "cliente" | "barbero" | "duenno" | "",
+  });
+
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Basic validation
+    const newErrors: {[key: string]: string} = {};
+    
+    if (!formData.nombre.trim()) {
+      newErrors.nombre = "El nombre es requerido";
+    }
+    
+    if (!formData.email.trim()) {
+      newErrors.email = "El email es requerido";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Email inválido";
+    }
+    
+    if (!formData.password) {
+      newErrors.password = "La contraseña es requerida";
+    } else if (formData.password.length < 6) {
+      newErrors.password = "La contraseña debe tener al menos 6 caracteres";
+    }
+    
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Las contraseñas no coinciden";
+    }
+    
+    if (!formData.rol) {
+      newErrors.rol = "Debes seleccionar un tipo de usuario";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // Simulate successful signup
+    const newUser = {
+      id: Date.now().toString(),
+      nombre: formData.nombre,
+      email: formData.email,
+      rol: formData.rol,
+    };
+
+    login(newUser);
+    setLocation("/profile-setup");
+  };
+
+  return (
+    <div className="mobile-container">
+      <div className="min-h-screen bg-white">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <button onClick={() => setLocation("/")} className="p-2">
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-lg font-semibold text-gray-900">Crear Cuenta</h1>
+          <div className="w-10" />
+        </div>
+
+        <div className="p-6">
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              Únete a Balbu
+            </h2>
+            <p className="text-gray-600">
+              Conecta con barberos profesionales en tu área
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="nombre">Nombre Completo</Label>
+              <Input
+                id="nombre"
+                value={formData.nombre}
+                onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                placeholder="Tu nombre completo"
+                className={errors.nombre ? "border-red-500" : ""}
+              />
+              {errors.nombre && (
+                <p className="text-sm text-red-500">{errors.nombre}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="tu@email.com"
+                className={errors.email ? "border-red-500" : ""}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Contraseña</Label>
+              <Input
+                id="password"
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder="Mínimo 6 caracteres"
+                className={errors.password ? "border-red-500" : ""}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword">Confirmar Contraseña</Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                value={formData.confirmPassword}
+                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                placeholder="Confirma tu contraseña"
+                className={errors.confirmPassword ? "border-red-500" : ""}
+              />
+              {errors.confirmPassword && (
+                <p className="text-sm text-red-500">{errors.confirmPassword}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="rol">Tipo de Usuario</Label>
+              <Select
+                value={formData.rol}
+                onValueChange={(value: "cliente" | "barbero" | "duenno") => 
+                  setFormData({ ...formData, rol: value })
+                }
+              >
+                <SelectTrigger className={errors.rol ? "border-red-500" : ""}>
+                  <SelectValue placeholder="Selecciona tu rol" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cliente">Cliente - Buscar y reservar servicios</SelectItem>
+                  <SelectItem value="barbero">Barbero - Ofrecer servicios independientes</SelectItem>
+                  <SelectItem value="duenno">Dueño - Gestionar barbería y equipo</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.rol && (
+                <p className="text-sm text-red-500">{errors.rol}</p>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full bg-primary text-white py-3 rounded-xl font-medium"
+            >
+              Crear Cuenta
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-gray-600">
+              ¿Ya tienes cuenta?{" "}
+              <button
+                onClick={() => setLocation("/login")}
+                className="text-primary font-medium underline"
+              >
+                Inicia Sesión
+              </button>
+            </p>
+          </div>
+
+          <p className="text-xs text-gray-500 text-center mt-6">
+            Al crear una cuenta, aceptas nuestros Términos de Servicio y Política de Privacidad
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

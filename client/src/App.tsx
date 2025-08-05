@@ -3,6 +3,8 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { lazy, Suspense } from "react";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
@@ -10,18 +12,72 @@ import Profile from "@/pages/profile";
 import BarberDetail from "@/pages/barber-detail";
 import BusinessDetail from "@/pages/business-detail";
 import MobileContainer from "@/components/mobile-container";
+import BottomNav from "@/components/bottom-nav";
 
-function Router() {
+// Lazy load authentication and profile pages
+const Signup = lazy(() => import("./pages/signup"));
+const Login = lazy(() => import("./pages/login"));
+const ProfileSetup = lazy(() => import("./pages/profile-setup"));
+const EditProfile = lazy(() => import("./pages/edit-profile"));
+const MyServices = lazy(() => import("./pages/my-services"));
+const MyFeed = lazy(() => import("./pages/my-feed"));
+const CreatePost = lazy(() => import("./pages/create-post"));
+const Search = lazy(() => import("./pages/search"));
+
+function AppRouter() {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
   return (
     <MobileContainer>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/dashboard" component={Dashboard} />
-        <Route path="/profile" component={Profile} />
-        <Route path="/barber/:id" component={BarberDetail} />
-        <Route path="/business/:id" component={BusinessDetail} />
-        <Route component={NotFound} />
-      </Switch>
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+          </div>
+        }
+      >
+        <Switch>
+          {/* Public routes - accessible to all users including guests */}
+          <Route path="/" component={Home} />
+          <Route path="/search" component={Search} />
+          <Route path="/barber/:id" component={BarberDetail} />
+          <Route path="/business/:id" component={BusinessDetail} />
+          
+          {/* Authentication routes */}
+          <Route path="/signup" component={Signup} />
+          <Route path="/login" component={Login} />
+          
+          {/* Protected routes - require authentication */}
+          {isAuthenticated && (
+            <>
+              <Route path="/profile" component={Profile} />
+              <Route path="/profile-setup" component={ProfileSetup} />
+              <Route path="/edit-profile" component={EditProfile} />
+              
+              {/* Dashboard and business management - only for barbers and shop owners */}
+              {(user?.rol === "barbero" || user?.rol === "duenno") && (
+                <>
+                  <Route path="/dashboard" component={Dashboard} />
+                  <Route path="/my-services" component={MyServices} />
+                  <Route path="/my-feed" component={MyFeed} />
+                  <Route path="/create-post" component={CreatePost} />
+                </>
+              )}
+            </>
+          )}
+          
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
+      <BottomNav />
     </MobileContainer>
   );
 }
@@ -29,10 +85,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <AppRouter />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

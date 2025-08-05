@@ -1,172 +1,228 @@
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Crown, 
-  BarChart3, 
-  Rss, 
-  Scissors, 
-  Calendar, 
-  Star,
-  Settings,
-  HelpCircle,
-  Shield,
+  User, 
+  Settings, 
+  LogOut, 
+  Edit,
+  MapPin,
   Phone,
-  Home,
-  MapPin
+  Mail,
+  Star,
+  Calendar,
+  TrendingUp
 } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Profile() {
+  const { user, logout, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+
+  if (!isAuthenticated) {
+    setLocation("/login");
+    return null;
+  }
+
+  const handleLogout = () => {
+    logout();
+    setLocation("/");
+  };
+
+  const handleEditProfile = () => {
+    setLocation("/edit-profile");
+  };
+
+  // Mock profile data
+  const profileStats = {
+    totalAppointments: user?.rol === "cliente" ? 23 : 142,
+    rating: user?.rol === "cliente" ? null : 4.8,
+    reviews: user?.rol === "cliente" ? null : 89,
+    joinedDate: "Enero 2024",
+  };
+
+  const profileData = {
+    phone: "(305) 123-4567",
+    address: user?.rol === "cliente" 
+      ? "Miami, FL" 
+      : "123 Ocean Drive, Miami Beach, FL",
+    bio: user?.rol === "cliente" 
+      ? "Cliente frecuente de barberías premium. Me gusta mantener un look profesional y moderno."
+      : "Barbero profesional con 8 años de experiencia. Especializado en fades modernos y cortes clásicos.",
+    specialties: user?.rol === "cliente" 
+      ? [] 
+      : ["Fade", "Beard Trim", "Hot Towel Shave", "Classic Cuts"],
+  };
+
   return (
-    <div>
+    <div className="pb-20">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <h1 className="font-semibold text-lg text-gray-900">Profile</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="font-semibold text-lg text-gray-900">Mi Perfil</h1>
+          <Button 
+            onClick={handleEditProfile}
+            variant="ghost" 
+            size="sm"
+          >
+            <Edit className="w-4 h-4 mr-2" />
+            Editar
+          </Button>
+        </div>
       </div>
 
-      <div className="px-6 py-6">
-        {/* Business Profile Section */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
-          <h3 className="font-semibold text-lg text-gray-900 mb-4">Business Profile</h3>
+      <div className="px-6 py-6 space-y-6">
+        {/* Profile Header */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                <User className="w-8 h-8 text-gray-400" />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-xl font-bold text-gray-900">{user?.nombre}</h2>
+                <Badge 
+                  variant={user?.rol === "cliente" ? "secondary" : "default"}
+                  className="mb-2"
+                >
+                  {user?.rol === "cliente" ? "Cliente" : 
+                   user?.rol === "barbero" ? "Barbero" : "Dueño"}
+                </Badge>
+                
+                {user?.rol !== "cliente" && profileStats.rating && (
+                  <div className="flex items-center text-sm text-gray-600">
+                    <Star className="w-4 h-4 text-yellow-400 mr-1" />
+                    <span>{profileStats.rating} • {profileStats.reviews} reseñas</span>
+                  </div>
+                )}
+                
+                <p className="text-sm text-gray-500 mt-1">
+                  Miembro desde {profileStats.joinedDate}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-4">
+          <Card>
+            <CardContent className="p-4 text-center">
+              <p className="text-2xl font-bold text-gray-900">{profileStats.totalAppointments}</p>
+              <p className="text-sm text-gray-600">
+                {user?.rol === "cliente" ? "Citas realizadas" : "Clientes atendidos"}
+              </p>
+            </CardContent>
+          </Card>
           
-          {/* Business Image Upload */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-900 mb-2">Business Image</label>
-            <div className="w-full h-32 bg-gray-700 rounded-xl flex items-center justify-center text-white relative overflow-hidden">
-              <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-6xl font-bold text-gray-300 mb-2">BA</div>
-                  <span className="text-sm">Tap to Change Image</span>
-                </div>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 mt-2">Default image will be used if none is uploaded</p>
-          </div>
-
-          {/* Business Details */}
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">Business Name *</label>
-              <input 
-                type="text" 
-                defaultValue="BarberShop" 
-                className="w-full p-3 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">Physical Address</label>
-              <input 
-                type="text" 
-                defaultValue="9726 sw ave 1" 
-                className="w-full p-3 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
-            </div>
-
-            {/* Home Services Toggle */}
-            <div className="flex items-center justify-between py-4">
-              <div className="flex items-center space-x-3">
-                <Home className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Offer home services</span>
-              </div>
-              <div className="relative">
-                <input type="checkbox" className="sr-only" defaultChecked />
-                <div className="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
-                <div className="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6 top-0"></div>
-              </div>
-            </div>
-
-            {/* Service Area */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-2">Service Area</label>
-              <div className="flex items-center space-x-2 text-gray-600 p-3 bg-gray-50 rounded-lg">
-                <MapPin className="w-5 h-5" />
-                <span>1 state(s), 1 county(ies)</span>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Service area can be configured during setup</p>
-            </div>
-          </div>
+          {user?.rol !== "cliente" && (
+            <Card>
+              <CardContent className="p-4 text-center">
+                <p className="text-2xl font-bold text-gray-900">{profileStats.rating}</p>
+                <p className="text-sm text-gray-600">Calificación promedio</p>
+              </CardContent>
+            </Card>
+          )}
+          
+          {user?.rol === "cliente" && (
+            <Card>
+              <CardContent className="p-4 text-center">
+                <p className="text-2xl font-bold text-gray-900">8</p>
+                <p className="text-sm text-gray-600">Barberos seguidos</p>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
-        {/* Provider Panel */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
-          <h3 className="font-semibold text-lg text-gray-900 mb-4">Panel de Proveedor</h3>
+        {/* Contact Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Información de contacto</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center text-gray-700">
+              <Mail className="w-4 h-4 mr-3 text-gray-400" />
+              <span>{user?.email}</span>
+            </div>
+            <div className="flex items-center text-gray-700">
+              <Phone className="w-4 h-4 mr-3 text-gray-400" />
+              <span>{profileData.phone}</span>
+            </div>
+            <div className="flex items-center text-gray-700">
+              <MapPin className="w-4 h-4 mr-3 text-gray-400" />
+              <span>{profileData.address}</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Bio */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Acerca de mí</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-700">{profileData.bio}</p>
+          </CardContent>
+        </Card>
+
+        {/* Specialties - Only for barbers and owners */}
+        {user?.rol !== "cliente" && profileData.specialties.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Especialidades</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {profileData.specialties.map((specialty, index) => (
+                  <Badge key={index} variant="outline">
+                    {specialty}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quick Actions */}
+        <div className="space-y-3">
+          {user?.rol !== "cliente" && (
+            <Button 
+              onClick={() => setLocation("/dashboard")}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <TrendingUp className="w-4 h-4 mr-3" />
+              Ver Dashboard
+            </Button>
+          )}
           
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <div className="flex items-center space-x-3">
-                <Crown className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Suscripción</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-gray-500">Gratuito</span>
-                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <div className="flex items-center space-x-3">
-                <BarChart3 className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Dashboard</span>
-              </div>
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <div className="flex items-center space-x-3">
-                <Rss className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Mi Feed</span>
-              </div>
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        {/* Barber Configuration */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
-          <h3 className="font-semibold text-lg text-gray-900 mb-4">Configuración de Barbero</h3>
+          <Button 
+            onClick={() => setLocation("/appointments")}
+            variant="outline" 
+            className="w-full justify-start"
+          >
+            <Calendar className="w-4 h-4 mr-3" />
+            {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
+          </Button>
           
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <div className="flex items-center space-x-3">
-                <Scissors className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Mis Servicios</span>
-              </div>
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <div className="flex items-center space-x-3">
-                <Calendar className="text-primary w-5 h-5" />
-                <span className="font-medium text-gray-900">Disponibilidad</span>
-              </div>
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-
-            <div className="flex items-center justify-between py-3">
-              <span className="font-medium text-gray-900">Reseñas</span>
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Links */}
-        <div className="text-center space-y-3 text-sm text-gray-500">
-          <div className="py-2">Términos de Servicio</div>
-          <div className="py-2">Centro de Ayuda</div>
-          <div className="py-2">Política de Privacidad</div>
-          <div className="py-2">Contáctanos</div>
+          <Button 
+            onClick={() => setLocation("/settings")}
+            variant="outline" 
+            className="w-full justify-start"
+          >
+            <Settings className="w-4 h-4 mr-3" />
+            Configuración
+          </Button>
+          
+          <Button 
+            onClick={handleLogout}
+            variant="outline" 
+            className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+          >
+            <LogOut className="w-4 h-4 mr-3" />
+            Cerrar Sesión
+          </Button>
         </div>
       </div>
     </div>
