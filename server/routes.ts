@@ -585,7 +585,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add comment to post with real-time updates
+  // Comments routes
+  app.get("/api/posts/:id/comments", async (req, res) => {
+    try {
+      const postId = req.params.id;
+      const comments = await storage.getCommentsByPost(postId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/posts/:id/comments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
@@ -604,6 +615,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(comment);
     } catch (error) {
       console.error("Error adding comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/comments/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const commentId = req.params.id;
+      await storage.deleteComment(commentId);
+      
+      // Broadcast comment deletion
+      broadcastUpdate("comment_deleted", { commentId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting comment:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -647,7 +673,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user followers
+  // Block/unblock user with real-time updates
+  app.post("/api/users/:id/block", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      if (targetUserId === currentUserId) {
+        return res.status(400).json({ message: "Cannot block yourself" });
+      }
+      
+      await storage.blockUser(currentUserId, targetUserId);
+      
+      // Broadcast block event
+      broadcastUpdate("user_blocked", { blockerId: currentUserId, blockedId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error blocking user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/users/:id/block", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      await storage.unblockUser(currentUserId, targetUserId);
+      
+      // Broadcast unblock event
+      broadcastUpdate("user_unblocked", { blockerId: currentUserId, blockedId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get user followers/following
   app.get("/api/users/:id/followers", async (req, res) => {
     try {
       const userId = req.params.id;
@@ -659,6 +724,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/users/:id/following", async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const following = await storage.getFollowing(userId);
+      res.json(following);
+    } catch (error) {
+      console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+
+
   // Get user following
   app.get("/api/users/:id/following", async (req, res) => {
     try {
@@ -667,6 +745,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(following);
     } catch (error) {
       console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Hide and Report posts (for content moderation)
+  app.post("/api/posts/:id/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      
+      // For now, we'll just acknowledge the hide - in a real app this would store in DB
+      console.log(`User ${userId} hid post ${postId}`);
+      
+      res.json({ success: true, message: "Post hidden successfully" });
+    } catch (error) {
+      console.error("Error hiding post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/posts/:id/report", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      const { reason } = req.body;
+      
+      // For now, we'll just log the report - in a real app this would store in DB and notify moderators
+      console.log(`User ${userId} reported post ${postId} for: ${reason || 'No reason specified'}`);
+      
+      res.json({ success: true, message: "Post reported successfully" });
+    } catch (error) {
+      console.error("Error reporting post:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

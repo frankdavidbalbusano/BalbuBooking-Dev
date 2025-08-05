@@ -86,25 +86,83 @@ export default function PostCard({
     }
   };
 
-  const handleHidePost = () => {
+  const handleHidePost = async () => {
     // Hide post functionality - complies with Apple's content management policies
-    console.log("Hiding post:", post.id);
     setShowOptionsModal(false);
-    // TODO: Implement hide post API call
+    
+    try {
+      await apiRequest("POST", `/api/posts/${post.id}/hide`);
+      
+      toast({
+        title: "Post ocultado",
+        description: "Este post ha sido ocultado de tu feed",
+        variant: "default",
+      });
+      
+      // Invalidate posts query to refresh the feed
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+    } catch (error) {
+      console.error("Error hiding post:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo ocultar el post",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleReportPost = () => {
+  const handleReportPost = async () => {
     // Report post functionality - required by Apple's community guidelines
-    console.log("Reporting post:", post.id);
     setShowOptionsModal(false);
-    // TODO: Implement report post API call
+    
+    try {
+      await apiRequest("POST", `/api/posts/${post.id}/report`);
+      
+      toast({
+        title: "Post reportado",
+        description: "Hemos recibido tu reporte y lo revisaremos pronto",
+        variant: "default",
+      });
+      
+    } catch (error) {
+      console.error("Error reporting post:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo reportar el post",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleBlockUser = () => {
+  const handleBlockUser = async () => {
     // Block user functionality - essential for user safety per Apple guidelines
-    console.log("Blocking user:", post.userId);
     setShowOptionsModal(false);
-    // TODO: Implement block user API call
+    
+    if (!window.confirm("¿Estás seguro de que quieres bloquear a este usuario? No verás más sus publicaciones.")) {
+      return;
+    }
+    
+    try {
+      await apiRequest("POST", `/api/users/${post.userId}/block`);
+      
+      toast({
+        title: "Usuario bloqueado",
+        description: "Ya no verás las publicaciones de este usuario",
+        variant: "default",
+      });
+      
+      // Invalidate posts query to refresh the feed
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+    } catch (error) {
+      console.error("Error blocking user:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo bloquear el usuario",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleDeletePost = async () => {

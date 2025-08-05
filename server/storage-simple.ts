@@ -35,20 +35,61 @@ interface Business {
   logoUrl?: string;
 }
 
+interface Comment {
+  id: string;
+  postId: string;
+  userId: string;
+  userName: string;
+  content: string;
+  createdAt: Date;
+}
+
+interface Follow {
+  followerId: string;
+  followingId: string;
+  createdAt: Date;
+}
+
+interface BlockedUser {
+  blockerId: string;
+  blockedId: string;
+  createdAt: Date;
+}
+
 export interface IStorage {
   // Users
   getAllUsers(): Promise<User[]>;
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Partial<User>): Promise<User>;
+  updateUser(id: string, updates: Partial<User>): Promise<User>;
   
   // Posts
   createPost(post: any): Promise<Post>;
   getPost(id: string): Promise<Post | undefined>;
   getFeedPosts(limit: number, userId?: string): Promise<Post[]>;
   getPostsByBarber(barberId: string, userId?: string): Promise<Post[]>;
-  likePost(postId: string, userId: string): Promise<void>;
-  unlikePost(postId: string, userId: string): Promise<void>;
+  updatePost(id: string, updates: any): Promise<Post>;
+  deletePost(id: string): Promise<void>;
+  toggleLike(postId: string, userId: string): Promise<{isLiked: boolean}>;
+  
+  // Comments
+  addComment(postId: string, userId: string, content: string): Promise<Comment>;
+  getCommentsByPost(postId: string): Promise<Comment[]>;
+  deleteComment(commentId: string): Promise<void>;
+  
+  // Follow system
+  followUser(followerId: string, followingId: string): Promise<void>;
+  unfollowUser(followerId: string, followingId: string): Promise<void>;
+  isFollowing(followerId: string, followingId: string): Promise<boolean>;
+  getFollowers(userId: string): Promise<User[]>;
+  getFollowing(userId: string): Promise<User[]>;
+  
+  // Block system
+  blockUser(blockerId: string, blockedId: string): Promise<void>;
+  unblockUser(blockerId: string, blockedId: string): Promise<void>;
+  isBlocked(blockerId: string, blockedId: string): Promise<boolean>;
+  getBlockedUsers(userId: string): Promise<User[]>;
   
   // Businesses
   createBusiness(business: any): Promise<Business>;
@@ -59,6 +100,8 @@ export interface IStorage {
   // Services
   createService(service: any): Promise<any>;
   getServicesByBusiness(businessId: string): Promise<any[]>;
+  updateService(id: string, updates: any): Promise<any>;
+  deleteService(id: string): Promise<void>;
   
   // Search
   searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string): Promise<any[]>;
@@ -69,6 +112,9 @@ export class MemStorage implements IStorage {
   private posts: Post[] = [];
   private businesses: Business[] = [];
   private services: any[] = [];
+  private comments: Comment[] = [];
+  private follows: Follow[] = [];
+  private blockedUsers: BlockedUser[] = [];
   private likes: Set<string> = new Set(); // postId:userId
 
   async getAllUsers(): Promise<User[]> {
@@ -97,6 +143,14 @@ export class MemStorage implements IStorage {
     
     this.users.push(newUser);
     return newUser;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    const user = this.users.find(u => u.id === id);
+    if (!user) throw new Error("User not found");
+    
+    Object.assign(user, updates);
+    return user;
   }
 
   // Posts
@@ -145,24 +199,166 @@ export class MemStorage implements IStorage {
       }));
   }
 
-  async likePost(postId: string, userId: string): Promise<void> {
+  async toggleLike(postId: string, userId: string): Promise<{isLiked: boolean}> {
     const key = `${postId}:${userId}`;
+    const post = this.posts.find(p => p.id === postId);
+    if (!post) throw new Error("Post not found");
+
     if (this.likes.has(key)) {
       this.likes.delete(key);
-      const post = this.posts.find(p => p.id === postId);
-      if (post) post.likesCount = Math.max(0, post.likesCount - 1);
+      post.likesCount = Math.max(0, post.likesCount - 1);
+      return { isLiked: false };
     } else {
       this.likes.add(key);
-      const post = this.posts.find(p => p.id === postId);
-      if (post) post.likesCount++;
+      post.likesCount++;
+      return { isLiked: true };
     }
   }
 
-  async unlikePost(postId: string, userId: string): Promise<void> {
-    const key = `${postId}:${userId}`;
-    this.likes.delete(key);
+  async updatePost(id: string, updates: any): Promise<Post> {
+    const post = this.posts.find(p => p.id === id);
+    if (!post) throw new Error("Post not found");
+    
+    Object.assign(post, updates);
+    return post;
+  }
+
+  async deletePost(id: string): Promise<void> {
+    const index = this.posts.findIndex(p => p.id === id);
+    if (index === -1) throw new Error("Post not found");
+    
+    this.posts.splice(index, 1);
+    
+    // Remove all likes for this post
+    const likesToRemove = Array.from(this.likes).filter(like => like.startsWith(`${id}:`));
+    likesToRemove.forEach(like => this.likes.delete(like));
+    
+    // Remove all comments for this post
+    this.comments = this.comments.filter(c => c.postId !== id);
+  }
+
+  // Comments
+  async addComment(postId: string, userId: string, content: string): Promise<Comment> {
+    const user = await this.getUser(userId);
     const post = this.posts.find(p => p.id === postId);
-    if (post) post.likesCount = Math.max(0, post.likesCount - 1);
+    if (!post) throw new Error("Post not found");
+    
+    const newComment: Comment = {
+      id: `comment-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      postId,
+      userId,
+      userName: user?.nombre || "Usuario",
+      content,
+      createdAt: new Date()
+    };
+    
+    this.comments.push(newComment);
+    post.commentsCount++;
+    
+    return newComment;
+  }
+
+  async getCommentsByPost(postId: string): Promise<Comment[]> {
+    return this.comments
+      .filter(c => c.postId === postId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async deleteComment(commentId: string): Promise<void> {
+    const comment = this.comments.find(c => c.id === commentId);
+    if (!comment) throw new Error("Comment not found");
+    
+    const post = this.posts.find(p => p.id === comment.postId);
+    if (post) {
+      post.commentsCount = Math.max(0, post.commentsCount - 1);
+    }
+    
+    this.comments = this.comments.filter(c => c.id !== commentId);
+  }
+
+  // Follow system
+  async followUser(followerId: string, followingId: string): Promise<void> {
+    const existing = this.follows.find(f => f.followerId === followerId && f.followingId === followingId);
+    if (existing) return;
+    
+    this.follows.push({
+      followerId,
+      followingId,
+      createdAt: new Date()
+    });
+    
+    // Update counts
+    const follower = this.users.find(u => u.id === followerId);
+    const following = this.users.find(u => u.id === followingId);
+    if (follower) follower.followingCount++;
+    if (following) following.followersCount++;
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    const index = this.follows.findIndex(f => f.followerId === followerId && f.followingId === followingId);
+    if (index === -1) return;
+    
+    this.follows.splice(index, 1);
+    
+    // Update counts
+    const follower = this.users.find(u => u.id === followerId);
+    const following = this.users.find(u => u.id === followingId);
+    if (follower) follower.followingCount = Math.max(0, follower.followingCount - 1);
+    if (following) following.followersCount = Math.max(0, following.followersCount - 1);
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    return this.follows.some(f => f.followerId === followerId && f.followingId === followingId);
+  }
+
+  async getFollowers(userId: string): Promise<User[]> {
+    const followerIds = this.follows
+      .filter(f => f.followingId === userId)
+      .map(f => f.followerId);
+    
+    return this.users.filter(u => followerIds.includes(u.id));
+  }
+
+  async getFollowing(userId: string): Promise<User[]> {
+    const followingIds = this.follows
+      .filter(f => f.followerId === userId)
+      .map(f => f.followingId);
+    
+    return this.users.filter(u => followingIds.includes(u.id));
+  }
+
+  // Block system
+  async blockUser(blockerId: string, blockedId: string): Promise<void> {
+    const existing = this.blockedUsers.find(b => b.blockerId === blockerId && b.blockedId === blockedId);
+    if (existing) return;
+    
+    this.blockedUsers.push({
+      blockerId,
+      blockedId,
+      createdAt: new Date()
+    });
+    
+    // Automatically unfollow if following
+    await this.unfollowUser(blockerId, blockedId);
+    await this.unfollowUser(blockedId, blockerId);
+  }
+
+  async unblockUser(blockerId: string, blockedId: string): Promise<void> {
+    this.blockedUsers = this.blockedUsers.filter(
+      b => !(b.blockerId === blockerId && b.blockedId === blockedId)
+    );
+  }
+
+  async isBlocked(blockerId: string, blockedId: string): Promise<boolean> {
+    return this.blockedUsers.some(b => b.blockerId === blockerId && b.blockedId === blockedId);
+  }
+
+  async getBlockedUsers(userId: string): Promise<User[]> {
+    const blockedIds = this.blockedUsers
+      .filter(b => b.blockerId === userId)
+      .map(b => b.blockedId);
+    
+    return this.users.filter(u => blockedIds.includes(u.id));
   }
 
   // Businesses
@@ -215,6 +411,21 @@ export class MemStorage implements IStorage {
 
   async getServicesByBusiness(businessId: string): Promise<any[]> {
     return this.services.filter(s => s.businessId === businessId);
+  }
+
+  async updateService(id: string, updates: any): Promise<any> {
+    const service = this.services.find(s => s.id === id);
+    if (!service) throw new Error("Service not found");
+    
+    Object.assign(service, updates);
+    return service;
+  }
+
+  async deleteService(id: string): Promise<void> {
+    const index = this.services.findIndex(s => s.id === id);
+    if (index === -1) throw new Error("Service not found");
+    
+    this.services.splice(index, 1);
   }
 
   // Search

@@ -33,6 +33,8 @@ export default function FollowButton({
     setIsLoading(true);
     try {
       await onFollow(userId);
+    } catch (error) {
+      console.error("Error in follow action:", error);
     } finally {
       setIsLoading(false);
     }
