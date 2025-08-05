@@ -206,6 +206,17 @@ export default function Profile() {
             {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
           </Button>
           
+          {user?.rol !== "cliente" && (
+            <Button 
+              onClick={() => setLocation("/availability")}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <Calendar className="w-4 h-4 mr-3" />
+              Disponibilidad
+            </Button>
+          )}
+          
           <Button 
             onClick={() => setLocation("/settings")}
             variant="outline" 

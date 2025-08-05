@@ -48,6 +48,9 @@ export const barbers = pgTable("barbers", {
   bio: text("bio"),
   fotoUrl: text("foto_url"),
   disponibilidad: jsonb("disponibilidad"),
+  scheduleType: text("schedule_type").default("estandar"), // "mananero", "estandar", "vespertino", "fines_semana"
+  workingHours: jsonb("working_hours"), // { start: "09:00", end: "18:00", break_duration: 30 }
+  workingDays: text("working_days").array().default(sql`ARRAY['monday', 'tuesday', 'wednesday', 'thursday', 'friday']`),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalReviews: integer("total_reviews").default(0),
   specialties: text("specialties").array(),

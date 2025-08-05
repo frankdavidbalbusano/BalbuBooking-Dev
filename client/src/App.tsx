@@ -23,6 +23,9 @@ const MyServices = lazy(() => import("./pages/my-services"));
 const MyFeed = lazy(() => import("./pages/my-feed"));
 const CreatePost = lazy(() => import("./pages/create-post"));
 const Search = lazy(() => import("./pages/search"));
+const BookAppointment = lazy(() => import("./pages/book-appointment"));
+const Availability = lazy(() => import("./pages/availability"));
+const Appointments = lazy(() => import("./pages/appointments"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -61,6 +64,9 @@ function AppRouter() {
               <Route path="/profile" component={Profile} />
               <Route path="/profile-setup" component={ProfileSetup} />
               <Route path="/edit-profile" component={EditProfile} />
+              <Route path="/book-appointment/:barberId?" component={BookAppointment} />
+              <Route path="/availability" component={Availability} />
+              <Route path="/appointments" component={Appointments} />
               
               {/* Dashboard and business management - only for barbers and shop owners */}
               {(user?.rol === "barbero" || user?.rol === "duenno") && (
