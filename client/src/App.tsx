@@ -63,17 +63,19 @@ function AppRouter() {
           <Route path="/signup" component={Signup} />
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
+          <Route path="/welcome" component={Welcome} />
+          
+          {/* Public routes - accessible to everyone */}
+          <Route path="/" component={Home} />
+          <Route path="/search" component={Search} />
+          <Route path="/barber/:id" component={BarberDetail} />
+          <Route path="/business/:id" component={BusinessDetail} />
+          <Route path="/barber-profile/:id" component={BarberProfile} />
+          <Route path="/business-profile/:id" component={BusinessProfile} />
           
           {/* Protected routes - require authentication */}
           {isAuthenticated ? (
             <>
-              {/* Public routes - accessible to authenticated users */}
-              <Route path="/" component={Home} />
-              <Route path="/search" component={Search} />
-              <Route path="/barber/:id" component={BarberDetail} />
-              <Route path="/business/:id" component={BusinessDetail} />
-              <Route path="/barber-profile/:id" component={BarberProfile} />
-              <Route path="/business-profile/:id" component={BusinessProfile} />
               <Route path="/profile" component={Profile} />
               <Route path="/profile-setup" component={ProfileSetup} />
               <Route path="/edit-profile" component={EditProfile} />
@@ -97,10 +99,7 @@ function AppRouter() {
                 </>
               )}
             </>
-          ) : (
-            // Show welcome page for unauthenticated users
-            <Route path="/" component={Welcome} />
-          )}
+          ) : null}
           
           <Route component={NotFound} />
         </Switch>

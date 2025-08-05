@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Search as SearchIcon, MapPin, Star, Filter, Calendar } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthRequired } from "@/hooks/useAuthRequired";
+import AuthRequiredModal from "@/components/auth-required-modal";
 import { apiRequest } from "@/lib/queryClient";
 
 interface SearchResult {
@@ -44,6 +46,7 @@ interface SearchResult {
 
 export default function Search() {
   const [, setLocation] = useLocation();
+  const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [searchTerm, setSearchTerm] = useState("");
   const [locationGranted, setLocationGranted] = useState(false);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
@@ -369,6 +372,13 @@ export default function Search() {
 
 
       </div>
+
+      {/* Auth Required Modal */}
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={closeAuthModal}
+        message="Para reservar citas y acceder a más funciones necesitas una cuenta"
+      />
     </div>
   );
 }

@@ -2,10 +2,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuthRequired } from "@/hooks/useAuthRequired";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import PostCard from "@/components/post-card";
 import CommentsModal from "@/components/comments-modal";
+import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
@@ -38,6 +40,7 @@ interface Comment {
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"feed" | "nearby">("feed");
   const { isAuthenticated, user } = useAuth();
+  const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [, setLocation] = useLocation();
   const { isConnected } = useWebSocket(); // Initialize WebSocket connection
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
@@ -127,11 +130,12 @@ export default function Home() {
   const allPosts = [...(apiPosts || []), ...mockPosts];
 
   const handleLike = async (postId: string) => {
-    if (!isAuthenticated) {
-      setLocation("/login");
-      return;
-    }
+    requireAuth(() => {
+      performLike(postId);
+    }, "Para dar like a las publicaciones necesitas una cuenta");
+  };
 
+  const performLike = async (postId: string) => {
     try {
       // Use POST endpoint which now toggles like/unlike automatically
       const response = await apiRequest("POST", `/api/posts/${postId}/like`);
@@ -146,23 +150,25 @@ export default function Home() {
   };
 
   const handleComment = (postId: string) => {
-    if (!isAuthenticated) {
-      setLocation("/login");
-      return;
-    }
-    setSelectedPost(postId);
+    requireAuth(() => {
+      setSelectedPost(postId);
+    }, "Para comentar en las publicaciones necesitas una cuenta");
   };
 
   const handleShare = (postId: string) => {
-    console.log("Share post:", postId);
-    // Implementation for sharing posts
+    requireAuth(() => {
+      console.log("Share post:", postId);
+      // Implementation for sharing posts
+    }, "Para compartir publicaciones necesitas una cuenta");
   };
 
   const handleFollow = async (userId: string) => {
-    if (!isAuthenticated) {
-      setLocation("/login");
-      return;
-    }
+    requireAuth(() => {
+      performFollow(userId);
+    }, "Para seguir barberos necesitas una cuenta");
+  };
+
+  const performFollow = async (userId: string) => {
 
     try {
       if (followingUsers.has(userId)) {
@@ -200,10 +206,12 @@ export default function Home() {
   };
 
   const handleAddComment = async (postId: string, content: string) => {
-    if (!isAuthenticated) {
-      setLocation("/login");
-      return;
-    }
+    requireAuth(() => {
+      performAddComment(postId, content);
+    }, "Para comentar necesitas una cuenta");
+  };
+
+  const performAddComment = async (postId: string, content: string) => {
 
     try {
       await apiRequest("POST", `/api/posts/${postId}/comments`, {
@@ -351,6 +359,13 @@ export default function Home() {
           postOwnerId={allPosts.find(p => p.id === selectedPost)?.userId}
         />
       )}
+
+      {/* Auth Required Modal */}
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={closeAuthModal}
+        message="Para interactuar con las publicaciones necesitas una cuenta"
+      />
     </div>
   );
 }
