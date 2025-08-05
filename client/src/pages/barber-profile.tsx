@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { 
   ArrowLeft, 
   Star, 
@@ -19,7 +20,8 @@ import {
   Settings,
   Clock,
   ChevronRight,
-  User
+  User,
+  Home
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -355,6 +357,86 @@ export default function BarberProfile() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Business Profile Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <h3 className="font-bold text-lg mb-4 text-gray-800">Business Profile</h3>
+          
+          {/* Business Image */}
+          <div className="mb-4">
+            <h4 className="font-medium text-gray-700 mb-2">Business Image</h4>
+            <div className="relative bg-gray-600 rounded-lg h-48 flex items-center justify-center">
+              <div className="text-center text-white">
+                <div className="text-6xl font-bold opacity-30 mb-2">BA</div>
+                <div className="flex items-center justify-center mb-2">
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <span className="text-sm">Tap to Change Image</span>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-2 text-center italic">
+              Default image will be used if none is uploaded
+            </p>
+          </div>
+
+          {/* Business Details */}
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-medium text-gray-700 mb-1">
+                Business Name <span className="text-red-500">*</span>
+              </h4>
+              <p className="text-gray-900">BarberShop</p>
+            </div>
+
+            <div>
+              <h4 className="font-medium text-gray-700 mb-1">Physical Address</h4>
+              <p className="text-gray-900">9726 sw ave 1</p>
+            </div>
+
+            {/* Offer Home Services Toggle */}
+            <div className="flex items-center justify-between py-3 border-t border-gray-100">
+              <div className="flex items-center space-x-3">
+                <div className="w-6 h-6 bg-blue-100 rounded flex items-center justify-center">
+                  <Home className="w-4 h-4 text-blue-600" />
+                </div>
+                <span className="font-medium text-gray-700">Offer home services</span>
+              </div>
+              <Switch checked={true} className="data-[state=checked]:bg-blue-600" />
+            </div>
+
+            {/* Service Area */}
+            <div className="pt-3 border-t border-gray-100">
+              <h4 className="font-medium text-gray-700 mb-3">Service Area</h4>
+              <div className="flex items-center text-gray-600">
+                <MapPin className="w-4 h-4 mr-2" />
+                <span className="text-sm">1 state(s), 1 county(ies)</span>
+              </div>
+              <p className="text-xs text-gray-500 mt-1 italic">
+                Service area can be configured during setup
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Footer Links */}
+      <div className="mx-4 mb-20 space-y-3 text-center">
+        <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors">
+          Términos de Servicio
+        </button>
+        <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors">
+          Centro de Ayuda
+        </button>
+        <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors">
+          Política de Privacidad
+        </button>
+        <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors">
+          Contáctanos
+        </button>
+      </div>
 
       {/* Footer Links */}
       <div className="mx-4 mb-6 space-y-2 text-center">

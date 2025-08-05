@@ -12,7 +12,10 @@ import {
   Mail,
   Star,
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Crown,
+  Grid3X3,
+  Home
 } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -184,19 +187,182 @@ export default function Profile() {
           </Card>
         )}
 
-        {/* Quick Actions */}
+        {/* Panel de Proveedor - Only for barbers and business owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="font-bold text-lg mb-4 text-gray-800">Panel de Proveedor</h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                  <div className="flex items-center space-x-3">
+                    <Crown className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-gray-700">Suscripción</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-gray-500">Gratuito</span>
+                    <div className="w-4 h-4 text-gray-400">
+                      <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => setLocation("/dashboard")}
+                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <TrendingUp className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-gray-700">Dashboard</span>
+                  </div>
+                  <div className="w-4 h-4 text-gray-400">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </button>
+                
+                <button 
+                  onClick={() => setLocation('/my-feed')}
+                  className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Grid3X3 className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-gray-700">Mi Feed</span>
+                  </div>
+                  <div className="w-4 h-4 text-gray-400">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Configuración de Barbero - Only for barbers and business owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="font-bold text-lg mb-4 text-gray-800">Configuración de Barbero</h3>
+              <div className="space-y-4">
+                <button 
+                  onClick={() => setLocation('/my-services')}
+                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Settings className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-gray-700">Mis Servicios</span>
+                  </div>
+                  <div className="w-4 h-4 text-gray-400">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </button>
+                
+                <button 
+                  onClick={() => setLocation('/availability')}
+                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-gray-700">Disponibilidad</span>
+                  </div>
+                  <div className="w-4 h-4 text-gray-400">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </button>
+                
+                <button className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors">
+                  <div className="flex items-center space-x-3">
+                    <span className="font-medium text-gray-700 ml-8">Reseñas</span>
+                  </div>
+                  <div className="w-4 h-4 text-gray-400">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Business Profile - Only for barbers and business owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="font-bold text-lg mb-4 text-gray-800">Business Profile</h3>
+              
+              {/* Business Image */}
+              <div className="mb-4">
+                <h4 className="font-medium text-gray-700 mb-2">Business Image</h4>
+                <div className="relative bg-gray-600 rounded-lg h-48 flex items-center justify-center">
+                  <div className="text-center text-white">
+                    <div className="text-6xl font-bold opacity-30 mb-2">BA</div>
+                    <div className="flex items-center justify-center mb-2">
+                      <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <span className="text-sm">Tap to Change Image</span>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 mt-2 text-center italic">
+                  Default image will be used if none is uploaded
+                </p>
+              </div>
+
+              {/* Business Details */}
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-gray-700 mb-1">
+                    Business Name <span className="text-red-500">*</span>
+                  </h4>
+                  <p className="text-gray-900">BarberShop</p>
+                </div>
+
+                <div>
+                  <h4 className="font-medium text-gray-700 mb-1">Physical Address</h4>
+                  <p className="text-gray-900">9726 sw ave 1</p>
+                </div>
+
+                {/* Offer Home Services Toggle */}
+                <div className="flex items-center justify-between py-3 border-t border-gray-100">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-6 h-6 bg-blue-100 rounded flex items-center justify-center">
+                      <Home className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <span className="font-medium text-gray-700">Offer home services</span>
+                  </div>
+                  <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center">
+                    <div className="w-3 h-3 bg-white rounded-full"></div>
+                  </div>
+                </div>
+
+                {/* Service Area */}
+                <div className="pt-3 border-t border-gray-100">
+                  <h4 className="font-medium text-gray-700 mb-3">Service Area</h4>
+                  <div className="flex items-center text-gray-600">
+                    <MapPin className="w-4 h-4 mr-2" />
+                    <span className="text-sm">1 state(s), 1 county(ies)</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1 italic">
+                    Service area can be configured during setup
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* General Actions - for all users */}
         <div className="space-y-3">
-          {user?.rol !== "cliente" && (
-            <Button 
-              onClick={() => setLocation("/dashboard")}
-              variant="outline" 
-              className="w-full justify-start"
-            >
-              <TrendingUp className="w-4 h-4 mr-3" />
-              Ver Dashboard
-            </Button>
-          )}
-          
           <Button 
             onClick={() => setLocation("/appointments")}
             variant="outline" 
@@ -205,17 +371,6 @@ export default function Profile() {
             <Calendar className="w-4 h-4 mr-3" />
             {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
           </Button>
-          
-          {user?.rol !== "cliente" && (
-            <Button 
-              onClick={() => setLocation("/availability")}
-              variant="outline" 
-              className="w-full justify-start"
-            >
-              <Calendar className="w-4 h-4 mr-3" />
-              Disponibilidad
-            </Button>
-          )}
           
           <Button 
             onClick={() => setLocation("/settings")}
@@ -234,6 +389,22 @@ export default function Profile() {
             <LogOut className="w-4 h-4 mr-3" />
             Cerrar Sesión
           </Button>
+        </div>
+
+        {/* Footer Links */}
+        <div className="space-y-3 text-center pb-4">
+          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
+            Términos de Servicio
+          </button>
+          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
+            Centro de Ayuda
+          </button>
+          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
+            Política de Privacidad
+          </button>
+          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
+            Contáctanos
+          </button>
         </div>
       </div>
     </div>
