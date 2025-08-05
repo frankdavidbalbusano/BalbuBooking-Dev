@@ -179,9 +179,20 @@ export default function Home() {
         setFollowingUsers(newFollowing);
       }
       
-      // Invalidate queries to refresh follow counts
+      // Invalidate queries to refresh follow counts and user profiles
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); // Update current user data
+      
+      // Refresh user data from auth hook
+      if (user && (user.id === userId || user.id === currentUserId)) {
+        // Trigger a refresh of the current user's data too
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+        }, 100);
+      }
       
     } catch (error) {
       console.error("Error toggling follow:", error);

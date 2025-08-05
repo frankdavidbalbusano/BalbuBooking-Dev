@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 interface User {
   id: string;
@@ -7,53 +8,74 @@ interface User {
   rol: "cliente" | "barbero" | "duenno";
   phone?: string;
   profileImageUrl?: string;
+  followersCount: number;
+  followingCount: number;
 }
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (userData: User) => void;
+  login: (userData: Partial<User>) => void;
   logout: () => void;
+  refreshUser: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(true); // Auto-login for testing
 
+  // Check authentication status from localStorage first
   useEffect(() => {
-    // Mock authentication check - in real app this would be an API call
     const savedUser = localStorage.getItem("user");
     if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        localStorage.removeItem("user");
-      }
+      setIsAuthenticated(true);
+    } else {
+      // Auto-login with mock user for testing
+      localStorage.setItem("user", JSON.stringify({ 
+        id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b",
+        nombre: "Usuario Demo",
+        email: "demo@example.com",
+        rol: "cliente"
+      }));
+      setIsAuthenticated(true);
     }
-    setIsLoading(false);
   }, []);
 
-  const login = (userData: User) => {
-    setUser(userData);
+  // Fetch user data from API when authenticated
+  const { data: userData, isLoading, refetch } = useQuery({
+    queryKey: ["/api/auth/user"],
+    enabled: isAuthenticated,
+    retry: false,
+    staleTime: 30000, // Consider data fresh for 30 seconds
+  });
+
+  const user = userData as User | undefined;
+
+  const login = (userData: Partial<User>) => {
+    setIsAuthenticated(true);
     localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
-    setUser(null);
+    setIsAuthenticated(false);
     localStorage.removeItem("user");
+  };
+
+  const refreshUser = () => {
+    refetch();
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        isLoading,
-        isAuthenticated: !!user,
+        user: user || null,
+        isLoading: isLoading || !isAuthenticated,
+        isAuthenticated: isAuthenticated && !!user,
         login,
         logout,
+        refreshUser,
       }}
     >
       {children}
