@@ -92,21 +92,21 @@ export default function BusinessManagement() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => window.history.back()}
-            className="p-0"
+            className="p-2 hover:bg-gray-100"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-lg font-semibold">Gestión de Negocio</h1>
+          <h1 className="text-lg font-semibold text-gray-900">Gestión de Negocio</h1>
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium"
             size="sm"
           >
             <Save className="w-4 h-4 mr-2" />
@@ -294,6 +294,27 @@ export default function BusinessManagement() {
         
         {/* Extra bottom padding to ensure content is visible above navigation */}
         <div className="h-32"></div>
+        
+        {/* Fixed Save Button at Bottom */}
+        <div className="fixed bottom-20 left-1/2 transform -translate-x-1/2 z-20">
+          <Button
+            onClick={handleSave}
+            disabled={updateBusinessMutation.isPending}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full shadow-lg font-semibold"
+          >
+            {updateBusinessMutation.isPending ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                Guardando...
+              </>
+            ) : (
+              <>
+                <Save className="w-5 h-5 mr-2" />
+                💾 Guardar Cambios
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   );
