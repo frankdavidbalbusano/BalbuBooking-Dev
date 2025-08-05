@@ -5,7 +5,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Star, MapPin, Phone, MessageCircle, Calendar, Share } from "lucide-react";
+import { 
+  ArrowLeft, 
+  Star, 
+  MapPin, 
+  Phone, 
+  MessageCircle, 
+  Calendar, 
+  Share,
+  Crown,
+  BarChart3,
+  Grid3X3,
+  Settings,
+  Clock,
+  ChevronRight
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -202,6 +216,115 @@ export default function BarberProfile() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Account Management Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <h3 className="font-bold text-lg mb-3">Cuenta</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <span className="text-gray-700">Información Personal</span>
+              <Button variant="ghost" size="sm" className="text-gray-400">
+                <ArrowLeft className="w-4 h-4 rotate-180" />
+              </Button>
+            </div>
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <span className="text-gray-700">Métodos de Pago</span>
+              <Button variant="ghost" size="sm" className="text-gray-400">
+                <ArrowLeft className="w-4 h-4 rotate-180" />
+              </Button>
+            </div>
+            <div className="flex items-center justify-between py-3">
+              <span className="text-gray-700">Notificaciones</span>
+              <Button variant="ghost" size="sm" className="text-gray-400">
+                <ArrowLeft className="w-4 h-4 rotate-180" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Panel de Proveedor Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <h3 className="font-bold text-lg mb-3 text-gray-800">Panel de Proveedor</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <div className="flex items-center space-x-3">
+                <Crown className="w-5 h-5 text-blue-600" />
+                <div>
+                  <span className="text-gray-700 font-medium">Suscripción</span>
+                  <Badge className="ml-2 bg-green-100 text-green-700 text-xs">Premium</Badge>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <div className="flex items-center space-x-3">
+                <BarChart3 className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Dashboard</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+            <div className="flex items-center justify-between py-3">
+              <div className="flex items-center space-x-3">
+                <Grid3X3 className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Mi Feed</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Configuración de Barbero Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <h3 className="font-bold text-lg mb-3 text-gray-800">Configuración de Barbero</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <div className="flex items-center space-x-3">
+                <Settings className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Mis Servicios</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+              <div className="flex items-center space-x-3">
+                <Clock className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Disponibilidad</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+            <div className="flex items-center justify-between py-3">
+              <div className="flex items-center space-x-3">
+                <Star className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Reseñas</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Footer Links */}
+      <div className="mx-4 mb-6 space-y-2 text-center">
+        <p className="text-sm text-gray-500">Términos de Servicio</p>
+        <p className="text-sm text-gray-500">Centro de Ayuda</p>
+        <p className="text-sm text-gray-500">Política de Privacidad</p>
+        <p className="text-sm text-gray-500">Contáctanos</p>
+      </div>
+
+      {/* Logout Button */}
+      <div className="mx-4 mb-6">
+        <Button
+          variant="outline"
+          className="w-full py-3 border-red-200 text-red-600 hover:bg-red-50"
+          size="lg"
+        >
+          Cerrar Sesión
+        </Button>
+      </div>
 
       {/* Action Buttons */}
       <div className="px-4 pb-6 space-y-3">
