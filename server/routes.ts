@@ -119,6 +119,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duennoId: req.user!.id
       });
       const business = await storage.createBusiness(businessData);
+      
+      // Broadcast business creation for real-time search updates
+      broadcastUpdate("business_created", business);
+      
       res.status(201).json(business);
     } catch (error) {
       console.error("Error creating business:", error);
@@ -198,12 +202,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: req.user!.id
       });
       const barber = await storage.createBarber(barberData);
+      
+      // Broadcast barber creation for real-time search updates
+      broadcastUpdate("barber_created", barber);
+      
       res.status(201).json(barber);
     } catch (error) {
       console.error("Error creating barber:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update business
+  app.patch("/api/businesses/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const businessId = req.params.id;
+      const updates = req.body;
+      
+      const updatedBusiness = await storage.updateBusiness(businessId, updates);
+      
+      // Broadcast business update for real-time search updates
+      broadcastUpdate("business_updated", { businessId, updatedBusiness });
+      
+      res.json(updatedBusiness);
+    } catch (error) {
+      console.error("Error updating business:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update barber
+  app.patch("/api/barbers/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const barberId = req.params.id;
+      const updates = req.body;
+      
+      const updatedBarber = await storage.updateBarber(barberId, updates);
+      
+      // Broadcast barber update for real-time search updates
+      broadcastUpdate("barber_updated", { barberId, updatedBarber });
+      
+      res.json(updatedBarber);
+    } catch (error) {
+      console.error("Error updating barber:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -488,6 +532,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(following);
     } catch (error) {
       console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Search endpoint for businesses and barbers
+  app.get("/api/search", async (req, res) => {
+    try {
+      const { q: query, lat, lng, type } = req.query;
+      
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ message: "Query parameter is required" });
+      }
+
+      const userLat = lat ? parseFloat(lat as string) : undefined;
+      const userLng = lng ? parseFloat(lng as string) : undefined;
+
+      let results: any[] = [];
+
+      if (!type || type === 'all') {
+        // Search both businesses and barbers
+        const [businesses, barbers] = await Promise.all([
+          storage.searchBusinesses(query, userLat, userLng),
+          storage.searchBarbers(query, userLat, userLng)
+        ]);
+        results = [...businesses, ...barbers];
+      } else if (type === 'businesses') {
+        results = await storage.searchBusinesses(query, userLat, userLng);
+      } else if (type === 'barbers') {
+        results = await storage.searchBarbers(query, userLat, userLng);
+      }
+
+      // Sort by distance if location provided
+      if (userLat && userLng) {
+        results.sort((a, b) => (a.distance || 999) - (b.distance || 999));
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error("Error in search:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get nearby businesses
+  app.get("/api/businesses/nearby", async (req, res) => {
+    try {
+      const { lat, lng, radius } = req.query;
+      
+      if (!lat || !lng) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+
+      const userLat = parseFloat(lat as string);
+      const userLng = parseFloat(lng as string);
+      const radiusKm = radius ? parseFloat(radius as string) : 10;
+
+      const nearbyBusinesses = await storage.getNearbyBusinesses(userLat, userLng, radiusKm);
+      res.json(nearbyBusinesses);
+    } catch (error) {
+      console.error("Error fetching nearby businesses:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

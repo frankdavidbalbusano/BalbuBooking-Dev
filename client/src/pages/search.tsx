@@ -4,17 +4,42 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search as SearchIcon, MapPin, Star, Filter, Calendar } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
-interface Business {
+interface SearchResult {
   id: string;
-  name: string;
-  address: string;
-  rating: number;
-  reviews: number;
-  distance: number;
-  specialties: string[];
-  imageUrl: string;
-  isOpen: boolean;
+  type: 'business' | 'barber';
+  // Business fields
+  nombre?: string;
+  descripcion?: string;
+  direccion?: string;
+  telefono?: string;
+  email?: string;
+  latitude?: number;
+  longitude?: number;
+  horarioSemana?: string;
+  horarioFinSemana?: string;
+  duennoId?: string;
+  duennoNombre?: string;
+  // Barber fields
+  userId?: string;
+  businessId?: string;
+  especialidades?: string;
+  experiencia?: string;
+  disponibilidad?: string;
+  tarifa?: number;
+  userName?: string;
+  userEmail?: string;
+  userPhone?: string;
+  userProfileImage?: string;
+  businessName?: string;
+  businessAddress?: string;
+  businessLatitude?: number;
+  businessLongitude?: number;
+  // Common fields
+  distance?: number;
+  creadoEn?: string;
 }
 
 export default function Search() {
@@ -22,6 +47,29 @@ export default function Search() {
   const [searchTerm, setSearchTerm] = useState("");
   const [locationGranted, setLocationGranted] = useState(false);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [searchType, setSearchType] = useState<'all' | 'businesses' | 'barbers'>('all');
+  const queryClient = useQueryClient();
+
+  // Search query for businesses and barbers
+  const { data: searchResults = [], isLoading: isSearching } = useQuery({
+    queryKey: ["/api/search", { 
+      q: searchTerm, 
+      lat: userLocation?.lat, 
+      lng: userLocation?.lng, 
+      type: searchType 
+    }],
+    enabled: !!searchTerm && searchTerm.length > 2,
+  });
+
+  // Nearby businesses query
+  const { data: nearbyResults = [], isLoading: isLoadingNearby } = useQuery({
+    queryKey: ["/api/businesses/nearby", { 
+      lat: userLocation?.lat, 
+      lng: userLocation?.lng, 
+      radius: 10 
+    }],
+    enabled: !!userLocation && !searchTerm,
+  });
 
   useEffect(() => {
     // Request location permission
@@ -42,63 +90,139 @@ export default function Search() {
     }
   }, []);
 
-  // Mock data for nearby businesses
-  const mockBusinesses: Business[] = [
-    {
-      id: "1",
-      name: "Elite Cuts Barbershop",
-      address: "123 Main St, Miami, FL",
-      rating: 4.8,
-      reviews: 127,
-      distance: 0.3,
-      specialties: ["Fade", "Beard Trim", "Hot Towel"],
-      imageUrl: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200",
-      isOpen: true,
-    },
-    {
-      id: "2", 
-      name: "Modern Man Barber",
-      address: "456 Ocean Ave, Miami Beach, FL",
-      rating: 4.6,
-      reviews: 89,
-      distance: 0.7,
-      specialties: ["Scissor Cut", "Styling", "Shampoo"],
-      imageUrl: "https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200",
-      isOpen: true,
-    },
-    {
-      id: "3",
-      name: "Classic Fade Studio",
-      address: "789 Lincoln Rd, Miami Beach, FL", 
-      rating: 4.9,
-      reviews: 203,
-      distance: 1.2,
-      specialties: ["Traditional Cut", "Straight Razor", "Mustache"],
-      imageUrl: "https://images.unsplash.com/photo-1621905252472-e52b725cb620?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200",
-      isOpen: false,
-    },
-    {
-      id: "4",
-      name: "The Gentleman's Den",
-      address: "321 Collins Ave, Miami Beach, FL",
-      rating: 4.7,
-      reviews: 156,
-      distance: 1.8,
-      specialties: ["Premium Service", "Luxury Experience", "Consultation"],
-      imageUrl: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200",
-      isOpen: true,
-    },
-  ];
+  // WebSocket effect for real-time updates
+  useEffect(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const socket = new WebSocket(wsUrl);
 
-  const filteredBusinesses = mockBusinesses.filter(business =>
-    business.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    business.specialties.some(specialty => 
-      specialty.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
+    socket.onopen = () => {
+      console.log("WebSocket connected for search updates");
+    };
 
-  const handleBusinessClick = (businessId: string) => {
-    setLocation(`/business/${businessId}`);
+    socket.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        console.log("WebSocket message received:", message);
+
+        // Handle business and barber updates that affect search results
+        if (message.type === 'business_created' || 
+            message.type === 'business_updated' ||
+            message.type === 'barber_created' ||
+            message.type === 'barber_updated') {
+          
+          // Invalidate search queries to refresh results
+          queryClient.invalidateQueries({ queryKey: ["/api/search"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/businesses/nearby"] });
+        }
+      } catch (error) {
+        console.error("Error parsing WebSocket message:", error);
+      }
+    };
+
+    socket.onclose = () => {
+      console.log("WebSocket disconnected");
+    };
+
+    socket.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+
+    return () => {
+      socket.close();
+    };
+  }, [queryClient]);
+
+  // Get the results to display based on search state
+  const displayResults = searchTerm ? searchResults : nearbyResults;
+  const isLoading = searchTerm ? isSearching : isLoadingNearby;
+
+  // Helper function to render a search result card
+  const renderResultCard = (result: SearchResult) => {
+    const isBarber = result.type === 'barber';
+    const name = isBarber ? result.userName : result.nombre;
+    const address = isBarber ? result.businessAddress : result.direccion;
+    const description = isBarber ? result.especialidades : result.descripcion;
+    
+    return (
+      <div
+        key={result.id}
+        className="bg-white rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-200"
+        onClick={() => handleResultClick(result)}
+      >
+        <div className="h-48 bg-gray-200 relative">
+          <img
+            src={`/api/placeholder/300/200`}
+            alt={name || 'Barbería'}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute top-3 left-3">
+            <Badge variant={isBarber ? "secondary" : "default"} className="bg-white text-gray-800">
+              {isBarber ? "Barbero" : "Barbería"}
+            </Badge>
+          </div>
+          {result.distance && (
+            <div className="absolute top-3 right-3">
+              <Badge className="bg-black/70 text-white">
+                {result.distance.toFixed(1)} km
+              </Badge>
+            </div>
+          )}
+        </div>
+        
+        <div className="p-4">
+          <div className="flex items-start justify-between mb-2">
+            <div>
+              <h3 className="font-semibold text-lg text-gray-900 mb-1">{name}</h3>
+              {isBarber && result.businessName && (
+                <p className="text-sm text-gray-600 mb-1">en {result.businessName}</p>
+              )}
+              <div className="flex items-center text-gray-600 text-sm">
+                <MapPin className="w-4 h-4 mr-1" />
+                <span>{address}</span>
+              </div>
+            </div>
+          </div>
+
+          {description && (
+            <p className="text-gray-700 text-sm mb-3 line-clamp-2">{description}</p>
+          )}
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center">
+                <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                <span className="ml-1 text-sm font-medium">4.5</span>
+                <span className="ml-1 text-sm text-gray-500">(25)</span>
+              </div>
+            </div>
+            
+            <Button
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (isBarber) {
+                  setLocation(`/book-appointment?barberId=${result.userId}`);
+                } else {
+                  setLocation(`/business/${result.id}`);
+                }
+              }}
+            >
+              <Calendar className="w-4 h-4 mr-1" />
+              {isBarber ? "Reservar" : "Ver más"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const handleResultClick = (result: SearchResult) => {
+    if (result.type === 'barber') {
+      setLocation(`/barber-profile/${result.userId}`);
+    } else {
+      setLocation(`/business/${result.id}`);
+    }
   };
 
   return (
@@ -147,101 +271,68 @@ export default function Search() {
           )}
         </div>
 
-        {/* Filter Options */}
+        {/* Search Type Filter */}
         <div className="flex items-center space-x-3 mb-6">
+          <Button 
+            variant={searchType === 'all' ? "default" : "outline"} 
+            size="sm"
+            onClick={() => setSearchType('all')}
+          >
+            Todos
+          </Button>
+          <Button 
+            variant={searchType === 'businesses' ? "default" : "outline"} 
+            size="sm"
+            onClick={() => setSearchType('businesses')}
+          >
+            Barberías
+          </Button>
+          <Button 
+            variant={searchType === 'barbers' ? "default" : "outline"} 
+            size="sm"
+            onClick={() => setSearchType('barbers')}
+          >
+            Barberos
+          </Button>
           <Button variant="outline" size="sm">
             <Filter className="w-4 h-4 mr-2" />
             Filtros
-          </Button>
-          <Button variant="outline" size="sm">
-            Distancia
-          </Button>
-          <Button variant="outline" size="sm">
-            Calificación
-          </Button>
-          <Button variant="outline" size="sm">
-            Precio
           </Button>
         </div>
 
         {/* Results Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-900">
-            {locationGranted ? "Cerca de ti" : "Barberías disponibles"} ({filteredBusinesses.length})
+            {searchTerm ? `Resultados para "${searchTerm}"` : locationGranted ? "Cerca de ti" : "Resultados disponibles"} 
+            {!isLoading && ` (${displayResults.length})`}
           </h2>
         </div>
 
-        {/* Business List */}
-        <div className="space-y-4">
-          {filteredBusinesses.map((business) => (
-            <div
-              key={business.id}
-              onClick={() => handleBusinessClick(business.id)}
-              className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-            >
-              <div className="flex">
-                {/* Business Image */}
-                <img
-                  src={business.imageUrl}
-                  alt={business.name}
-                  className="w-24 h-24 object-cover"
-                />
-                
-                {/* Business Info */}
-                <div className="flex-1 p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <h3 className="font-semibold text-gray-900">{business.name}</h3>
-                      <div className="flex items-center text-sm text-gray-500 mt-1">
-                        <MapPin className="w-3 h-3 mr-1" />
-                        <span>{business.address}</span>
-                        {locationGranted && (
-                          <span className="ml-2">• {business.distance} km</span>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="flex flex-col items-end">
-                      <div className="flex items-center">
-                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                        <span className="text-sm font-medium ml-1">{business.rating}</span>
-                        <span className="text-xs text-gray-500 ml-1">({business.reviews})</span>
-                      </div>
-                      <Badge 
-                        variant={business.isOpen ? "default" : "secondary"}
-                        className={`mt-1 text-xs ${
-                          business.isOpen 
-                            ? "bg-green-100 text-green-800" 
-                            : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {business.isOpen ? "Abierto" : "Cerrado"}
-                      </Badge>
-                    </div>
-                  </div>
-                  
-                  {/* Specialties */}
-                  <div className="flex flex-wrap gap-1 mb-2">
-                    {business.specialties.slice(0, 3).map((specialty, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {specialty}
-                      </Badge>
-                    ))}
-                  </div>
-                  
-                  {/* Action Button */}
-                  <Button size="sm" className="bg-primary text-white mt-2">
-                    <Calendar className="w-3 h-3 mr-1" />
-                    Ver Disponibilidad
-                  </Button>
+        {/* Loading State */}
+        {isLoading && (
+          <div className="grid grid-cols-1 gap-4 mb-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div className="h-48 bg-gray-200 animate-pulse" />
+                <div className="p-4">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse mb-2" />
+                  <div className="h-4 bg-gray-200 rounded animate-pulse mb-2 w-3/4" />
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2" />
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+
+        {/* Results List */}
+        {!isLoading && displayResults.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 mb-6">
+            {displayResults.map((result) => renderResultCard(result))}
+          </div>
+        )}
 
         {/* No Results */}
-        {filteredBusinesses.length === 0 && searchTerm && (
+        {!isLoading && displayResults.length === 0 && searchTerm && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <SearchIcon className="w-12 h-12 mx-auto" />
@@ -250,16 +341,33 @@ export default function Search() {
               No se encontraron resultados
             </h3>
             <p className="text-gray-600 mb-4">
-              Intenta con otros términos de búsqueda o revisa los filtros
+              Intenta con otros términos de búsqueda o cambia los filtros
             </p>
             <Button
               onClick={() => setSearchTerm("")}
               variant="outline"
             >
-              Ver todas las barberías
+              Ver todas las opciones disponibles
             </Button>
           </div>
         )}
+
+        {/* No Location No Search */}
+        {!isLoading && !searchTerm && !locationGranted && displayResults.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-gray-400 mb-4">
+              <MapPin className="w-12 h-12 mx-auto" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Habilita la ubicación para mejores resultados
+            </h3>
+            <p className="text-gray-600 mb-4">
+              O comienza escribiendo en la barra de búsqueda para encontrar barberías
+            </p>
+          </div>
+        )}
+
+
       </div>
     </div>
   );

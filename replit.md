@@ -56,6 +56,13 @@ The application uses a comprehensive relational schema with the following key en
 - **Barbero (Independent Barber)**: Manages their own business, services, and appointments
 - **Duenno (Shop Owner)**: Can own multiple businesses and invite barbers to work with them
 
+#### Real-Time Search and Discovery
+- **Dynamic Search System**: Comprehensive search functionality for barbershops and barbers using real database data
+- **Location-Based Discovery**: "Cerca de mi" functionality using geolocation for nearby business discovery
+- **Real-Time Updates**: WebSocket integration for live updates when barbershops or barbers modify their information
+- **Search Filtering**: Multi-type search (all, businesses, barbers) with real-time result updates
+- **Authentic Data Integration**: Complete transition from mock data to real database connections for all search results
+
 #### Appointment Management
 - Status-based workflow: pendiente → confirmada → completada/cancelada
 - Service-specific booking with duration and pricing
@@ -66,6 +73,7 @@ The application uses a comprehensive relational schema with the following key en
 - Review and rating system for completed services
 - Following system to build barber-client relationships
 - Apple-compliant moderation system with hide/report/block functionality
+- Real-time updates for social interactions (likes, follows, comments)
 
 #### Business Management
 - **Complete business management suite** with three dedicated pages:
@@ -95,7 +103,11 @@ The application uses a comprehensive relational schema with the following key en
 - **Database**: 
   - Neon Database (serverless PostgreSQL)
   - Drizzle ORM for type-safe database operations
-  - WebSocket support for real-time features
+  - Real-time WebSocket integration for live updates
+- **Search and Discovery**: 
+  - Database-driven search endpoints for businesses and barbers
+  - Location-based queries with distance calculations
+  - Real-time search result synchronization via WebSocket
 - **Development Tools**: tsx for TypeScript execution, esbuild for production builds
 
 ### File Upload and Storage

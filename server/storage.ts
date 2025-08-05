@@ -31,7 +31,7 @@ import {
   type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, like, and, gte, lte, sql, or, inArray } from "drizzle-orm";
+import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -45,7 +45,10 @@ export interface IStorage {
   getBusinessesByOwner(ownerId: string): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, business: Partial<InsertBusiness>): Promise<Business>;
-  searchBusinesses(query: string): Promise<Business[]>;
+  updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber>;
+  searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]>;
+  searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]>;
+  getNearbyBusinesses(lat: number, lng: number, radiusKm?: number): Promise<any[]>;
 
   // Services
   getService(id: string): Promise<Service | undefined>;
@@ -155,11 +158,149 @@ export class DatabaseStorage implements IStorage {
     return updatedBusiness;
   }
 
-  async searchBusinesses(query: string): Promise<Business[]> {
-    return await db
-      .select()
+  async updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber> {
+    const [updatedBarber] = await db
+      .update(barbers)
+      .set(barber)
+      .where(eq(barbers.id, id))
+      .returning();
+    return updatedBarber;
+  }
+
+  async searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]> {
+    const businessesQuery = db
+      .select({
+        id: businesses.id,
+        nombre: businesses.nombre,
+        descripcion: businesses.descripcion,
+        direccion: businesses.direccion,
+        telefono: businesses.telefono,
+        email: businesses.email,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+        horarioSemana: businesses.horarioSemana,
+        horarioFinSemana: businesses.horarioFinSemana,
+        duennoId: businesses.duennoId,
+        duennoNombre: users.nombre,
+        creadoEn: businesses.creadoEn,
+        type: sql<string>`'business'`
+      })
       .from(businesses)
-      .where(like(businesses.nombre, `%${query}%`));
+      .leftJoin(users, eq(businesses.duennoId, users.id))
+      .where(
+        or(
+          like(businesses.nombre, `%${query}%`),
+          like(businesses.descripcion, `%${query}%`),
+          like(businesses.direccion, `%${query}%`)
+        )
+      );
+
+    const results = await businessesQuery;
+    
+    // Calculate distance if user location is provided
+    if (userLat && userLng) {
+      return results.map(business => ({
+        ...business,
+        distance: business.latitude && business.longitude ? 
+          this.calculateDistance(userLat, userLng, business.latitude, business.longitude) : null
+      })).sort((a, b) => (a.distance || 999) - (b.distance || 999));
+    }
+
+    return results;
+  }
+
+  async searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]> {
+    const barbersQuery = db
+      .select({
+        id: barbers.id,
+        userId: barbers.userId,
+        businessId: barbers.businessId,
+        especialidades: barbers.especialidades,
+        experiencia: barbers.experiencia,
+        disponibilidad: barbers.disponibilidad,
+        tarifa: barbers.tarifa,
+        creadoEn: barbers.creadoEn,
+        userName: users.nombre,
+        userEmail: users.email,
+        userPhone: users.phone,
+        userProfileImage: users.profileImageUrl,
+        businessName: businesses.nombre,
+        businessAddress: businesses.direccion,
+        businessLatitude: businesses.latitude,
+        businessLongitude: businesses.longitude,
+        type: sql<string>`'barber'`
+      })
+      .from(barbers)
+      .leftJoin(users, eq(barbers.userId, users.id))
+      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
+      .where(
+        or(
+          like(users.nombre, `%${query}%`),
+          like(barbers.especialidades, `%${query}%`),
+          like(businesses.nombre, `%${query}%`)
+        )
+      );
+
+    const results = await barbersQuery;
+    
+    // Calculate distance if user location is provided
+    if (userLat && userLng) {
+      return results.map(barber => ({
+        ...barber,
+        distance: barber.businessLatitude && barber.businessLongitude ? 
+          this.calculateDistance(userLat, userLng, barber.businessLatitude, barber.businessLongitude) : null
+      })).sort((a, b) => (a.distance || 999) - (b.distance || 999));
+    }
+
+    return results;
+  }
+
+  async getNearbyBusinesses(lat: number, lng: number, radiusKm: number = 10): Promise<any[]> {
+    // Get all businesses with coordinates
+    const allBusinesses = await db
+      .select({
+        id: businesses.id,
+        nombre: businesses.nombre,
+        descripcion: businesses.descripcion,
+        direccion: businesses.direccion,
+        telefono: businesses.telefono,
+        email: businesses.email,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+        horarioSemana: businesses.horarioSemana,
+        horarioFinSemana: businesses.horarioFinSemana,
+        duennoId: businesses.duennoId,
+        duennoNombre: users.nombre,
+        creadoEn: businesses.creadoEn,
+        type: sql<string>`'business'`
+      })
+      .from(businesses)
+      .leftJoin(users, eq(businesses.duennoId, users.id))
+      .where(and(
+        isNotNull(businesses.latitude),
+        isNotNull(businesses.longitude)
+      ));
+
+    // Filter by distance
+    return allBusinesses
+      .map(business => ({
+        ...business,
+        distance: this.calculateDistance(lat, lng, business.latitude!, business.longitude!)
+      }))
+      .filter(business => business.distance <= radiusKm)
+      .sort((a, b) => a.distance - b.distance);
+  }
+
+  private calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLng = (lng2 - lng1) * (Math.PI / 180);
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in kilometers
   }
 
   // Services
