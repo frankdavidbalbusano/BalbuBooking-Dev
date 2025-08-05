@@ -106,11 +106,11 @@ export default function BusinessManagement() {
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-lg"
             size="sm"
           >
-            <Save className="w-4 h-4 mr-2" />
-            Guardar
+            <Save className="w-4 h-4 mr-1" />
+            GUARDAR
           </Button>
         </div>
       </div>
@@ -295,22 +295,22 @@ export default function BusinessManagement() {
         {/* Extra bottom padding to ensure content is visible above navigation */}
         <div className="h-32"></div>
         
-        {/* Fixed Save Button at Bottom */}
-        <div className="fixed bottom-20 left-1/2 transform -translate-x-1/2 z-20">
+        {/* Fixed Save Button at Bottom - positioned above navigation */}
+        <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50">
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full shadow-lg font-semibold"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full shadow-2xl font-bold text-lg border-4 border-white"
           >
             {updateBusinessMutation.isPending ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                 Guardando...
               </>
             ) : (
               <>
-                <Save className="w-5 h-5 mr-2" />
-                💾 Guardar Cambios
+                <Save className="w-6 h-6 mr-2" />
+                Guardar Cambios
               </>
             )}
           </Button>
