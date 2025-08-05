@@ -79,6 +79,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update current authenticated user profile - available for all roles
+  app.put("/api/auth/user", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { nombre, email, telefono, profileImageUrl } = req.body;
+      const userId = req.user!.id;
+
+      // Validate required fields
+      if (!nombre || !nombre.trim()) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+
+      if (!email || !email.trim()) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      // Check if email is already in use by another user
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser && existingUser.id !== userId) {
+        return res.status(400).json({ message: "Email is already in use" });
+      }
+
+      // Update user profile
+      const updatedUser = await storage.updateUser(userId, {
+        nombre: nombre.trim(),
+        email: email.trim(),
+        telefono: telefono?.trim() || '',
+        profileImageUrl: profileImageUrl || ''
+      });
+
+      res.json({
+        message: "Profile updated successfully",
+        user: updatedUser
+      });
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Logout endpoint
   app.post("/api/auth/logout", (req: AuthenticatedRequest, res) => {
     try {

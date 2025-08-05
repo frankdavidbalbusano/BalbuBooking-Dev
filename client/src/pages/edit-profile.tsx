@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,10 +18,10 @@ export default function EditProfile() {
   });
 
   const [formData, setFormData] = useState({
-    nombre: user?.nombre || "Frank",
-    email: user?.email || "fg@gmail.com",
-    phone: user?.phone || "(786) 781-5983",
-    profileImage: null as File | null,
+    nombre: user?.nombre || "",
+    email: user?.email || "",
+    telefono: user?.telefono || "",
+    profileImageUrl: user?.profileImageUrl || "",
   });
 
   const updateProfileMutation = useMutation({
@@ -50,10 +50,28 @@ export default function EditProfile() {
     updateProfileMutation.mutate(formData);
   };
 
+  // Update form data when user data is loaded
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        nombre: user.nombre || "",
+        email: user.email || "",
+        telefono: user.telefono || "",
+        profileImageUrl: user.profileImageUrl || "",
+      });
+    }
+  }, [user]);
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setFormData({ ...formData, profileImage: file });
+      // For now, we'll just store the image URL as a placeholder
+      // In a real app, you'd upload to a file storage service
+      const reader = new FileReader();
+      reader.onload = () => {
+        setFormData({ ...formData, profileImageUrl: reader.result as string });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -86,9 +104,9 @@ export default function EditProfile() {
             
             <div className="relative">
               <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-                {formData.profileImage ? (
+                {formData.profileImageUrl ? (
                   <img
-                    src={URL.createObjectURL(formData.profileImage)}
+                    src={formData.profileImageUrl}
                     alt="Profile"
                     className="w-full h-full rounded-full object-cover"
                   />
@@ -146,11 +164,11 @@ export default function EditProfile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Teléfono (Opcional)</Label>
+                <Label htmlFor="telefono">Teléfono (Opcional)</Label>
                 <Input
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  id="telefono"
+                  value={formData.telefono}
+                  onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
                   placeholder="(786) 781-5983"
                 />
               </div>
@@ -163,7 +181,11 @@ export default function EditProfile() {
             
             <div className="flex items-center justify-between py-3 border-b border-gray-100">
               <span className="font-medium text-gray-900">Tipo de Usuario:</span>
-              <span className="text-gray-600">Barbero</span>
+              <span className="text-gray-600">
+                {user?.rol === 'cliente' ? 'Cliente' : 
+                 user?.rol === 'barbero' ? 'Barbero' : 
+                 user?.rol === 'duenno' ? 'Dueño de Barbería' : 'Usuario'}
+              </span>
             </div>
             
             <div className="flex items-center justify-between py-3 border-b border-gray-100">
