@@ -26,6 +26,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
 
   // Check authentication status from localStorage first
   useEffect(() => {
@@ -35,17 +36,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (savedUser && sessionId) {
       setIsAuthenticated(true);
     } else {
-      // Auto-login with demo user for first time
-      const demoSessionId = 'default-session';
-      localStorage.setItem('sessionId', demoSessionId);
-      localStorage.setItem("user", JSON.stringify({ 
-        id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b",
-        nombre: "Usuario Demo",
-        email: "demo@example.com",
-        rol: "cliente"
-      }));
-      setIsAuthenticated(true);
+      // Only auto-login if user hasn't explicitly logged out
+      const hasLoggedOut = localStorage.getItem("hasLoggedOut");
+      if (!hasLoggedOut) {
+        // Auto-login with demo user for first time
+        const demoSessionId = 'default-session';
+        localStorage.setItem('sessionId', demoSessionId);
+        localStorage.setItem("user", JSON.stringify({ 
+          id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b",
+          nombre: "Usuario Demo",
+          email: "demo@example.com",
+          rol: "cliente"
+        }));
+        setIsAuthenticated(true);
+      }
     }
+    setHasCheckedAuth(true);
   }, []);
 
   // Fetch user data from API when authenticated
@@ -61,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (userData: Partial<User>) => {
     setIsAuthenticated(true);
     localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.removeItem("hasLoggedOut"); // Clear logout flag
     // SessionId should already be set by the login mutation
   };
 
@@ -73,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       localStorage.removeItem("user");
       localStorage.removeItem("sessionId");
+      localStorage.setItem("hasLoggedOut", "true"); // Mark that user has logged out
       
       // Clear React Query cache
       queryClient.clear();
@@ -83,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       localStorage.removeItem("user");
       localStorage.removeItem("sessionId");
+      localStorage.setItem("hasLoggedOut", "true");
       queryClient.clear();
     }
   };
