@@ -325,38 +325,30 @@ export default function BusinessSetupNew() {
               </CardContent>
             </Card>
 
-            {/* Summary */}
-            <Card className="border-primary">
-              <CardContent className="p-4">
-                <h3 className="font-semibold mb-2">Resumen de tu servicio:</h3>
-                <div className="flex items-center space-x-2 text-sm">
-                  <Check className="w-4 h-4 text-green-600" />
-                  <span>Ubicación física</span>
-                </div>
-                {offreceServicioDomicilio && (
-                  <div className="flex items-center space-x-2 text-sm mt-1">
-                    <Plus className="w-4 h-4 text-blue-600" />
-                    <span>Servicio a domicilio (radio: {form.watch("radioCobertura") || 5} km)</span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
 
-            <div className="flex space-x-4">
+
+            <div className="mt-8 space-y-4">
+              <Button
+                type="submit"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg"
+                disabled={businessSetupMutation.isPending}
+              >
+                {businessSetupMutation.isPending ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Configurando Negocio...
+                  </>
+                ) : (
+                  "✅ Configurar Mi Negocio"
+                )}
+              </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1"
+                className="w-full py-3"
                 onClick={() => setLocation("/")}
               >
                 Saltar por ahora
-              </Button>
-              <Button
-                type="submit"
-                className="flex-1"
-                disabled={businessSetupMutation.isPending}
-              >
-                {businessSetupMutation.isPending ? "Configurando..." : "Configurar Negocio"}
               </Button>
             </div>
           </form>

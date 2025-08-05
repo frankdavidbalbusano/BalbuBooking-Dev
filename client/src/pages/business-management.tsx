@@ -292,25 +292,27 @@ export default function BusinessManagement() {
           </CardContent>
         </Card>
         
-        {/* Save Button */}
-        <div className="mt-8 mb-6">
+        {/* Save Button - Made more prominent */}
+        <div className="mt-8 mb-8 p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
+          <h3 className="text-lg font-bold text-blue-900 mb-3 text-center">¿Terminaste de editar?</h3>
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 rounded-xl font-bold text-xl shadow-xl transform hover:scale-105 transition-all"
           >
             {updateBusinessMutation.isPending ? (
               <>
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mr-3" />
                 Guardando Cambios...
               </>
             ) : (
               <>
-                <Save className="w-6 h-6 mr-2" />
-                💾 Guardar Todos los Cambios
+                <Save className="w-7 h-7 mr-3" />
+                GUARDAR TODOS LOS CAMBIOS
               </>
             )}
           </Button>
+          <p className="text-sm text-blue-700 text-center mt-2">Toca aquí para guardar toda tu información</p>
         </div>
         
         {/* Extra bottom padding to ensure content is visible above navigation */}
