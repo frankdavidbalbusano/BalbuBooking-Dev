@@ -107,20 +107,6 @@ export default function PostCard({
                 >
                   {post.userName}
                 </h3>
-                {!isOwnPost && canFollow && (
-                  <Button
-                    onClick={handleFollow}
-                    variant="outline"
-                    size="sm"
-                    className={`h-6 px-3 text-xs border rounded-full ${
-                      isFollowing 
-                        ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100" 
-                        : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
-                    }`}
-                  >
-                    {isFollowing ? "Following" : "Follow"}
-                  </Button>
-                )}
               </div>
               {post.businessName && (
                 <p className="text-xs text-gray-500">{post.businessName}</p>
@@ -218,6 +204,22 @@ export default function PostCard({
                 <span className="text-sm font-medium">{post.sharesCount}</span>
               </button>
             </div>
+            
+            {/* Follow button moved to actions area */}
+            {!isOwnPost && canFollow && (
+              <Button
+                onClick={handleFollow}
+                variant="outline"
+                size="sm"
+                className={`h-6 px-3 text-xs border rounded-full ${
+                  isFollowing 
+                    ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100" 
+                    : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
+                }`}
+              >
+                {isFollowing ? "Following" : "Follow"}
+              </Button>
+            )}
           </div>
         </div>
       </CardContent>
