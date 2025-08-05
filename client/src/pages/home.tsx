@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import PostCard from "@/components/post-card";
 import CommentsModal from "@/components/comments-modal";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"feed" | "nearby">("feed");
   const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
+  const { isConnected } = useWebSocket(); // Initialize WebSocket connection
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
 
@@ -122,12 +125,34 @@ export default function Home() {
   // Combine API posts with mock posts for now (will be only API posts later)
   const allPosts = [...(apiPosts || []), ...mockPosts];
 
-  const handleLike = (postId: string) => {
-    console.log("Like post:", postId);
-    // Implementation for liking posts
+  const handleLike = async (postId: string) => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
+    }
+
+    try {
+      // Find the post to check if it's already liked
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      if (post.isLiked) {
+        // Unlike the post
+        await apiRequest("DELETE", `/api/posts/${postId}/like`);
+      } else {
+        // Like the post
+        await apiRequest("POST", `/api/posts/${postId}/like`);
+      }
+    } catch (error) {
+      console.error("Error toggling like:", error);
+    }
   };
 
   const handleComment = (postId: string) => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
+    }
     setSelectedPost(postId);
   };
 
@@ -136,20 +161,45 @@ export default function Home() {
     // Implementation for sharing posts
   };
 
-  const handleFollow = (userId: string) => {
-    const newFollowing = new Set(followingUsers);
-    if (newFollowing.has(userId)) {
-      newFollowing.delete(userId);
-    } else {
-      newFollowing.add(userId);
+  const handleFollow = async (userId: string) => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
     }
-    setFollowingUsers(newFollowing);
-    console.log("Follow/unfollow user:", userId);
+
+    try {
+      if (followingUsers.has(userId)) {
+        // Unfollow the user
+        await apiRequest("DELETE", `/api/users/${userId}/follow`);
+        const newFollowing = new Set(followingUsers);
+        newFollowing.delete(userId);
+        setFollowingUsers(newFollowing);
+      } else {
+        // Follow the user
+        await apiRequest("POST", `/api/users/${userId}/follow`);
+        const newFollowing = new Set(followingUsers);
+        newFollowing.add(userId);
+        setFollowingUsers(newFollowing);
+      }
+    } catch (error) {
+      console.error("Error toggling follow:", error);
+    }
   };
 
-  const handleAddComment = (postId: string, content: string) => {
-    console.log("Add comment to post:", postId, content);
-    // Implementation for adding comments
+  const handleAddComment = async (postId: string, content: string) => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
+    }
+
+    try {
+      await apiRequest("POST", `/api/posts/${postId}/comments`, {
+        content: content.trim()
+      });
+      setSelectedPost(null); // Close comments modal
+    } catch (error) {
+      console.error("Error adding comment:", error);
+    }
   };
 
   const handleJoinNow = () => {

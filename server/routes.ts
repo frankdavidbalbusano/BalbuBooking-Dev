@@ -291,6 +291,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Like/unlike post with real-time updates
+  app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      
+      await storage.likePost(postId, userId);
+      
+      // Broadcast like event to all WebSocket clients
+      broadcastUpdate("post_liked", { postId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error liking post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      
+      await storage.unlikePost(postId, userId);
+      
+      // Broadcast unlike event to all WebSocket clients
+      broadcastUpdate("post_unliked", { postId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unliking post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Add comment to post with real-time updates
+  app.post("/api/posts/:id/comments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      const { content } = req.body;
+      
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ message: "Comment content is required" });
+      }
+      
+      const comment = await storage.addComment(postId, userId, content.trim());
+      
+      // Broadcast comment event to all WebSocket clients
+      broadcastUpdate("post_commented", { postId, userId, comment });
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error adding comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Follow/unfollow user with real-time updates
+  app.post("/api/users/:id/follow", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      if (targetUserId === currentUserId) {
+        return res.status(400).json({ message: "Cannot follow yourself" });
+      }
+      
+      await storage.followUser(currentUserId, targetUserId);
+      
+      // Broadcast follow event
+      broadcastUpdate("user_followed", { followerId: currentUserId, followingId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error following user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/users/:id/follow", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      await storage.unfollowUser(currentUserId, targetUserId);
+      
+      // Broadcast unfollow event
+      broadcastUpdate("user_unfollowed", { followerId: currentUserId, followingId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unfollowing user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Like/Unlike posts with real-time updates
   app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {

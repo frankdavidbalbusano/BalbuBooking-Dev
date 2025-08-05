@@ -341,6 +341,43 @@ export class DatabaseStorage implements IStorage {
     await db.delete(posts).where(eq(posts.id, id));
   }
 
+  async addComment(postId: string, userId: string, content: string): Promise<any> {
+    const [comment] = await db
+      .insert(postComments)
+      .values({ postId, userId, content })
+      .returning();
+    
+    // Increment comment count
+    await db
+      .update(posts)
+      .set({ commentsCount: sql`${posts.commentsCount} + 1` })
+      .where(eq(posts.id, postId));
+    
+    return comment;
+  }
+
+  async followUser(followerId: string, followingId: string): Promise<void> {
+    try {
+      await db.insert(follows).values({ followerId, followingId });
+    } catch (error) {
+      // Ignore duplicate follows
+    }
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    await db
+      .delete(follows)
+      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(follows)
+      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+    return !!follow;
+  }
+
   async likePost(postId: string, userId: string): Promise<void> {
     try {
       await db.insert(postLikes).values({ postId, userId });
