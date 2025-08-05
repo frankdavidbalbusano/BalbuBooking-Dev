@@ -59,7 +59,8 @@ export default function Register() {
       if (data.user.rol === "cliente") {
         setLocation("/");
       } else {
-        setLocation("/profile-setup");
+        // Barberos and dueños must set up their business
+        setLocation("/business-setup");
       }
     },
     onError: (error: any) => {

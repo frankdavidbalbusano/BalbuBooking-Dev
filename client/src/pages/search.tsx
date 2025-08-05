@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search as SearchIcon, MapPin, Star, Filter, Calendar } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
@@ -51,6 +53,7 @@ export default function Search() {
   const [locationGranted, setLocationGranted] = useState(false);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [searchType, setSearchType] = useState<'all' | 'businesses' | 'barbers'>('all');
+  const [serviceType, setServiceType] = useState<'fisico' | 'domicilio'>('fisico');
   const queryClient = useQueryClient();
 
   // Search query for businesses and barbers
@@ -59,19 +62,20 @@ export default function Search() {
       q: searchTerm, 
       lat: userLocation?.lat, 
       lng: userLocation?.lng, 
-      type: searchType 
+      type: searchType,
+      tipoServicio: serviceType
     }],
     enabled: !!searchTerm && searchTerm.length > 2,
   });
 
-  // Nearby businesses query
-  const { data: nearbyResults = [], isLoading: isLoadingNearby } = useQuery({
-    queryKey: ["/api/businesses/nearby", { 
+  // All businesses query (when no search term)
+  const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery({
+    queryKey: ["/api/businesses/all", { 
       lat: userLocation?.lat, 
       lng: userLocation?.lng, 
-      radius: 10 
+      tipoServicio: serviceType
     }],
-    enabled: !!userLocation && !searchTerm,
+    enabled: !searchTerm,
   });
 
   useEffect(() => {
@@ -137,8 +141,8 @@ export default function Search() {
   }, [queryClient]);
 
   // Get the results to display based on search state
-  const displayResults = searchTerm ? searchResults : nearbyResults;
-  const isLoading = searchTerm ? isSearching : isLoadingNearby;
+  const displayResults = searchTerm ? searchResults : allBusinesses;
+  const isLoading = searchTerm ? isSearching : isLoadingAll;
 
   // Helper function to render a search result card
   const renderResultCard = (result: SearchResult) => {
@@ -237,7 +241,7 @@ export default function Search() {
         <h1 className="font-semibold text-lg text-gray-900 mb-4">Buscar</h1>
         
         {/* Search Bar */}
-        <div className="relative">
+        <div className="relative mb-4">
           <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
           <Input
             value={searchTerm}
@@ -245,6 +249,30 @@ export default function Search() {
             placeholder="Buscar barberías, servicios..."
             className="pl-10 pr-4"
           />
+        </div>
+
+        {/* Service type toggle */}
+        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-2">
+            <Building2 className={`h-4 w-4 ${serviceType === 'fisico' ? 'text-blue-600' : 'text-gray-400'}`} />
+            <Label htmlFor="service-toggle" className="text-sm font-medium">
+              {serviceType === 'fisico' ? 'Barberías Físicas' : 'Servicios a Domicilio'}
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className={`text-xs ${serviceType === 'fisico' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+              Físico
+            </span>
+            <Switch
+              id="service-toggle"
+              checked={serviceType === 'domicilio'}
+              onCheckedChange={(checked) => setServiceType(checked ? 'domicilio' : 'fisico')}
+            />
+            <span className={`text-xs ${serviceType === 'domicilio' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+              Domicilio
+            </span>
+            <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-600' : 'text-gray-400'}`} />
+          </div>
         </div>
       </div>
 

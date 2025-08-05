@@ -28,11 +28,15 @@ interface Post {
 interface Business {
   id: string;
   nombre: string;
-  direccion: string;
+  direccion?: string; // Opcional para servicios a domicilio
   descripcion?: string;
   phone?: string;
   duennoId: string;
   logoUrl?: string;
+  tipoServicio: "fisico" | "domicilio";
+  latitude?: number;
+  longitude?: number;
+  radioCobertura?: number; // km para servicios a domicilio
 }
 
 interface Comment {
@@ -96,6 +100,7 @@ export interface IStorage {
   getBusiness(id: string): Promise<Business | undefined>;
   getBusinessesByOwner(duennoId: string): Promise<Business[]>;
   updateBusiness(id: string, updates: any): Promise<Business>;
+  getAllBusinesses(lat?: number, lng?: number, tipoServicio?: 'fisico' | 'domicilio'): Promise<any[]>;
   
   // Services
   createService(service: any): Promise<any>;
@@ -104,7 +109,7 @@ export interface IStorage {
   deleteService(id: string): Promise<void>;
   
   // Search
-  searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string): Promise<any[]>;
+  searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string, tipoServicio?: 'fisico' | 'domicilio'): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -370,7 +375,11 @@ export class MemStorage implements IStorage {
       descripcion: businessData.descripcion,
       phone: businessData.phone,
       duennoId: businessData.duennoId,
-      logoUrl: businessData.logoUrl
+      logoUrl: businessData.logoUrl,
+      tipoServicio: businessData.tipoServicio || "fisico",
+      latitude: businessData.latitude,
+      longitude: businessData.longitude,
+      radioCobertura: businessData.radioCobertura || 5
     };
     
     this.businesses.push(newBusiness);
@@ -428,27 +437,81 @@ export class MemStorage implements IStorage {
     this.services.splice(index, 1);
   }
 
-  // Search
-  async searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string): Promise<any[]> {
+  // Search and get all businesses
+  async getAllBusinesses(lat?: number, lng?: number, tipoServicio?: 'fisico' | 'domicilio'): Promise<any[]> {
+    let results = [...this.businesses];
+    
+    // Filter by service type if specified
+    if (tipoServicio) {
+      results = results.filter(b => b.tipoServicio === tipoServicio);
+    }
+    
+    // Calculate distance and sort if user location provided
+    if (lat && lng) {
+      results = results.map(business => {
+        const distance = this.calculateDistance(lat, lng, business.latitude || 0, business.longitude || 0);
+        return { ...business, distance, type: 'business' };
+      }).sort((a, b) => (a.distance || 0) - (b.distance || 0));
+    } else {
+      results = results.map(b => ({ ...b, type: 'business' }));
+    }
+    
+    return results;
+  }
+
+  async searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string, tipoServicio?: 'fisico' | 'domicilio'): Promise<any[]> {
     const results: any[] = [];
     
     // Search businesses
     if (!type || type === 'all' || type === 'businesses') {
-      const businessResults = this.businesses
-        .filter(b => b.nombre.toLowerCase().includes(query.toLowerCase()))
-        .map(b => ({ ...b, type: 'business' }));
-      results.push(...businessResults);
+      let businessResults = this.businesses
+        .filter(b => {
+          const matchesQuery = !query || b.nombre.toLowerCase().includes(query.toLowerCase());
+          const matchesType = !tipoServicio || b.tipoServicio === tipoServicio;
+          return matchesQuery && matchesType;
+        });
+      
+      // Calculate distance and sort if user location provided
+      if (lat && lng) {
+        businessResults = businessResults.map(business => {
+          const distance = this.calculateDistance(lat, lng, business.latitude || 0, business.longitude || 0);
+          return { ...business, distance };
+        }).sort((a, b) => (a.distance || 0) - (b.distance || 0));
+      }
+      
+      results.push(...businessResults.map(b => ({ ...b, type: 'business' })));
     }
     
     // Search barbers
     if (!type || type === 'all' || type === 'barbers') {
       const barberResults = this.users
-        .filter(u => u.rol === 'barbero' && u.nombre.toLowerCase().includes(query.toLowerCase()))
+        .filter(u => {
+          const isBarber = u.rol === 'barbero';
+          const matchesQuery = !query || u.nombre.toLowerCase().includes(query.toLowerCase());
+          return isBarber && matchesQuery;
+        })
         .map(u => ({ ...u, type: 'barber' }));
       results.push(...barberResults);
     }
     
     return results;
+  }
+
+  // Calculate distance between two points in kilometers
+  private calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = this.toRadians(lat2 - lat1);
+    const dLng = this.toRadians(lng2 - lng1);
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(this.toRadians(lat1)) * Math.cos(this.toRadians(lat2)) * 
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  }
+
+  private toRadians(degrees: number): number {
+    return degrees * (Math.PI/180);
   }
 }
 

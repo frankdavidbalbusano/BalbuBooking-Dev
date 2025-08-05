@@ -24,11 +24,15 @@ export const users = pgTable("users", {
 export const businesses = pgTable("businesses", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   nombre: text("nombre").notNull(),
-  direccion: text("direccion").notNull(),
+  direccion: text("direccion"), // Opcional para servicios a domicilio
   logoUrl: text("logo_url"),
   description: text("description"),
   phone: varchar("phone", { length: 20 }),
   duennoId: uuid("duenno_id").references(() => users.id).notNull(),
+  tipoServicio: text("tipo_servicio").notNull().default("fisico"), // "fisico" o "domicilio"
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  radioCobertura: integer("radio_cobertura").default(5), // km para servicios a domicilio
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

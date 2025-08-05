@@ -781,10 +781,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all businesses endpoint with optional filters
+  app.get("/api/businesses/all", async (req, res) => {
+    try {
+      const { lat, lng, tipoServicio } = req.query;
+      
+      const userLat = lat ? parseFloat(lat as string) : undefined;
+      const userLng = lng ? parseFloat(lng as string) : undefined;
+      const serviceType = tipoServicio as 'fisico' | 'domicilio' | undefined;
+
+      const results = await storage.getAllBusinesses(userLat, userLng, serviceType);
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching all businesses:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Search endpoint for businesses and barbers
   app.get("/api/search", async (req, res) => {
     try {
-      const { q: query, lat, lng, type } = req.query;
+      const { q: query, lat, lng, type, tipoServicio } = req.query;
       
       if (!query || typeof query !== 'string') {
         return res.status(400).json({ message: "Query parameter is required" });
@@ -792,25 +809,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const userLat = lat ? parseFloat(lat as string) : undefined;
       const userLng = lng ? parseFloat(lng as string) : undefined;
+      const serviceType = tipoServicio as 'fisico' | 'domicilio' | undefined;
 
       let results: any[] = [];
 
-      if (!type || type === 'all') {
-        // Search both businesses and barbers
-        const [businesses, barbers] = await Promise.all([
-          storage.searchBusinesses(query, userLat, userLng),
-          storage.searchBarbers(query, userLat, userLng)
-        ]);
-        results = [...businesses, ...barbers];
-      } else if (type === 'businesses') {
-        results = await storage.searchBusinesses(query, userLat, userLng);
-      } else if (type === 'barbers') {
-        results = await storage.searchBarbers(query, userLat, userLng);
-      }
-
-      // Sort by distance if location provided
-      if (userLat && userLng) {
-        results.sort((a, b) => (a.distance || 999) - (b.distance || 999));
+      try {
+        results = await storage.searchBusinessesAndBarbers(query, userLat, userLng, type as string, serviceType);
+      } catch (error) {
+        console.error("Error searching:", error);
+        results = [];
       }
 
       res.json(results);
