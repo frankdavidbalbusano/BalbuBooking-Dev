@@ -18,6 +18,7 @@ import BottomNav from "@/components/bottom-nav";
 // Lazy load authentication and profile pages
 const Signup = lazy(() => import("./pages/signup"));
 const Login = lazy(() => import("./pages/login"));
+const Register = lazy(() => import("./pages/register"));
 const ProfileSetup = lazy(() => import("./pages/profile-setup"));
 const EditProfile = lazy(() => import("./pages/edit-profile"));
 const MyServices = lazy(() => import("./pages/my-services"));
@@ -60,6 +61,7 @@ function AppRouter() {
           {/* Authentication routes - always accessible */}
           <Route path="/signup" component={Signup} />
           <Route path="/login" component={Login} />
+          <Route path="/register" component={Register} />
           
           {/* Protected routes - require authentication */}
           {isAuthenticated ? (

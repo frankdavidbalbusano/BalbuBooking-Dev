@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
-import { storage } from "./storage";
+import { storage } from "./storage-simple";
 import { 
   insertUserSchema, 
   insertBusinessSchema, 
@@ -31,12 +31,16 @@ interface AuthenticatedRequest extends Request {
 // WebSocket clients management
 const wsClients = new Map<string, WebSocket>();
 
-// Simple session storage (in production this would be in a database or Redis)
+// Simple session storage - completely empty for production start
 const activeSessions = new Map<string, { id: string; rol: string }>();
 
-// Middleware to check authentication (simplified for demo)
+// Middleware to check authentication 
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
-  const sessionId = req.headers['x-session-id'] as string || 'default-session';
+  const sessionId = req.headers['x-session-id'] as string;
+  
+  if (!sessionId) {
+    return res.status(401).json({ message: "Session ID required" });
+  }
   
   // Check if user has an active session
   const session = activeSessions.get(sessionId);
@@ -44,11 +48,7 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
     req.user = session;
     next();
   } else {
-    // For demo purposes, auto-login with demo user if no session exists
-    const demoUser = { id: "3b47c9b5-8f2a-4d3c-b1a7-9e6f8d5c2a1b", rol: "cliente" };
-    activeSessions.set(sessionId, demoUser);
-    req.user = demoUser;
-    next();
+    return res.status(401).json({ message: "Session expired or invalid" });
   }
 };
 
@@ -94,29 +94,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Login endpoint for demo users
-  app.post("/api/auth/login", async (req: AuthenticatedRequest, res) => {
+  // Register new user
+  app.post("/api/auth/register", async (req, res) => {
     try {
-      const { userId } = req.body;
-      const sessionId = req.headers['x-session-id'] as string || 'default-session';
+      const { nombre, email, telefono, rol } = req.body;
       
-      if (!userId) {
-        return res.status(400).json({ message: "User ID is required" });
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "El email ya está registrado" });
       }
-      
-      // Get user from storage
-      const user = await storage.getUser(userId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      
+
+      // Create new user
+      const user = await storage.createUser({
+        nombre,
+        email,
+        telefono,
+        rol,
+        followersCount: 0,
+        followingCount: 0,
+      });
+
       // Create session
+      const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
-      
-      res.json({ message: "Logged in successfully", user });
+
+      res.json({
+        user,
+        sessionId,
+      });
     } catch (error) {
-      console.error("Error during login:", error);
-      res.status(500).json({ message: "Internal server error" });
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Error al crear la cuenta" });
+    }
+  });
+
+  // Login user
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email es requerido" });
+      }
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(400).json({ message: "Usuario no encontrado" });
+      }
+
+      // Create session
+      const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+
+      res.json({
+        user,
+        sessionId,
+      });
+    } catch (error) {
+      console.error("Error logging in:", error);
+      res.status(500).json({ message: "Error al iniciar sesión" });
     }
   });
 

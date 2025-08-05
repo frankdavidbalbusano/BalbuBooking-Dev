@@ -4,6 +4,8 @@
 
 This is a comprehensive barbershop booking platform that connects clients with barbers and barbershop owners. The application serves three distinct user roles: clients who can search and book services, independent barbers who manage their own business, and barbershop owners who can manage multiple locations and invite barbers to work with them. The platform includes features for appointment management, service listings, reviews, posts/social content, and business analytics.
 
+**PRODUCTION TRANSITION**: As of August 5, 2025, the application has been fully converted from mock/demo data to real production data. All user authentication is now real - users must register new accounts via the registration system instead of using pre-populated demo accounts.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -33,8 +35,10 @@ UI Requirements: No simulated phone system elements (status bars, home indicator
 - **Connection Pooling**: Built-in connection pooling via Neon's serverless driver
 
 ### Authentication and Authorization
+- **Production Authentication**: Real user registration and login system using email-based authentication
 - **Role-Based Access Control**: Three distinct user roles (cliente, barbero, duenno)
-- **User Management**: Built-in user registration and profile management
+- **Session Management**: Secure session-based authentication with automatic session cleanup
+- **User Registration**: Complete registration flow with form validation and role selection
 - **Business Association**: Barbers can be associated with businesses through invitation system
 
 ### Database Schema Design

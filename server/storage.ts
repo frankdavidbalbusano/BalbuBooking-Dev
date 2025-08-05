@@ -38,7 +38,7 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
 
   // Businesses
