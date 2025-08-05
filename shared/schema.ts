@@ -16,6 +16,8 @@ export const users = pgTable("users", {
   rol: userRoleEnum("rol").notNull().default("cliente"),
   profileImageUrl: text("profile_image_url"),
   phone: varchar("phone", { length: 20 }),
+  followersCount: integer("followers_count").default(0),
+  followingCount: integer("following_count").default(0),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

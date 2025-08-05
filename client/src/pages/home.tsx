@@ -8,6 +8,7 @@ import PostCard from "@/components/post-card";
 import CommentsModal from "@/components/comments-modal";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
 
 interface Post {
   id: string;
@@ -181,6 +182,11 @@ export default function Home() {
         newFollowing.add(userId);
         setFollowingUsers(newFollowing);
       }
+      
+      // Invalidate queries to refresh follow counts
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      
     } catch (error) {
       console.error("Error toggling follow:", error);
     }

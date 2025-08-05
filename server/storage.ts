@@ -379,6 +379,18 @@ export class DatabaseStorage implements IStorage {
   async followUser(followerId: string, followingId: string): Promise<void> {
     try {
       await db.insert(follows).values({ followerId, followingId });
+      
+      // Increment following count for follower
+      await db
+        .update(users)
+        .set({ followingCount: sql`${users.followingCount} + 1` })
+        .where(eq(users.id, followerId));
+        
+      // Increment followers count for followed user
+      await db
+        .update(users)
+        .set({ followersCount: sql`${users.followersCount} + 1` })
+        .where(eq(users.id, followingId));
     } catch (error) {
       // Ignore duplicate follows
     }
@@ -388,6 +400,18 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(follows)
       .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+      
+    // Decrement following count for follower
+    await db
+      .update(users)
+      .set({ followingCount: sql`${users.followingCount} - 1` })
+      .where(eq(users.id, followerId));
+      
+    // Decrement followers count for followed user
+    await db
+      .update(users)
+      .set({ followersCount: sql`${users.followersCount} - 1` })
+      .where(eq(users.id, followingId));
   }
 
   async isFollowing(followerId: string, followingId: string): Promise<boolean> {
