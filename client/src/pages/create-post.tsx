@@ -1,260 +1,182 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { X, Camera, Image, FileText, MapPin } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ArrowLeft, Camera, User } from "lucide-react";
 
 export default function CreatePost() {
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [formData, setFormData] = useState({
-    content: "",
-    location: "",
-    hashtags: "",
-    images: [] as File[],
-  });
+  const [content, setContent] = useState("");
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const createPostMutation = useMutation({
-    mutationFn: async (data: any) => {
-      // In a real app, you would upload images first and get URLs
-      const postData = {
-        content: data.content,
-        location: data.location,
-        hashtags: data.hashtags.split(" ").filter((tag: string) => tag.startsWith("#")),
-        imageUrl: data.images.length > 0 ? "mock-image-url" : null,
+  // Redirect if not authenticated or not barber/owner
+  if (!user || (user.rol !== "barbero" && user.rol !== "duenno")) {
+    setLocation("/");
+    return null;
+  }
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
       };
-      return await apiRequest("POST", "/api/posts", postData);
-    },
-    onSuccess: () => {
-      toast({
-        title: "Post compartido",
-        description: "Tu post se ha compartido exitosamente",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts/my-posts"] });
-      setLocation("/my-feed");
-    },
-    onError: (error) => {
-      toast({
-        title: "Error al compartir post",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
+      reader.readAsDataURL(file);
+    }
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.content.trim()) {
-      toast({
-        title: "Contenido requerido",
-        description: "Por favor escribe algo para compartir",
-        variant: "destructive",
-      });
-      return;
-    }
-    createPostMutation.mutate(formData);
-  };
+    if (!content.trim() || isSubmitting) return;
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length + formData.images.length > 3) {
-      toast({
-        title: "Límite de imágenes",
-        description: "Puedes subir máximo 3 imágenes",
-        variant: "destructive",
-      });
-      return;
-    }
-    setFormData({ ...formData, images: [...formData.images, ...files] });
-  };
-
-  const removeImage = (index: number) => {
-    const newImages = formData.images.filter((_, i) => i !== index);
-    setFormData({ ...formData, images: newImages });
-  };
-
-  const useCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          // In a real app, you would reverse geocode these coordinates
-          setFormData({ ...formData, location: "Current Location" });
-          toast({
-            title: "Ubicación agregada",
-            description: "Se ha agregado tu ubicación actual",
-          });
-        },
-        (error) => {
-          toast({
-            title: "Error de ubicación",
-            description: "No se pudo obtener tu ubicación",
-            variant: "destructive",
-          });
-        }
-      );
+    setIsSubmitting(true);
+    
+    try {
+      // Implementation for creating post
+      console.log("Creating post:", { content, image: selectedImage });
+      
+      // Reset form
+      setContent("");
+      setSelectedImage(null);
+      setImagePreview(null);
+      
+      // Navigate back to home
+      setLocation("/");
+    } catch (error) {
+      console.error("Error creating post:", error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="mobile-container">
-      <div className="bg-primary text-white">
-        <div className="flex items-center justify-between px-6 py-4">
-          <button onClick={() => setLocation("/dashboard")}>
-            <X className="w-6 h-6" />
-          </button>
-          <h1 className="text-lg font-semibold">Share Your Work</h1>
-          <div className="w-6" />
-        </div>
+    <div>
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation("/")}
+          className="mr-3 p-0"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <h1 className="font-semibold text-lg text-gray-900">Create Post</h1>
       </div>
 
       <div className="px-6 py-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* User Info */}
-          <div className="flex items-center space-x-3 mb-6">
-            <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-              <span className="text-sm font-medium text-gray-600">F</span>
-            </div>
-            <div>
-              <p className="font-semibold text-gray-900">Frank</p>
-              <p className="text-sm text-primary">Barber</p>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="space-y-2">
-            <Textarea
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              placeholder="What's your latest work? Share your skills with the community..."
-              rows={4}
-              className="border-none resize-none text-lg"
-              maxLength={500}
-            />
-            <div className="text-right text-sm text-gray-500">
-              {formData.content.length}/500
-            </div>
-          </div>
-
-          {/* Location */}
-          <div className="space-y-3">
-            <div className="flex items-center text-primary">
-              <MapPin className="w-5 h-5 mr-2" />
-              <span className="font-medium">Location (optional)</span>
-              <button
-                type="button"
-                onClick={useCurrentLocation}
-                className="ml-auto text-sm"
-              >
-                Use current location
-              </button>
-            </div>
-            <Input
-              value={formData.location}
-              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              placeholder="Where was this work done?"
-            />
-          </div>
-
-          {/* Hashtags */}
-          <div className="space-y-3">
-            <Label className="text-primary font-medium"># Tags (optional)</Label>
-            <Input
-              value={formData.hashtags}
-              onChange={(e) => setFormData({ ...formData, hashtags: e.target.value })}
-              placeholder="fade fresh barber haircut"
-            />
-            <p className="text-sm text-gray-500">
-              Separate tags with spaces. # will be added automatically.
-            </p>
-          </div>
-
-          {/* Image Upload */}
-          <div className="space-y-3">
-            <div className="flex items-center text-primary">
-              <Camera className="w-5 h-5 mr-2" />
-              <span className="font-medium">Photos (0/{formData.images.length})</span>
-            </div>
-            
-            <div className="flex space-x-3">
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageUpload}
-                className="hidden"
-                id="camera-upload"
-              />
-              <label
-                htmlFor="camera-upload"
-                className="flex-1 flex items-center justify-center py-3 px-4 border-2 border-dashed border-gray-200 rounded-lg cursor-pointer hover:border-primary"
-              >
-                <Camera className="w-5 h-5 mr-2 text-gray-400" />
-                <span className="text-gray-600">Camera</span>
-              </label>
-              
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageUpload}
-                className="hidden"
-                id="gallery-upload"
-              />
-              <label
-                htmlFor="gallery-upload"
-                className="flex-1 flex items-center justify-center py-3 px-4 border-2 border-dashed border-gray-200 rounded-lg cursor-pointer hover:border-primary"
-              >
-                <Image className="w-5 h-5 mr-2 text-gray-400" />
-                <span className="text-gray-600">Gallery</span>
-              </label>
-              
-              <button
-                type="button"
-                className="flex-1 flex items-center justify-center py-3 px-4 border-2 border-dashed border-gray-200 rounded-lg"
-              >
-                <FileText className="w-5 h-5 mr-2 text-gray-400" />
-                <span className="text-gray-600">Files</span>
-              </button>
-            </div>
-
-            {/* Image Preview */}
-            {formData.images.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
-                {formData.images.map((image, index) => (
-                  <div key={index} className="relative">
-                    <img
-                      src={URL.createObjectURL(image)}
-                      alt={`Upload ${index + 1}`}
-                      className="w-full h-24 object-cover rounded-lg"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(index)}
-                      className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-3">
+              <Avatar className="w-10 h-10">
+                <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
+                <AvatarFallback className="bg-gray-200">
+                  <User className="w-5 h-5 text-gray-500" />
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h3 className="font-semibold text-gray-900">{user.nombre}</h3>
+                <p className="text-sm text-gray-500 capitalize">{user.rol}</p>
               </div>
-            )}
-          </div>
+            </CardTitle>
+          </CardHeader>
+          
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Content */}
+              <div>
+                <Textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="¿Qué quieres compartir con tu comunidad?"
+                  className="min-h-[120px] resize-none border-gray-200 focus:border-blue-500"
+                  maxLength={500}
+                />
+                <div className="flex justify-between items-center mt-2">
+                  <span className="text-xs text-gray-400">
+                    {content.length}/500 caracteres
+                  </span>
+                </div>
+              </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-primary text-white py-3 rounded-xl"
-            disabled={createPostMutation.isPending}
-          >
-            {createPostMutation.isPending ? "Sharing..." : "Share Post"}
-          </Button>
-        </form>
+              {/* Image Upload */}
+              <div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageSelect}
+                  className="hidden"
+                  id="image-upload"
+                />
+                <label
+                  htmlFor="image-upload"
+                  className="flex items-center justify-center w-full p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                >
+                  <div className="text-center">
+                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">
+                      Agregar imagen
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      PNG, JPG hasta 10MB
+                    </p>
+                  </div>
+                </label>
+              </div>
+
+              {/* Image Preview */}
+              {imagePreview && (
+                <div className="relative">
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="w-full rounded-lg max-h-64 object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedImage(null);
+                      setImagePreview(null);
+                    }}
+                    className="absolute top-2 right-2"
+                  >
+                    Eliminar
+                  </Button>
+                </div>
+              )}
+
+              {/* Submit Button */}
+              <div className="flex space-x-3 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setLocation("/")}
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={!content.trim() || isSubmitting}
+                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
+                >
+                  {isSubmitting ? "Publicando..." : "Publicar"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

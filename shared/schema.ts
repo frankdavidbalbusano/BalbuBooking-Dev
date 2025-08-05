@@ -77,17 +77,45 @@ export const invitations = pgTable("invitations", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+
+
+// Posts system  
 export const posts = pgTable("posts", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  businessId: uuid("business_id").references(() => businesses.id),
-  barberId: uuid("barber_id").references(() => barbers.id),
-  titulo: text("titulo"),
-  contenido: text("contenido").notNull(),
-  imagenUrl: text("imagen_url"),
-  hashtags: text("hashtags").array(),
-  likes: integer("likes").default(0),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  imageUrl: text("image_url"),
+  likesCount: integer("likes_count").default(0),
+  commentsCount: integer("comments_count").default(0),
+  sharesCount: integer("shares_count").default(0),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
-  actualizadoEn: timestamp("actualizado_en").defaultNow().notNull(),
+});
+
+// Likes system
+export const postLikes = pgTable("post_likes", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: uuid("post_id").references(() => posts.id).notNull(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+// Comments system
+export const postComments = pgTable("post_comments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: uuid("post_id").references(() => posts.id).notNull(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+// User stats for followers/following counts
+export const userStats = pgTable("user_stats", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull().unique(),
+  followersCount: integer("followers_count").default(0),
+  followingCount: integer("following_count").default(0),
+  postsCount: integer("posts_count").default(0),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const reviews = pgTable("reviews", {
@@ -116,9 +144,10 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   }),
   appointments: many(appointments),
   reviews: many(reviews),
-  posts: many(posts, {
-    relationName: "userPosts",
-  }),
+  posts: many(posts),
+  postLikes: many(postLikes),
+  postComments: many(postComments),
+  stats: one(userStats),
   following: many(follows, {
     relationName: "userFollowing",
   }),
@@ -134,7 +163,6 @@ export const businessesRelations = relations(businesses, ({ one, many }) => ({
   }),
   services: many(services),
   barbers: many(barbers),
-  posts: many(posts),
 }));
 
 export const servicesRelations = relations(services, ({ one, many }) => ({
@@ -178,15 +206,20 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
   }),
 }));
 
-export const postsRelations = relations(posts, ({ one }) => ({
-  business: one(businesses, {
-    fields: [posts.businessId],
-    references: [businesses.id],
-  }),
-  barber: one(barbers, {
-    fields: [posts.barberId],
-    references: [barbers.id],
-  }),
+export const postsRelations = relations(posts, ({ one, many }) => ({
+  user: one(users, { fields: [posts.userId], references: [users.id] }),
+  likes: many(postLikes),
+  comments: many(postComments),
+}));
+
+export const postLikesRelations = relations(postLikes, ({ one }) => ({
+  post: one(posts, { fields: [postLikes.postId], references: [posts.id] }),
+  user: one(users, { fields: [postLikes.userId], references: [users.id] }),
+}));
+
+export const postCommentsRelations = relations(postComments, ({ one }) => ({
+  post: one(posts, { fields: [postComments.postId], references: [posts.id] }),
+  user: one(users, { fields: [postComments.userId], references: [users.id] }),
 }));
 
 export const reviewsRelations = relations(reviews, ({ one }) => ({
