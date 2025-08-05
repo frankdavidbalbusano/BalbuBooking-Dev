@@ -297,6 +297,9 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+        
+        {/* Extra bottom padding to ensure content is visible above navigation */}
+        <div className="h-32"></div>
       </div>
     </div>
   );
