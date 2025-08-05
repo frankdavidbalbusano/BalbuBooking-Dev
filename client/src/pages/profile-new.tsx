@@ -80,23 +80,14 @@ export default function ProfileNew() {
               <p className="text-sm text-gray-500">{getRoleLabel(user.rol)}</p>
             </div>
           </div>
-          <div className="flex space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setLocation("/edit-profile")}
-              className="text-sm px-4 py-2"
-            >
-              Editar
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              className="text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              Mensaje
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocation("/edit-profile")}
+            className="text-sm px-4 py-2"
+          >
+            Editar
+          </Button>
         </div>
       </div>
 
@@ -264,18 +255,24 @@ export default function ProfileNew() {
       )}
 
       {/* Footer Links */}
-      <div className="px-4 py-8 text-center space-y-2">
-        <button className="text-gray-500 text-sm hover:text-gray-700">Términos de Servicio</button>
-        <br />
-        <button className="text-gray-500 text-sm hover:text-gray-700">Centro de Ayuda</button>
-        <br />
-        <button className="text-gray-500 text-sm hover:text-gray-700">Política de Privacidad</button>
-        <br />
+      <div className="px-4 py-8 pb-24 text-center space-y-2">
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+          Términos de Servicio
+        </button>
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+          Centro de Ayuda
+        </button>
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+          Política de Privacidad
+        </button>
+        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-2">
+          Contáctanos
+        </button>
         <button 
           onClick={handleLogout}
-          className="text-gray-500 text-sm hover:text-gray-700"
+          className="text-red-600 text-sm hover:text-red-700 font-medium block w-full py-3 mt-4 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
         >
-          Contáctanos
+          Cerrar Sesión
         </button>
       </div>
     </div>
