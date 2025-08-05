@@ -4,12 +4,17 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Heart, 
   MessageCircle, 
   Share, 
   MoreHorizontal,
-  User
+  User,
+  EyeOff,
+  Flag,
+  UserX,
+  X
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -50,6 +55,7 @@ export default function PostCard({
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
+  const [showOptionsModal, setShowOptionsModal] = useState(false);
 
   const isOwnPost = user?.id === post.userId;
   const canFollow = user?.rol === "cliente" || (user?.rol !== "cliente" && post.userRole !== "cliente");
@@ -73,6 +79,27 @@ export default function PostCard({
     if (onFollow && !isOwnPost) {
       onFollow(post.userId);
     }
+  };
+
+  const handleHidePost = () => {
+    // Hide post functionality - complies with Apple's content management policies
+    console.log("Hiding post:", post.id);
+    setShowOptionsModal(false);
+    // TODO: Implement hide post API call
+  };
+
+  const handleReportPost = () => {
+    // Report post functionality - required by Apple's community guidelines
+    console.log("Reporting post:", post.id);
+    setShowOptionsModal(false);
+    // TODO: Implement report post API call
+  };
+
+  const handleBlockUser = () => {
+    // Block user functionality - essential for user safety per Apple guidelines
+    console.log("Blocking user:", post.userId);
+    setShowOptionsModal(false);
+    // TODO: Implement block user API call
   };
 
   const handleProfileClick = (e: React.MouseEvent) => {
@@ -119,9 +146,65 @@ export default function PostCard({
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-            <MoreHorizontal className="w-4 h-4 text-gray-400" />
-          </Button>
+          {/* Options Button */}
+          <Dialog open={showOptionsModal} onOpenChange={setShowOptionsModal}>
+            <DialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-8 h-8 p-0 text-gray-500 hover:text-gray-700"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-80 p-0 bg-white rounded-2xl">
+              <div className="p-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900">Post Options</h3>
+                </div>
+                
+                <div className="space-y-1">
+                  {/* Hide Post */}
+                  <button
+                    onClick={handleHidePost}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    <EyeOff className="w-5 h-5 text-gray-600" />
+                    <span className="text-gray-700 font-medium">Hide Post</span>
+                  </button>
+                  
+                  {/* Report Post */}
+                  <button
+                    onClick={handleReportPost}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    <Flag className="w-5 h-5 text-orange-500" />
+                    <span className="text-orange-500 font-medium">Report Post</span>
+                  </button>
+                  
+                  {/* Block User */}
+                  <button
+                    onClick={handleBlockUser}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    <UserX className="w-5 h-5 text-red-500" />
+                    <span className="text-red-500 font-medium">Block {post.userName}</span>
+                  </button>
+                </div>
+                
+                {/* Cancel Button */}
+                <div className="mt-6 pt-4 border-t border-gray-100">
+                  <button
+                    onClick={() => setShowOptionsModal(false)}
+                    className="w-full py-3 text-center text-gray-500 font-medium hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Content */}

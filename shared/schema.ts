@@ -156,6 +156,35 @@ export const follows = pgTable("follows", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+// Apple Policy Compliance Tables
+export const hiddenPosts = pgTable("hidden_posts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  postId: uuid("post_id").references(() => posts.id).notNull(),
+  hiddenAt: timestamp("hidden_at").defaultNow().notNull(),
+});
+
+export const blockedUsers = pgTable("blocked_users", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  blockerId: uuid("blocker_id").references(() => users.id).notNull(),
+  blockedId: uuid("blocked_id").references(() => users.id).notNull(),
+  blockedAt: timestamp("blocked_at").defaultNow().notNull(),
+  reason: text("reason"),
+});
+
+export const reports = pgTable("reports", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterId: uuid("reporter_id").references(() => users.id).notNull(),
+  reportedUserId: uuid("reported_user_id").references(() => users.id),
+  reportedPostId: uuid("reported_post_id").references(() => posts.id),
+  reportType: varchar("report_type", { length: 50 }).notNull(),
+  description: text("description"),
+  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  reportedAt: timestamp("reported_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   businesses: many(businesses),
@@ -344,6 +373,22 @@ export const insertChatConversationSchema = createInsertSchema(chatConversations
   lastMessageAt: true,
 });
 
+export const insertHiddenPostSchema = createInsertSchema(hiddenPosts).omit({
+  id: true,
+  hiddenAt: true,
+});
+
+export const insertBlockedUserSchema = createInsertSchema(blockedUsers).omit({
+  id: true,
+  blockedAt: true,
+});
+
+export const insertReportSchema = createInsertSchema(reports).omit({
+  id: true,
+  reportedAt: true,
+  reviewedAt: true,
+});
+
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   creadoEn: true,
@@ -368,3 +413,9 @@ export type ChatConversation = typeof chatConversations.$inferSelect;
 export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type HiddenPost = typeof hiddenPosts.$inferSelect;
+export type InsertHiddenPost = z.infer<typeof insertHiddenPostSchema>;
+export type BlockedUser = typeof blockedUsers.$inferSelect;
+export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = z.infer<typeof insertReportSchema>;
