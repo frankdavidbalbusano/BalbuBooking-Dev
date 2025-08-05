@@ -1,0 +1,110 @@
+Perfecto, Balbu.
+Vamos a dejar la lógica de roles y permisos clara y completa para que en Replit la IA pueda construirla sin ambigüedades.
+
+⸻
+
+📜 Especificación de Roles y Lógica de la App de Barbería
+
+⸻
+
+1️⃣ Roles principales
+
+La app tendrá 3 tipos de usuarios con permisos y funciones diferentes:
+	1.	Cliente 🧔‍♂️💇‍♂️
+	•	Puede buscar barberías y barberos.
+	•	Puede reservar servicios.
+	•	Puede pagar servicios (opcional).
+	•	Puede cancelar/modificar citas.
+	•	Puede dejar reseñas/comentarios.
+	•	Tiene su propio historial de citas.
+	2.	Barbero Independiente ✂️
+	•	Es un barbero que trabaja por su cuenta.
+	•	Al registrarse debe crear su propio negocio/barbería (aunque sea de un solo barbero).
+	•	Puede añadir servicios que ofrece, precios y duración.
+	•	Puede definir su disponibilidad semanal.
+	•	Recibe reservas directamente de clientes.
+	•	Puede aceptar/rechazar citas.
+	•	Puede invitar asistentes/aprendices (opcional).
+	•	Puede ver estadísticas de ingresos y clientes atendidos.
+	3.	Dueño de Barbería 🏢
+	•	Puede registrar una o varias barberías.
+	•	Cada barbería puede tener múltiples barberos asociados.
+	•	Puede invitar barberos a unirse a sus barberías (barberos aceptan o rechazan la invitación).
+	•	Puede gestionar horarios y disponibilidad de la barbería.
+	•	Puede añadir servicios que estarán disponibles en su(s) barbería(s).
+	•	Puede administrar citas de todos los barberos de la barbería.
+	•	Puede ver reportes de ventas y rendimiento por barbero.
+
+⸻
+
+2️⃣ Flujo de registro según rol
+
+Cliente
+	1.	Registra cuenta → elige rol “Cliente”.
+	2.	Completa datos personales.
+	3.	Accede a buscador y reservas.
+
+Barbero Independiente
+	1.	Registra cuenta → elige rol “Barbero Independiente”.
+	2.	Completa datos personales.
+	3.	Crea negocio propio:
+	•	Nombre del negocio.
+	•	Dirección.
+	•	Foto/logo.
+	4.	Añade servicios y precios.
+	5.	Configura disponibilidad.
+	6.	Empieza a recibir reservas.
+
+Dueño de Barbería
+	1.	Registra cuenta → elige rol “Dueño de Barbería”.
+	2.	Completa datos personales.
+	3.	Crea barbería:
+	•	Nombre.
+	•	Dirección.
+	•	Logo/foto.
+	4.	Añade servicios y precios.
+	5.	Invita barberos por email.
+	6.	Gestiona reservas.
+
+⸻
+
+3️⃣ Lógica especial de asociaciones
+	•	Un Barbero Independiente puede tener solo su negocio.
+	•	Un Dueño de Barbería puede tener varias barberías.
+	•	Un Barbero invitado por un Dueño:
+	•	Debe aceptar la invitación.
+	•	No puede modificar servicios globales de la barbería (solo disponibilidad personal).
+	•	Puede ver y gestionar sus propias reservas.
+
+⸻
+
+4️⃣ Funciones exclusivas por rol
+
+Función	Cliente	Barbero Indep.	Dueño Barbería
+Buscar barberías/barberos	✅	❌	❌
+Hacer reservas	✅	❌	❌
+Cancelar/modificar reservas	✅	❌	❌
+Crear negocio	❌	✅ (solo uno)	✅ (múltiples)
+Añadir/editar servicios	❌	✅	✅
+Configurar disponibilidad	❌	✅	✅
+Gestionar reservas propias	❌	✅	✅
+Invitar barberos	❌	❌	✅
+Ver reportes de ventas	❌	✅ (propias)	✅ (todas)
+Gestionar barberías	❌	❌	✅
+
+
+⸻
+
+5️⃣ Reglas de negocio importantes
+	•	Una cita siempre pertenece a un barbero aunque sea parte de una barbería.
+	•	Si un barbero es independiente, sus reservas no afectan a ninguna barbería.
+	•	Si un barbero está asociado a una barbería:
+	•	Las reservas siguen siendo suyas, pero aparecen también en el panel del dueño.
+	•	El sistema debe evitar conflictos de horario: un barbero no puede tener dos citas en la misma hora.
+	•	Los precios y servicios se definen a nivel de negocio/barbería, no por cliente.
+
+⸻
+
+💡 Si quieres, el siguiente paso sería que te arme los casos de uso detallados para cada rol (con pasos) y los requisitos técnicos para la IA de Replit, así ya podemos empezar a montar la base de datos y API pensando en esta lógica.
+
+¿Quieres que lo hagamos?
