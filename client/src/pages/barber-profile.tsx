@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   ArrowLeft, 
   Star, 
@@ -23,6 +24,7 @@ import {
   User,
   Home
 } from "lucide-react";
+import { US_STATES, getCountiesByState } from "@/data/locations";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -30,6 +32,9 @@ export default function BarberProfile() {
   const params = useParams();
   const barberId = params.id;
   const [, setLocation] = useLocation();
+  const [offersHomeServices, setOffersHomeServices] = useState(true);
+  const [selectedState, setSelectedState] = useState<string>('FL');
+  const [selectedCounties, setSelectedCounties] = useState<string[]>(['miami-dade']);
   
   const { data: barber, isLoading } = useQuery({
     queryKey: ["/api/barbers", barberId],
@@ -404,20 +409,80 @@ export default function BarberProfile() {
                 </div>
                 <span className="font-medium text-gray-700">Offer home services</span>
               </div>
-              <Switch checked={true} className="data-[state=checked]:bg-blue-600" />
+              <Switch 
+                checked={offersHomeServices} 
+                onCheckedChange={setOffersHomeServices}
+                className="data-[state=checked]:bg-blue-600" 
+              />
             </div>
 
-            {/* Service Area */}
-            <div className="pt-3 border-t border-gray-100">
-              <h4 className="font-medium text-gray-700 mb-3">Service Area</h4>
-              <div className="flex items-center text-gray-600">
-                <MapPin className="w-4 h-4 mr-2" />
-                <span className="text-sm">1 state(s), 1 county(ies)</span>
+            {/* Service Area Configuration - Only show when home services enabled */}
+            {offersHomeServices && (
+              <div className="pt-3 border-t border-gray-100 space-y-4">
+                <h4 className="font-medium text-gray-700 mb-3">Service Area</h4>
+                
+                {/* State Selection */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-600">Estado</label>
+                  <Select value={selectedState} onValueChange={setSelectedState}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Selecciona un estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {US_STATES.map((state) => (
+                        <SelectItem key={state.value} value={state.value}>
+                          {state.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* County Selection */}
+                {selectedState && (
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-600">Condados</label>
+                    <Select 
+                      value={selectedCounties[0] || ""} 
+                      onValueChange={(value) => setSelectedCounties([value])}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecciona condados" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {getCountiesByState(selectedState).map((county) => (
+                          <SelectItem key={county.value} value={county.value}>
+                            {county.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {/* Service Area Summary */}
+                <div className="flex items-center text-gray-600 pt-2">
+                  <MapPin className="w-4 h-4 mr-2" />
+                  <span className="text-sm">
+                    {selectedState ? '1' : '0'} state(s), {selectedCounties.length} county(ies)
+                  </span>
+                </div>
               </div>
-              <p className="text-xs text-gray-500 mt-1 italic">
-                Service area can be configured during setup
-              </p>
-            </div>
+            )}
+
+            {/* Static Service Area when home services disabled */}
+            {!offersHomeServices && (
+              <div className="pt-3 border-t border-gray-100">
+                <h4 className="font-medium text-gray-700 mb-3">Service Area</h4>
+                <div className="flex items-center text-gray-600">
+                  <MapPin className="w-4 h-4 mr-2" />
+                  <span className="text-sm">Servicios solo en ubicación física</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1 italic">
+                  Activa servicios a domicilio para configurar área de servicio
+                </p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
