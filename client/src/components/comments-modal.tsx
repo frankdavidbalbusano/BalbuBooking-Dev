@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,9 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { User, Send } from "lucide-react";
+import { User, Send, Trash2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Comment {
   id: string;
@@ -29,23 +30,43 @@ interface CommentsModalProps {
   onClose: () => void;
   postId: string;
   onAddComment: (postId: string, content: string) => void;
+  postOwnerId?: string; // Add post owner ID to determine deletion rights
 }
 
 export default function CommentsModal({ 
   isOpen, 
   onClose, 
   postId, 
-  onAddComment 
+  onAddComment,
+  postOwnerId 
 }: CommentsModalProps) {
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
   
   // Fetch comments from API
   const { data: comments = [], isLoading } = useQuery({
-    queryKey: ['/api/posts', postId, 'comments'],
+    queryKey: [`/api/posts/${postId}/comments`],
     enabled: isOpen && !!postId,
   });
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!confirm("¿Estás seguro de que quieres eliminar este comentario?")) {
+      return;
+    }
+
+    try {
+      await apiRequest("DELETE", `/api/comments/${commentId}`);
+      
+      // Invalidate queries to refresh comments and post counts
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,32 +100,49 @@ export default function CommentsModal({
                 <p className="text-gray-400 text-sm mt-1">Sé el primero en comentar</p>
               </div>
             ) : (
-              comments.map((comment) => (
-                <div key={comment.id} className="flex space-x-3">
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarImage src={comment.userAvatar} alt={comment.userName} />
-                    <AvatarFallback className="bg-gray-200">
-                      <User className="w-4 h-4 text-gray-500" />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="bg-gray-50 rounded-lg px-3 py-2">
-                      <h4 className="font-semibold text-sm text-gray-900">
-                        {comment.userName}
-                      </h4>
-                      <p className="text-sm text-gray-700 mt-1 break-words">
-                        {comment.content}
+              comments.map((comment) => {
+                const canDelete = user && (user.id === comment.userId || user.id === postOwnerId);
+                
+                return (
+                  <div key={comment.id} className="flex space-x-3">
+                    <Avatar className="w-8 h-8 flex-shrink-0">
+                      <AvatarImage src={comment.userAvatar} alt={comment.userName} />
+                      <AvatarFallback className="bg-gray-200">
+                        <User className="w-4 h-4 text-gray-500" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="bg-gray-50 rounded-lg px-3 py-2 relative group">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-sm text-gray-900">
+                              {comment.userName}
+                            </h4>
+                            <p className="text-sm text-gray-700 mt-1 break-words">
+                              {comment.content}
+                            </p>
+                          </div>
+                          {canDelete && (
+                            <button
+                              onClick={() => handleDeleteComment(comment.id)}
+                              className="opacity-0 group-hover:opacity-100 ml-2 p-1 hover:bg-gray-200 rounded transition-all"
+                              title="Eliminar comentario"
+                            >
+                              <Trash2 className="w-3 h-3 text-red-500" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1 ml-3">
+                        {formatDistanceToNow(new Date(comment.createdAt), { 
+                          addSuffix: true, 
+                          locale: es 
+                        })}
                       </p>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1 ml-3">
-                      {formatDistanceToNow(comment.createdAt, { 
-                        addSuffix: true, 
-                        locale: es 
-                      })}
-                    </p>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </ScrollArea>

@@ -496,7 +496,22 @@ export class DatabaseStorage implements IStorage {
       .set({ commentsCount: sql`${posts.commentsCount} + 1` })
       .where(eq(posts.id, postId));
     
-    return comment;
+    // Get comment with user information
+    const [commentWithUser] = await db
+      .select({
+        id: postComments.id,
+        postId: postComments.postId,
+        userId: postComments.userId,
+        userName: users.nombre,
+        userAvatar: users.profileImageUrl,
+        content: postComments.content,
+        creadoEn: postComments.creadoEn,
+      })
+      .from(postComments)
+      .leftJoin(users, eq(postComments.userId, users.id))
+      .where(eq(postComments.id, comment.id));
+    
+    return commentWithUser;
   }
 
   async getPostComments(postId: string): Promise<any[]> {
@@ -748,6 +763,36 @@ export class DatabaseStorage implements IStorage {
       .from(follows)
       .innerJoin(users, eq(follows.followingId, users.id))
       .where(eq(follows.followerId, userId));
+  }
+
+  async deleteComment(id: string): Promise<void> {
+    // Get the comment to find the post ID for updating counts
+    const [comment] = await db.select().from(postComments).where(eq(postComments.id, id));
+    if (comment) {
+      await db.delete(postComments).where(eq(postComments.id, id));
+      // Decrement comment count
+      await db
+        .update(posts)
+        .set({ commentsCount: sql`${posts.commentsCount} - 1` })
+        .where(eq(posts.id, comment.postId));
+    }
+  }
+
+  async canDeleteComment(commentId: string, userId: string): Promise<boolean> {
+    // Get comment with post information
+    const [result] = await db
+      .select({
+        commentUserId: postComments.userId,
+        postUserId: posts.userId,
+      })
+      .from(postComments)
+      .leftJoin(posts, eq(postComments.postId, posts.id))
+      .where(eq(postComments.id, commentId));
+    
+    if (!result) return false;
+    
+    // User can delete comment if they are the comment author or the post owner
+    return result.commentUserId === userId || result.postUserId === userId;
   }
 }
 

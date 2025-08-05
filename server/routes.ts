@@ -415,37 +415,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Like/unlike post with real-time updates
+  // Toggle like/unlike post with real-time updates
   app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
       const userId = req.user!.id;
       
-      await storage.likePost(postId, userId);
+      const result = await storage.toggleLike(postId, userId);
+      const post = await storage.getPost(postId);
       
-      // Broadcast like event to all WebSocket clients
-      broadcastUpdate("post_liked", { postId, userId });
+      // Broadcast real-time update with correct event type
+      const eventType = result.isLiked ? "post_liked" : "post_unliked";
+      broadcastUpdate(eventType, { postId, userId, post, isLiked: result.isLiked });
       
-      res.json({ success: true });
+      res.json({ 
+        message: result.isLiked ? "Post liked successfully" : "Post unliked successfully",
+        isLiked: result.isLiked,
+        likesCount: post?.likesCount || 0
+      });
     } catch (error) {
-      console.error("Error liking post:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.delete("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const postId = req.params.id;
-      const userId = req.user!.id;
-      
-      await storage.unlikePost(postId, userId);
-      
-      // Broadcast unlike event to all WebSocket clients
-      broadcastUpdate("post_unliked", { postId, userId });
-      
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error unliking post:", error);
+      console.error("Error toggling like:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -608,26 +597,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Toggle like/unlike posts with real-time updates
-  app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const result = await storage.toggleLike(req.params.id, req.user!.id);
-      const post = await storage.getPost(req.params.id);
-      
-      // Broadcast real-time update with correct event type
-      const eventType = result.isLiked ? "post_liked" : "post_unliked";
-      broadcastUpdate(eventType, { postId: req.params.id, userId: req.user!.id, post, isLiked: result.isLiked });
-      
-      res.json({ 
-        message: result.isLiked ? "Post liked successfully" : "Post unliked successfully",
-        isLiked: result.isLiked 
-      });
-    } catch (error) {
-      console.error("Error toggling like:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
   // Comment on posts with real-time updates
   app.post("/api/posts/:id/comments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
@@ -636,20 +605,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Content is required" });
       }
       
-      await storage.commentOnPost(req.params.id, req.user!.id, content);
-      const post = await storage.getPost(req.params.id);
+      const comment = await storage.addComment(req.params.id, req.user!.id, content);
       
       // Broadcast real-time update
       broadcastUpdate("post_commented", { 
         postId: req.params.id, 
         userId: req.user!.id, 
-        content, 
-        post 
+        comment 
       });
       
-      res.json({ message: "Comment added successfully" });
+      res.status(201).json(comment);
     } catch (error) {
       console.error("Error adding comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Delete comment
+  app.delete("/api/comments/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const commentId = req.params.id;
+      const userId = req.user!.id;
+      
+      // Check if user can delete this comment
+      const canDelete = await storage.canDeleteComment(commentId, userId);
+      if (!canDelete) {
+        return res.status(403).json({ message: "No tienes permisos para eliminar este comentario" });
+      }
+      
+      await storage.deleteComment(commentId);
+      
+      // Broadcast real-time update
+      broadcastUpdate("comment_deleted", { commentId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting comment:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

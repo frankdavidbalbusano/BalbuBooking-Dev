@@ -134,7 +134,12 @@ export default function Home() {
 
     try {
       // Use POST endpoint which now toggles like/unlike automatically
-      await apiRequest("POST", `/api/posts/${postId}/like`);
+      const response = await apiRequest("POST", `/api/posts/${postId}/like`);
+      const result = await response.json();
+      
+      // Invalidate posts query to refresh the feed with updated like counts
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
     } catch (error) {
       console.error("Error toggling like:", error);
     }
@@ -193,6 +198,11 @@ export default function Home() {
       await apiRequest("POST", `/api/posts/${postId}/comments`, {
         content: content.trim()
       });
+      
+      // Invalidate both comments and posts queries to refresh UI
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
       setSelectedPost(null); // Close comments modal
     } catch (error) {
       console.error("Error adding comment:", error);
@@ -327,6 +337,7 @@ export default function Home() {
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}
           onAddComment={handleAddComment}
+          postOwnerId={allPosts.find(p => p.id === selectedPost)?.userId}
         />
       )}
     </div>
