@@ -74,12 +74,14 @@ The application uses a comprehensive relational schema with the following key en
 - Following system to build barber-client relationships
 - Apple-compliant moderation system with hide/report/block functionality
 - Real-time updates for social interactions (likes, follows, comments)
+- **Enhanced Like System**: Visual feedback with filled red heart for liked posts and transparent heart for unliked posts, with real-time state synchronization
 
 #### Business Management
 - **Complete business management suite** with three dedicated pages:
   - **Business Management**: Edit business information, contact details, working hours, and service options
   - **Business Locations**: Multi-location support for business owners to manage multiple barbershops
   - **Services Management**: Full CRUD operations for services with pricing, duration, and active/inactive status
+- **Business Profile Editing**: Full CRUD functionality for business profile with save/cancel controls (barbero/duenno roles only)
 - Service catalog management with detailed pricing and duration settings
 - Staff management and barber invitation system
 - Location-based business operations for enterprise clients
