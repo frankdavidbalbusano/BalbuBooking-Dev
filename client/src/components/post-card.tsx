@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { 
   Heart, 
   MessageCircle, 
@@ -159,6 +159,7 @@ export default function PostCard({
               </Button>
             </DialogTrigger>
             <DialogContent className="w-80 p-0 bg-white rounded-2xl">
+              <DialogTitle className="sr-only">Post Options</DialogTitle>
               <div className="p-6">
                 <div className="text-center mb-6">
                   <h3 className="text-lg font-semibold text-gray-900">Post Options</h3>

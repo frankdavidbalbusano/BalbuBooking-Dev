@@ -18,7 +18,8 @@ import {
   Grid3X3,
   Settings,
   Clock,
-  ChevronRight
+  ChevronRight,
+  User
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -282,27 +283,75 @@ export default function BarberProfile() {
         <CardContent className="p-4">
           <h3 className="font-bold text-lg mb-3 text-gray-800">Configuración de Barbero</h3>
           <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+            <button 
+              onClick={() => setLocation('/services-management')}
+              className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+            >
               <div className="flex items-center space-x-3">
                 <Settings className="w-5 h-5 text-blue-600" />
                 <span className="text-gray-700 font-medium">Mis Servicios</span>
               </div>
               <ChevronRight className="w-4 h-4 text-gray-400" />
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
+            </button>
+            <button 
+              onClick={() => setLocation('/availability-management')}
+              className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+            >
               <div className="flex items-center space-x-3">
                 <Clock className="w-5 h-5 text-blue-600" />
                 <span className="text-gray-700 font-medium">Disponibilidad</span>
               </div>
               <ChevronRight className="w-4 h-4 text-gray-400" />
-            </div>
-            <div className="flex items-center justify-between py-3">
+            </button>
+            <button 
+              onClick={() => setLocation('/reviews-management')}
+              className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
+            >
               <div className="flex items-center space-x-3">
                 <Star className="w-5 h-5 text-blue-600" />
                 <span className="text-gray-700 font-medium">Reseñas</span>
               </div>
               <ChevronRight className="w-4 h-4 text-gray-400" />
-            </div>
+            </button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Gestión de Negocio Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <h3 className="font-bold text-lg mb-3 text-gray-800">Gestión de Negocio</h3>
+          <div className="space-y-4">
+            <button 
+              onClick={() => setLocation('/business-management')}
+              className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+            >
+              <div className="flex items-center space-x-3">
+                <Settings className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Editar Negocio</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </button>
+            <button 
+              onClick={() => setLocation('/business-locations')}
+              className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+            >
+              <div className="flex items-center space-x-3">
+                <MapPin className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Mis Locaciones</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </button>
+            <button 
+              onClick={() => setLocation('/staff-management')}
+              className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
+            >
+              <div className="flex items-center space-x-3">
+                <User className="w-5 h-5 text-blue-600" />
+                <span className="text-gray-700 font-medium">Gestionar Personal</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </button>
           </div>
         </CardContent>
       </Card>

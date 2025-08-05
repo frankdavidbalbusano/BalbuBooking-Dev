@@ -65,11 +65,16 @@ The application uses a comprehensive relational schema with the following key en
 - Post creation and sharing system for barbers and shop owners
 - Review and rating system for completed services
 - Following system to build barber-client relationships
+- Apple-compliant moderation system with hide/report/block functionality
 
 #### Business Management
-- Multi-business support for shop owners
-- Service catalog management with active/inactive states
-- Barber invitation and association system
+- **Complete business management suite** with three dedicated pages:
+  - **Business Management**: Edit business information, contact details, working hours, and service options
+  - **Business Locations**: Multi-location support for business owners to manage multiple barbershops
+  - **Services Management**: Full CRUD operations for services with pricing, duration, and active/inactive status
+- Service catalog management with detailed pricing and duration settings
+- Staff management and barber invitation system
+- Location-based business operations for enterprise clients
 
 ## External Dependencies
 

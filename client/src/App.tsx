@@ -29,6 +29,9 @@ const Appointments = lazy(() => import("./pages/appointments"));
 const Chat = lazy(() => import("./pages/chat"));
 const BarberProfile = lazy(() => import("./pages/barber-profile"));
 const BusinessProfile = lazy(() => import("./pages/business-profile"));
+const BusinessManagement = lazy(() => import("./pages/business-management"));
+const BusinessLocations = lazy(() => import("./pages/business-locations"));
+const ServicesManagement = lazy(() => import("./pages/services-management"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -81,6 +84,9 @@ function AppRouter() {
                   <Route path="/my-services" component={MyServices} />
                   <Route path="/my-feed" component={MyFeed} />
                   <Route path="/create-post" component={CreatePost} />
+                  <Route path="/business-management" component={BusinessManagement} />
+                  <Route path="/business-locations" component={BusinessLocations} />
+                  <Route path="/services-management" component={ServicesManagement} />
                 </>
               )}
             </>
