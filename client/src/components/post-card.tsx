@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +16,9 @@ import {
   EyeOff,
   Flag,
   UserX,
-  X
+  X,
+  Edit,
+  Trash2
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -54,6 +58,7 @@ export default function PostCard({
 }: PostCardProps) {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
 
@@ -100,6 +105,36 @@ export default function PostCard({
     console.log("Blocking user:", post.userId);
     setShowOptionsModal(false);
     // TODO: Implement block user API call
+  };
+
+  const handleDeletePost = async () => {
+    setShowOptionsModal(false);
+    
+    if (!window.confirm("¿Estás seguro de que quieres eliminar este post? Esta acción no se puede deshacer.")) {
+      return;
+    }
+    
+    try {
+      const response = await apiRequest("DELETE", `/api/posts/${post.id}`);
+      
+      if (response.ok) {
+        toast({
+          title: "Post eliminado",
+          description: "Tu post ha sido eliminado exitosamente",
+          variant: "default",
+        });
+        
+        // Invalidate posts query to refresh the feed
+        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      }
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      toast({
+        title: "Error al eliminar",
+        description: "No se pudo eliminar tu post. Intenta de nuevo.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleProfileClick = (e: React.MouseEvent) => {
@@ -169,32 +204,59 @@ export default function PostCard({
                 </div>
                 
                 <div className="space-y-1">
-                  {/* Hide Post */}
-                  <button
-                    onClick={handleHidePost}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
-                  >
-                    <EyeOff className="w-5 h-5 text-gray-600" />
-                    <span className="text-gray-700 font-medium">Hide Post</span>
-                  </button>
-                  
-                  {/* Report Post */}
-                  <button
-                    onClick={handleReportPost}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
-                  >
-                    <Flag className="w-5 h-5 text-orange-500" />
-                    <span className="text-orange-500 font-medium">Report Post</span>
-                  </button>
-                  
-                  {/* Block User */}
-                  <button
-                    onClick={handleBlockUser}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
-                  >
-                    <UserX className="w-5 h-5 text-red-500" />
-                    <span className="text-red-500 font-medium">Block {post.userName}</span>
-                  </button>
+                  {isOwnPost ? (
+                    <>
+                      {/* Edit Post - Only for post owner */}
+                      <button
+                        onClick={() => {
+                          setShowOptionsModal(false);
+                          setLocation(`/edit-post/${post.id}`);
+                        }}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <Edit className="w-5 h-5 text-blue-600" />
+                        <span className="text-blue-600 font-medium">Editar Post</span>
+                      </button>
+                      
+                      {/* Delete Post - Only for post owner */}
+                      <button
+                        onClick={handleDeletePost}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-5 h-5 text-red-500" />
+                        <span className="text-red-500 font-medium">Eliminar Post</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* Hide Post */}
+                      <button
+                        onClick={handleHidePost}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <EyeOff className="w-5 h-5 text-gray-600" />
+                        <span className="text-gray-700 font-medium">Hide Post</span>
+                      </button>
+                      
+                      {/* Report Post */}
+                      <button
+                        onClick={handleReportPost}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <Flag className="w-5 h-5 text-orange-500" />
+                        <span className="text-orange-500 font-medium">Report Post</span>
+                      </button>
+                      
+                      {/* Block User */}
+                      <button
+                        onClick={handleBlockUser}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <UserX className="w-5 h-5 text-red-500" />
+                        <span className="text-red-500 font-medium">Block {post.userName}</span>
+                      </button>
+                    </>
+                  )}
                 </div>
                 
                 {/* Cancel Button */}

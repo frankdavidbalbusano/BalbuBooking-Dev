@@ -23,6 +23,7 @@ const EditProfile = lazy(() => import("./pages/edit-profile"));
 const MyServices = lazy(() => import("./pages/my-services"));
 const MyFeed = lazy(() => import("./pages/my-feed"));
 const CreatePost = lazy(() => import("./pages/create-post"));
+const EditPost = lazy(() => import("./pages/edit-post"));
 const Search = lazy(() => import("./pages/search"));
 const BookAppointment = lazy(() => import("./pages/book-appointment"));
 const Availability = lazy(() => import("./pages/availability"));
@@ -87,6 +88,7 @@ function AppRouter() {
                   <Route path="/my-services" component={MyServices} />
                   <Route path="/my-feed" component={MyFeed} />
                   <Route path="/create-post" component={CreatePost} />
+                  <Route path="/edit-post/:id" component={EditPost} />
                   <Route path="/business-management" component={BusinessManagement} />
                   <Route path="/business-locations" component={BusinessLocations} />
                   <Route path="/services-management" component={ServicesManagement} />

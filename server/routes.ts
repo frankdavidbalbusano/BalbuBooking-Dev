@@ -292,6 +292,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get single post
+  app.get("/api/posts/:id", async (req, res) => {
+    try {
+      const postId = req.params.id;
+      const post = await storage.getPost(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      res.json(post);
+    } catch (error) {
+      console.error("Error fetching post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update post
+  app.put("/api/posts/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const { content, imageUrls } = req.body;
+      const userId = req.user!.id;
+      
+      // Check if post exists and user owns it
+      const existingPost = await storage.getPost(postId);
+      if (!existingPost) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      if (existingPost.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const updateData = {
+        content,
+        imageUrls: imageUrls || []
+      };
+      
+      const updatedPost = await storage.updatePost(postId, updateData);
+      
+      // Broadcast post update
+      broadcastUpdate("post_updated", updatedPost);
+      
+      res.json(updatedPost);
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Delete post
+  app.delete("/api/posts/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user!.id;
+      
+      // Check if post exists and user owns it
+      const existingPost = await storage.getPost(postId);
+      if (!existingPost) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      if (existingPost.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      await storage.deletePost(postId);
+      
+      // Broadcast post deletion
+      broadcastUpdate("post_deleted", { postId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Like/unlike post with real-time updates
   app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
