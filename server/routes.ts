@@ -65,6 +65,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update business profile
+  app.put('/api/business/profile', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { businessName, physicalAddress, businessImage } = req.body;
+      
+      // Validate required fields
+      if (!businessName || !businessName.trim()) {
+        return res.status(400).json({ message: 'Business name is required' });
+      }
+
+      // Get user ID from authentication
+      const userId = req.user!.id;
+      
+      // Update business profile in storage
+      const updatedBusiness = await storage.updateBusinessProfile(userId, {
+        businessName: businessName.trim(),
+        physicalAddress: physicalAddress?.trim() || '',
+        businessImage: businessImage || ''
+      });
+      
+      res.json({
+        message: 'Business profile updated successfully',
+        business: updatedBusiness
+      });
+    } catch (error) {
+      console.error('Error updating business profile:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   app.get("/api/users/:id", async (req, res) => {
     try {
       const user = await storage.getUser(req.params.id);

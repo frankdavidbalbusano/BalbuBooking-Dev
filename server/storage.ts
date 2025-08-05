@@ -45,6 +45,7 @@ export interface IStorage {
   getBusinessesByOwner(ownerId: string): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, business: Partial<InsertBusiness>): Promise<Business>;
+  updateBusinessProfile(userId: string, profileData: { businessName: string; physicalAddress: string; businessImage: string }): Promise<any>;
   updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber>;
   searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]>;
   searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]>;
@@ -156,6 +157,45 @@ export class DatabaseStorage implements IStorage {
       .where(eq(businesses.id, id))
       .returning();
     return updatedBusiness;
+  }
+
+  async updateBusinessProfile(userId: string, profileData: { businessName: string; physicalAddress: string; businessImage: string }): Promise<any> {
+    // First, find the business owned by this user
+    const userBusinesses = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.ownerId, userId))
+      .limit(1);
+
+    if (userBusinesses.length === 0) {
+      // Create a new business if none exists
+      const newBusiness = await this.createBusiness({
+        name: profileData.businessName,
+        address: profileData.physicalAddress,
+        description: '',
+        ownerId: userId,
+        latitude: 0, // Will be set properly later with geocoding
+        longitude: 0,
+        phone: '',
+        email: '',
+        imageUrl: profileData.businessImage
+      });
+      return newBusiness;
+    } else {
+      // Update existing business
+      const business = userBusinesses[0];
+      const [updatedBusiness] = await db
+        .update(businesses)
+        .set({
+          name: profileData.businessName,
+          address: profileData.physicalAddress,
+          imageUrl: profileData.businessImage,
+          updatedAt: new Date()
+        })
+        .where(eq(businesses.id, business.id))
+        .returning();
+      return updatedBusiness;
+    }
   }
 
   async updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber> {

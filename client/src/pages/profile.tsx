@@ -21,12 +21,16 @@ import {
   Grid3X3,
   Home,
   Users,
-  UserPlus
+  UserPlus,
+  Save
 } from "lucide-react";
 import { US_STATES, getCountiesByState } from "@/data/locations";
 import { useLocation } from "wouter";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 export default function Profile() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -36,6 +40,16 @@ export default function Profile() {
   const [selectedCounties, setSelectedCounties] = useState<string[]>(['miami-dade']);
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
+  
+  // Business profile editing states
+  const [isEditingBusiness, setIsEditingBusiness] = useState(false);
+  const [businessForm, setBusinessForm] = useState({
+    businessName: "BarberShop",
+    physicalAddress: "9726 sw ave 1",
+    businessImage: "",
+  });
+  
+  const { toast } = useToast();
 
   // Fetch followers and following data
   const { data: followers = [] } = useQuery({
@@ -60,6 +74,39 @@ export default function Profile() {
 
   const handleEditProfile = () => {
     setLocation("/edit-profile");
+  };
+
+  // Business profile mutation
+  const updateBusinessMutation = useMutation({
+    mutationFn: async (businessData: typeof businessForm) => {
+      return await apiRequest("PUT", "/api/business/profile", businessData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Perfil actualizado",
+        description: "Los cambios en tu perfil de negocio se guardaron correctamente.",
+      });
+      setIsEditingBusiness(false);
+    },
+    onError: (error) => {
+      console.error("Error updating business profile:", error);
+      toast({
+        title: "Error",
+        description: "No se pudieron guardar los cambios. Intenta de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSaveBusinessProfile = () => {
+    updateBusinessMutation.mutate(businessForm);
+  };
+
+  const handleBusinessFormChange = (field: string, value: string) => {
+    setBusinessForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   // Mock profile data
@@ -380,7 +427,39 @@ export default function Profile() {
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
           <Card>
             <CardContent className="p-6">
-              <h3 className="font-bold text-lg mb-4 text-gray-800">Business Profile</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-gray-800">Business Profile</h3>
+                {!isEditingBusiness ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsEditingBusiness(true)}
+                    className="flex items-center gap-2"
+                  >
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsEditingBusiness(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={handleSaveBusinessProfile}
+                      disabled={updateBusinessMutation.isPending}
+                      className="flex items-center gap-2"
+                    >
+                      <Save className="w-4 h-4" />
+                      {updateBusinessMutation.isPending ? "Saving..." : "Save"}
+                    </Button>
+                  </div>
+                )}
+              </div>
               
               {/* Business Image */}
               <div className="mb-4">
@@ -407,12 +486,30 @@ export default function Profile() {
                   <h4 className="font-medium text-gray-700 mb-1">
                     Business Name <span className="text-red-500">*</span>
                   </h4>
-                  <p className="text-gray-900">BarberShop</p>
+                  {isEditingBusiness ? (
+                    <Input
+                      value={businessForm.businessName}
+                      onChange={(e) => handleBusinessFormChange('businessName', e.target.value)}
+                      placeholder="Enter business name"
+                      className="w-full"
+                    />
+                  ) : (
+                    <p className="text-gray-900">{businessForm.businessName}</p>
+                  )}
                 </div>
 
                 <div>
                   <h4 className="font-medium text-gray-700 mb-1">Physical Address</h4>
-                  <p className="text-gray-900">9726 sw ave 1</p>
+                  {isEditingBusiness ? (
+                    <Input
+                      value={businessForm.physicalAddress}
+                      onChange={(e) => handleBusinessFormChange('physicalAddress', e.target.value)}
+                      placeholder="Enter physical address"
+                      className="w-full"
+                    />
+                  ) : (
+                    <p className="text-gray-900">{businessForm.physicalAddress}</p>
+                  )}
                 </div>
 
                 {/* Offer Home Services Toggle */}
