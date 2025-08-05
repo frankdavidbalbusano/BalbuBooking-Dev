@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import BottomNavigation from "./bottom-navigation";
 import TopNavigation from "./top-navigation";
 
 interface MobileContainerProps {
@@ -14,12 +13,9 @@ export default function MobileContainer({ children, showTopNav = true }: MobileC
       {showTopNav && <TopNavigation />}
       
       {/* Main Content */}
-      <div className={`${showTopNav ? 'pt-0' : ''} pb-20`}>
+      <div className={`${showTopNav ? 'pt-0' : ''} pb-4`}>
         {children}
       </div>
-
-      {/* Bottom Navigation */}
-      <BottomNavigation />
     </div>
   );
 }

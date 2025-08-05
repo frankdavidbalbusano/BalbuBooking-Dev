@@ -297,9 +297,8 @@ export class DatabaseStorage implements IStorage {
         id: posts.id,
         userId: posts.userId,
         userName: users.nombre,
-        userAvatar: users.avatarUrl,
+        userAvatar: users.profileImageUrl,
         userRole: users.rol,
-        businessName: businesses.nombre,
         content: posts.content,
         imageUrls: posts.imageUrls,
         likesCount: posts.likesCount,
@@ -310,8 +309,6 @@ export class DatabaseStorage implements IStorage {
       })
       .from(posts)
       .leftJoin(users, eq(posts.userId, users.id))
-      .leftJoin(barbers, eq(users.id, barbers.userId))
-      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
       .orderBy(desc(posts.creadoEn))
       .limit(limit);
     
