@@ -24,7 +24,7 @@ export default function ProfileNew() {
   const [showFollowersModal, setShowFollowersModal] = useState(false);
 
   if (!isAuthenticated) {
-    setLocation("/login");
+    setLocation("/register");
     return null;
   }
 

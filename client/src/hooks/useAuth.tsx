@@ -42,12 +42,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Fetch user data from API when authenticated
-  const { data: userData, isLoading, refetch } = useQuery({
+  const { data: userData, isLoading, refetch, error } = useQuery({
     queryKey: ["/api/auth/user"],
     enabled: isAuthenticated,
     retry: false,
     staleTime: 30000, // Consider data fresh for 30 seconds
   });
+
+  // Handle 401 errors by clearing authentication state
+  useEffect(() => {
+    if (error && error.message.includes('401')) {
+      setIsAuthenticated(false);
+      localStorage.removeItem("user");
+      localStorage.removeItem("sessionId");
+    }
+  }, [error]);
 
   const user = userData as User | undefined;
 
