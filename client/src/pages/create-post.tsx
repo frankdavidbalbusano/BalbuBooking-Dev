@@ -7,14 +7,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft, Camera, User } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function CreatePost() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [content, setContent] = useState("");
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   // Redirect if not authenticated or not barber/owner
   if (!user || (user.rol !== "barbero" && user.rol !== "duenno")) {
@@ -39,29 +44,68 @@ export default function CreatePost() {
     if (!content.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
+    setUploadProgress(0);
     
     try {
-      // Implementation for creating post
-      console.log("Creating post:", { content, image: selectedImage });
+      // Simulate upload progress
+      const progressInterval = setInterval(() => {
+        setUploadProgress(prev => {
+          if (prev >= 90) {
+            clearInterval(progressInterval);
+            return 90;
+          }
+          return prev + 10;
+        });
+      }, 100);
+
+      // Create post data
+      const postData = {
+        content: content.trim(),
+        imageUrls: selectedImage ? ["/api/placeholder/400/300"] : [] // Placeholder for now
+      };
+
+      // Call API to create post
+      const response = await apiRequest("POST", "/api/posts", postData);
       
-      // Reset form
-      setContent("");
-      setSelectedImage(null);
-      setImagePreview(null);
-      
-      // Navigate back to home
-      setLocation("/");
+      if (response.ok) {
+        // Complete progress
+        clearInterval(progressInterval);
+        setUploadProgress(100);
+        
+        // Show success overlay
+        setShowSuccess(true);
+        
+        // Invalidate posts query to refresh the feed
+        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+        
+        // Reset form
+        setContent("");
+        setSelectedImage(null);
+        setImagePreview(null);
+        
+        // Show success for 2 seconds, then navigate
+        setTimeout(() => {
+          setShowSuccess(false);
+          setLocation("/");
+        }, 2000);
+      }
     } catch (error) {
       console.error("Error creating post:", error);
+      toast({
+        title: "Error al publicar",
+        description: "No se pudo publicar tu post. Intenta de nuevo.",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
+      setUploadProgress(0);
     }
   };
 
   return (
     <div>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center">
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center relative">
         <Button
           variant="ghost"
           size="sm"
@@ -71,6 +115,16 @@ export default function CreatePost() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="font-semibold text-lg text-gray-900">Create Post</h1>
+        
+        {/* Instagram-style Progress Bar */}
+        {isSubmitting && (
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200">
+            <div 
+              className="h-full bg-blue-500 transition-all duration-300 ease-out"
+              style={{ width: `${uploadProgress}%` }}
+            />
+          </div>
+        )}
       </div>
 
       <div className="px-6 py-6">
@@ -178,6 +232,25 @@ export default function CreatePost() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Success Overlay - Instagram style */}
+      {showSuccess && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 max-w-sm mx-4 text-center">
+            <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              ¡Post Publicado!
+            </h3>
+            <p className="text-gray-600">
+              Tu post ya está visible en el feed
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
