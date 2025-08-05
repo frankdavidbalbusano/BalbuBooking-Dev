@@ -9,7 +9,7 @@ import { useWebSocket } from "@/hooks/useWebSocket";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
-import Profile from "@/pages/profile";
+import ProfileNew from "@/pages/profile-new";
 import BarberDetail from "@/pages/barber-detail";
 import BusinessDetail from "@/pages/business-detail";
 import MobileContainer from "@/components/mobile-container";
@@ -77,7 +77,7 @@ function AppRouter() {
           {/* Protected routes - require authentication */}
           {isAuthenticated ? (
             <>
-              <Route path="/profile" component={Profile} />
+              <Route path="/profile" component={ProfileNew} />
               <Route path="/profile-setup" component={ProfileSetup} />
               <Route path="/business-setup" component={BusinessSetup} />
               <Route path="/edit-profile" component={EditProfile} />

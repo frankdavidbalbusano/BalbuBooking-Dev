@@ -67,6 +67,30 @@ export default function Profile() {
     return null;
   }
 
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  // Helper functions
+  const getFirstName = (fullName: string) => {
+    return fullName?.split(' ')[0] || fullName || 'Usuario';
+  };
+
+  const getRoleLabel = (role: string) => {
+    switch(role) {
+      case 'barbero': return 'Barbero';
+      case 'duenno': return 'Dueño de Barbería';
+      case 'cliente': return 'Cliente';
+      default: return 'Usuario';
+    }
+  };
+
+  const canCreatePosts = user.rol === 'barbero' || user.rol === 'duenno';
+
   const handleLogout = async () => {
     await logout();
     setLocation("/");

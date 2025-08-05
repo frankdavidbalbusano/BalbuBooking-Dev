@@ -154,7 +154,13 @@ export class MemStorage implements IStorage {
     const user = this.users.find(u => u.id === id);
     if (!user) throw new Error("User not found");
     
-    Object.assign(user, updates);
+    // Persist profile image URL and other fields correctly
+    Object.assign(user, {
+      ...updates,
+      // Ensure profileImageUrl is properly updated if provided
+      profileImageUrl: updates.profileImageUrl !== undefined ? updates.profileImageUrl : user.profileImageUrl
+    });
+    
     return user;
   }
 

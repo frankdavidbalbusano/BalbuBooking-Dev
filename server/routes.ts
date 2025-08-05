@@ -512,6 +512,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/posts", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      // Verify user role - only barberos and duennos can create posts
+      if (req.user!.rol !== 'barbero' && req.user!.rol !== 'duenno') {
+        return res.status(403).json({ 
+          message: "Only barbers and business owners can create posts" 
+        });
+      }
+
       const postData = insertPostSchema.parse({
         ...req.body,
         userId: req.user!.id
