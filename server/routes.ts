@@ -339,15 +339,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Posts with real-time updates
-  app.get("/api/posts", async (req: any, res) => {
+  // Posts with real-time updates (with optional authentication for isLiked status)
+  app.get("/api/posts", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const { barberId, limit } = req.query;
-      const currentUserId = req.user?.id; // Get current user if authenticated
+      const currentUserId = req.user?.id;
       let posts: any[];
       
       if (barberId) {
-        posts = await storage.getPostsByBarber(barberId as string);
+        posts = await storage.getPostsByBarber(barberId as string, currentUserId);
       } else {
         posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : 20, currentUserId);
       }

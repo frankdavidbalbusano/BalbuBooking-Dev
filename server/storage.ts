@@ -77,7 +77,7 @@ export interface IStorage {
   // Posts
   getPost(id: string): Promise<Post | undefined>;
   getFeedPosts(limit?: number): Promise<Post[]>;
-  getPostsByBarber(barberId: string): Promise<Post[]>;
+  getPostsByBarber(barberId: string, currentUserId?: string): Promise<any[]>;
   createPost(post: InsertPost): Promise<Post>;
   updatePost(id: string, post: Partial<InsertPost>): Promise<Post>;
   deletePost(id: string): Promise<void>;
@@ -498,12 +498,30 @@ export class DatabaseStorage implements IStorage {
     return results;
   }
 
-  async getPostsByBarber(barberId: string): Promise<Post[]> {
-    return await db
-      .select()
+  async getPostsByBarber(barberId: string, currentUserId?: string): Promise<any[]> {
+    const results = await db
+      .select({
+        id: posts.id,
+        userId: posts.userId,
+        userName: users.nombre,
+        userAvatar: users.profileImageUrl,
+        userRole: users.rol,
+        content: posts.content,
+        imageUrls: posts.imageUrls,
+        likesCount: posts.likesCount,
+        commentsCount: posts.commentsCount,
+        sharesCount: posts.sharesCount,
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM post_likes WHERE post_likes.post_id = posts.id AND post_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
+        createdAt: posts.creadoEn,
+      })
       .from(posts)
+      .leftJoin(users, eq(posts.userId, users.id))
       .where(eq(posts.userId, barberId))
       .orderBy(desc(posts.creadoEn));
+    
+    return results;
   }
 
   async createPost(post: InsertPost): Promise<Post> {
