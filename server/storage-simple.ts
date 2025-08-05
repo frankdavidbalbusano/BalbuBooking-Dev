@@ -33,7 +33,9 @@ interface Business {
   phone?: string;
   duennoId: string;
   logoUrl?: string;
+  imagen?: string; // Business image
   tipoServicio: "fisico" | "domicilio";
+  ofreceServicioDomicilio?: boolean; // Whether offers home services
   latitude?: number;
   longitude?: number;
   radioCobertura?: number; // km para servicios a domicilio
@@ -382,6 +384,7 @@ export class MemStorage implements IStorage {
       phone: businessData.phone,
       duennoId: businessData.duennoId,
       logoUrl: businessData.logoUrl,
+      imagen: businessData.imagen,
       tipoServicio: businessData.tipoServicio || "fisico",
       ofreceServicioDomicilio: businessData.ofreceServicioDomicilio || false,
       latitude: businessData.latitude,
@@ -391,6 +394,46 @@ export class MemStorage implements IStorage {
     
     this.businesses.push(newBusiness);
     return newBusiness;
+  }
+
+  async updateBusinessProfile(userId: string, profileData: { 
+    businessName: string; 
+    physicalAddress: string; 
+    businessImage: string;
+    offersHomeServices: boolean;
+  }): Promise<Business> {
+    // Find existing business owned by this user
+    const existingBusiness = this.businesses.find(b => b.duennoId === userId);
+    
+    if (existingBusiness) {
+      // Update existing business
+      existingBusiness.nombre = profileData.businessName;
+      existingBusiness.direccion = profileData.physicalAddress;
+      existingBusiness.imagen = profileData.businessImage;
+      existingBusiness.ofreceServicioDomicilio = profileData.offersHomeServices;
+      
+      return existingBusiness;
+    } else {
+      // Create new business if none exists
+      const newBusiness: Business = {
+        id: `business-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        nombre: profileData.businessName,
+        direccion: profileData.physicalAddress,
+        descripcion: "",
+        phone: "",
+        duennoId: userId,
+        logoUrl: profileData.businessImage,
+        imagen: profileData.businessImage,
+        tipoServicio: "fisico",
+        ofreceServicioDomicilio: profileData.offersHomeServices,
+        latitude: 0,
+        longitude: 0,
+        radioCobertura: 5
+      };
+      
+      this.businesses.push(newBusiness);
+      return newBusiness;
+    }
   }
 
   async getBusiness(id: string): Promise<Business | undefined> {

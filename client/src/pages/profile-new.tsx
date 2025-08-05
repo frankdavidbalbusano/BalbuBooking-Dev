@@ -1,53 +1,111 @@
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { 
-  LogOut, 
-  Settings,
-  Calendar,
-  MessageCircle,
+  User, 
+  Edit3,
+  ChevronRight,
   CreditCard,
   Bell,
-  Heart,
-  ChevronRight,
-  Star,
+  Crown,
   BarChart3,
-  Plus
+  Grid3X3,
+  Scissors,
+  Calendar,
+  Star,
+  Home,
+  Camera
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfileNew() {
   const { user, logout, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
-  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const { toast } = useToast();
+  
+  // Business editing states
+  const [isEditingBusiness, setIsEditingBusiness] = useState(false);
+  const [businessForm, setBusinessForm] = useState({
+    businessName: "",
+    physicalAddress: "",
+    businessImage: "",
+    offersHomeServices: false
+  });
+
+  // Fetch user's business data
+  const { data: businessData } = useQuery({
+    queryKey: ["/api/user/business"],
+    enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno")
+  });
+
+  useEffect(() => {
+    if (businessData) {
+      setBusinessForm({
+        businessName: businessData.nombre || "",
+        physicalAddress: businessData.direccion || "",
+        businessImage: businessData.imagen || "",
+        offersHomeServices: businessData.ofreceServicioDomicilio || false
+      });
+    }
+  }, [businessData]);
+
+  // Business profile mutation
+  const updateBusinessMutation = useMutation({
+    mutationFn: async (data: typeof businessForm) => {
+      return await apiRequest("PUT", "/api/user/business", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Perfil actualizado",
+        description: "Los cambios se guardaron correctamente.",
+      });
+      setIsEditingBusiness(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/user/business"] });
+    },
+    onError: (error) => {
+      console.error("Error updating business profile:", error);
+      toast({
+        title: "Error",
+        description: "No se pudieron guardar los cambios.",
+        variant: "destructive",
+      });
+    },
+  });
 
   if (!isAuthenticated) {
-    setLocation("/register");
+    setLocation("/login");
     return null;
   }
 
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
       </div>
     );
   }
 
-  // Helper functions
-  const getFirstName = (fullName: string) => {
-    return fullName?.split(' ')[0] || fullName || 'Usuario';
+  const handleSaveBusinessProfile = () => {
+    updateBusinessMutation.mutate(businessForm);
   };
 
-  const getRoleLabel = (role: string) => {
-    switch(role) {
-      case 'barbero': return 'Barbero';
-      case 'duenno': return 'Dueño de Barbería';
-      case 'cliente': return 'Cliente';
-      default: return 'Usuario';
+  const handleCancelEdit = () => {
+    // Reset form to original data
+    if (businessData) {
+      setBusinessForm({
+        businessName: businessData.nombre || "",
+        physicalAddress: businessData.direccion || "",
+        businessImage: businessData.imagen || "",
+        offersHomeServices: businessData.ofreceServicioDomicilio || false
+      });
     }
+    setIsEditingBusiness(false);
   };
 
   const handleLogout = async () => {
@@ -55,231 +113,352 @@ export default function ProfileNew() {
     setLocation("/");
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-32">
-      {/* Header */}
-      <div className="bg-white px-6 py-4 text-center border-b">
-        <h1 className="text-lg font-semibold">Profile</h1>
-      </div>
+  const isBarberOrOwner = user.rol === "barbero" || user.rol === "duenno";
 
-      {/* Profile Info Section with Edit Button */}
-      <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-        <div className="p-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Avatar className="h-12 w-12">
-              <AvatarImage 
-                src={user.profileImageUrl || "/api/placeholder/150/150"} 
-                alt={user.nombre}
-              />
-              <AvatarFallback className="text-lg font-semibold bg-primary text-primary-foreground">
-                {getFirstName(user.nombre).charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h2 className="font-semibold text-gray-900">{user.nombre}</h2>
-              <p className="text-sm text-gray-500">{getRoleLabel(user.rol)}</p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setLocation("/edit-profile")}
-            className="text-sm px-4 py-2"
-          >
-            Editar
-          </Button>
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <h1 className="text-lg font-semibold text-center text-gray-900">Profile</h1>
         </div>
       </div>
 
-      {/* Provider Panel Section - Only for barbero and duenno */}
-      {(user.rol === 'barbero' || user.rol === 'duenno') && (
-        <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-          <div className="p-4">
-            <h3 className="font-bold text-lg mb-3 text-gray-800">Panel de Proveedor</h3>
-            <div className="space-y-4">
-              <button 
-                onClick={() => setLocation('/dashboard')}
-                className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <BarChart3 className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Dashboard</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <button 
-                onClick={() => setLocation('/my-feed')}
-                className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Plus className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Mi Feed</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <div className="flex items-center justify-between py-3">
-                <div className="flex items-center space-x-3">
-                  <Star className="w-5 h-5 text-blue-600" />
+      <div className="max-w-md mx-auto p-4 pb-32 space-y-6">
+        {/* User Profile Section */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                <User className="w-8 h-8 text-gray-400" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-gray-700 font-medium">Suscripción</span>
-                    <Badge className="ml-2 bg-gray-100 text-gray-700 text-xs">Gratuito</Badge>
+                    <h2 className="text-lg font-semibold text-gray-900">{user.nombre}</h2>
+                    <p className="text-gray-600">{user.email}</p>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <span className="text-blue-600 font-medium">
+                        {user.rol === "barbero" ? "Barber" : 
+                         user.rol === "duenno" ? "Business Owner" : "Cliente"}
+                      </span>
+                      {isBarberOrOwner && (
+                        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                          Gratuito
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setLocation("/edit-profile")}
+                    className="p-2"
+                  >
+                    <Edit3 className="w-5 h-5 text-gray-600" />
+                  </Button>
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
               </div>
             </div>
-          </div>
+          </CardContent>
+        </Card>
+
+        {/* Account Section */}
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Cuenta</h3>
+          <Card>
+            <CardContent className="p-0">
+              <button 
+                onClick={() => setLocation("/personal-info")}
+                className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+              >
+                <span className="text-gray-900">Información Personal</span>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+              <div className="border-t border-gray-100">
+                <button 
+                  onClick={() => setLocation("/payment-methods")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <span className="text-gray-900">Métodos de Pago</span>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
+              </div>
+              <div className="border-t border-gray-100">
+                <button 
+                  onClick={() => setLocation("/notifications")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <span className="text-gray-900">Notificaciones</span>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      )}
 
-      {/* Barber Configuration Section - Only for barbero and duenno */}
-      {(user.rol === 'barbero' || user.rol === 'duenno') && (
-        <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-          <div className="p-4">
-            <h3 className="font-bold text-lg mb-3 text-gray-800">Configuración de Barbero</h3>
-            <div className="space-y-4">
-              <button 
-                onClick={() => setLocation('/my-services')}
-                className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Settings className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Mis Servicios</span>
+        {/* Business Profile Section - Only for barbers and owners */}
+        {isBarberOrOwner && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Business Profile</h3>
+            <Card>
+              <CardContent className="p-4 space-y-4">
+                {/* Business Image */}
+                <div>
+                  <p className="text-sm font-medium text-gray-900 mb-2">Business Image</p>
+                  <div className="relative">
+                    <div className="w-full h-48 bg-gray-900 rounded-xl overflow-hidden">
+                      {businessForm.businessImage ? (
+                        <img 
+                          src={businessForm.businessImage} 
+                          alt="Business" 
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                          <div className="text-center text-white">
+                            <Camera className="w-8 h-8 mx-auto mb-2 opacity-60" />
+                            <p className="text-sm opacity-80">No image uploaded</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="absolute inset-0 bg-black bg-opacity-30 rounded-xl flex items-center justify-center">
+                      <div className="text-center text-white">
+                        <div className="w-8 h-8 mx-auto mb-2">
+                          <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+                            <path d="M12 5v14m-7-7h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                          </svg>
+                        </div>
+                        <p className="text-sm font-medium">Tap to Change Image</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <button 
-                onClick={() => setLocation('/availability')}
-                className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Calendar className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Disponibilidad</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <button 
-                className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Star className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Reseñas</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-            </div>
+
+                {isEditingBusiness ? (
+                  <>
+                    {/* Business Name */}
+                    <div>
+                      <label className="text-sm font-medium text-gray-900 mb-1 block">
+                        Business Name *
+                      </label>
+                      <Input
+                        value={businessForm.businessName}
+                        onChange={(e) => setBusinessForm(prev => ({
+                          ...prev,
+                          businessName: e.target.value
+                        }))}
+                        placeholder="Enter business name"
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Physical Address */}
+                    <div>
+                      <label className="text-sm font-medium text-gray-900 mb-1 block">
+                        Physical Address
+                      </label>
+                      <Input
+                        value={businessForm.physicalAddress}
+                        onChange={(e) => setBusinessForm(prev => ({
+                          ...prev,
+                          physicalAddress: e.target.value
+                        }))}
+                        placeholder="Enter physical address"
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Offer Home Services */}
+                    <div className="flex items-center justify-between py-2">
+                      <div className="flex items-center space-x-3">
+                        <Home className="w-5 h-5 text-blue-600" />
+                        <span className="text-gray-900 font-medium">Offer home services</span>
+                      </div>
+                      <Switch
+                        checked={businessForm.offersHomeServices}
+                        onCheckedChange={(checked) => setBusinessForm(prev => ({
+                          ...prev,
+                          offersHomeServices: checked
+                        }))}
+                      />
+                    </div>
+
+                    {/* Save/Cancel Buttons */}
+                    <div className="flex space-x-3 pt-4">
+                      <Button
+                        variant="outline"
+                        onClick={handleCancelEdit}
+                        className="flex-1"
+                        disabled={updateBusinessMutation.isPending}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={handleSaveBusinessProfile}
+                        className="flex-1 bg-blue-600 hover:bg-blue-700"
+                        disabled={updateBusinessMutation.isPending}
+                      >
+                        {updateBusinessMutation.isPending ? "Saving..." : "Save Changes"}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Display Business Info */}
+                    <div>
+                      <label className="text-sm font-medium text-gray-900 mb-1 block">
+                        Business Name *
+                      </label>
+                      <p className="text-gray-700">{businessForm.businessName || "No name set"}</p>
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium text-gray-900 mb-1 block">
+                        Physical Address
+                      </label>
+                      <p className="text-gray-700">{businessForm.physicalAddress || "No address set"}</p>
+                    </div>
+
+                    <div className="flex items-center justify-between py-2">
+                      <div className="flex items-center space-x-3">
+                        <Home className="w-5 h-5 text-blue-600" />
+                        <span className="text-gray-900 font-medium">Offer home services</span>
+                      </div>
+                      <Switch
+                        checked={businessForm.offersHomeServices}
+                        disabled
+                      />
+                    </div>
+
+                    {/* Edit Button */}
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsEditingBusiness(true)}
+                      className="w-full mt-4"
+                    >
+                      <Edit3 className="w-4 h-4 mr-2" />
+                      Edit Business Profile
+                    </Button>
+                  </>
+                )}
+              </CardContent>
+            </Card>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Client-specific sections */}
-      {user.rol === 'cliente' && (
-        <>
-          {/* Followers section - only for clients */}
-          <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-            <div className="p-4">
-              <h3 className="font-bold text-lg mb-3 text-gray-800">Seguidos</h3>
-              <button 
-                onClick={() => setShowFollowersModal(true)}
-                className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Heart className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Barberos que sigo</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-            </div>
-          </div>
-
-          {/* Payment Methods */}
-          <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-            <div className="p-4">
-              <h3 className="font-bold text-lg mb-3 text-gray-800">Pagos</h3>
-              <button className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors">
-                <div className="flex items-center space-x-3">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Métodos de pago</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-            </div>
-          </div>
-
-          {/* Notifications */}
-          <div className="bg-white mx-4 mt-4 rounded-lg shadow-sm">
-            <div className="p-4">
-              <h3 className="font-bold text-lg mb-3 text-gray-800">Configuración</h3>
-              <button className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors">
-                <div className="flex items-center space-x-3">
-                  <Bell className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Notificaciones</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <button 
-                onClick={() => setLocation('/chat')}
-                className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <MessageCircle className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Chats</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </button>
-              <button 
-                onClick={() => setLocation('/appointments')}
-                className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Calendar className="w-5 h-5 text-blue-600" />
-                  <span className="text-gray-700 font-medium">Mis citas</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Button
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setLocation('/search');
-                    }}
-                    className="text-xs px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white"
+        {/* Provider Panel - Only for barbers and owners */}
+        {isBarberOrOwner && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Panel de Proveedor</h3>
+            <Card>
+              <CardContent className="p-0">
+                <button 
+                  onClick={() => setLocation("/subscription")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Crown className="w-5 h-5 text-blue-600" />
+                    <span className="text-gray-900">Suscripción</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-gray-500">Gratuito</span>
+                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                  </div>
+                </button>
+                <div className="border-t border-gray-100">
+                  <button 
+                    onClick={() => setLocation("/dashboard")}
+                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
                   >
-                    Reservar
-                  </Button>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                    <div className="flex items-center space-x-3">
+                      <BarChart3 className="w-5 h-5 text-blue-600" />
+                      <span className="text-gray-900">Dashboard</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                  </button>
                 </div>
-              </button>
-            </div>
+                <div className="border-t border-gray-100">
+                  <button 
+                    onClick={() => setLocation("/")}
+                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Grid3X3 className="w-5 h-5 text-blue-600" />
+                      <span className="text-gray-900">Mi Feed</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
           </div>
-        </>
-      )}
+        )}
 
-      {/* Footer Links - with extra spacing */}
-      <div className="px-4 py-8 text-center space-y-3">
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          Términos de Servicio
-        </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          Centro de Ayuda
-        </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          Política de Privacidad
-        </button>
-        <button className="text-gray-500 text-sm hover:text-gray-700 block w-full py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          Contáctanos
-        </button>
-        
-        {/* Extra spacing before logout button */}
-        <div className="py-4"></div>
-        
-        <button 
+        {/* Barber Configuration - Only for barbers and owners */}
+        {isBarberOrOwner && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Configuración de Barbero</h3>
+            <Card>
+              <CardContent className="p-0">
+                <button 
+                  onClick={() => setLocation("/my-services")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Scissors className="w-5 h-5 text-blue-600" />
+                    <span className="text-gray-900">Mis Servicios</span>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
+                <div className="border-t border-gray-100">
+                  <button 
+                    onClick={() => setLocation("/availability")}
+                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Calendar className="w-5 h-5 text-blue-600" />
+                      <span className="text-gray-900">Disponibilidad</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                  </button>
+                </div>
+                <div className="border-t border-gray-100">
+                  <button 
+                    onClick={() => setLocation("/reviews")}
+                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Star className="w-5 h-5 text-blue-600" />
+                      <span className="text-gray-900">Reseñas</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Footer Links */}
+        <div className="text-center space-y-3 pt-6">
+          <p className="text-sm text-gray-500">Términos de Servicio</p>
+          <p className="text-sm text-gray-500">Centro de Ayuda</p>
+          <p className="text-sm text-gray-500">Política de Privacidad</p>
+          <p className="text-sm text-gray-500">Contáctanos</p>
+        </div>
+
+        {/* Logout Button */}
+        <Button 
           onClick={handleLogout}
-          className="text-red-600 text-base hover:text-red-700 font-semibold block w-full py-4 border-2 border-red-300 rounded-lg hover:bg-red-50 transition-colors bg-white shadow-sm"
+          variant="outline"
+          className="w-full text-red-600 border-red-200 hover:bg-red-50 mt-6"
         >
-          🚪 Cerrar Sesión
-        </button>
-        
-        {/* Extra bottom padding to ensure button is visible */}
+          Cerrar Sesión
+        </Button>
+
+        {/* Extra bottom padding */}
         <div className="h-32"></div>
       </div>
     </div>

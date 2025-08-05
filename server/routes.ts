@@ -197,9 +197,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update business profile
-  app.put('/api/business/profile', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  // Get user's business data
+  app.get('/api/user/business', isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { businessName, physicalAddress, businessImage } = req.body;
+      const userId = req.user!.id;
+      
+      // Get user's business or create empty business data
+      const businesses = await storage.getBusinessesByOwner(userId);
+      const business = businesses.length > 0 ? businesses[0] : null;
+      
+      if (business) {
+        res.json({
+          nombre: business.nombre,
+          direccion: business.direccion,
+          imagen: business.imagen,
+          ofreceServicioDomicilio: business.ofreceServicioDomicilio
+        });
+      } else {
+        // Return empty business data if no business exists
+        res.json({
+          nombre: "",
+          direccion: "",
+          imagen: "",
+          ofreceServicioDomicilio: false
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching user business:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Update user's business profile
+  app.put('/api/user/business', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { businessName, physicalAddress, businessImage, offersHomeServices } = req.body;
       
       // Validate required fields
       if (!businessName || !businessName.trim()) {
@@ -213,7 +245,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedBusiness = await storage.updateBusinessProfile(userId, {
         businessName: businessName.trim(),
         physicalAddress: physicalAddress?.trim() || '',
-        businessImage: businessImage || ''
+        businessImage: businessImage || '',
+        offersHomeServices: Boolean(offersHomeServices)
       });
       
       res.json({
