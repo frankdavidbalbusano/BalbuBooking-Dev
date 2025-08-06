@@ -64,21 +64,43 @@ export default function ChatConversation() {
         },
         body: JSON.stringify(messageData),
       });
-      if (!response.ok) throw new Error("Failed to send message");
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Failed to send message:", error);
+        throw new Error(`Failed to send message: ${response.status}`);
+      }
       return response.json();
     },
-    onSuccess: () => {
-      // Invalidate messages to refresh
+    onSuccess: (newMessage) => {
+      console.log("Message sent successfully:", newMessage);
+      
+      // Invalidate and refetch all chat-related queries
       queryClient.invalidateQueries({ 
         queryKey: [`/api/chat/conversations/${conversation?.id}/messages`] 
       });
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/chat/conversations`] 
+      });
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/chat/unread-count`] 
+      });
+      
+      // Clear the input
       setMessage("");
+    },
+    onError: (error) => {
+      console.error("Error sending message:", error);
     },
   });
 
   const sendMessage = () => {
-    if (!message.trim() || !conversation) return;
+    if (!message.trim() || !conversation) {
+      console.log("Cannot send message:", { message: message.trim(), conversation });
+      return;
+    }
 
+    console.log("Sending message:", { message: message.trim(), conversationId: conversation.id });
+    
     sendMessageMutation.mutate({
       message: message.trim(),
     });

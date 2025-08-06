@@ -1832,21 +1832,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get unread messages count for a user
   app.get("/api/chat/unread-count", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user!.id;
-      const conversations = await storage.getConversationsByUser(userId);
-      let totalUnreadCount = 0;
-
-      for (const conversation of conversations) {
-        const messages = await storage.getMessages(conversation.id, 100);
-        const unreadMessages = messages.filter(msg => 
-          msg.senderId !== userId && !msg.isRead
-        );
-        totalUnreadCount += unreadMessages.length;
-      }
-
-      res.json(totalUnreadCount);
+      const unreadCount = await storage.getUnreadMessageCount(req.user!.id);
+      res.json(unreadCount);
     } catch (error) {
-      console.error("Error getting unread count:", error);
+      console.error("Error fetching unread count:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1895,15 +1884,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      const conversationId = req.params.id;
+      const senderId = req.user!.id;
+      
+      console.log("Sending message:", { conversationId, senderId, body: req.body });
+      
       const messageData = insertChatMessageSchema.parse({
         ...req.body,
-        conversationId: req.params.id,
-        senderId: req.user!.id
+        conversationId,
+        senderId
       });
+      
       const message = await storage.createMessage(messageData);
+      console.log("Message created:", message);
+      
+      // Get conversation to find recipient
+      const conversation = await storage.getConversation(conversationId);
+      if (conversation) {
+        // Determine recipient ID
+        const recipientId = conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId;
+        
+        // Create notification for recipient
+        await storage.createNotification({
+          userId: recipientId,
+          title: "Nuevo Mensaje",
+          message: `Tienes un nuevo mensaje`,
+          type: "general",
+          relatedId: message.id,
+          sentViaSms: false
+        });
+        
+        console.log("Notification created for recipient:", recipientId);
+      }
       
       // Broadcast real-time update
-      broadcastUpdate("message_sent", message);
+      broadcastUpdate("message_sent", { ...message, conversationId });
       
       res.status(201).json(message);
     } catch (error) {

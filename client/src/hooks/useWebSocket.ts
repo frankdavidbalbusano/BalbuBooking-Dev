@@ -46,6 +46,7 @@ export function useWebSocket() {
           case 'message_sent':
             // Invalidate chat queries
             queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
             if (message.data.conversationId) {
               queryClient.invalidateQueries({ 
                 queryKey: ['/api/chat/conversations', message.data.conversationId, 'messages'] 

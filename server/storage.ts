@@ -1009,6 +1009,26 @@ export class DatabaseStorage implements IStorage {
     return newMessage;
   }
 
+  async getUnreadMessageCount(userId: string): Promise<number> {
+    // Count unread messages in conversations where user is participant
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(chatMessages)
+      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+      .where(
+        and(
+          or(
+            eq(chatConversations.clienteId, userId),
+            eq(chatConversations.barberId, userId)
+          ),
+          eq(chatMessages.isRead, false),
+          ne(chatMessages.senderId, userId) // Don't count own messages as unread
+        )
+      );
+
+    return result[0]?.count || 0;
+  }
+
   async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
     await db
       .update(chatMessages)
