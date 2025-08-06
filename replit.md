@@ -38,6 +38,7 @@ This is a comprehensive barbershop booking platform that connects clients with b
 - **PRODUCTION DEPLOYMENT READY**: All systems operational, no mock data, clean database, successful build verification
 - **DARK MODE DISABLED**: Dark mode functionality temporarily disabled per user request - application now runs only in light mode with toggle disabled in profile settings
 - **ENHANCED BOOKING SYSTEM**: Improved appointment booking with proper time slot management - booked hours now display in gray with diagonal lines, color legend shows available (blue) vs reserved (gray with lines) time slots, system correctly calculates service duration to block appropriate time slots, booking starts from current day and time instead of tomorrow
+- **CHAT COUNTER SYSTEM PERFECTED**: Fixed message counter duplication issue - implemented message deduplication system preventing +2 increments, enforced JSON response format to eliminate array/object conflicts, added unique event IDs for WebSocket messages, disabled caching completely for real-time accuracy, counter now increments exactly +1 per new message from other users
 
 ## User Preferences
 
