@@ -152,45 +152,47 @@ export default function UserProfile() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-blue-600 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation("/")}
-            className="mr-3 p-0 text-white hover:bg-blue-700"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="font-semibold text-lg">
-            Perfil de {userProfile.nombre}
-          </h1>
-        </div>
-        <div className="flex items-center space-x-2">
-          {/* Edit Profile Button - only show for own profile and business owners/barbers */}
-          {user && userProfile && user.id === userProfile.id && 
-           (user.rol === "barbero" || user.rol === "duenno") && userProfile.business && (
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setLocation("/business-profile-edit")}
-              className="p-2 text-white hover:bg-blue-700"
+              onClick={() => setLocation("/")}
+              className="mr-3 p-0 text-gray-600 hover:text-gray-900"
             >
-              <Edit className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5" />
             </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleShare}
-            className="p-2 text-white hover:bg-blue-700"
-          >
-            <Share className="w-5 h-5" />
-          </Button>
+            <h1 className="font-semibold text-lg text-gray-900">
+              {userProfile.nombre}
+            </h1>
+          </div>
+          <div className="flex items-center space-x-2">
+            {/* Edit Profile Button - only show for own profile and business owners/barbers */}
+            {user && userProfile && user.id === userProfile.id && 
+             (user.rol === "barbero" || user.rol === "duenno") && userProfile.business && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation("/business-profile-edit")}
+                className="p-2 text-gray-600 hover:text-gray-900"
+              >
+                <Edit className="w-5 h-5" />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleShare}
+              className="p-2 text-gray-600 hover:text-gray-900"
+            >
+              <Share className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="pb-24">
+      <div className="max-w-md mx-auto pb-24">
         {/* Profile Header */}
         <div className="bg-white px-6 py-6">
           <div className="flex items-start space-x-4 mb-4">

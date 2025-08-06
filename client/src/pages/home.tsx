@@ -72,8 +72,8 @@ export default function Home() {
     }
   };
 
-  // Use only API posts - no more mock data
-  const allPosts = apiPosts || [];
+  // Use only API posts - no more mock data - ensure type safety
+  const allPosts: Post[] = Array.isArray(apiPosts) ? apiPosts : [];
 
   const handleLike = async (postId: string) => {
     requireAuth(() => {
@@ -286,11 +286,12 @@ export default function Home() {
   return (
     <div 
       ref={scrollContainerRef}
-      className="px-6 py-6 overflow-y-auto h-screen"
+      className="overflow-y-auto h-screen bg-gray-50"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
+      <div className="max-w-md mx-auto px-4 py-6">
       {/* Pull-to-refresh indicator */}
       {pullDistance > 0 && (
         <div 
@@ -471,7 +472,7 @@ export default function Home() {
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}
           onAddComment={handleAddComment}
-          postOwnerId={allPosts.find(p => p.id === selectedPost)?.userId || ""}
+          postOwnerId={allPosts.find((p: Post) => p.id === selectedPost)?.userId || ""}
         />
       )}
 
@@ -481,6 +482,7 @@ export default function Home() {
         onClose={closeAuthModal}
         message="Para interactuar con las publicaciones necesitas una cuenta"
       />
+      </div>
     </div>
   );
 }

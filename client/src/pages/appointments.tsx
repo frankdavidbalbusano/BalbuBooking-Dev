@@ -214,13 +214,15 @@ export default function Appointments() {
 
   if (loading) {
     return (
-      <div className="pb-20">
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <h1 className="font-semibold text-lg text-gray-900">
-            {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-          </h1>
+      <div className="min-h-screen bg-gray-50 pb-20">
+        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+          <div className="max-w-md mx-auto px-4 py-4">
+            <h1 className="font-semibold text-lg text-center text-gray-900">
+              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
+            </h1>
+          </div>
         </div>
-        <div className="px-6 py-8 text-center">
+        <div className="max-w-md mx-auto px-4 py-8 text-center">
           <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
           <p className="text-gray-500 mt-2">Cargando citas...</p>
         </div>
@@ -229,25 +231,27 @@ export default function Appointments() {
   }
 
   return (
-    <div className="pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <h1 className="font-semibold text-lg text-gray-900">
-            {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-          </h1>
-          {user?.rol === "cliente" && (
-            <Button 
-              onClick={() => setLocation("/search")}
-              className="bg-primary text-white"
-            >
-              Nueva Cita
-            </Button>
-          )}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <h1 className="font-semibold text-lg text-gray-900">
+              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
+            </h1>
+            {user?.rol === "cliente" && (
+              <Button 
+                onClick={() => setLocation("/search")}
+                className="bg-primary text-white"
+              >
+                Nueva Cita
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="px-6 py-6">
+      <div className="max-w-md mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="upcoming">Próximas</TabsTrigger>

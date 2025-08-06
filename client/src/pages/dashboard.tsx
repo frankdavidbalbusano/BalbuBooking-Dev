@@ -140,27 +140,29 @@ export default function Dashboard() {
   }
 
   return (
-    <div>
+    <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-semibold text-lg text-gray-900">Dashboard</h1>
-            <p className="text-sm text-gray-600">
-              Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
-            </p>
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="font-semibold text-lg text-gray-900">Dashboard</h1>
+              <p className="text-sm text-gray-600">
+                Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
+              </p>
+            </div>
+            <Button 
+              onClick={handleCreatePost}
+              className="bg-primary text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Crear Post
+            </Button>
           </div>
-          <Button 
-            onClick={handleCreatePost}
-            className="bg-primary text-white"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Crear Post
-          </Button>
         </div>
       </div>
 
-      <div className="px-6 py-6 space-y-6">
+      <div className="max-w-md mx-auto px-4 py-6 space-y-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-4">
           <Card>

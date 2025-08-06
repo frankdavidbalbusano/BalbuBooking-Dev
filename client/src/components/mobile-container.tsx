@@ -1,19 +1,15 @@
 import { ReactNode } from "react";
-import TopNavigation from "./top-navigation";
 
 interface MobileContainerProps {
   children: ReactNode;
   showTopNav?: boolean;
 }
 
-export default function MobileContainer({ children, showTopNav = true }: MobileContainerProps) {
+export default function MobileContainer({ children, showTopNav = false }: MobileContainerProps) {
   return (
-    <div className="mobile-container">
-      {/* Top Navigation */}
-      {showTopNav && <TopNavigation />}
-      
+    <div className="mobile-container min-h-screen bg-gray-50">
       {/* Main Content */}
-      <div className={`${showTopNav ? 'pt-0' : ''} pb-4`}>
+      <div className="pb-4">
         {children}
       </div>
     </div>

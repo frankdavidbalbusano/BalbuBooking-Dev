@@ -29,7 +29,7 @@ export default function Chat() {
       senderId: userId,
       content: "¡Hola! Gracias por contactarme. ¿En qué puedo ayudarte?",
       timestamp: new Date(Date.now() - 10000).toISOString(),
-      senderName: chatPartner?.nombre || "Barbero"
+      senderName: (chatPartner as any)?.nombre || "Barbero"
     }
   ]);
 
@@ -58,29 +58,30 @@ export default function Chat() {
 
   return (
     <MobileContainer>
-      <div className="flex flex-col h-screen bg-white">
+      <div className="flex flex-col h-screen bg-gray-50">
         {/* Header */}
-        <div className="bg-blue-600 text-white px-4 py-4 flex items-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation(-1)}
-            className="mr-3 p-0 text-white hover:bg-blue-700"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <Avatar className="w-10 h-10 mr-3">
-            <AvatarImage src={chatPartner?.profileImageUrl} />
-            <AvatarFallback>
-              {chatPartner?.nombre?.charAt(0).toUpperCase() || "B"}
+        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+          <div className="max-w-md mx-auto px-4 py-4 flex items-center">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/")}
+              className="mr-3 p-0 text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <Avatar className="w-10 h-10 mr-3">
+              <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
+              <AvatarFallback>
+                {(chatPartner as any)?.nombre?.charAt(0).toUpperCase() || "B"}
             </AvatarFallback>
           </Avatar>
           <div>
-            <h1 className="font-semibold">
-              {chatPartner?.business?.nombre || chatPartner?.nombre || "Chat"}
+            <h1 className="font-semibold text-gray-900">
+              {(chatPartner as any)?.business?.nombre || (chatPartner as any)?.nombre || "Chat"}
             </h1>
-            <p className="text-sm text-blue-200">
-              {chatPartner?.rol === "barbero" ? "Barbero" : "Business Owner"}
+            <p className="text-sm text-gray-600">
+              {(chatPartner as any)?.rol === "barbero" ? "Barbero" : "Business Owner"}
             </p>
           </div>
         </div>
