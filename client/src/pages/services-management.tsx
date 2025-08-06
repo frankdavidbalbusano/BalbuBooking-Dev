@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ArrowLeft, Plus, Edit, Trash2, Clock, DollarSign } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import ServiceTemplateSelector from "@/components/service-template-selector";
 
 interface Service {
   id: string;
@@ -22,11 +23,22 @@ interface Service {
   active: boolean;
 }
 
+interface ServiceTemplate {
+  id: string;
+  name: string;
+  description: string;
+  suggestedPrice: number;
+  suggestedDuration: number;
+  icon: React.ComponentType<{ className?: string }>;
+  category: string;
+}
+
 export default function ServicesManagement() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [serviceForm, setServiceForm] = useState({
     name: "",
@@ -98,6 +110,35 @@ export default function ServicesManagement() {
     });
     setEditingService(null);
     setShowAddDialog(false);
+    setShowTemplateSelector(false);
+  };
+
+  const handleSelectTemplate = (template: ServiceTemplate) => {
+    setServiceForm({
+      name: template.name,
+      description: template.description,
+      price: template.suggestedPrice.toString(),
+      duration: template.suggestedDuration.toString(),
+      active: true,
+    });
+    setShowTemplateSelector(false);
+    setShowAddDialog(true);
+  };
+
+  const handleAddServiceClick = () => {
+    setShowTemplateSelector(true);
+  };
+
+  const handleCustomService = () => {
+    setServiceForm({
+      name: "",
+      description: "",
+      price: "",
+      duration: "",
+      active: true,
+    });
+    setShowTemplateSelector(false);
+    setShowAddDialog(true);
   };
 
   const handleSaveService = () => {
@@ -147,6 +188,17 @@ export default function ServicesManagement() {
     );
   }
 
+  // Show template selector when adding a new service
+  if (showTemplateSelector) {
+    return (
+      <ServiceTemplateSelector
+        onSelectTemplate={handleSelectTemplate}
+        onCustomService={handleCustomService}
+        onBack={() => setShowTemplateSelector(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -161,86 +213,90 @@ export default function ServicesManagement() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="text-lg font-semibold">Mis Servicios</h1>
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Agregar
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="w-80">
-              <DialogHeader>
-                <DialogTitle>
-                  {editingService ? "Editar Servicio" : "Nuevo Servicio"}
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="name">Nombre del Servicio</Label>
-                  <Input
-                    id="name"
-                    value={serviceForm.name}
-                    onChange={(e) => setServiceForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Ej: Corte de Cabello"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="description">Descripción</Label>
-                  <Textarea
-                    id="description"
-                    value={serviceForm.description}
-                    onChange={(e) => setServiceForm(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Describe el servicio..."
-                    rows={2}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="price">Precio ($)</Label>
-                    <Input
-                      id="price"
-                      type="number"
-                      step="0.01"
-                      value={serviceForm.price}
-                      onChange={(e) => setServiceForm(prev => ({ ...prev, price: e.target.value }))}
-                      placeholder="25.00"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="duration">Duración (min)</Label>
-                    <Input
-                      id="duration"
-                      type="number"
-                      value={serviceForm.duration}
-                      onChange={(e) => setServiceForm(prev => ({ ...prev, duration: e.target.value }))}
-                      placeholder="30"
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>Servicio Activo</Label>
-                  <Switch
-                    checked={serviceForm.active}
-                    onCheckedChange={(checked) => setServiceForm(prev => ({ ...prev, active: checked }))}
-                  />
-                </div>
-                <div className="flex justify-end space-x-2">
-                  <Button variant="outline" onClick={resetForm}>
-                    Cancelar
-                  </Button>
-                  <Button 
-                    onClick={handleSaveService}
-                    disabled={saveServiceMutation.isPending}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    {editingService ? "Actualizar" : "Agregar"} Servicio
-                  </Button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button 
+            size="sm" 
+            className="bg-blue-600 hover:bg-blue-700"
+            onClick={handleAddServiceClick}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Agregar
+          </Button>
         </div>
       </div>
+
+      {/* Service Form Dialog */}
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        <DialogContent className="w-80">
+          <DialogHeader>
+            <DialogTitle>
+              {editingService ? "Editar Servicio" : "Nuevo Servicio"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="name">Nombre del Servicio</Label>
+              <Input
+                id="name"
+                value={serviceForm.name}
+                onChange={(e) => setServiceForm(prev => ({ ...prev, name: e.target.value }))}
+                placeholder="Ej: Corte de Cabello"
+              />
+            </div>
+            <div>
+              <Label htmlFor="description">Descripción</Label>
+              <Textarea
+                id="description"
+                value={serviceForm.description}
+                onChange={(e) => setServiceForm(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Describe el servicio..."
+                rows={2}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="price">Precio ($)</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  value={serviceForm.price}
+                  onChange={(e) => setServiceForm(prev => ({ ...prev, price: e.target.value }))}
+                  placeholder="25.00"
+                />
+              </div>
+              <div>
+                <Label htmlFor="duration">Duración (min)</Label>
+                <Input
+                  id="duration"
+                  type="number"
+                  value={serviceForm.duration}
+                  onChange={(e) => setServiceForm(prev => ({ ...prev, duration: e.target.value }))}
+                  placeholder="30"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <Label>Servicio Activo</Label>
+              <Switch
+                checked={serviceForm.active}
+                onCheckedChange={(checked) => setServiceForm(prev => ({ ...prev, active: checked }))}
+              />
+            </div>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={resetForm}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={handleSaveService}
+                disabled={saveServiceMutation.isPending}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                {editingService ? "Actualizar" : "Agregar"} Servicio
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="max-w-md mx-auto p-4 pb-32">
         {/* Summary Stats */}
