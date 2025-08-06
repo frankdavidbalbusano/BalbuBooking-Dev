@@ -143,7 +143,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("⚡ EARLY endpoint error:", error);
-      res.status(500).json({ error: error.message, timestamp });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: errorMessage, timestamp });
     }
   });
   
@@ -167,7 +168,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(result);
     } catch (error) {
       console.error("🆘 DIRECT ENDPOINT ERROR:", error);
-      res.status(500).json({ error: error.message, success: false });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: errorMessage, success: false });
     }
   });
   
@@ -181,7 +183,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ emergency: true, userId, conversations, count: conversations.length });
     } catch (error) {
       console.error("🚨 EMERGENCY DEBUG ERROR:", error);
-      res.status(500).json({ error: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: errorMessage });
     }
   });
   
@@ -258,7 +261,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create appropriate notification based on auto-confirm
       const notificationTitle = autoConfirm ? "Nueva Cita (Auto-confirmada)" : "Nueva Cita Pendiente";
       const notificationMessage = autoConfirm 
-        ? `${req.user!.nombre} reservó una cita para ${new Date(appointmentData.fecha).toLocaleDateString()} - Confirmada automáticamente`
+        ? `${req.user!.id} reservó una cita para ${new Date(appointmentData.fecha).toLocaleDateString()} - Confirmada automáticamente`
         : `Tienes una nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()}`;
 
       // Notify the barber
@@ -925,13 +928,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const review = {
-        id: Math.random().toString(36).substr(2, 9),
+        appointmentId: req.body.appointmentId || "00000000-0000-0000-0000-000000000000", // We need a valid appointmentId
         barberId: barber.id,
-        clientId,
-        clientName,
-        rating,
+        clienteId: clientId,
+        rating: parseInt(rating),
         comment,
-        createdAt: new Date().toISOString(),
       };
 
       const newReview = await storage.createReview(review);
@@ -1987,9 +1988,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("🚨 Storage test error:", error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorStack = error instanceof Error ? error.stack : undefined;
       res.status(500).json({ 
-        error: error.message, 
-        stack: error.stack,
+        error: errorMessage, 
+        stack: errorStack,
         timestamp,
         success: false
       });
@@ -2116,7 +2119,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("🔥 UNIQUE endpoint error:", error);
-      res.status(500).json({ error: error.message, timestamp });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: errorMessage, timestamp });
     }
   });
 
@@ -2245,7 +2249,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Broadcast real-time update and refresh conversation list
       broadcastUpdate("message_sent", { ...message, conversationId });
       broadcastUpdate("conversations_updated", { userId: senderId });
-      broadcastUpdate("conversations_updated", { userId: conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId });
+      if (conversation) {
+        broadcastUpdate("conversations_updated", { userId: conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId });
+      }
       console.log("📡 WebSocket update broadcasted");
       
       res.status(201).json(message);
