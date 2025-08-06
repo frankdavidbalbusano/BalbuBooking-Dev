@@ -24,6 +24,7 @@ This is a comprehensive barbershop booking platform that connects clients with b
 - **NOTIFICATIONS SYSTEM ENHANCED**: Modern notification design with real-time updates, confirmation dialogs for appointment actions, optional notes field in booking form (200 char limit), and localStorage session consistency
 - **DASHBOARD REAL DATA INTEGRATION**: Completely replaced mock data with authentic calculations from real appointments, posts, and user activity. Dynamic statistics calculation with real revenue, client counts, and appointment metrics
 - **PROFILE FOLLOWERS/FOLLOWING COUNTERS**: Implemented real follower/following counts using actual query data instead of mock counters, with functional modals displaying user lists
+- **NAVIGATION UX IMPROVEMENT**: Removed Search tab from bottom navigation and integrated search as "Buscar" button in Home header, replacing "Nearby" for cleaner navigation flow
 - All core functionalities working correctly (100% complete)
 - Authentication, posts, likes, follows, business management, search all functional
 - Real-time WebSocket updates working perfectly
@@ -47,7 +48,8 @@ UI Requirements: No simulated phone system elements (status bars, home indicator
 - **UI Components**: Shadcn/UI component library built on Radix UI primitives
 - **Styling**: Tailwind CSS with CSS variables for theming
 - **State Management**: TanStack Query (React Query) for server state management
-- **Mobile-First Design**: Responsive design with dedicated mobile container component and bottom navigation
+- **Mobile-First Design**: Responsive design with dedicated mobile container component and optimized bottom navigation
+- **Navigation Optimization**: Search functionality moved from bottom tab to Home header button for improved UX
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js web framework
