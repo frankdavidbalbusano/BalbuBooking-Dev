@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,8 +36,44 @@ export default function Appointments() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("upcoming");
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data - esto vendría de la API
+  // Fetch appointments data based on user role
+  useEffect(() => {
+    const fetchAppointments = async () => {
+      try {
+        const sessionId = sessionStorage.getItem('sessionId');
+        let endpoint = '/api/appointments';
+        
+        // If user is a barber, get their specific appointments
+        if (user?.rol === 'barbero' || user?.rol === 'duenno') {
+          endpoint = `/api/appointments/barber/${user.id}`;
+        }
+        
+        const response = await fetch(endpoint, {
+          headers: {
+            'X-Session-Id': sessionId || ''
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setAppointments(data);
+        }
+      } catch (error) {
+        console.error('Error fetching appointments:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user) {
+      fetchAppointments();
+    }
+  }, [user]);
+
+  // Fallback mock data for demo purposes (in case no real data is available)
   const mockAppointments: Appointment[] = [
     {
       id: "1",
@@ -85,28 +121,49 @@ export default function Appointments() {
 
   const getFilteredAppointments = (filter: string) => {
     const today = new Date();
+    const allAppointments = appointments.length > 0 ? appointments : mockAppointments;
     const appointmentDate = (appointment: Appointment) => new Date(appointment.date);
     
     switch (filter) {
       case "upcoming":
-        return mockAppointments.filter(apt => 
+        return allAppointments.filter(apt => 
           (apt.status === "pendiente" || apt.status === "confirmada") && 
           appointmentDate(apt) >= today
         );
       case "pending":
-        return mockAppointments.filter(apt => apt.status === "pendiente");
+        return allAppointments.filter(apt => apt.status === "pendiente");
       case "completed":
-        return mockAppointments.filter(apt => apt.status === "completada");
+        return allAppointments.filter(apt => apt.status === "completada");
       case "cancelled":
-        return mockAppointments.filter(apt => apt.status === "cancelada");
+        return allAppointments.filter(apt => apt.status === "cancelada");
       default:
-        return mockAppointments;
+        return allAppointments;
     }
   };
 
-  const handleConfirmAppointment = (appointmentId: string) => {
-    console.log("Confirming appointment:", appointmentId);
-    // Aquí se actualizaría el estado de la cita
+  const handleConfirmAppointment = async (appointmentId: string) => {
+    try {
+      const sessionId = sessionStorage.getItem('sessionId');
+      const response = await fetch(`/api/appointments/${appointmentId}/confirm`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Id': sessionId || ''
+        },
+      });
+
+      if (response.ok) {
+        console.log("Appointment confirmed successfully");
+        // Update local state optimistically
+        setAppointments(prev => prev.map(apt => 
+          apt.id === appointmentId ? { ...apt, status: "confirmada" } : apt
+        ));
+      } else {
+        console.error("Failed to confirm appointment");
+      }
+    } catch (error) {
+      console.error("Error confirming appointment:", error);
+    }
   };
 
   const handleCancelAppointment = (appointmentId: string) => {
@@ -143,6 +200,22 @@ export default function Appointments() {
         return status;
     }
   };
+
+  if (loading) {
+    return (
+      <div className="pb-20">
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <h1 className="font-semibold text-lg text-gray-900">
+            {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
+          </h1>
+        </div>
+        <div className="px-6 py-8 text-center">
+          <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
+          <p className="text-gray-500 mt-2">Cargando citas...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-20">

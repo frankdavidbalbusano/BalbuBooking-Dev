@@ -172,6 +172,19 @@ export const follows = pgTable("follows", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+// Notifications system
+export const notifications = pgTable("notifications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type", { enum: ["appointment_created", "appointment_confirmed", "appointment_cancelled", "general"] }).notNull(),
+  relatedId: uuid("related_id"), // appointment ID, post ID, etc.
+  isRead: boolean("is_read").default(false).notNull(),
+  sentViaSms: boolean("sent_via_sms").default(false).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
 // Apple Policy Compliance Tables
 export const hiddenPosts = pgTable("hidden_posts", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -413,6 +426,11 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   creadoEn: true,
 });
 
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  creadoEn: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -438,3 +456,5 @@ export type BlockedUser = typeof blockedUsers.$inferSelect;
 export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
 export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;

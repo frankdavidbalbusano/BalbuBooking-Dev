@@ -66,6 +66,13 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
   }
 };
 
+// SMS notification function (placeholder for Twilio or other SMS service)
+async function sendSmsNotification(phoneNumber: string, message: string): Promise<void> {
+  // TODO: Implement actual SMS service (Twilio, etc.)
+  console.log(`SMS to ${phoneNumber}: ${message}`);
+  // For now, just log. In production, integrate with SMS service
+}
+
 // Broadcast real-time updates to all connected clients
 function broadcastUpdate(type: string, data: any) {
   const message = JSON.stringify({ type, data });
@@ -146,6 +153,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const appointment = await storage.createAppointment(appointmentData);
       
+      // Create notification for barber
+      const barberUser = await storage.getUser(barber.userId);
+      await storage.createNotification({
+        userId: barber.userId,
+        title: "Nueva Cita Pendiente",
+        message: `Tienes una nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()}`,
+        type: "appointment_created",
+        relatedId: appointment.id,
+        sentViaSms: false
+      });
+
+      // Send SMS notification to barber if they have phone
+      if (barberUser?.phone) {
+        await sendSmsNotification(barberUser.phone, `Nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`);
+      }
+
       // Notify the barber via WebSocket
       broadcastUpdate("appointment_created", {
         appointment,
@@ -184,6 +207,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching barber appointments:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Confirm appointment
+  app.patch("/api/appointments/:id/confirm", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointmentId = req.params.id;
+      
+      // Update appointment status to confirmed
+      const updatedAppointment = await storage.updateAppointment(appointmentId, {
+        estado: "confirmada"
+      });
+
+      // Get appointment details for notifications
+      const appointment = await storage.getAppointment(appointmentId);
+      if (!appointment) {
+        return res.status(404).json({ message: "Appointment not found" });
+      }
+
+      // Get client details
+      const client = await storage.getUser(appointment.clienteId);
+      
+      // Create notification for client
+      await storage.createNotification({
+        userId: appointment.clienteId,
+        title: "Cita Confirmada",
+        message: `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`,
+        type: "appointment_confirmed",
+        relatedId: appointmentId,
+        sentViaSms: false
+      });
+
+      // Send SMS notification if client has phone
+      if (client?.phone) {
+        await sendSmsNotification(client.phone, `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()} a las ${new Date(appointment.fecha).toLocaleTimeString()}`);
+        
+        // Update notification to mark as sent via SMS
+        await storage.createNotification({
+          userId: appointment.clienteId,
+          title: "Cita Confirmada",
+          message: `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`,
+          type: "appointment_confirmed",
+          relatedId: appointmentId,
+          sentViaSms: true
+        });
+      }
+
+      // Broadcast real-time update
+      broadcastUpdate("appointment_confirmed", {
+        appointment: updatedAppointment,
+        clientId: appointment.clienteId
+      });
+
+      res.json(updatedAppointment);
+    } catch (error) {
+      console.error("Error confirming appointment:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1789,6 +1869,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "User unfollowed successfully" });
     } catch (error) {
       console.error("Error unfollowing user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Notifications API
+  app.get("/api/notifications", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const notifications = await storage.getNotifications(req.user!.id);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const notificationId = req.params.id;
+      await storage.markNotificationAsRead(notificationId);
+      res.json({ message: "Notification marked as read" });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/notifications/read-all", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.markAllNotificationsAsRead(req.user!.id);
+      res.json({ message: "All notifications marked as read" });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

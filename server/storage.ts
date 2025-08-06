@@ -29,6 +29,9 @@ import {
   type InsertChatConversation,
   type ChatMessage,
   type InsertChatMessage,
+  notifications,
+  type Notification,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull } from "drizzle-orm";
@@ -120,7 +123,8 @@ export interface IStorage {
   unblockUser(blockerId: string, blockedId: string): Promise<void>;
 
   // Notifications
-  getNotifications(userId: string): Promise<any[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: string): Promise<Notification[]>;
   markNotificationAsRead(notificationId: string): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
 }
@@ -572,6 +576,11 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(asc(appointments.fecha));
+  }
+
+  async getAppointment(id: string): Promise<Appointment | undefined> {
+    const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
+    return appointment;
   }
 
   async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
@@ -1065,22 +1074,31 @@ export class DatabaseStorage implements IStorage {
     console.log(`User ${blockerId} unblocked user ${blockedId}`);
   }
 
-  async getNotifications(userId: string): Promise<any[]> {
-    // Implementation would require a notifications table in schema
-    // For now, return empty array
-    return [];
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.creadoEn));
   }
 
   async markNotificationAsRead(notificationId: string): Promise<void> {
-    // Implementation would require a notifications table in schema
-    // For now, just a placeholder
-    console.log(`Notification ${notificationId} marked as read`);
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, notificationId));
   }
 
   async markAllNotificationsAsRead(userId: string): Promise<void> {
-    // Implementation would require a notifications table in schema
-    // For now, just a placeholder
-    console.log(`All notifications for user ${userId} marked as read`);
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.userId, userId));
   }
 }
 
