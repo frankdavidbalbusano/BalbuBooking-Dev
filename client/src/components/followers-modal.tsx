@@ -4,6 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { User, UserX, UserMinus } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 
 interface FollowersModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export default function FollowersModal({
   currentUserId 
 }: FollowersModalProps) {
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const removeFollowerMutation = useMutation({
     mutationFn: async (followerId: string) => {
@@ -65,22 +67,33 @@ export default function FollowersModal({
           ) : (
             users.map((user: any) => (
               <div key={user.id} className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                <Avatar className="w-12 h-12 flex-shrink-0">
-                  <AvatarImage src={user.profileImageUrl} alt={user.nombre} className="object-cover" />
-                  <AvatarFallback className="bg-gray-200">
-                    <User className="w-6 h-6 text-gray-500" />
-                  </AvatarFallback>
-                </Avatar>
-                
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate">{user.nombre}</p>
-                  <p className="text-sm text-gray-500 capitalize truncate">{user.rol}</p>
+                <div 
+                  className="flex items-center space-x-3 flex-1 cursor-pointer"
+                  onClick={() => {
+                    onClose();
+                    setLocation(`/user/${user.id}`);
+                  }}
+                >
+                  <Avatar className="w-12 h-12 flex-shrink-0">
+                    <AvatarImage src={user.profileImageUrl} alt={user.nombre} className="object-cover" />
+                    <AvatarFallback className="bg-gray-200">
+                      <User className="w-6 h-6 text-gray-500" />
+                    </AvatarFallback>
+                  </Avatar>
+                  
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-gray-900 truncate">{user.nombre}</p>
+                    <p className="text-sm text-gray-500 capitalize truncate">{user.rol}</p>
+                  </div>
                 </div>
                 
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleAction(user.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAction(user.id);
+                  }}
                   disabled={removeFollowerMutation.isPending || unfollowMutation.isPending}
                   className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
                 >
