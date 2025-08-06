@@ -1,0 +1,46 @@
+The above error occurred in the <Appointments> component:
+
+    at Appointments (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/pages/appointments.tsx:37:20)
+    at ProtectedRoute (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/protected-route.tsx:22:42)
+    at Route (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=d1bb9fdd:323:16)
+    at Switch (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=d1bb9fdd:379:17)
+    at Suspense
+    at div
+    at div
+    at MobileContainer (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/mobile-container.tsx:18:43)
+    at AppRouter (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/App.tsx?v=L6FDcOWB-vCa233CkxIp4:92:48)
+    at Provider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5AJU3CG7.js?v=d1bb9fdd:38:15)
+    at TooltipProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=d1bb9fdd:63:5)
+    at AuthProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/hooks/useAuth.tsx:22:32)
+    at QueryClientProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=d1bb9fdd:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+overrideMethod @ hook.js:608
+logCapturedError @ chunk-RPCDYKBN.js?v=d1bb9fdd:14032
+update.callback @ chunk-RPCDYKBN.js?v=d1bb9fdd:14052
+callCallback @ chunk-RPCDYKBN.js?v=d1bb9fdd:11248
+commitUpdateQueue @ chunk-RPCDYKBN.js?v=d1bb9fdd:11265
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=d1bb9fdd:17093
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=d1bb9fdd:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=d1bb9fdd:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=d1bb9fdd:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=d1bb9fdd:19353
+commitRoot @ chunk-RPCDYKBN.js?v=d1bb9fdd:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=d1bb9fdd:18760
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=d1bb9fdd:18718
+workLoop @ chunk-RPCDYKBN.js?v=d1bb9fdd:197
+flushWork @ chunk-RPCDYKBN.js?v=d1bb9fdd:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=d1bb9fdd:384Understand this error
+chunk-RPCDYKBN.js?v=d1bb9fdd:19413 Uncaught ReferenceError: format is not defined
+    at appointments.tsx:276:27
+    at Array.map (<anonymous>)
+    at Appointments (appointments.tsx:242:52)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=d1bb9fdd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=d1bb9fdd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=d1bb9fdd:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=d1bb9fdd:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=d1bb9fdd:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=d1bb9fdd:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=d1bb9fdd:19116:15)

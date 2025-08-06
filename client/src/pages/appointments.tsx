@@ -15,6 +15,7 @@ import {
   MessageCircle
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { format } from "date-fns";
 
 interface Appointment {
   id: string;
