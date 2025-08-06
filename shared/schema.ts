@@ -5,7 +5,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const userRoleEnum = pgEnum("user_role", ["cliente", "barbero", "duenno"]);
-export const appointmentStatusEnum = pgEnum("appointment_status", ["pendiente", "confirmada", "cancelada", "completada"]);
+export const appointmentStatusEnum = pgEnum("appointment_status", ["pendiente", "confirmada", "próxima", "completada", "cancelada"]);
 export const invitationStatusEnum = pgEnum("invitation_status", ["pendiente", "aceptada", "rechazada"]);
 
 export const users = pgTable("users", {

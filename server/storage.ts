@@ -1100,6 +1100,73 @@ export class DatabaseStorage implements IStorage {
       .set({ isRead: true })
       .where(eq(notifications.userId, userId));
   }
+
+  // Auto-update appointment statuses based on time
+  async updateAppointmentStatuses(): Promise<void> {
+    try {
+      const now = new Date();
+      
+      // Get all confirmed appointments that should be marked as "próxima" (within 24 hours)
+      const confirmedAppointments = await db
+        .select()
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.estado, "confirmada"),
+            lte(appointments.fecha, new Date(now.getTime() + 24 * 60 * 60 * 1000)) // within 24 hours
+          )
+        );
+
+      // Update confirmed appointments to "próxima"
+      for (const appointment of confirmedAppointments) {
+        await db
+          .update(appointments)
+          .set({ estado: "próxima" })
+          .where(eq(appointments.id, appointment.id));
+
+        // Create notification for client
+        await this.createNotification({
+          userId: appointment.clienteId,
+          title: "Cita Próxima",
+          message: `Tu cita está próxima para el ${new Date(appointment.fecha).toLocaleDateString('es-ES')}.`,
+          type: "appointment_confirmed",
+          relatedId: appointment.id,
+        });
+      }
+
+      // Get all "próxima" appointments that have passed their scheduled time
+      const completedAppointments = await db
+        .select()
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.estado, "próxima"),
+            lte(appointments.fecha, now) // appointment time has passed
+          )
+        );
+
+      // Update past appointments to "completada"
+      for (const appointment of completedAppointments) {
+        await db
+          .update(appointments)
+          .set({ estado: "completada" })
+          .where(eq(appointments.id, appointment.id));
+
+        // Create notification for client
+        await this.createNotification({
+          userId: appointment.clienteId,
+          title: "Cita Completada",
+          message: `Tu cita ha sido marcada como completada. ¡No olvides dejar una reseña!`,
+          type: "appointment_confirmed",
+          relatedId: appointment.id,
+        });
+      }
+
+      console.log(`Updated ${confirmedAppointments.length} appointments to "próxima" and ${completedAppointments.length} to "completada"`);
+    } catch (error) {
+      console.error('Error updating appointment statuses:', error);
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

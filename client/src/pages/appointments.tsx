@@ -24,7 +24,7 @@ interface Appointment {
   time: string;
   duration: number;
   price: number;
-  status: "pendiente" | "confirmada" | "completada" | "cancelada";
+  status: "pendiente" | "confirmada" | "próxima" | "completada" | "cancelada";
   notes?: string;
   clientPhone?: string;
   barberName?: string;
@@ -127,7 +127,7 @@ export default function Appointments() {
     switch (filter) {
       case "upcoming":
         return allAppointments.filter(apt => 
-          (apt.status === "pendiente" || apt.status === "confirmada") && 
+          (apt.status === "pendiente" || apt.status === "confirmada" || apt.status === "próxima") && 
           appointmentDate(apt) >= today
         );
       case "pending":
@@ -175,10 +175,12 @@ export default function Appointments() {
     switch (status) {
       case "confirmada":
         return "bg-green-100 text-green-800";
+      case "próxima":
+        return "bg-blue-100 text-blue-800";
       case "pendiente":
         return "bg-yellow-100 text-yellow-800";
       case "completada":
-        return "bg-blue-100 text-blue-800";
+        return "bg-gray-100 text-gray-800";
       case "cancelada":
         return "bg-red-100 text-red-800";
       default:
@@ -190,6 +192,8 @@ export default function Appointments() {
     switch (status) {
       case "confirmada":
         return "Confirmada";
+      case "próxima":
+        return "Próxima";
       case "pendiente":
         return "Pendiente";
       case "completada":

@@ -216,25 +216,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const appointmentId = req.params.id;
       
-      // Update appointment status to confirmed
-      const updatedAppointment = await storage.updateAppointment(appointmentId, {
-        estado: "confirmada"
-      });
-
-      // Get appointment details for notifications
+      // Get appointment details first to check timing
       const appointment = await storage.getAppointment(appointmentId);
       if (!appointment) {
         return res.status(404).json({ message: "Appointment not found" });
       }
 
+      // Determine the new status based on appointment time
+      const now = new Date();
+      const appointmentTime = new Date(appointment.fecha);
+      const timeDiff = appointmentTime.getTime() - now.getTime();
+      const hoursUntilAppointment = timeDiff / (1000 * 60 * 60);
+
+      // If appointment is within 24 hours, mark as "próxima", otherwise "confirmada"
+      const newStatus = hoursUntilAppointment <= 24 ? "próxima" : "confirmada";
+
+      // Update appointment status
+      const updatedAppointment = await storage.updateAppointment(appointmentId, {
+        estado: newStatus
+      });
+
       // Get client details
       const client = await storage.getUser(appointment.clienteId);
       
       // Create notification for client
+      const notificationMessage = newStatus === "próxima" 
+        ? `Tu cita está próxima para el ${new Date(appointment.fecha).toLocaleDateString()}`
+        : `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`;
+
       await storage.createNotification({
         userId: appointment.clienteId,
-        title: "Cita Confirmada",
-        message: `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`,
+        title: newStatus === "próxima" ? "Cita Próxima" : "Cita Confirmada",
+        message: notificationMessage,
         type: "appointment_confirmed",
         relatedId: appointmentId,
         sentViaSms: false
@@ -242,13 +255,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send SMS notification if client has phone
       if (client?.phone) {
-        await sendSmsNotification(client.phone, `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()} a las ${new Date(appointment.fecha).toLocaleTimeString()}`);
+        await sendSmsNotification(client.phone, `${notificationMessage} a las ${new Date(appointment.fecha).toLocaleTimeString()}`);
         
         // Update notification to mark as sent via SMS
         await storage.createNotification({
           userId: appointment.clienteId,
-          title: "Cita Confirmada",
-          message: `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`,
+          title: newStatus === "próxima" ? "Cita Próxima" : "Cita Confirmada",
+          message: notificationMessage,
           type: "appointment_confirmed",
           relatedId: appointmentId,
           sentViaSms: true
@@ -1948,6 +1961,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       wsClients.delete(clientId);
     });
   });
+
+  // Endpoint to manually trigger appointment status updates (for testing)
+  app.post('/api/appointments/update-statuses', async (req, res) => {
+    try {
+      await storage.updateAppointmentStatuses();
+      res.json({ message: 'Appointment statuses updated successfully' });
+    } catch (error) {
+      console.error('Error updating appointment statuses:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Automatic appointment status checker - runs every 15 minutes
+  setInterval(async () => {
+    console.log('Checking appointment statuses...');
+    await storage.updateAppointmentStatuses();
+  }, 15 * 60 * 1000); // 15 minutes
 
   return httpServer;
 }
