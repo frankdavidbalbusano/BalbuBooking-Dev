@@ -394,14 +394,20 @@ export default function PostCard({
             <div className="flex items-center space-x-6">
               <button
                 onClick={handleLike}
-                className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors"
+                className="flex items-center space-x-2 transition-colors active:scale-95"
               >
                 <Heart
-                  className={`w-5 h-5 transition-colors ${
-                    post.isLiked ? "fill-red-500 text-red-500" : "text-gray-600 hover:text-red-500"
+                  className={`w-5 h-5 transition-all duration-200 ${
+                    post.isLiked 
+                      ? "fill-red-500 text-red-500 scale-110" 
+                      : "text-gray-600 hover:text-red-500 hover:scale-105"
                   }`}
                 />
-                <span className="text-sm font-medium">{post.likesCount}</span>
+                <span className={`text-sm font-medium transition-colors ${
+                  post.isLiked ? "text-red-500" : "text-gray-600"
+                }`}>
+                  {post.likesCount}
+                </span>
               </button>
               
               <button

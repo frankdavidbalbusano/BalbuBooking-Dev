@@ -229,16 +229,23 @@ export default function MyFeed() {
               displayPosts.map((post) => (
                 <div key={post.id} className="relative">
                   <PostCard
-                    authorName="Frank"
-                    authorRole="barber"
-                    timeAgo={new Date(post.creadoEn).toLocaleDateString()}
-                    location="BarberShop"
-                    content={post.content}
-                    hashtags={post.hashtags}
-                    imageUrl={post.imageUrl}
-                    likes={post.likes}
-                    comments={post.comments}
-                    shares={post.shares}
+                    post={{
+                      id: post.id,
+                      userId: user?.id || "",
+                      userName: user?.nombre || "Frank",
+                      userRole: user?.rol as "barbero" | "duenno",
+                      businessName: user?.business?.nombre,
+                      content: post.content,
+                      imageUrls: post.imageUrl ? [post.imageUrl] : [],
+                      likesCount: post.likes,
+                      commentsCount: post.comments,
+                      sharesCount: post.shares,
+                      isLiked: false, // Default for own posts
+                      createdAt: new Date(post.creadoEn)
+                    }}
+                    onLike={() => {}}
+                    onComment={() => {}}
+                    onShare={() => {}}
                   />
                   
                   {/* Action buttons for list view */}

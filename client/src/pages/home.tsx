@@ -78,15 +78,33 @@ export default function Home() {
 
   const performLike = async (postId: string) => {
     try {
-      // Use POST endpoint which now toggles like/unlike automatically
+      // Optimistic update - update UI immediately
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.id === postId) {
+            return {
+              ...post,
+              isLiked: !post.isLiked,
+              likesCount: post.isLiked ? post.likesCount - 1 : post.likesCount + 1
+            };
+          }
+          return post;
+        });
+      });
+
+      // Then make the API call
       const response = await apiRequest("POST", `/api/posts/${postId}/like`);
       const result = await response.json();
       
-      // Invalidate posts query to refresh the feed with updated like counts
+      // Invalidate posts query to sync with server state
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
     } catch (error) {
       console.error("Error toggling like:", error);
+      // Revert optimistic update on error
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     }
   };
 
