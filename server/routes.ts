@@ -703,7 +703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (owner.rol === 'barbero') {
         // Return the owner as the only barber
         const barberInfo = {
-          id: owner.id,
+          id: owner.id, // This should be a string UUID
           userId: owner.id,
           businessId: businessId,
           userName: owner.nombre,

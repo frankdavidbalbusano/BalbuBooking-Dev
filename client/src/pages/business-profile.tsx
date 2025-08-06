@@ -209,8 +209,8 @@ export default function BusinessProfile() {
           <div className="space-y-3">
             {(barbers as any[]).map((barber: any) => (
               <div 
-                key={barber.id}
-                onClick={() => handleViewBarber(barber.id)}
+                key={barber.id || barber.userId}
+                onClick={() => handleViewBarber(barber.userId || barber.id)}
                 className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
               >
                 <Avatar className="w-12 h-12">

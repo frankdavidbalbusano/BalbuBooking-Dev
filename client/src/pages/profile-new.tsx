@@ -1,81 +1,31 @@
-import { useState, useEffect } from "react";
+import React from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
+
 import { 
   User, 
   Edit3,
   ChevronRight,
-  CreditCard,
-  Bell,
   Crown,
   BarChart3,
   Grid3X3,
   Scissors,
   Calendar,
   Star,
-  Home,
-  Camera
+  Building
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 
 export default function ProfileNew() {
   const { user, logout, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
   
-  // Business editing states
-  const [isEditingBusiness, setIsEditingBusiness] = useState(false);
-  const [businessForm, setBusinessForm] = useState({
-    businessName: "",
-    physicalAddress: "",
-    businessImage: "",
-    offersHomeServices: false
-  });
-
   // Fetch user's business data
-  const { data: businessData } = useQuery({
+  const { data: userBusiness } = useQuery({
     queryKey: ["/api/user/business"],
     enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno")
-  });
-
-  useEffect(() => {
-    if (businessData) {
-      setBusinessForm({
-        businessName: businessData.nombre || "",
-        physicalAddress: businessData.direccion || "",
-        businessImage: businessData.imagen || "",
-        offersHomeServices: businessData.ofreceServicioDomicilio || false
-      });
-    }
-  }, [businessData]);
-
-  // Business profile mutation
-  const updateBusinessMutation = useMutation({
-    mutationFn: async (data: typeof businessForm) => {
-      return await apiRequest("PUT", "/api/user/business", data);
-    },
-    onSuccess: () => {
-      toast({
-        title: "Perfil actualizado",
-        description: "Los cambios se guardaron correctamente.",
-      });
-      setIsEditingBusiness(false);
-      queryClient.invalidateQueries({ queryKey: ["/api/user/business"] });
-    },
-    onError: (error) => {
-      console.error("Error updating business profile:", error);
-      toast({
-        title: "Error",
-        description: "No se pudieron guardar los cambios.",
-        variant: "destructive",
-      });
-    },
   });
 
   if (!isAuthenticated) {
@@ -90,23 +40,6 @@ export default function ProfileNew() {
       </div>
     );
   }
-
-  const handleSaveBusinessProfile = () => {
-    updateBusinessMutation.mutate(businessForm);
-  };
-
-  const handleCancelEdit = () => {
-    // Reset form to original data
-    if (businessData) {
-      setBusinessForm({
-        businessName: businessData.nombre || "",
-        physicalAddress: businessData.direccion || "",
-        businessImage: businessData.imagen || "",
-        offersHomeServices: businessData.ofreceServicioDomicilio || false
-      });
-    }
-    setIsEditingBusiness(false);
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -206,152 +139,27 @@ export default function ProfileNew() {
           </Card>
         </div>
 
-        {/* Business Profile Section - Only for barbers and owners */}
+        {/* Business Management Row - Only for barbers and owners */}
         {isBarberOrOwner && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Business Profile</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Negocio</h3>
             <Card>
-              <CardContent className="p-4 space-y-4">
-                {/* Business Image */}
-                <div>
-                  <p className="text-sm font-medium text-gray-900 mb-2">Business Image</p>
-                  <div className="relative">
-                    <div className="w-full h-48 bg-gray-900 rounded-xl overflow-hidden">
-                      {businessForm.businessImage ? (
-                        <img 
-                          src={businessForm.businessImage} 
-                          alt="Business" 
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                          <div className="text-center text-white">
-                            <Camera className="w-8 h-8 mx-auto mb-2 opacity-60" />
-                            <p className="text-sm opacity-80">No image uploaded</p>
-                          </div>
-                        </div>
-                      )}
+              <CardContent className="p-0">
+                <button 
+                  onClick={() => setLocation('/business-management')}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <Building className="w-5 h-5 text-blue-600" />
                     </div>
-                    <div className="absolute inset-0 bg-black bg-opacity-30 rounded-xl flex items-center justify-center">
-                      <div className="text-center text-white">
-                        <div className="w-8 h-8 mx-auto mb-2">
-                          <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
-                            <path d="M12 5v14m-7-7h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                          </svg>
-                        </div>
-                        <p className="text-sm font-medium">Tap to Change Image</p>
-                      </div>
+                    <div className="text-left">
+                      <span className="text-gray-900 font-medium">Mi Negocio</span>
+                      <p className="text-sm text-gray-500">{userBusiness?.nombre || "Gestionar negocio"}</p>
                     </div>
                   </div>
-                </div>
-
-                {isEditingBusiness ? (
-                  <>
-                    {/* Business Name */}
-                    <div>
-                      <label className="text-sm font-medium text-gray-900 mb-1 block">
-                        Business Name *
-                      </label>
-                      <Input
-                        value={businessForm.businessName}
-                        onChange={(e) => setBusinessForm(prev => ({
-                          ...prev,
-                          businessName: e.target.value
-                        }))}
-                        placeholder="Enter business name"
-                        className="w-full"
-                      />
-                    </div>
-
-                    {/* Physical Address */}
-                    <div>
-                      <label className="text-sm font-medium text-gray-900 mb-1 block">
-                        Physical Address
-                      </label>
-                      <Input
-                        value={businessForm.physicalAddress}
-                        onChange={(e) => setBusinessForm(prev => ({
-                          ...prev,
-                          physicalAddress: e.target.value
-                        }))}
-                        placeholder="Enter physical address"
-                        className="w-full"
-                      />
-                    </div>
-
-                    {/* Offer Home Services */}
-                    <div className="flex items-center justify-between py-2">
-                      <div className="flex items-center space-x-3">
-                        <Home className="w-5 h-5 text-blue-600" />
-                        <span className="text-gray-900 font-medium">Offer home services</span>
-                      </div>
-                      <Switch
-                        checked={businessForm.offersHomeServices}
-                        onCheckedChange={(checked) => setBusinessForm(prev => ({
-                          ...prev,
-                          offersHomeServices: checked
-                        }))}
-                      />
-                    </div>
-
-                    {/* Save/Cancel Buttons */}
-                    <div className="flex space-x-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={handleCancelEdit}
-                        className="flex-1"
-                        disabled={updateBusinessMutation.isPending}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={handleSaveBusinessProfile}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700"
-                        disabled={updateBusinessMutation.isPending}
-                      >
-                        {updateBusinessMutation.isPending ? "Saving..." : "Save Changes"}
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Display Business Info */}
-                    <div>
-                      <label className="text-sm font-medium text-gray-900 mb-1 block">
-                        Business Name *
-                      </label>
-                      <p className="text-gray-700">{businessForm.businessName || "No name set"}</p>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-gray-900 mb-1 block">
-                        Physical Address
-                      </label>
-                      <p className="text-gray-700">{businessForm.physicalAddress || "No address set"}</p>
-                    </div>
-
-                    <div className="flex items-center justify-between py-2">
-                      <div className="flex items-center space-x-3">
-                        <Home className="w-5 h-5 text-blue-600" />
-                        <span className="text-gray-900 font-medium">Offer home services</span>
-                      </div>
-                      <Switch
-                        checked={businessForm.offersHomeServices}
-                        disabled
-                      />
-                    </div>
-
-                    {/* Edit Button */}
-                    <Button
-                      variant="outline"
-                      onClick={() => setIsEditingBusiness(true)}
-                      className="w-full mt-4"
-                    >
-                      <Edit3 className="w-4 h-4 mr-2" />
-                      Edit Business Profile
-                    </Button>
-                  </>
-                )}
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
               </CardContent>
             </Card>
           </div>
