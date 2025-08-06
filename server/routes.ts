@@ -160,6 +160,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+
+  // Get appointments for a specific barber
+  app.get("/api/appointments/barber/:barberId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const barberId = req.params.barberId;
+      const appointments = await storage.getAppointmentsByBarber(barberId);
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching barber appointments:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
   
   // Users
   // Get current authenticated user

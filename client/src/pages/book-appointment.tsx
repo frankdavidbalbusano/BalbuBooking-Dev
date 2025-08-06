@@ -41,29 +41,28 @@ interface UserProfile {
 export default function BookAppointment() {
   useAuthRequired();
   const params = useParams();
-  const businessId = params.businessId;
+  const userId = params.userId; // This is the barber's userId, not businessId
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [selectedBarber, setSelectedBarber] = useState<any>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"digital" | "in_person">("in_person");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Get business data
-  const { data: business, isLoading: businessLoading } = useQuery({
-    queryKey: ["/api/businesses", businessId],
-    enabled: !!businessId,
+  // Get barber/user data - this includes their services
+  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
+    queryKey: ["/api/users", userId],
+    enabled: !!userId,
   });
 
-  // Get barbers for this business
-  const { data: barbers = [], isLoading: barbersLoading } = useQuery({
-    queryKey: ["/api/businesses", businessId, "barbers"],
-    enabled: !!businessId,
+  // Get existing appointments for this barber to check availability
+  const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery({
+    queryKey: ["/api/appointments/barber", userId],
+    enabled: !!userId,
   });
 
   const bookAppointmentMutation = useMutation({
@@ -73,7 +72,7 @@ export default function BookAppointment() {
     onSuccess: () => {
       toast({
         title: "¡Cita reservada!",
-        description: `Tu cita en ${business?.nombre} ha sido reservada exitosamente`,
+        description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
         variant: "default",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
@@ -112,7 +111,7 @@ export default function BookAppointment() {
     return dates;
   };
 
-  // Generate available times
+  // Generate available times, filtering out booked slots
   const getAvailableTimes = () => {
     const times = [];
     const startHour = 9; // 9:00 AM
@@ -123,6 +122,22 @@ export default function BookAppointment() {
       times.push(`${hour.toString().padStart(2, '0')}:00`);
       // Half hours
       times.push(`${hour.toString().padStart(2, '0')}:30`);
+    }
+    
+    // Filter out booked times for the selected date
+    if (selectedDate && existingAppointments.length > 0) {
+      const bookedTimes = existingAppointments
+        .filter((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          const selectedDateObj = new Date(selectedDate);
+          return aptDate.toDateString() === selectedDateObj.toDateString() && apt.estado !== 'cancelada';
+        })
+        .map((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          return `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
+        });
+      
+      return times.filter(time => !bookedTimes.includes(time));
     }
     
     return times;
@@ -148,20 +163,23 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
+    // Combine date and time into proper timestamp
+    const fechaHora = new Date(`${selectedDate}T${selectedTime}:00`);
+    
     const appointmentData = {
       barberId: userId,
       serviceId: selectedService.id,
-      fecha: selectedDate,
-      hora: selectedTime,
+      fecha: fechaHora.toISOString(),
       estado: "pendiente",
-      notas: `Cita para ${selectedService.nombre}`
+      notes: `Cita para ${selectedService.nombre}`,
+      totalPrice: selectedService.precio
     };
 
     bookAppointmentMutation.mutate(appointmentData);
     setIsLoading(false);
   };
 
-  if (profileLoading) {
+  if (barberLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
@@ -194,7 +212,7 @@ export default function BookAppointment() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setLocation(`/user-profile/${userId}`)}
+          onClick={() => setLocation(`/user/${userId}`)}
           className="mr-3 p-0"
         >
           <ArrowLeft className="w-5 h-5" />
