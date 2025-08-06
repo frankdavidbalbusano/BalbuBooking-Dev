@@ -69,15 +69,15 @@ export default function ChatConversation() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50 max-w-md mx-auto">
+    <div className="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 max-w-md mx-auto">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
         <div className="px-4 py-4 flex items-center">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation("/chat")}
-            className="mr-3 p-0 text-gray-600 hover:text-gray-900"
+            className="mr-3 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
@@ -88,10 +88,10 @@ export default function ChatConversation() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1">
-            <h3 className="font-medium text-gray-900">
+            <h3 className="font-medium text-gray-900 dark:text-gray-100">
               {(chatPartner as any)?.nombre || "Usuario"}
             </h3>
-            <p className="text-sm text-gray-500 capitalize">
+            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">
               {(chatPartner as any)?.rol || "usuario"}
             </p>
           </div>
@@ -99,16 +99,16 @@ export default function ChatConversation() {
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-20 space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
               <MessageCircle className="w-8 h-8 text-gray-400" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
               Inicia la conversación
             </h3>
-            <p className="text-gray-500 text-sm">
+            <p className="text-gray-500 dark:text-gray-400 text-sm">
               Envía un mensaje para comenzar a chatear con {(chatPartner as any)?.nombre}
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function ChatConversation() {
                   <div className={`px-4 py-2 rounded-2xl ${
                     isOwn 
                       ? 'bg-blue-600 text-white rounded-br-md' 
-                      : 'bg-white border border-gray-200 text-gray-900 rounded-bl-md'
+                      : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
                   }`}>
                     <p className="text-sm">{msg.content}</p>
                     <p className={`text-xs mt-1 ${
@@ -149,23 +149,23 @@ export default function ChatConversation() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Message Input - Fixed at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-30">
+      {/* Message Input - Fixed at bottom above navigation */}
+      <div className="fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 py-3 z-40">
         <div className="max-w-md mx-auto flex space-x-3 items-end">
-          <div className="flex-1 bg-gray-100 rounded-full px-4 py-2 flex items-center">
+          <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full px-4 py-3 flex items-center">
             <Input
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Mensaje..."
-              className="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 focus:outline-none"
+              placeholder="Escribe un mensaje..."
+              className="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
             />
           </div>
           <Button 
             onClick={sendMessage}
             disabled={!message.trim()}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0"
           >
             <Send className="w-4 h-4" />
           </Button>
