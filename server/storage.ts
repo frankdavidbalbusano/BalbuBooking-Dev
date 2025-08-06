@@ -11,6 +11,8 @@ import {
   follows,
   chatConversations,
   chatMessages,
+  achievements,
+  userAchievements,
   type User,
   type InsertUser,
   type Business,
@@ -29,6 +31,10 @@ import {
   type InsertChatConversation,
   type ChatMessage,
   type InsertChatMessage,
+  type Achievement,
+  type InsertAchievement,
+  type UserAchievement,
+  type InsertUserAchievement,
   notifications,
   type Notification,
   type InsertNotification,
@@ -127,6 +133,13 @@ export interface IStorage {
   getNotifications(userId: string): Promise<Notification[]>;
   markNotificationAsRead(notificationId: string): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
+
+  // Achievements
+  getAllAchievements(): Promise<Achievement[]>;
+  getUserAchievements(userId: string): Promise<(UserAchievement & { achievement: Achievement })[]>;
+  unlockAchievement(userId: string, achievementId: string, progress?: number): Promise<UserAchievement>;
+  createAchievement(data: InsertAchievement): Promise<Achievement>;
+  checkAndUnlockAchievements(userId: string): Promise<UserAchievement[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1013,6 +1026,172 @@ export class DatabaseStorage implements IStorage {
       .from(follows)
       .innerJoin(users, eq(follows.followingId, users.id))
       .where(eq(follows.followerId, userId));
+  }
+
+  // Achievements methods
+  async getAllAchievements(): Promise<Achievement[]> {
+    return await db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.isActive, true))
+      .orderBy(achievements.rarity, achievements.points);
+  }
+
+  async getUserAchievements(userId: string): Promise<(UserAchievement & { achievement: Achievement })[]> {
+    const results = await db
+      .select({
+        id: userAchievements.id,
+        userId: userAchievements.userId,
+        achievementId: userAchievements.achievementId,
+        unlockedAt: userAchievements.unlockedAt,
+        progress: userAchievements.progress,
+        isVisible: userAchievements.isVisible,
+        notificationSent: userAchievements.notificationSent,
+        achievement: {
+          id: achievements.id,
+          name: achievements.name,
+          description: achievements.description,
+          iconUrl: achievements.iconUrl,
+          type: achievements.type,
+          rarity: achievements.rarity,
+          criteria: achievements.criteria,
+          points: achievements.points,
+          isActive: achievements.isActive,
+          targetRoles: achievements.targetRoles,
+          creadoEn: achievements.creadoEn,
+        }
+      })
+      .from(userAchievements)
+      .innerJoin(achievements, eq(userAchievements.achievementId, achievements.id))
+      .where(eq(userAchievements.userId, userId))
+      .orderBy(userAchievements.unlockedAt);
+
+    return results as (UserAchievement & { achievement: Achievement })[];
+  }
+
+  async unlockAchievement(userId: string, achievementId: string, progress?: number): Promise<UserAchievement> {
+    // Check if user already has this achievement
+    const [existing] = await db
+      .select()
+      .from(userAchievements)
+      .where(
+        and(
+          eq(userAchievements.userId, userId),
+          eq(userAchievements.achievementId, achievementId)
+        )
+      );
+
+    if (existing) {
+      return existing;
+    }
+
+    const [newUserAchievement] = await db
+      .insert(userAchievements)
+      .values({
+        userId,
+        achievementId,
+        progress: progress || 100,
+        isVisible: true,
+        notificationSent: false
+      })
+      .returning();
+
+    return newUserAchievement;
+  }
+
+  async createAchievement(data: InsertAchievement): Promise<Achievement> {
+    const [achievement] = await db
+      .insert(achievements)
+      .values(data)
+      .returning();
+    
+    return achievement;
+  }
+
+  async checkAndUnlockAchievements(userId: string): Promise<UserAchievement[]> {
+    // Get user's stats
+    const user = await this.getUser(userId);
+    if (!user) return [];
+
+    // Get user's appointments
+    const userAppointments = await db
+      .select()
+      .from(appointments)
+      .where(eq(appointments.clienteId, userId));
+
+    // Get user's posts if they're a barber/owner
+    const userPosts = await db
+      .select()
+      .from(posts)
+      .where(eq(posts.userId, userId));
+
+    // Get available achievements
+    const availableAchievements = await db
+      .select()
+      .from(achievements)
+      .where(
+        and(
+          eq(achievements.isActive, true),
+          sql`${user.rol} = ANY(${achievements.targetRoles})`
+        )
+      );
+
+    const unlockedAchievements: UserAchievement[] = [];
+
+    for (const achievement of availableAchievements) {
+      // Check if user already has this achievement
+      const [existing] = await db
+        .select()
+        .from(userAchievements)
+        .where(
+          and(
+            eq(userAchievements.userId, userId),
+            eq(userAchievements.achievementId, achievement.id)
+          )
+        );
+
+      if (existing) continue;
+
+      // Check criteria
+      const criteria = achievement.criteria as any;
+      let shouldUnlock = false;
+      let progress = 0;
+
+      switch (criteria.metric) {
+        case 'appointments_completed':
+          const completedCount = userAppointments.filter(apt => apt.estado === 'completada').length;
+          progress = completedCount;
+          shouldUnlock = completedCount >= criteria.value;
+          break;
+        
+        case 'posts_created':
+          progress = userPosts.length;
+          shouldUnlock = userPosts.length >= criteria.value;
+          break;
+        
+        case 'followers_count':
+          progress = user.followersCount || 0;
+          shouldUnlock = (user.followersCount || 0) >= criteria.value;
+          break;
+        
+        case 'profile_completion':
+          let completionScore = 0;
+          if (user.nombre) completionScore += 25;
+          if (user.email) completionScore += 25;
+          if (user.phone) completionScore += 25;
+          if (user.profileImageUrl) completionScore += 25;
+          progress = completionScore;
+          shouldUnlock = completionScore >= criteria.value;
+          break;
+      }
+
+      if (shouldUnlock) {
+        const unlockedAchievement = await this.unlockAchievement(userId, achievement.id, progress);
+        unlockedAchievements.push(unlockedAchievement);
+      }
+    }
+
+    return unlockedAchievements;
   }
 
   async deleteComment(id: string): Promise<void> {

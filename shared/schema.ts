@@ -7,6 +7,8 @@ import { z } from "zod";
 export const userRoleEnum = pgEnum("user_role", ["cliente", "barbero", "duenno"]);
 export const appointmentStatusEnum = pgEnum("appointment_status", ["pendiente", "confirmada", "próxima", "completada", "cancelada"]);
 export const invitationStatusEnum = pgEnum("invitation_status", ["pendiente", "aceptada", "rechazada"]);
+export const achievementTypeEnum = pgEnum("achievement_type", ["milestone", "social", "business", "quality", "consistency"]);
+export const achievementRarityEnum = pgEnum("achievement_rarity", ["common", "rare", "epic", "legendary"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -214,6 +216,31 @@ export const reports = pgTable("reports", {
   reviewedBy: uuid("reviewed_by").references(() => users.id),
 });
 
+// Achievements System
+export const achievements = pgTable("achievements", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  iconUrl: text("icon_url"),
+  type: achievementTypeEnum("type").notNull(),
+  rarity: achievementRarityEnum("rarity").notNull().default("common"),
+  criteria: jsonb("criteria").notNull(), // { metric: "appointments_completed", value: 10, period: "all_time" }
+  points: integer("points").notNull().default(10),
+  isActive: boolean("is_active").notNull().default(true),
+  targetRoles: text("target_roles").array().default(sql`ARRAY['barbero', 'duenno', 'cliente']`),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+export const userAchievements = pgTable("user_achievements", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  achievementId: uuid("achievement_id").references(() => achievements.id).notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+  progress: integer("progress").default(0), // Current progress towards achievement
+  isVisible: boolean("is_visible").default(true).notNull(), // User can choose to hide achievements
+  notificationSent: boolean("notification_sent").default(false).notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   businesses: many(businesses),
@@ -240,6 +267,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
     relationName: "barberConversations",
   }),
   sentMessages: many(chatMessages),
+  achievements: many(userAchievements),
 }));
 
 export const businessesRelations = relations(businesses, ({ one, many }) => ({
@@ -356,6 +384,21 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
   }),
 }));
 
+export const achievementsRelations = relations(achievements, ({ many }) => ({
+  userAchievements: many(userAchievements),
+}));
+
+export const userAchievementsRelations = relations(userAchievements, ({ one }) => ({
+  user: one(users, {
+    fields: [userAchievements.userId],
+    references: [users.id],
+  }),
+  achievement: one(achievements, {
+    fields: [userAchievements.achievementId],
+    references: [achievements.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -458,3 +501,18 @@ export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+export const insertAchievementSchema = createInsertSchema(achievements).omit({
+  id: true,
+  creadoEn: true,
+});
+
+export const insertUserAchievementSchema = createInsertSchema(userAchievements).omit({
+  id: true,
+  unlockedAt: true,
+});
+
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
+export type UserAchievement = typeof userAchievements.$inferSelect;
+export type InsertUserAchievement = z.infer<typeof insertUserAchievementSchema>;

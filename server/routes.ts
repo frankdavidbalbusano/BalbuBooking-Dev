@@ -26,11 +26,14 @@ import {
   insertReviewSchema,
   insertChatConversationSchema,
   insertChatMessageSchema,
+  insertAchievementSchema,
   type Business,
   type Barber,
   type User,
   type Post,
-  type ChatMessage
+  type ChatMessage,
+  type Achievement,
+  type UserAchievement
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1902,6 +1905,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Achievements system
+  app.get("/api/achievements", async (req, res) => {
+    try {
+      const achievements = await storage.getAllAchievements();
+      res.json(achievements);
+    } catch (error) {
+      console.error("Error fetching achievements:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/users/:id/achievements", async (req, res) => {
+    try {
+      const userAchievements = await storage.getUserAchievements(req.params.id);
+      res.json(userAchievements);
+    } catch (error) {
+      console.error("Error fetching user achievements:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/users/:id/achievements/check", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.params.id;
+      
+      // Only allow users to check their own achievements or admins
+      if (req.user!.id !== userId) {
+        return res.status(403).json({ message: "Not authorized to check achievements for this user" });
+      }
+
+      const newAchievements = await storage.checkAndUnlockAchievements(userId);
+      
+      // Create notifications for new achievements
+      for (const achievement of newAchievements) {
+        const achievementDetails = await storage.getAllAchievements();
+        const achievementDetail = achievementDetails.find(a => a.id === achievement.achievementId);
+        
+        if (achievementDetail) {
+          await storage.createNotification({
+            userId,
+            title: "¡Logro Desbloqueado!",
+            message: `Has desbloqueado "${achievementDetail.name}"`,
+            type: "general",
+            relatedId: achievement.id,
+            sentViaSms: false
+          });
+        }
+      }
+
+      // Broadcast real-time update if achievements were unlocked
+      if (newAchievements.length > 0) {
+        broadcastUpdate("achievements_unlocked", {
+          userId,
+          achievements: newAchievements
+        });
+      }
+
+      res.json({
+        newAchievements: newAchievements.length,
+        achievements: newAchievements
+      });
+    } catch (error) {
+      console.error("Error checking achievements:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

@@ -45,6 +45,7 @@ const BusinessProfileEdit = lazy(() => import("./pages/business-profile-edit"));
 const SelectBarber = lazy(() => import("./pages/select-barber"));
 const AddReview = lazy(() => import("./pages/add-review"));
 const ScheduleConfig = lazy(() => import("./pages/schedule-config"));
+const Achievements = lazy(() => import("./pages/achievements"));
 
 
 function AppRouter() {
@@ -100,6 +101,11 @@ function AppRouter() {
           <Route path="/profile">
             <ProtectedRoute>
               <ProfileNew />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/achievements">
+            <ProtectedRoute>
+              <Achievements />
             </ProtectedRoute>
           </Route>
           <Route path="/profile-new">

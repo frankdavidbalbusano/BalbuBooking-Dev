@@ -19,7 +19,8 @@ import {
   Star,
   Building,
   UserMinus,
-  UserX
+  UserX,
+  Trophy
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -274,6 +275,18 @@ export default function ProfileNew() {
                   className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
                 >
                   <span className="text-gray-900">Notificaciones</span>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                </button>
+              </div>
+              <div className="border-t border-gray-100">
+                <button 
+                  onClick={() => setLocation("/achievements")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Trophy className="w-5 h-5 text-yellow-600" />
+                    <span className="text-gray-900">Logros</span>
+                  </div>
                   <ChevronRight className="w-5 h-5 text-gray-400" />
                 </button>
               </div>
