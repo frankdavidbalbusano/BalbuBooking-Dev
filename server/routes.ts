@@ -1445,6 +1445,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get current user's business (for business management page)
+  app.get("/api/my-business", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Get user's business
+      const businesses = await storage.getBusinessesByOwner(userId);
+      const business = businesses.length > 0 ? businesses[0] : null;
+      
+      if (business) {
+        res.json(business);
+      } else {
+        // Return null if no business exists
+        res.json(null);
+      }
+    } catch (error) {
+      console.error('Error fetching user business:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Update current user's business
+  app.put("/api/businesses/my-business", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const businessData = req.body;
+      
+      // Get user's business
+      const businesses = await storage.getBusinessesByOwner(userId);
+      const business = businesses.length > 0 ? businesses[0] : null;
+      
+      if (!business) {
+        return res.status(404).json({ message: "No tienes un negocio registrado" });
+      }
+      
+      // Update business
+      const updatedBusiness = await storage.updateBusiness(business.id, businessData);
+      res.json(updatedBusiness);
+    } catch (error) {
+      console.error('Error updating business:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   // Get comments for a post
   app.get("/api/posts/:id/comments", async (req, res) => {
     try {
