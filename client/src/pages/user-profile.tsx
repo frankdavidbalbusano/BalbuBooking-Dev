@@ -191,10 +191,16 @@ export default function UserProfile() {
                   <span className="ml-1">({userProfile.reviewsCount || "2"} reviews)</span>
                 </div>
               </div>
-              {userProfile.business?.direccion && (
+              {userProfile.telefono && (
                 <div className="flex items-center text-sm text-gray-600 mt-2">
+                  <Phone className="w-4 h-4 mr-1" />
+                  <span>{userProfile.telefono}</span>
+                </div>
+              )}
+              {userProfile.business?.direccion && (
+                <div className="flex items-center text-sm text-gray-600 mt-1">
                   <MapPin className="w-4 h-4 mr-1" />
-                  <span>{userProfile.business.direccion}</span>
+                  <span>Trabaja en: {userProfile.business.nombre}</span>
                 </div>
               )}
             </div>
@@ -202,17 +208,25 @@ export default function UserProfile() {
         </div>
 
         {/* About Section */}
-        {(userProfile.especialidades || userProfile.business?.descripcion) && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">About</h3>
-              <p className="text-gray-700 leading-relaxed">
-                {userProfile.business?.descripcion || userProfile.especialidades || 
-                 `Especialista en cortes clásicos y estilos modernos con ${userProfile.experiencia || "10+"} años de experiencia.`}
-              </p>
-            </CardContent>
-          </Card>
-        )}
+        <Card className="mx-6 mb-6">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">Sobre {userProfile.nombre}</h3>
+            <p className="text-gray-700 leading-relaxed">
+              {userProfile.especialidades || 
+               `Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia. ${userProfile.business ? `Trabaja en ${userProfile.business.nombre}.` : ''}`}
+            </p>
+            {userProfile.business && (
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                <div className="flex items-center">
+                  <MapPin className="w-4 h-4 text-blue-600 mr-2" />
+                  <span className="text-sm text-blue-700 font-medium">
+                    {userProfile.business.nombre} - {userProfile.business.direccion}
+                  </span>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Business Section */}
         {userProfile.business && (
@@ -366,21 +380,46 @@ export default function UserProfile() {
           </Card>
         )}
 
+        {/* Action Buttons */}
+        {user?.rol === "cliente" && userProfile.rol === "barbero" && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <div className="grid grid-cols-2 gap-3">
+                <Button 
+                  className="bg-blue-600 hover:bg-blue-700 text-white py-3"
+                  onClick={() => setLocation(`/book-appointment/${userId}`)}
+                >
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Reservar Cita
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="py-3"
+                  onClick={() => setLocation(`/messages?userId=${userId}`)}
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Mensaje
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Contact Information */}
         <Card className="mx-6 mb-6">
           <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Contacto</h3>
             <div className="space-y-3">
               {userProfile.telefono && (
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Phone</span>
+                  <span className="text-gray-600">Teléfono</span>
                   <span className="font-medium text-gray-900">{userProfile.telefono}</span>
                 </div>
               )}
-              {userProfile.business?.telefono && userProfile.business.telefono !== userProfile.telefono && (
+              {userProfile.business?.direccion && (
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Business Phone</span>
-                  <span className="font-medium text-gray-900">{userProfile.business.telefono}</span>
+                  <span className="text-gray-600">Ubicación</span>
+                  <span className="font-medium text-gray-900">{userProfile.business.direccion}</span>
                 </div>
               )}
               {userProfile.business?.ofreceServicioDomicilio && (

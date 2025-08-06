@@ -33,7 +33,7 @@ export default function BusinessProfile() {
   };
 
   const handleViewBarber = (barberId: string) => {
-    setLocation(`/barber/${barberId}`);
+    setLocation(`/user/${barberId}`);
   };
 
   const handleEditBusiness = () => {
@@ -44,8 +44,8 @@ export default function BusinessProfile() {
     // If there's only one barber, go directly to appointment booking
     // Otherwise, go to barber selection page
     if ((barbers as any[]).length === 1) {
-      const barberId = (barbers as any[])[0].id;
-      setLocation(`/book-appointment?barberId=${barberId}&businessId=${businessId}`);
+      const userId = (barbers as any[])[0].userId;
+      setLocation(`/user/${userId}`);
     } else {
       // Go to barber selection page
       setLocation(`/select-barber?businessId=${businessId}`);

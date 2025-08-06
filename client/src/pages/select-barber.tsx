@@ -21,8 +21,9 @@ export default function SelectBarber() {
     enabled: !!businessId
   });
 
-  const handleSelectBarber = (barberId: string) => {
-    setLocation(`/book-appointment?barberId=${barberId}&businessId=${businessId}`);
+  const handleSelectBarber = (barberId: string, userId: string) => {
+    // Navigate to the user profile for booking instead of direct appointment
+    setLocation(`/user/${userId}`);
   };
 
   if (isLoadingBusiness || isLoadingBarbers) {
@@ -67,7 +68,7 @@ export default function SelectBarber() {
             <Card 
               key={barber.id} 
               className="overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
-              onClick={() => handleSelectBarber(barber.id)}
+              onClick={() => handleSelectBarber(barber.id, barber.userId)}
             >
               <CardContent className="p-4">
                 <div className="flex items-center space-x-4">

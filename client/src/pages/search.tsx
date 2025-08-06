@@ -254,7 +254,7 @@ export default function Search() {
                 e.stopPropagation();
                 if (isBarber) {
                   requireAuth(() => {
-                    setLocation(`/book-appointment?barberId=${result.userId}`);
+                    setLocation(`/user/${result.userId}`);
                   }, "Para reservar citas necesitas una cuenta");
                 } else {
                   setLocation(`/business/${result.id}`);
@@ -272,7 +272,7 @@ export default function Search() {
 
   const handleResultClick = (result: SearchResult) => {
     if (result.type === 'barber') {
-      // Navigate to user profile page for appointment booking like when clicking from posts
+      // Navigate to user profile page for barbers
       setLocation(`/user/${result.userId}`);
     } else {
       setLocation(`/business/${result.id}`);
