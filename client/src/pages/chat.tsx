@@ -63,14 +63,13 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // STATIC ENDPOINT - NO MORE LOOPS
+  // REAL-TIME CONVERSATIONS WITH UNREAD COUNTS
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/early-conversations-test`], // Static key to prevent loops
+    queryKey: [`/api/chat/conversations-with-unread`], // Endpoint with unread counts
     enabled: !!user?.id,
-    refetchInterval: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes cache 
-    cacheTime: 5 * 60 * 1000,
-    retry: false
+    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+    staleTime: 10 * 1000, // 10 seconds cache 
+    retry: 2
   });
   
   console.log('🔍 Conversations data:', { 
@@ -282,15 +281,24 @@ export default function Chat() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <h4 className="font-medium text-gray-900 dark:text-gray-100 truncate">{room.partnerName}</h4>
-                          <span className="text-xs text-gray-500">{formatTime(room.lastMessageTime)}</span>
+                          <h4 className={`font-medium truncate ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
+                            {room.partnerName}
+                          </h4>
+                          <div className="flex items-center space-x-2 flex-shrink-0">
+                            <span className="text-xs text-gray-500">{formatTime(room.lastMessageTime)}</span>
+                            {room.unreadCount > 0 && (
+                              <div className="bg-red-500 text-white rounded-full min-w-5 h-5 flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800">
+                                {room.unreadCount > 9 ? "9+" : room.unreadCount}
+                              </div>
+                            )}
+                          </div>
                         </div>
                         <div className="flex items-center justify-between">
-                          <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{room.lastMessage}</p>
+                          <p className={`text-sm truncate ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
+                            {room.lastMessage}
+                          </p>
                           {room.unreadCount > 0 && (
-                            <Badge variant="destructive" className="ml-2 h-5 min-w-5 text-xs">
-                              {room.unreadCount}
-                            </Badge>
+                            <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
                           )}
                         </div>
                         <p className="text-xs text-gray-500 capitalize mt-1">{room.partnerRole}</p>

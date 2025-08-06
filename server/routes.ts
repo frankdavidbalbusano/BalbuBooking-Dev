@@ -91,6 +91,44 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // CONVERSATIONS WITH REAL-TIME UNREAD COUNTS
+  app.get("/api/chat/conversations-with-unread", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      console.log("💬 Getting conversations with unread counts for user:", userId);
+      
+      const conversations = await storage.getConversationsByUser(userId);
+      console.log("💬 Found", conversations.length, "conversations");
+      
+      // Add unread count to each conversation
+      const conversationsWithUnread = await Promise.all(conversations.map(async (conv) => {
+        const unreadCountResult = await db
+          .select({ count: sql<number>`count(*)` })
+          .from(chatMessages)
+          .where(
+            and(
+              eq(chatMessages.conversationId, conv.id),
+              eq(chatMessages.isRead, false),
+              ne(chatMessages.senderId, userId)
+            )
+          );
+        
+        const unreadCount = unreadCountResult[0]?.count || 0;
+        
+        return {
+          ...conv,
+          unreadCount
+        };
+      }));
+      
+      console.log("💬 Conversations with unread counts prepared:", conversationsWithUnread.length);
+      res.json(conversationsWithUnread);
+    } catch (error) {
+      console.error("💬 Error getting conversations with unread:", error);
+      res.status(500).json({ message: "Error loading conversations" });
+    }
+  });
+  
   // ULTRA EARLY ENDPOINT - REGISTERED FIRST TO BYPASS ALL MIDDLEWARE
   app.get("/api/early-conversations-test", async (req, res) => {
     const timestamp = Date.now();
