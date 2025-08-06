@@ -1378,7 +1378,7 @@ export class DatabaseStorage implements IStorage {
   // Follows - removed duplicates above
 
   async getFollowers(userId: string): Promise<User[]> {
-    return await db
+    const followers = await db
       .select({
         id: users.id,
         nombre: users.nombre,
@@ -1389,11 +1389,15 @@ export class DatabaseStorage implements IStorage {
         passwordHash: users.passwordHash,
         followersCount: users.followersCount,
         followingCount: users.followingCount,
+        autoConfirmBookings: users.autoConfirmBookings,
         creadoEn: users.creadoEn,
       })
       .from(follows)
       .innerJoin(users, eq(follows.followerId, users.id))
       .where(eq(follows.followingId, userId));
+    
+    console.log(`👥 Getting followers for user ${userId}:`, followers.length, 'followers found');
+    return followers;
   }
 
   async getFollowing(userId: string): Promise<User[]> {

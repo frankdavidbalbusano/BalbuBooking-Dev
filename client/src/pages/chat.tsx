@@ -94,15 +94,15 @@ export default function Chat() {
 
   const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
-  // Fetch all users for new chat (not just followers)
-  const { data: allUsers = [] } = useQuery({
-    queryKey: [`/api/users`],
+  // Fetch followers for new chat (users who follow the current user can receive direct messages)
+  const { data: followers = [] } = useQuery({
+    queryKey: [`/api/users/${user?.id}/followers`],
     enabled: !!user?.id
   });
 
-  // Fetch followers to check follow status
-  const { data: followers = [] } = useQuery({
-    queryKey: [`/api/users/${user?.id}/followers`],
+  // Fetch all users to show with proper access indicators
+  const { data: allUsers = [] } = useQuery({
+    queryKey: [`/api/users`],
     enabled: !!user?.id
   });
 
@@ -195,8 +195,16 @@ export default function Chat() {
     .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
     .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
 
-  // Create follower ID set for quick lookup
+  // Create follower ID set for quick lookup (these are users who follow the current user)
   const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
+
+  console.log('🔍 Chat Modal Debug:', {
+    currentUserId: user?.id,
+    followersCount: followers.length,
+    followersList: followers.map((f: any) => ({ id: f.id, name: f.nombre })),
+    allUsersCount: allUsers.length,
+    filteredUsersCount: filteredUsers.length
+  });
 
   // Calculate total unread count for badge
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
