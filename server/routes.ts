@@ -1897,16 +1897,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    // Disable caching for debugging
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    // KILL ALL CACHE - FORCE EXECUTION ALWAYS
+    const timestamp = Date.now();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, private');
     res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    res.setHeader('Expires', '0');  
+    res.setHeader('Last-Modified', new Date(timestamp).toUTCString());
+    res.setHeader('ETag', `"${timestamp}-${Math.random()}"`);
+    res.setHeader('Vary', '*');
     
     try {
-      console.log("📱 DEBUG: Fetching conversations for user:", req.user!.id);
-      console.log("📱 DEBUG: Session ID:", req.headers['x-session-id']);
-      console.log("📱 DEBUG: Timestamp:", new Date().toISOString());
-      console.log("📱 DEBUG: Request headers:", req.headers);
+      console.log("🚨🚨🚨 EXECUTION FORCED - TIMESTAMP:", timestamp);
+      console.log("🚨🚨🚨 USER ID:", req.user!.id);
+      console.log("🚨🚨🚨 ABOUT TO CALL getConversationsByUser");
       
       const conversations = await storage.getConversationsByUser(req.user!.id);
       console.log("💬 DEBUG: Found conversations count:", conversations.length);
