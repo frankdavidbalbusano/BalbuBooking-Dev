@@ -126,20 +126,30 @@ export default function Appointments() {
       });
 
       if (response.ok) {
-        console.log("Appointment confirmed successfully");
         // Update local state optimistically
         setAppointments(prev => prev.map(apt => 
           apt.id === appointmentId ? { ...apt, estado: "confirmada" } : apt
         ));
+        
+        // Show success message
+        alert("¡Cita confirmada exitosamente!");
       } else {
         console.error("Failed to confirm appointment");
+        alert("Error al confirmar la cita");
       }
     } catch (error) {
       console.error("Error confirming appointment:", error);
+      alert("Error al confirmar la cita");
     }
   };
 
   const handleCancelAppointment = async (appointmentId: string) => {
+    const confirmed = window.confirm("¿Estás seguro de que deseas cancelar esta cita?");
+    
+    if (!confirmed) {
+      return;
+    }
+
     try {
       const sessionId = localStorage.getItem('sessionId');
       const response = await fetch(`/api/appointments/${appointmentId}/cancel`, {
@@ -151,16 +161,20 @@ export default function Appointments() {
       });
 
       if (response.ok) {
-        console.log("Appointment cancelled successfully");
         // Update local state optimistically
         setAppointments(prev => prev.map(apt => 
           apt.id === appointmentId ? { ...apt, estado: "cancelada" } : apt
         ));
+        
+        // Show success message
+        alert("Cita cancelada exitosamente");
       } else {
         console.error("Failed to cancel appointment");
+        alert("Error al cancelar la cita");
       }
     } catch (error) {
       console.error("Error cancelling appointment:", error);
+      alert("Error al cancelar la cita");
     }
   };
 

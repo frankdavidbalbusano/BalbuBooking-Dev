@@ -58,6 +58,8 @@ export function useWebSocket() {
             break;
             
           case 'appointment_created':
+          case 'appointment_confirmed':
+          case 'appointment_cancelled':
             queryClient.invalidateQueries({ queryKey: ['/api/appointments'] });
             break;
             

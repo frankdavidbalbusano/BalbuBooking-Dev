@@ -51,6 +51,7 @@ export default function BookAppointment() {
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"digital" | "in_person">("in_person");
+  const [appointmentNotes, setAppointmentNotes] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
 
   // Get barber/user data - this includes their services
@@ -171,7 +172,7 @@ export default function BookAppointment() {
       serviceId: selectedService.id,
       fecha: fechaHora,
       estado: "pendiente",
-      notes: `Cita para ${selectedService.nombre}`,
+      notes: appointmentNotes.trim() || `Servicio: ${selectedService.nombre}`,
       totalPrice: selectedService.precio
     };
 
@@ -328,6 +329,24 @@ export default function BookAppointment() {
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Optional Notes */}
+        {selectedTime && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Notas adicionales (opcional)</h3>
+            <textarea
+              value={appointmentNotes}
+              onChange={(e) => setAppointmentNotes(e.target.value)}
+              placeholder="Agregar una nota especial para tu cita..."
+              className="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              rows={3}
+              maxLength={200}
+            />
+            <p className="text-sm text-gray-500 mt-1">
+              {appointmentNotes.length}/200 caracteres
+            </p>
           </div>
         )}
 
