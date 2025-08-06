@@ -1207,6 +1207,8 @@ export class DatabaseStorage implements IStorage {
 
   async getConversationsByUser(userId: string): Promise<any[]> {
     console.log('🔍 Getting conversations for user:', userId);
+    console.log('🔍 UserID type:', typeof userId);
+    console.log('🔍 UserID length:', userId?.length);
     
     // Get basic conversations first
     const conversations = await db
@@ -1221,6 +1223,10 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(chatConversations.lastMessageAt));
       
     console.log('📋 Raw conversations found:', conversations.length, conversations);
+    
+    // Debug: Let's also get ALL conversations to see what exists
+    const allConversations = await db.select().from(chatConversations);
+    console.log('📋 ALL conversations in database:', allConversations.length, allConversations);
 
     // Enhance with user data and last message
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {
