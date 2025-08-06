@@ -7,6 +7,7 @@ import { ArrowLeft, Send, User, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
 
 interface ChatMessage {
   id: string;
@@ -34,6 +35,7 @@ export default function ChatConversation() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { sendMessage: sendWebSocketMessage } = useWebSocket();
+  const { markMessagesAsRead } = useChatUnreadCount();
 
   // Get chat partner info
   const { data: chatPartner } = useQuery({
@@ -199,18 +201,18 @@ export default function ChatConversation() {
 
   // Mark messages as read when entering conversation
   useEffect(() => {
-    if (conversationId && user) {
-      markMessagesAsRead(conversationId);
+    if (conversation?.id && user) {
+      markMessagesAsRead(conversation.id);
       
       // Also trigger immediate unread count update
       window.dispatchEvent(new CustomEvent('chat-messages-read', {
         detail: {
           userId: user.id,
-          conversationId: conversationId
+          conversationId: conversation.id
         }
       }));
     }
-  }, [conversationId, user, markMessagesAsRead]);
+  }, [conversation?.id, user, markMessagesAsRead]);
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);

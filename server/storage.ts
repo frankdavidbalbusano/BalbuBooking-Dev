@@ -40,7 +40,7 @@ import {
   type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull } from "drizzle-orm";
+import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull, ne } from "drizzle-orm";
 
 export interface IStorage {
   // Users
