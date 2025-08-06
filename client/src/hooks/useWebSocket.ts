@@ -35,22 +35,67 @@ export function useWebSocket() {
         switch (message.type) {
           case 'post_liked':
           case 'post_unliked':
+            // Update the specific post cache directly for instant feedback
+            queryClient.setQueryData(['/api/posts'], (oldData: any[] | undefined) => {
+              if (!oldData || !message.data.post) return oldData;
+              
+              return oldData.map(post => {
+                if (post.id === message.data.postId) {
+                  return {
+                    ...post,
+                    likesCount: message.data.post.likesCount,
+                    isLikedByUser: message.data.post.isLikedByUser
+                  };
+                }
+                return post;
+              });
+            });
+            // Also invalidate to get fresh data from server
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            break;
+            
           case 'post_commented':
           case 'post_created':
-          case 'user_followed':
-          case 'user_unfollowed':
             // Invalidate posts queries to refresh data
             queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
             break;
             
+          case 'user_followed':
+          case 'user_unfollowed':
+            // Update user profile cache and invalidate related queries
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+            if (message.data.followerId) {
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followerId] });
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followerId, 'followers'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followerId, 'following'] });
+            }
+            if (message.data.followingId) {
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followingId] });
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followingId, 'followers'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followingId, 'following'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/users', message.data.followingId, 'is-following'] });
+            }
+            break;
+            
           case 'message_sent':
-            // Invalidate chat queries
-            queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
-            queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
+            // Add new message directly to cache for instant display
             if (message.data.conversationId) {
-              queryClient.invalidateQueries({ 
-                queryKey: ['/api/chat/conversations', message.data.conversationId, 'messages'] 
+              const messagesQueryKey = [`/api/chat/conversations/${message.data.conversationId}/messages`];
+              
+              queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
+                if (!oldData) return [message.data];
+                
+                // Check if message already exists to avoid duplicates
+                const messageExists = oldData.some(msg => msg.id === message.data.id);
+                if (messageExists) return oldData;
+                
+                return [...oldData, message.data];
               });
+              
+              // Update conversation last message time
+              queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
             }
             break;
             

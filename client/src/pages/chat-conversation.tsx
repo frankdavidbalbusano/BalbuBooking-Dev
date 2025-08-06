@@ -108,19 +108,31 @@ export default function ChatConversation() {
     onSuccess: (newMessage) => {
       console.log("🎉 Message sent and processed successfully:", newMessage);
       
-      // Invalidate and refetch all chat-related queries
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/chat/conversations/${conversation?.id}/messages`] 
+      // Add message directly to cache for instant display
+      const messagesQueryKey = [`/api/chat/conversations/${conversation?.id}/messages`];
+      queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
+        if (!oldData) return [newMessage];
+        
+        // Check if message already exists to avoid duplicates
+        const messageExists = oldData.some(msg => msg.id === newMessage.id);
+        if (messageExists) return oldData;
+        
+        return [...oldData, newMessage];
       });
+      
+      // Clear the input immediately
+      setMessage("");
+      
+      // Scroll to bottom
+      setTimeout(scrollToBottom, 100);
+      
+      // Invalidate other related queries in background
       queryClient.invalidateQueries({ 
         queryKey: [`/api/chat/conversations`] 
       });
       queryClient.invalidateQueries({ 
         queryKey: [`/api/chat/unread-count`] 
       });
-      
-      // Clear the input
-      setMessage("");
     },
     onError: (error) => {
       console.error("💥 Error sending message:", error);

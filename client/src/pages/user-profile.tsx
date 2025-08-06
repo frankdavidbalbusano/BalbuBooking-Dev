@@ -67,20 +67,30 @@ export default function UserProfile() {
     enabled: !!userId && !!user && user.id !== userId,
   });
 
-  // Follow/unfollow mutation
+  // Follow/unfollow mutation with optimistic updates
   const followMutation = useMutation({
     mutationFn: async (targetUserId: string) => {
       const isCurrentlyFollowing = isFollowingData;
       const method = isCurrentlyFollowing ? "DELETE" : "POST";
+      
+      // Optimistic update - update the is-following state immediately
+      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], !isCurrentlyFollowing);
+      
       return apiRequest(method, `/api/users/${targetUserId}/follow`);
     },
     onSuccess: () => {
-      // Invalidate relevant queries
+      // Invalidate relevant queries for consistency
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update posts feed
+    },
+    onError: (error, targetUserId) => {
+      // Revert optimistic update on error
+      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], isFollowingData);
+      console.error("Error toggling follow:", error);
     },
   });
 

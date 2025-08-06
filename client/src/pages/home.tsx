@@ -153,40 +153,58 @@ export default function Home() {
   const handleFollow = async (userId: string) => {
     requireAuth(() => {
       performFollow(userId);
-    }, "Para seguir barberos necesitas una cuenta");
+    }, "Para seguir usuarios necesitas una cuenta");
   };
 
   const performFollow = async (userId: string) => {
-
     try {
-      if (followingUsers.has(userId)) {
-        // Unfollow the user
-        await apiRequest("DELETE", `/api/users/${userId}/follow`);
-        const newFollowing = new Set(followingUsers);
-        newFollowing.delete(userId);
-        setFollowingUsers(newFollowing);
+      // Store current state for potential rollback
+      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      const currentFollowingUsers = new Set(followingUsers);
+      
+      // Optimistic update - update follow status immediately
+      const isCurrentlyFollowing = followingUsers.has(userId);
+      const newFollowingState = new Set(followingUsers);
+      
+      if (isCurrentlyFollowing) {
+        newFollowingState.delete(userId);
       } else {
-        // Follow the user
-        await apiRequest("POST", `/api/users/${userId}/follow`);
-        const newFollowing = new Set(followingUsers);
-        newFollowing.add(userId);
-        setFollowingUsers(newFollowing);
+        newFollowingState.add(userId);
       }
       
-      // Invalidate queries to refresh follow counts and user profiles
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      setFollowingUsers(newFollowingState);
+      
+      // Update posts cache immediately with new follow state
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.userId === userId) {
+            return {
+              ...post,
+              isFollowing: !isCurrentlyFollowing
+            };
+          }
+          return post;
+        });
+      });
+
+      // Make API call
+      const method = isCurrentlyFollowing ? "DELETE" : "POST";
+      const response = await apiRequest(method, `/api/users/${userId}/follow`);
+      
+      if (!response.ok) {
+        // Revert on error
+        setFollowingUsers(currentFollowingUsers);
+        queryClient.setQueryData(["/api/posts"], currentPosts);
+        throw new Error("Failed to toggle follow");
+      }
+
+      // Invalidate related queries in background for consistency
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "following"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] }); // Update current user data
-      
-      // Refresh user data from auth hook
-      if (user && user.id === userId) {
-        // Trigger a refresh of the current user's data too
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-        }, 100);
-      }
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
       
     } catch (error) {
       console.error("Error toggling follow:", error);
