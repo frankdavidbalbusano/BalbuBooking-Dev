@@ -1,7 +1,7 @@
 import { ChatIcon } from "./chat-icon ";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
-import { User } from " ;
+import { useLocation } from "wouter";
+import { User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function TopNavigation() {

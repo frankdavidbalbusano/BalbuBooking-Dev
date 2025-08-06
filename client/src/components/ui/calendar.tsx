@@ -1,6 +1,6 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight } from " 
-import { DayPicker } from " 
+import { ChevronLeft, ChevronRight } from "
+import { DayPicker } from "
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
@@ -63,6 +63,6 @@ function Calendar({
  />
  )
 }
-Calendar.displayName =" 
+Calendar.displayName ="
 
 export { Calendar }

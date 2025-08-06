@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
-import { useLocation } from " ;
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Edit, Trash2, Clock, DollarSign } from " ;
+import { ArrowLeft, Plus, Edit, Trash2, Clock, DollarSign } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ServiceTemplateSelector from "@/components/service-template-selector";
@@ -57,9 +57,9 @@ export default function ServicesManagement() {
  const saveServiceMutation = useMutation({
  mutationFn: async (data: any) => {
  if (editingService) {
- return await apiRequest(" , `/api/services/${editingService.id}`, data);
+ return await apiRequest("DELETE", `/api/services/${editingService.id}`, data);
  } else {
- return await apiRequest(" , " , data);
+ return await apiRequest("DELETE", " , data);
  }
  },
  onSuccess: () => {
@@ -82,7 +82,7 @@ export default function ServicesManagement() {
  // Delete service mutation
  const deleteServiceMutation = useMutation({
  mutationFn: async (serviceId: string) => {
- return await apiRequest(" , `/api/services/${serviceId}`);
+ return await apiRequest("DELETE", `/api/services/${serviceId}`);
  },
  onSuccess: () => {
  toast({

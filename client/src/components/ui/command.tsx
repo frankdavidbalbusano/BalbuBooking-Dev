@@ -1,7 +1,7 @@
 import * as React from "react"
 import { type DialogProps } from "@radix-ui/react-dialog "
-import { Command as CommandPrimitive } from " 
-import { Search } from " 
+import { Command as CommandPrimitive } from "
+import { Search } from "
 
 import { cn } from "@/lib/utils"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
@@ -136,7 +136,7 @@ const CommandShortcut = ({
  />
  )
 }
-CommandShortcut.displayName =" 
+CommandShortcut.displayName ="
 
 export {
  Command,

@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { useLocation } from " ;
-import { useMutation } from "@tanstack/react-query ";
-import { useForm } from " ;
+import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod ";
-import { z } from " ;
+import { z } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft } from " ;
+import { ArrowLeft } from "lucide-react";
 
 const changePasswordSchema = z.object({
  currentPassword: z.string().min(1,"La contraseña actual es requerida "),
@@ -38,7 +38,7 @@ export default function ChangePassword() {
 
  const changePasswordMutation = useMutation({
  mutationFn: async (data: ChangePasswordForm) => {
- const response = await apiRequest(" , " , {
+ const response = await apiRequest("DELETE", " , {
  currentPassword: data.currentPassword,
  newPassword: data.newPassword,
  });

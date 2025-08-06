@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery, useMutation } from "@tanstack/react-query ";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import {
  Plus,
  User,
  Settings
-} from " ;
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 

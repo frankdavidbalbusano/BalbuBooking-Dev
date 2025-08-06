@@ -4,11 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, Scissors, Clock, DollarSign, Edit, Trash2 } from " ;
-import { useLocation } from " ;
+import { ArrowLeft, Plus, Scissors, Clock, DollarSign, Edit, Trash2 } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface Service {
  id: string;
@@ -39,7 +39,7 @@ export default function MyServices() {
 
  const createServiceMutation = useMutation({
  mutationFn: async (data: any) => {
- return await apiRequest(" , " , {
+ return await apiRequest("DELETE", " , {
  ...data,
  precio: parseFloat(data.precio),
  duracion: parseInt(data.duracion),
@@ -65,7 +65,7 @@ export default function MyServices() {
 
  const updateServiceMutation = useMutation({
  mutationFn: async ({ id, data }: { id: string; data: any }) => {
- return await apiRequest(" , `/api/services/${id}`, {
+ return await apiRequest("DELETE", `/api/services/${id}`, {
  ...data,
  precio: parseFloat(data.precio),
  duracion: parseInt(data.duracion),
@@ -91,7 +91,7 @@ export default function MyServices() {
 
  const deleteServiceMutation = useMutation({
  mutationFn: async (serviceId: string) => {
- return await apiRequest(" , `/api/services/${serviceId}`);
+ return await apiRequest("DELETE", `/api/services/${serviceId}`);
  },
  onSuccess: () => {
  toast({

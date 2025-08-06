@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query ";
+import { useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { MessageCircle } from " ;
+import { MessageCircle } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,7 +29,7 @@ export default function ChatButton({
 
  const createConversationMutation = useMutation({
  mutationFn: async () => {
- const response = await apiRequest(" , " , {
+ const response = await apiRequest("DELETE", " , {
  barberId,
  appointmentId
  });

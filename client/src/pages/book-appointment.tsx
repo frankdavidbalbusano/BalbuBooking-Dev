@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { useParams, useLocation } from " ;
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
-import { ArrowLeft, Clock, Calendar, Check } from " ;
+import { useParams, useLocation } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Clock, Calendar, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -50,13 +50,13 @@ export default function BookAppointment() {
  const [selectedService, setSelectedService] = useState<Service | null>(null);
  const [selectedDate, setSelectedDate] = useState<string>(" );
  const [selectedTime, setSelectedTime] = useState<string>(" );
- const [paymentMethod, setPaymentMethod] = useState<"  | " >( " );
+ const [paymentMethod, setPaymentMethod] = useState<"grid" | "list">("grid");
  const [appointmentNotes, setAppointmentNotes] = useState<string>(" );
  const [isLoading, setIsLoading] = useState(false);
 
  // Get barber/user data - this includes their services
  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
- queryKey: [" , userId],
+ queryKey: ["/api/posts", userId],
  enabled: !!userId,
  });
 
@@ -84,14 +84,14 @@ export default function BookAppointment() {
 
  // Get existing appointments for this barber to check availability - refetch every 3 seconds
  const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
- queryKey: [" , userId],
+ queryKey: ["/api/posts", userId],
  enabled: !!userId,
  refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
  });
 
  const bookAppointmentMutation = useMutation({
  mutationFn: async (appointmentData: any) => {
- return await apiRequest(" , " , appointmentData);
+ return await apiRequest("DELETE", " , appointmentData);
  },
  onSuccess: () => {
  toast({
@@ -101,7 +101,7 @@ export default function BookAppointment() {
  });
  // Invalidate appointments and barber data to refresh availability
  queryClient.invalidateQueries({ queryKey: ["/api/appointments"]} });
- queryClient.invalidateQueries({ queryKey: [" , userId] });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", userId] });
  setLocation(" );
  },
  onError: (error) => {

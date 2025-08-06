@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useLocation } from " ;
-import { ArrowLeft, Calendar, Clock, Sun, Coffee, Moon, Zap } from " ;
+import { useLocation } from "wouter";
+import { ArrowLeft, Calendar, Clock, Sun, Coffee, Moon, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

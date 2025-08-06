@@ -1,6 +1,6 @@
 import * as React from "react"
-import { OTPInput, OTPInputContext } from " 
-import { Dot } from " 
+import { OTPInput, OTPInputContext } from "
+import { Dot } from "
 
 import { cn } from "@/lib/utils"
 
@@ -18,7 +18,7 @@ const InputOTP = React.forwardRef<
  {...props}
  />
 ))
-InputOTP.displayName =" 
+InputOTP.displayName ="
 
 const InputOTPGroup = React.forwardRef<
  React.ElementRef<" >,
@@ -26,7 +26,7 @@ const InputOTPGroup = React.forwardRef<
 >(({ className, ...props }, ref) => (
  <div ref={ref} className={cn("flex items-center ", className)} {...props} />
 ))
-InputOTPGroup.displayName =" 
+InputOTPGroup.displayName ="
 
 const InputOTPSlot = React.forwardRef<
  React.ElementRef<" >,
@@ -54,7 +54,7 @@ const InputOTPSlot = React.forwardRef<
  </div>
  )
 })
-InputOTPSlot.displayName =" 
+InputOTPSlot.displayName ="
 
 const InputOTPSeparator = React.forwardRef<
  React.ElementRef<" >,
@@ -64,6 +64,6 @@ const InputOTPSeparator = React.forwardRef<
  <Dot />
  </div>
 ))
-InputOTPSeparator.displayName =" 
+InputOTPSeparator.displayName ="
 
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }

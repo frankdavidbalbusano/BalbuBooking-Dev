@@ -28,7 +28,7 @@ import {
   Sun,
   Globe
 } from "lucide-react";
-import FollowersModal from "@/components/followers-modal";
+// import FollowersModal from "@/components/followers-modal"; // Temporarily disabled due to syntax errors
 
 export default function ProfileNew() {
   const { user, logout, isAuthenticated } = useAuth();

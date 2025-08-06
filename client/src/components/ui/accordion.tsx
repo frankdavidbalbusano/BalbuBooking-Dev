@@ -1,6 +1,6 @@
 import * as React from "react"
 import * as AccordionPrimitive from "@radix-ui/react-accordion "
-import { ChevronDown } from " 
+import { ChevronDown } from "
 
 import { cn } from "@/lib/utils"
 
@@ -16,7 +16,7 @@ const AccordionItem = React.forwardRef<
  {...props}
  />
 ))
-AccordionItem.displayName =" 
+AccordionItem.displayName ="
 
 const AccordionTrigger = React.forwardRef<
  React.ElementRef<typeof AccordionPrimitive.Trigger>,

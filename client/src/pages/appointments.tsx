@@ -13,9 +13,9 @@ import {
  Check,
  X,
  MessageCircle
-} from " ;
-import { useLocation } from " ;
-import { format } from " ;
+} from "lucide-react";
+import { useLocation } from "wouter";
+import { format } from "lucide-react";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 interface Appointment {

@@ -2,11 +2,11 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query ";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Camera, User } from " ;
-import { useLocation } from " ;
+import { ArrowLeft, Camera, User } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function EditProfile() {
  const [, setLocation] = useLocation();
@@ -26,7 +26,7 @@ export default function EditProfile() {
 
  const updateProfileMutation = useMutation({
  mutationFn: async (data: any) => {
- return await apiRequest(" , " , data);
+ return await apiRequest("DELETE", " , data);
  },
  onSuccess: () => {
  toast({

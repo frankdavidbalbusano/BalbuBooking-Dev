@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query ";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AchievementsDisplay } from "@/components/achievements-display";
-import { ArrowLeft, Trophy, Star, TrendingUp, Users, Award } from " ;
+import { ArrowLeft, Trophy, Star, TrendingUp, Users, Award } from "lucide-react";
 import { Achievement, UserAchievement } from "@shared/schema ";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 
 export default function AchievementsPage() {
  const { user } = useAuth();
@@ -16,7 +16,7 @@ export default function AchievementsPage() {
 
  // Fetch user's achievements
  const { data: userAchievements = [], isLoading: loadingUserAchievements } = useQuery<(UserAchievement & { achievement: Achievement })[]>({
- queryKey: [" , user?.id, "achievements"],
+ queryKey: ["/api/posts", user?.id, "achievements"],
  enabled: !!user?.id
  });
 

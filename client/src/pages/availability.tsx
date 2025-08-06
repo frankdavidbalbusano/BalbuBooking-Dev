@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { useLocation } from " ;
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
-import { ArrowLeft, Calendar, Sun, Coffee, Moon, Zap, Check } from " ;
+import { useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Calendar, Sun, Coffee, Moon, Zap, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -40,7 +40,7 @@ export default function Availability() {
 
  const updateSettingsMutation = useMutation({
  mutationFn: async (settings: { autoConfirmBookings: boolean; scheduleType?: string }) => {
- return await apiRequest(" , " , settings);
+ return await apiRequest("DELETE", " , settings);
  },
  onSuccess: () => {
  toast({

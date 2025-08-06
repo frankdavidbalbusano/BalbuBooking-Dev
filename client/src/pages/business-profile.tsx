@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query ";
-import { useLocation, useParams } from " ;
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useParams } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar, Edit, MessageCircle } from " ;
+import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar, Edit, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function BusinessProfile() {
@@ -15,11 +15,11 @@ export default function BusinessProfile() {
  const { user } = useAuth();
  
  const { data: business, isLoading } = useQuery({
- queryKey: [" , businessId],
+ queryKey: ["/api/posts", businessId],
  });
 
  const { data: barbers = [] } = useQuery({
- queryKey: [" , businessId, "barbers"],
+ queryKey: ["/api/posts", businessId, "barbers"],
  });
 
  // Check if current user is the owner of this business

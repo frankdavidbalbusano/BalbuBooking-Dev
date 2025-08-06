@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query ";
-import { useLocation, useParams } from " ;
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useParams } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Star, Clock, User } from " ;
+import { ArrowLeft, Star, Clock, User } from "lucide-react";
 
 export default function SelectBarber() {
  const [, setLocation] = useLocation();
@@ -12,12 +12,12 @@ export default function SelectBarber() {
  const businessId = searchParams.get('businessId');
  
  const { data: business, isLoading: isLoadingBusiness } = useQuery({
- queryKey: [" , businessId],
+ queryKey: ["/api/posts", businessId],
  enabled: !!businessId
  });
 
  const { data: barbers = [], isLoading: isLoadingBarbers } = useQuery({
- queryKey: [" , businessId, "barbers"],
+ queryKey: ["/api/posts", businessId, "barbers"],
  enabled: !!businessId
  });
 

@@ -1,72 +1,73 @@
 import { useState, useEffect } from "react";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 
 interface DynamicHeaderProps {
- title: string;
- scrollContainerRef?: React.RefObject<HTMLDivElement>;
+  title: string;
+  scrollContainerRef?: React.RefObject<HTMLElement>;
 }
 
-export default function DynamicHeader({ title, scrollContainerRef }: DynamicHeaderProps) {
- const [isVisible, setIsVisible] = useState(true);
- const [lastScrollY, setLastScrollY] = useState(0);
+export function DynamicHeader({ title, scrollContainerRef }: DynamicHeaderProps) {
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
 
- useEffect(() => {
- const handleScroll = () => {
- const currentScrollY = scrollContainerRef?.current?.scrollTop || window.scrollY;
- 
- // Show header when scrolling up, hide when scrolling down
- if (currentScrollY < lastScrollY || currentScrollY < 50) {
- setIsVisible(true);
- } else if (currentScrollY > lastScrollY && currentScrollY > 100) {
- setIsVisible(false);
- }
- 
- setLastScrollY(currentScrollY);
- };
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = scrollContainerRef?.current?.scrollTop || window.scrollY;
+      
+      if (scrollY > lastScrollY && scrollY > 100) {
+        // Scrolling down - hide header
+        setIsVisible(false);
+      } else {
+        // Scrolling up - show header
+        setIsVisible(true);
+      }
+      
+      setLastScrollY(scrollY);
+    };
 
- if (scrollContainerRef?.current) {
- scrollContainerRef.current.addEventListener('scroll', handleScroll);
- return () => {
- scrollContainerRef.current?.removeEventListener('scroll', handleScroll);
- };
- } else {
- window.addEventListener('scroll', handleScroll);
- return () => window.removeEventListener('scroll', handleScroll);
- }
- }, [lastScrollY, scrollContainerRef]);
+    if (scrollContainerRef?.current) {
+      scrollContainerRef.current.addEventListener('scroll', handleScroll);
+      return () => {
+        scrollContainerRef.current?.removeEventListener('scroll', handleScroll);
+      };
+    } else {
+      window.addEventListener('scroll', handleScroll);
+      return () => window.removeEventListener('scroll', handleScroll);
+    }
+  }, [lastScrollY, scrollContainerRef]);
 
- return (
- <div 
- className={`fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 transition-transform duration-300 ${
- isVisible ? 'translate-y-0' : '-translate-y-full'
- }`}
- >
- <div className="max-w-md mx-auto px-4 py-3 ">
- <h1 className="text-lg font-semibold text-center text-gray-900 ">
- {title}
- </h1>
- </div>
- </div>
- );
+  return (
+    <div 
+      className={`fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 transition-transform duration-300 ${
+        isVisible ? 'translate-y-0' : '-translate-y-full'
+      }`}
+    >
+      <div className="max-w-md mx-auto px-4 py-3">
+        <h1 className="text-lg font-semibold text-center text-gray-900">
+          {title}
+        </h1>
+      </div>
+    </div>
+  );
 }
 
 // Hook to get page title based on current route
 export function usePageTitle(): string {
- const [location] = useLocation();
- 
- const getTitleForRoute = (path: string): string => {
- if (path ==="  || path ===" ) return "BALBU Community ";
- if (path ===" ) return " ;
- if (path ===" ) return " ;
- if (path ==="  || path.startsWith( " )) return " ;
- if (path ==="  || path ===" ) return " ;
- if (path ===" ) return " ;
- if (path ===" ) return "Crear Post ";
- if (path ===" ) return "Mis Servicios ";
- if (path ===" ) return " ;
- if (path.startsWith(" )) return " ;
- return" ;
- };
- 
- return getTitleForRoute(location);
+  const [location] = useLocation();
+  
+  const getTitleForRoute = (path: string): string => {
+    if (path === "/" || path === "/home") return "BALBU Community";
+    if (path === "/profile") return "Perfil";
+    if (path === "/search") return "Buscar";
+    if (path === "/appointments" || path.startsWith("/book-appointment")) return "Citas";
+    if (path === "/notifications" || path === "/chat") return "Notificaciones";
+    if (path === "/my-feed") return "Mis Posts";
+    if (path === "/create-post") return "Crear Post";
+    if (path === "/my-services") return "Mis Servicios";
+    if (path === "/business-setup") return "Configurar Negocio";
+    if (path.startsWith("/barber/")) return "Perfil Barbero";
+    return "BALBU";
+  };
+  
+  return getTitleForRoute(location);
 }

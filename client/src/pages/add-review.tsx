@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useParams, useLocation } from " ;
-import { useQuery } from "@tanstack/react-query ";
-import { ArrowLeft, Star } from " ;
+import { useParams, useLocation } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,7 +22,7 @@ export default function AddReview() {
  const [isSubmitting, setIsSubmitting] = useState(false);
 
  const { data: userProfile, isLoading } = useQuery({
- queryKey: [" , userId],
+ queryKey: ["/api/posts", userId],
  enabled: !!userId,
  });
 
@@ -52,7 +52,7 @@ export default function AddReview() {
 
  setIsSubmitting(true);
  try {
- const response = await apiRequest(" , `/api/users/${userId}/reviews`, {
+ const response = await apiRequest("DELETE", `/api/users/${userId}/reviews`, {
  rating,
  comment: comment.trim(),
  clientId: user.id,
@@ -66,7 +66,7 @@ export default function AddReview() {
  });
  
  // Invalidate reviews query
- queryClient.invalidateQueries({ queryKey: [" , userId, "reviews"]} });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", userId, "reviews"]} });
  
  // Go back to user profile
  setLocation(`/user/${userId}`);

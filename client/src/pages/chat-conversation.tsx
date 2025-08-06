@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useParams } from " ;
+import { useLocation, useParams } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Send, User, MessageCircle, Check, CheckCheck } from " ;
+import { ArrowLeft, Send, User, MessageCircle, Check, CheckCheck } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
 
@@ -39,7 +39,7 @@ export default function ChatConversation() {
 
  // Get chat partner info
  const { data: chatPartner } = useQuery({
- queryKey: [" , userId],
+ queryKey: ["/api/posts", userId],
  enabled: !!userId,
  staleTime: 0, // Always refetch to get latest user data
  });

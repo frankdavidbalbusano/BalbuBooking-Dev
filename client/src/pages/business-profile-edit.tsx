@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import {
  Upload,
  User,
  Image as ImageIcon
-} from " ;
+} from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 
 interface BusinessData {
@@ -64,7 +64,7 @@ export default function BusinessProfileEdit() {
  if (!user?.id) return;
  
  try {
- const response = await apiRequest(" , `/api/users/${user.id}`);
+ const response = await apiRequest("DELETE", `/api/users/${user.id}`);
  const userProfile = await response.json();
  
  if (userProfile.business) {
@@ -117,7 +117,7 @@ export default function BusinessProfileEdit() {
  
  setIsLoading(true);
  try {
- const response = await apiRequest(" , `/api/businesses/${businessData.id}`, {
+ const response = await apiRequest("DELETE", `/api/businesses/${businessData.id}`, {
  nombre: formData.nombre.trim(),
  direccion: formData.direccion.trim(),
  descripcion: formData.descripcion.trim(),
@@ -135,7 +135,7 @@ export default function BusinessProfileEdit() {
  });
  
  // Invalidate related queries
- queryClient.invalidateQueries({ queryKey: [" , user?.id] });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", user?.id] });
  queryClient.invalidateQueries({ queryKey: ["/api/businesses"]} });
  
  // Go back to profile

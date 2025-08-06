@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useLocation } from " ;
-import { useMutation } from "@tanstack/react-query ";
-import { useForm } from " ;
+import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod ";
-import { z } from " ;
+import { z } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -34,7 +34,7 @@ export default function Login() {
 
  const loginMutation = useMutation({
  mutationFn: async (data: LoginForm) => {
- const response = await apiRequest(" , " , data);
+ const response = await apiRequest("DELETE", " , data);
  return response.json();
  },
  onSuccess: (data) => {

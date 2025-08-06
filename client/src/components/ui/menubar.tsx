@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as MenubarPrimitive from "@radix-ui/react-menubar "
-import { Check, ChevronRight, Circle } from " 
+import { Check, ChevronRight, Circle } from "
 
 import { cn } from "@/lib/utils"
 
@@ -234,7 +234,7 @@ const MenubarShortcut = ({
  />
  )
 }
-MenubarShortcut.displayname =" 
+MenubarShortcut.displayname ="
 
 export {
  Menubar,

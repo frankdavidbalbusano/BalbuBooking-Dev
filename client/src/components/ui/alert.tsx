@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cva, type VariantProps } from " 
+import { cva, type VariantProps } from "
 
 import { cn } from "@/lib/utils"
 
@@ -25,12 +25,12 @@ const Alert = React.forwardRef<
 >(({ className, variant, ...props }, ref) => (
  <div
  ref={ref}
- role=" 
+ role="
  className={cn(alertVariants({ variant }), className)}
  {...props}
  />
 ))
-Alert.displayName =" 
+Alert.displayName ="
 
 const AlertTitle = React.forwardRef<
  HTMLParagraphElement,
@@ -42,7 +42,7 @@ const AlertTitle = React.forwardRef<
  {...props}
  />
 ))
-AlertTitle.displayName =" 
+AlertTitle.displayName ="
 
 const AlertDescription = React.forwardRef<
  HTMLParagraphElement,
@@ -54,6 +54,6 @@ const AlertDescription = React.forwardRef<
  {...props}
  />
 ))
-AlertDescription.displayName =" 
+AlertDescription.displayName ="
 
 export { Alert, AlertTitle, AlertDescription }

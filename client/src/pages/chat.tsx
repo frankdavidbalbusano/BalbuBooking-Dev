@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,10 +14,10 @@ import {
  Check,
  X,
  Plus
-} from " ;
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
-import { useQuery, useMutation } from "@tanstack/react-query ";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -52,7 +52,7 @@ export default function Chat() {
  const [searchQuery, setSearchQuery] = useState(" );
  const [showNewChatModal, setShowNewChatModal] = useState(false);
  const [newChatSearch, setNewChatSearch] = useState(" );
- const [activeTab, setActiveTab] = useState<"  | " >( " );
+ const [activeTab, setActiveTab] = useState<"grid" | "list">("grid");
  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
  const pageTitle = t("nav.chats ") || " ;

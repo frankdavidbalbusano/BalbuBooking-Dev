@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query ";
-import { useLocation, useParams } from " ;
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useParams } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,10 +23,10 @@ import {
  ChevronRight,
  User,
  Home
-} from " ;
+} from "lucide-react";
 import { US_STATES, getCountiesByState } from "@/data/locations";
-import { formatDistanceToNow } from " ;
-import { es } from " ;
+import { formatDistanceToNow } from "lucide-react";
+import { es } from "lucide-react";
 
 export default function BarberProfile() {
  const params = useParams();
@@ -37,15 +37,15 @@ export default function BarberProfile() {
  const [selectedCounties, setSelectedCounties] = useState<string[]>(['miami-dade']);
  
  const { data: barber, isLoading } = useQuery({
- queryKey: [" , barberId],
+ queryKey: ["/api/posts", barberId],
  });
 
  const { data: reviews = [] } = useQuery({
- queryKey: [" , barberId, "reviews"],
+ queryKey: ["/api/posts", barberId, "reviews"],
  });
 
  const { data: services = [] } = useQuery({
- queryKey: [" , " , barberId],
+ queryKey: ["/api/posts", " , barberId],
  });
 
  const handleBookAppointment = () => {

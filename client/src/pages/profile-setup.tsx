@@ -5,15 +5,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
-import { ArrowLeft, Camera, MapPin } from " ;
+import { useLocation } from "wouter";
+import { ArrowLeft, Camera, MapPin } from "lucide-react";
 
 export default function ProfileSetup() {
  const { user } = useAuth();
  const [, setLocation] = useLocation();
  
  const [formData, setFormData] = useState({
- businessName:" ,
+ businessName: "",
  address:" ,
  phone:" ,
  bio:" ,

@@ -1,7 +1,7 @@
 "use client "
 
 import * as React from "react"
-import * as RechartsPrimitive from " 
+import * as RechartsPrimitive from "
 
 import { cn } from "@/lib/utils"
 
@@ -65,7 +65,7 @@ const ChartContainer = React.forwardRef<
  </ChartContext.Provider>
  )
 })
-ChartContainer.displayName =" 
+ChartContainer.displayName ="
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
  const colorConfig = Object.entries(config).filter(
@@ -108,7 +108,7 @@ const ChartTooltipContent = React.forwardRef<
  React.ComponentProps<" > & {
  hideLabel?: boolean
  hideIndicator?: boolean
- indicator?:"  | "  | " 
+ indicator?:"  | "  | "
  nameKey?: string
  labelKey?: string
  }
@@ -142,7 +142,7 @@ const ChartTooltipContent = React.forwardRef<
  const key = `${labelKey || item?.dataKey || item?.name ||" }`
  const itemConfig = getPayloadConfigFromPayload(config, item, key)
  const value =
- !labelKey && typeof label ===" 
+ !labelKey && typeof label ==="
  ? config[label as keyof typeof config]?.label || label
  : itemConfig?.label
 
@@ -173,7 +173,7 @@ const ChartTooltipContent = React.forwardRef<
  return null
  }
 
- const nestLabel = payload.length === 1 && indicator !==" 
+ const nestLabel = payload.length === 1 && indicator !=="
 
  return (
  <div
@@ -195,7 +195,7 @@ const ChartTooltipContent = React.forwardRef<
  key={item.dataKey}
  className={cn(
 "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground ",
- indicator ==="  && " 
+ indicator ==="  && "
  )}
  >
  {formatter && item?.value !== undefined && item.name ? (
@@ -229,7 +229,7 @@ const ChartTooltipContent = React.forwardRef<
  <div
  className={cn(
 "flex flex-1 justify-between leading-none ",
- nestLabel ?"  : " 
+ nestLabel ?"  : "
  )}
  >
  <div className="grid gap-1.5 ">
@@ -254,7 +254,7 @@ const ChartTooltipContent = React.forwardRef<
  )
  }
 )
-ChartTooltipContent.displayName =" 
+ChartTooltipContent.displayName ="
 
 const ChartLegend = RechartsPrimitive.Legend
 
@@ -314,7 +314,7 @@ const ChartLegendContent = React.forwardRef<
  )
  }
 )
-ChartLegendContent.displayName =" 
+ChartLegendContent.displayName ="
 
 // Helper to extract item config from a payload.
 function getPayloadConfigFromPayload(
@@ -337,13 +337,13 @@ function getPayloadConfigFromPayload(
 
  if (
  key in payload &&
- typeof payload[key as keyof typeof payload] ===" 
+ typeof payload[key as keyof typeof payload] ==="
  ) {
  configLabelKey = payload[key as keyof typeof payload] as string
  } else if (
  payloadPayload &&
  key in payloadPayload &&
- typeof payloadPayload[key as keyof typeof payloadPayload] ===" 
+ typeof payloadPayload[key as keyof typeof payloadPayload] ==="
  ) {
  configLabelKey = payloadPayload[
  key as keyof typeof payloadPayload

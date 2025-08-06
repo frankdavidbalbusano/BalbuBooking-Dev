@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot "
-import { ChevronRight, MoreHorizontal } from " 
+import { ChevronRight, MoreHorizontal } from "
 
 import { cn } from "@/lib/utils"
 
@@ -10,7 +10,7 @@ const Breadcrumb = React.forwardRef<
  separator?: React.ReactNode
  }
 >(({ ...props }, ref) => <nav ref={ref} aria-label="  {...props} />)
-Breadcrumb.displayName =" 
+Breadcrumb.displayName ="
 
 const BreadcrumbList = React.forwardRef<
  HTMLOListElement,
@@ -25,7 +25,7 @@ const BreadcrumbList = React.forwardRef<
  {...props}
  />
 ))
-BreadcrumbList.displayName =" 
+BreadcrumbList.displayName ="
 
 const BreadcrumbItem = React.forwardRef<
  HTMLLIElement,
@@ -37,7 +37,7 @@ const BreadcrumbItem = React.forwardRef<
  {...props}
  />
 ))
-BreadcrumbItem.displayName =" 
+BreadcrumbItem.displayName ="
 
 const BreadcrumbLink = React.forwardRef<
  HTMLAnchorElement,
@@ -45,7 +45,7 @@ const BreadcrumbLink = React.forwardRef<
  asChild?: boolean
  }
 >(({ asChild, className, ...props }, ref) => {
- const Comp = asChild ? Slot :" 
+ const Comp = asChild ? Slot :"
 
  return (
  <Comp
@@ -55,7 +55,7 @@ const BreadcrumbLink = React.forwardRef<
  />
  )
 })
-BreadcrumbLink.displayName =" 
+BreadcrumbLink.displayName ="
 
 const BreadcrumbPage = React.forwardRef<
  HTMLSpanElement,
@@ -63,14 +63,14 @@ const BreadcrumbPage = React.forwardRef<
 >(({ className, ...props }, ref) => (
  <span
  ref={ref}
- role=" 
- aria-disabled=" 
- aria-current=" 
+ role="
+ aria-disabled="
+ aria-current="
  className={cn("font-normal text-foreground ", className)}
  {...props}
  />
 ))
-BreadcrumbPage.displayName =" 
+BreadcrumbPage.displayName ="
 
 const BreadcrumbSeparator = ({
  children,
@@ -78,23 +78,23 @@ const BreadcrumbSeparator = ({
  ...props
 }: React.ComponentProps<" >) => (
  <li
- role=" 
- aria-hidden=" 
+ role="
+ aria-hidden="
  className={cn("[&>svg]:w-3.5 [&>svg]:h-3.5 ", className)}
  {...props}
  >
  {children ?? <ChevronRight />}
  </li>
 )
-BreadcrumbSeparator.displayName =" 
+BreadcrumbSeparator.displayName ="
 
 const BreadcrumbEllipsis = ({
  className,
  ...props
 }: React.ComponentProps<" >) => (
  <span
- role=" 
- aria-hidden=" 
+ role="
+ aria-hidden="
  className={cn("flex h-9 w-9 items-center justify-center ", className)}
  {...props}
  >
@@ -102,7 +102,7 @@ const BreadcrumbEllipsis = ({
  <span className=" >More</span>
  </span>
 )
-BreadcrumbEllipsis.displayName =" 
+BreadcrumbEllipsis.displayName ="
 
 export {
  Breadcrumb,

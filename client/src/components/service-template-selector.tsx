@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Scissors, Sparkles, Crown, Plus, Check, Clock } from " ;
+import { ArrowLeft, Scissors, Sparkles, Crown, Plus, Check, Clock } from "lucide-react";
 
 interface ServiceTemplate {
  id: string;

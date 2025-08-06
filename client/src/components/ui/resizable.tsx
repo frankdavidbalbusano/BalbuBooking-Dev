@@ -1,7 +1,7 @@
 "use client "
 
-import { GripVertical } from " 
-import * as ResizablePrimitive from " 
+import { GripVertical } from "
+import * as ResizablePrimitive from "
 
 import { cn } from "@/lib/utils"
 

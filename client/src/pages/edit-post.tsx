@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation, useRoute } from " ;
+import { useLocation, useRoute } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Camera, User, Trash2 } from " ;
+import { ArrowLeft, Camera, User, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useQuery } from "@tanstack/react-query ";
+import { useQuery } from "@tanstack/react-query";
 import {
  AlertDialog,
  AlertDialogAction,
@@ -38,7 +38,7 @@ export default function EditPost() {
 
  // Fetch the post data
  const { data: post, isLoading } = useQuery({
- queryKey: [" , postId],
+ queryKey: ["/api/posts", postId],
  enabled: !!postId
  });
 
@@ -112,7 +112,7 @@ export default function EditPost() {
  };
 
  // Call API to update post
- const response = await apiRequest(" , `/api/posts/${postId}`, postData);
+ const response = await apiRequest("DELETE", `/api/posts/${postId}`, postData);
  
  if (response.ok) {
  // Complete progress
@@ -124,7 +124,7 @@ export default function EditPost() {
  
  // Invalidate posts query to refresh the feed
  queryClient.invalidateQueries({ queryKey: ["/api/posts"]} });
- queryClient.invalidateQueries({ queryKey: [" , postId] });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", postId] });
  
  // Show success for 2 seconds, then navigate
  setTimeout(() => {
@@ -149,7 +149,7 @@ export default function EditPost() {
  setIsDeleting(true);
  
  try {
- const response = await apiRequest(" , `/api/posts/${postId}`);
+ const response = await apiRequest("DELETE", `/api/posts/${postId}`);
  
  if (response.ok) {
  toast({

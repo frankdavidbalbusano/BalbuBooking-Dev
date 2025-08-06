@@ -1,5 +1,5 @@
-import { useParams } from " ;
-import { useQuery } from "@tanstack/react-query ";
+import { useParams } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,8 +9,8 @@ import {
  Star, 
  Clock, 
  Scissors 
-} from " ;
-import { useLocation } from " ;
+} from "lucide-react";
+import { useLocation } from "wouter";
 import ServiceCard from "@/components/service-card";
 
 export default function BarberDetail() {
@@ -18,16 +18,16 @@ export default function BarberDetail() {
  const [, setLocation] = useLocation();
 
  const { data: barber, isLoading } = useQuery({
- queryKey: [" , id],
+ queryKey: ["/api/posts", id],
  });
 
  const { data: services = [] } = useQuery({
- queryKey: [" , (barber as any)?.businessId, "services"],
+ queryKey: ["/api/posts", (barber as any)?.businessId, "services"],
  enabled: !!(barber as any)?.businessId,
  });
 
  const { data: reviews = [] } = useQuery({
- queryKey: [" , id, "reviews"],
+ queryKey: ["/api/posts", id, "reviews"],
  enabled: !!id,
  });
 

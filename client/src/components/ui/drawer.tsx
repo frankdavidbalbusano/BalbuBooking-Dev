@@ -1,7 +1,7 @@
 "use client "
 
 import * as React from "react"
-import { Drawer as DrawerPrimitive } from " 
+import { Drawer as DrawerPrimitive } from "
 
 import { cn } from "@/lib/utils"
 
@@ -14,7 +14,7 @@ const Drawer = ({
  {...props}
  />
 )
-Drawer.displayName =" 
+Drawer.displayName ="
 
 const DrawerTrigger = DrawerPrimitive.Trigger
 
@@ -53,7 +53,7 @@ const DrawerContent = React.forwardRef<
  </DrawerPrimitive.Content>
  </DrawerPortal>
 ))
-DrawerContent.displayName =" 
+DrawerContent.displayName ="
 
 const DrawerHeader = ({
  className,
@@ -64,7 +64,7 @@ const DrawerHeader = ({
  {...props}
  />
 )
-DrawerHeader.displayName =" 
+DrawerHeader.displayName ="
 
 const DrawerFooter = ({
  className,
@@ -75,7 +75,7 @@ const DrawerFooter = ({
  {...props}
  />
 )
-DrawerFooter.displayName =" 
+DrawerFooter.displayName ="
 
 const DrawerTitle = React.forwardRef<
  React.ElementRef<typeof DrawerPrimitive.Title>,

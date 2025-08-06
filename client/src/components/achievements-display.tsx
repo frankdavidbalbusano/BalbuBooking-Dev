@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Trophy, Star, Crown, Sparkles } from " ;
+import { Trophy, Star, Crown, Sparkles } from "lucide-react";
 import { Achievement, UserAchievement } from "@shared/schema ";
 
 interface AchievementsDisplayProps {

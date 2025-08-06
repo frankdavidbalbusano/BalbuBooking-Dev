@@ -14,7 +14,7 @@ const Table = React.forwardRef<
  />
  </div>
 ))
-Table.displayName =" 
+Table.displayName ="
 
 const TableHeader = React.forwardRef<
  HTMLTableSectionElement,
@@ -22,7 +22,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
  <thead ref={ref} className={cn("[&_tr]:border-b ", className)} {...props} />
 ))
-TableHeader.displayName =" 
+TableHeader.displayName ="
 
 const TableBody = React.forwardRef<
  HTMLTableSectionElement,
@@ -34,7 +34,7 @@ const TableBody = React.forwardRef<
  {...props}
  />
 ))
-TableBody.displayName =" 
+TableBody.displayName ="
 
 const TableFooter = React.forwardRef<
  HTMLTableSectionElement,
@@ -49,7 +49,7 @@ const TableFooter = React.forwardRef<
  {...props}
  />
 ))
-TableFooter.displayName =" 
+TableFooter.displayName ="
 
 const TableRow = React.forwardRef<
  HTMLTableRowElement,
@@ -64,7 +64,7 @@ const TableRow = React.forwardRef<
  {...props}
  />
 ))
-TableRow.displayName =" 
+TableRow.displayName ="
 
 const TableHead = React.forwardRef<
  HTMLTableCellElement,
@@ -79,7 +79,7 @@ const TableHead = React.forwardRef<
  {...props}
  />
 ))
-TableHead.displayName =" 
+TableHead.displayName ="
 
 const TableCell = React.forwardRef<
  HTMLTableCellElement,
@@ -91,7 +91,7 @@ const TableCell = React.forwardRef<
  {...props}
  />
 ))
-TableCell.displayName =" 
+TableCell.displayName ="
 
 const TableCaption = React.forwardRef<
  HTMLTableCaptionElement,
@@ -103,7 +103,7 @@ const TableCaption = React.forwardRef<
  {...props}
  />
 ))
-TableCaption.displayName =" 
+TableCaption.displayName ="
 
 export {
  Table,

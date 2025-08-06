@@ -1,6 +1,6 @@
-import { useParams, useLocation } from " ;
-import { useQuery, useMutation } from "@tanstack/react-query ";
-import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus, UserMinus } from " ;
+import { useParams, useLocation } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -57,13 +57,13 @@ export default function UserProfile() {
  const { requireAuth } = useAuthRequired();
 
  const { data: userProfile, isLoading } = useQuery<UserProfile>({
- queryKey: [" , userId],
+ queryKey: ["/api/posts", userId],
  enabled: !!userId,
  });
 
  // Check if current user is following this user
  const { data: isFollowingData } = useQuery<boolean>({
- queryKey: [" , userId, "is-following"],
+ queryKey: ["/api/posts", userId, "is-following"],
  enabled: !!userId && !!user && user.id !== userId,
  });
 
@@ -105,11 +105,11 @@ export default function UserProfile() {
  },
  onSuccess: () => {
  // Invalidate relevant queries for consistency
- queryClient.invalidateQueries({ queryKey: [" , userId, "is-following"]} });
- queryClient.invalidateQueries({ queryKey: [" , userId, "followers"]} });
- queryClient.invalidateQueries({ queryKey: [" , user?.id, "following"]} });
- queryClient.invalidateQueries({ queryKey: [" , userId] });
- queryClient.invalidateQueries({ queryKey: [" , user?.id] });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", userId, "is-following"]} });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", userId, "followers"]} });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", user?.id, "following"]} });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", userId] });
+ queryClient.invalidateQueries({ queryKey: ["/api/posts", user?.id] });
  queryClient.invalidateQueries({ queryKey: ["/api/posts"]} }); // Update posts feed
  },
  onError: (error, targetUserId) => {

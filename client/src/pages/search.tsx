@@ -4,9 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User, Phone } from " ;
-import { useLocation } from " ;
-import { useQuery, useQueryClient } from "@tanstack/react-query ";
+import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User, Phone } from "lucide-react";
+import { useLocation } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { apiRequest } from "@/lib/queryClient";
@@ -66,7 +66,7 @@ export default function Search() {
 
  // Search query for businesses and barbers
  const { data: searchResults = [], isLoading: isSearching } = useQuery<SearchResult[]>({
- queryKey: [" , { 
+ queryKey: ["/api/posts", { 
  q: searchTerm, 
  lat: userLocation?.lat, 
  lng: userLocation?.lng, 
@@ -91,7 +91,7 @@ export default function Search() {
 
  // All businesses query (when no search term)
  const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery<SearchResult[]>({
- queryKey: [" , { 
+ queryKey: ["/api/posts", { 
  lat: userLocation?.lat,
  lng: userLocation?.lng,
  serviceType: serviceType

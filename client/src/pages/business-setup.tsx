@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useLocation } from " ;
-import { useMutation, useQueryClient } from "@tanstack/react-query ";
-import { useForm } from " ;
+import { useLocation } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod ";
-import { z } from " ;
+import { z } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { Building2, Home, MapPin } from " ;
+import { Building2, Home, MapPin } from "lucide-react";
 
 const businessSetupSchema = z.object({
  nombre: z.string().min(2,"El nombre debe tener al menos 2 caracteres "),
@@ -53,7 +53,7 @@ export default function BusinessSetup() {
 
  const businessSetupMutation = useMutation({
  mutationFn: async (data: BusinessSetupForm) => {
- const response = await apiRequest(" , " , data);
+ const response = await apiRequest("DELETE", " , data);
  return response.json();
  },
  onSuccess: () => {

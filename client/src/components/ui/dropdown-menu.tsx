@@ -1,6 +1,6 @@
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu "
-import { Check, ChevronRight, Circle } from " 
+import { Check, ChevronRight, Circle } from "
 
 import { cn } from "@/lib/utils"
 
@@ -177,7 +177,7 @@ const DropdownMenuShortcut = ({
  />
  )
 }
-DropdownMenuShortcut.displayName =" 
+DropdownMenuShortcut.displayName ="
 
 export {
  DropdownMenu,

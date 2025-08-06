@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
-import { useLocation } from " ;
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, MapPin, Edit, Trash2, Users } from " ;
+import { ArrowLeft, Plus, MapPin, Edit, Trash2, Users } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -39,7 +39,7 @@ export default function BusinessLocations() {
  // Add location mutation
  const addLocationMutation = useMutation({
  mutationFn: async (data: any) => {
- return await apiRequest(" , " , data);
+ return await apiRequest("DELETE", " , data);
  },
  onSuccess: () => {
  toast({
@@ -62,7 +62,7 @@ export default function BusinessLocations() {
  // Delete location mutation
  const deleteLocationMutation = useMutation({
  mutationFn: async (locationId: string) => {
- return await apiRequest(" , `/api/business-locations/${locationId}`);
+ return await apiRequest("DELETE", `/api/business-locations/${locationId}`);
  },
  onSuccess: () => {
  toast({

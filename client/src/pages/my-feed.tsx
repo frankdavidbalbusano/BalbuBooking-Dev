@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query ";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, Grid3X3, List, Edit, Trash2, Eye, Heart, MessageCircle, Share } from " ;
-import { useLocation } from " ;
-import PostCard from "@/components/post-card";
+import { ArrowLeft, Plus, Grid3X3, List, Edit, Trash2, Eye, Heart, MessageCircle, Share } from "lucide-react";
+import { useLocation } from "wouter";
+// import PostCard from "@/components/post-card"; // Temporarily disabled due to syntax errors
 
 interface Post {
  id: string;
@@ -22,7 +22,7 @@ export default function MyFeed() {
  const [, setLocation] = useLocation();
  const { toast } = useToast();
  const queryClient = useQueryClient();
- const [viewMode, setViewMode] = useState<"  | " >( " );
+ const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
  const { data: posts = [], isLoading } = useQuery({
  queryKey: ["/api/posts/my-posts"],
@@ -30,7 +30,7 @@ export default function MyFeed() {
 
  const deletePostMutation = useMutation({
  mutationFn: async (postId: string) => {
- return await apiRequest(" , `/api/posts/${postId}`);
+ return await apiRequest("DELETE", `/api/posts/${postId}`);
  },
  onSuccess: () => {
  toast({

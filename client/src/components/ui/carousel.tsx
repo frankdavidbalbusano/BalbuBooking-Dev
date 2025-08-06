@@ -1,8 +1,8 @@
 import * as React from "react"
 import useEmblaCarousel, {
  type UseEmblaCarouselType,
-} from " 
-import { ArrowLeft, ArrowRight } from " 
+} from "
+import { ArrowLeft, ArrowRight } from "
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ type CarouselPlugin = UseCarouselParameters[1]
 type CarouselProps = {
  opts?: CarouselOptions
  plugins?: CarouselPlugin
- orientation?:"  | " 
+ orientation?:"  | "
  setApi?: (api: CarouselApi) => void
 }
 
@@ -136,8 +136,8 @@ const Carousel = React.forwardRef<
  ref={ref}
  onKeyDownCapture={handleKeyDown}
  className={cn(" , className)}
- role=" 
- aria-roledescription=" 
+ role="
+ aria-roledescription="
  {...props}
  >
  {children}
@@ -146,7 +146,7 @@ const Carousel = React.forwardRef<
  )
  }
 )
-Carousel.displayName =" 
+Carousel.displayName ="
 
 const CarouselContent = React.forwardRef<
  HTMLDivElement,
@@ -168,7 +168,7 @@ const CarouselContent = React.forwardRef<
  </div>
  )
 })
-CarouselContent.displayName =" 
+CarouselContent.displayName ="
 
 const CarouselItem = React.forwardRef<
  HTMLDivElement,
@@ -179,8 +179,8 @@ const CarouselItem = React.forwardRef<
  return (
  <div
  ref={ref}
- role=" 
- aria-roledescription=" 
+ role="
+ aria-roledescription="
  className={cn(
 "min-w-0 shrink-0 grow-0 basis-full ",
  orientation ==="  ? "  : " ,
@@ -190,7 +190,7 @@ const CarouselItem = React.forwardRef<
  />
  )
 })
-CarouselItem.displayName =" 
+CarouselItem.displayName ="
 
 const CarouselPrevious = React.forwardRef<
  HTMLButtonElement,
@@ -205,7 +205,7 @@ const CarouselPrevious = React.forwardRef<
  size={size}
  className={cn(
 "absolute h-8 w-8 rounded-full ",
- orientation ===" 
+ orientation ==="
  ?"-left-12 top-1/2 -translate-y-1/2 "
  :"-top-12 left-1/2 -translate-x-1/2 rotate-90 ",
  className
@@ -219,7 +219,7 @@ const CarouselPrevious = React.forwardRef<
  </Button>
  )
 })
-CarouselPrevious.displayName =" 
+CarouselPrevious.displayName ="
 
 const CarouselNext = React.forwardRef<
  HTMLButtonElement,
@@ -234,7 +234,7 @@ const CarouselNext = React.forwardRef<
  size={size}
  className={cn(
 "absolute h-8 w-8 rounded-full ",
- orientation ===" 
+ orientation ==="
  ?"-right-12 top-1/2 -translate-y-1/2 "
  :"-bottom-12 left-1/2 -translate-x-1/2 rotate-90 ",
  className
@@ -248,7 +248,7 @@ const CarouselNext = React.forwardRef<
  </Button>
  )
 })
-CarouselNext.displayName =" 
+CarouselNext.displayName ="
 
 export {
  type CarouselApi,

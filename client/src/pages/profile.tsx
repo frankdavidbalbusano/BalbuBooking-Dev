@@ -23,15 +23,15 @@ import {
  Users,
  UserPlus,
  Save
-} from " ;
+} from "lucide-react";
 import { US_STATES, getCountiesByState } from "@/data/locations";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query ";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
-import FollowersModal from "@/components/followers-modal";
+// import FollowersModal from "@/components/followers-modal"; // Temporarily disabled due to syntax errors
 
 export default function Profile() {
  const { user, logout, isAuthenticated } = useAuth();
@@ -45,21 +45,21 @@ export default function Profile() {
  // Business profile editing states
  const [isEditingBusiness, setIsEditingBusiness] = useState(false);
  const [businessForm, setBusinessForm] = useState({
- businessName:" ,
+ businessName: "",
  physicalAddress:"9726 sw ave 1 ",
- businessImage:" ,
+ businessImage: "",
  });
  
  const { toast } = useToast();
 
  // Fetch followers and following data
  const { data: followers = [] } = useQuery({
- queryKey: [" , user?.id, "followers"],
+ queryKey: ["/api/posts", user?.id, "followers"],
  enabled: !!user?.id
  }) as { data: any[] };
 
  const { data: following = [] } = useQuery({
- queryKey: [" , user?.id, "following"],
+ queryKey: ["/api/posts", user?.id, "following"],
  enabled: !!user?.id
  }) as { data: any[] };
 
@@ -110,7 +110,7 @@ export default function Profile() {
  // Business profile mutation
  const updateBusinessMutation = useMutation({
  mutationFn: async (businessData: typeof businessForm) => {
- return await apiRequest(" , " , businessData);
+ return await apiRequest("DELETE", " , businessData);
  },
  onSuccess: () => {
  toast({

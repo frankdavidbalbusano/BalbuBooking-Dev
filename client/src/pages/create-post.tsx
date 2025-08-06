@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Camera, User } from " ;
+import { ArrowLeft, Camera, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -65,7 +65,7 @@ export default function CreatePost() {
  };
 
  // Call API to create post
- const response = await apiRequest(" , " , postData);
+ const response = await apiRequest("DELETE", " , postData);
  
  if (response.ok) {
  // Complete progress
