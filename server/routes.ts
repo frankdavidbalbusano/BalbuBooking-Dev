@@ -307,13 +307,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             services = await storage.getServicesByBusiness(business.id);
           }
         } else if (user.rol === "barbero") {
-          // For barbers, get their associated business
+          // For barbers, get their associated business but no services (barbers don't have individual services)
           const barber = await storage.getBarberByUserId(userId);
           if (barber && barber.businessId) {
             business = await storage.getBusiness(barber.businessId);
-            if (business) {
-              services = await storage.getServicesByBusiness(business.id);
-            }
+            // Don't get services - barbers work under a business but don't have personal services
+            services = [];
           }
         }
       }
