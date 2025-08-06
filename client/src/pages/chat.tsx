@@ -576,54 +576,75 @@ export default function Chat() {
                 </div>
               ) : (
                 chatRequests
-                  .filter((request: any) => request.senderName?.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map((request: any) => (
-                    <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
-                      <CardContent className="p-4">
-                        <div className="flex items-start space-x-3">
-                          <Avatar className="w-12 h-12">
-                            <AvatarImage src={request.senderAvatar} alt={request.senderName} />
-                            <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                              <User className="w-5 h-5" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between mb-1">
-                              <h4 className="font-medium text-gray-900 dark:text-gray-100">{request.senderName}</h4>
-                              <span className="text-xs text-gray-500">
-                                {formatTime(new Date(request.creadoEn || request.createdAt || Date.now()))}
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{request.senderRole}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
-                              {request.lastMessage || "Quiere iniciar una conversación contigo"}
-                            </p>
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleChatRequestAction(request.id, 'accept')}
-                                disabled={acceptRequestMutation.isPending}
-                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2"
-                              >
-                                <Check className="w-4 h-4 mr-1" />
-                                {acceptRequestMutation.isPending ? "Aceptando..." : "Aceptar"}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleChatRequestAction(request.id, 'reject')}
-                                disabled={rejectRequestMutation.isPending}
-                                className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
-                              >
-                                <X className="w-4 h-4 mr-1" />
-                                {rejectRequestMutation.isPending ? "Rechazando..." : "Rechazar"}
-                              </Button>
+                  .filter((request: any) => {
+                    const displayName = request.isUserSender ? request.otherUserName : request.senderName;
+                    return displayName?.toLowerCase().includes(searchQuery.toLowerCase());
+                  })
+                  .map((request: any) => {
+                    const isUserSender = request.isUserSender;
+                    const displayName = isUserSender ? request.otherUserName : request.senderName;
+                    const displayAvatar = isUserSender ? request.otherUserAvatar : request.senderAvatar;
+                    const displayRole = isUserSender ? request.otherUserRole : request.senderRole;
+                    
+                    return (
+                      <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
+                        <CardContent className="p-4">
+                          <div className="flex items-start space-x-3">
+                            <Avatar className="w-12 h-12">
+                              <AvatarImage src={displayAvatar} alt={displayName} />
+                              <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
+                                <User className="w-5 h-5" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <h4 className="font-medium text-gray-900 dark:text-gray-100">{displayName}</h4>
+                                <span className="text-xs text-gray-500">
+                                  {formatTime(new Date(request.creadoEn || request.createdAt || Date.now()))}
+                                </span>
+                              </div>
+                              <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{displayRole}</p>
+                              <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                                {request.lastMessage || (isUserSender ? "Solicitud enviada" : "Quiere iniciar una conversación contigo")}
+                              </p>
+                              
+                              {/* Show different UI based on whether user sent or received the request */}
+                              {isUserSender ? (
+                                /* User sent this request - show pending status */
+                                <div className="flex items-center">
+                                  <Clock className="w-4 h-4 text-yellow-500 mr-2" />
+                                  <span className="text-sm text-yellow-600 font-medium">Pendiente</span>
+                                </div>
+                              ) : (
+                                /* User received this request - show accept/reject buttons */
+                                <div className="flex space-x-2">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleChatRequestAction(request.id, 'accept')}
+                                    disabled={acceptRequestMutation.isPending}
+                                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2"
+                                  >
+                                    <Check className="w-4 h-4 mr-1" />
+                                    {acceptRequestMutation.isPending ? "Aceptando..." : "Aceptar"}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleChatRequestAction(request.id, 'reject')}
+                                    disabled={rejectRequestMutation.isPending}
+                                    className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
+                                  >
+                                    <X className="w-4 h-4 mr-1" />
+                                    {rejectRequestMutation.isPending ? "Rechazando..." : "Rechazar"}
+                                  </Button>
+                                </div>
+                              )}
                             </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
+                        </CardContent>
+                      </Card>
+                    );
+                  })
               )}
             </div>
           )}

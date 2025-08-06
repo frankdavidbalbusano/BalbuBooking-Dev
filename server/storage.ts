@@ -1378,57 +1378,41 @@ export class DatabaseStorage implements IStorage {
 
   // Chat request management functions
   async getPendingRequestsByUser(userId: string): Promise<any[]> {
-    console.log('🚨🚨🚨 STORAGE METHOD CALLED: getPendingRequestsByUser for userId:', userId);
+    console.log('📩 STORAGE: Getting ALL pending requests for user:', userId);
     
     try {
-      // Get conversations where user is the RECEIVER and status is 'pending'
-      console.log(`🚨🚨🚨 STORAGE: Querying database for pending conversations...`);
-      
+      // Get ALL pending conversations where user is either sender OR receiver
       const pendingRequests = await db
         .select()
         .from(chatConversations)
         .where(
           and(
-            eq(chatConversations.receiverId, userId),
+            or(
+              eq(chatConversations.senderId, userId),
+              eq(chatConversations.receiverId, userId)
+            ),
             eq(chatConversations.status, "pending")
           )
         )
         .orderBy(desc(chatConversations.creadoEn));
       
-      console.log('🚨 STORAGE: Found', pendingRequests.length, 'pending requests');
-      console.log('🚨 STORAGE: Raw data:', JSON.stringify(pendingRequests, null, 2));
+      console.log('📩 STORAGE: Found', pendingRequests.length, 'pending requests');
       
-      if (pendingRequests.length === 0) {
-        console.log('🚨 STORAGE: No pending requests found, checking database state...');
-        
-        // Check if there are ANY conversations for this user
-        const allConversations = await db
-          .select()
-          .from(chatConversations)
-          .where(eq(chatConversations.receiverId, userId));
-          
-        console.log('🚨 STORAGE: Total conversations for user:', allConversations.length);
-        
-        // Check all pending conversations regardless of user
-        const allPending = await db
-          .select()
-          .from(chatConversations)
-          .where(eq(chatConversations.status, "pending"));
-          
-        console.log('🚨 STORAGE: Total pending conversations in system:', allPending.length);
-      }
-
       // Enhanced requests processing
       const enhancedRequests = await Promise.all(pendingRequests.map(async (request) => {
-        // Get sender's data
-        const [sender] = await db
+        // Determine if user is sender or receiver
+        const isUserSender = request.senderId === userId;
+        const otherUserId = isUserSender ? request.receiverId : request.senderId;
+        
+        // Get other user's data
+        const [otherUser] = await db
           .select({
             nombre: users.nombre,
             profileImageUrl: users.profileImageUrl,
             rol: users.rol
           })
           .from(users)
-          .where(eq(users.id, request.senderId));
+          .where(eq(users.id, otherUserId));
 
         // Get last message (if any)
         const [lastMessage] = await db
@@ -1442,17 +1426,23 @@ export class DatabaseStorage implements IStorage {
 
         return {
           ...request,
-          senderName: sender?.nombre,
-          senderAvatar: sender?.profileImageUrl,
-          senderRole: sender?.rol,
-          lastMessage: lastMessage?.message
+          isUserSender,
+          otherUserId,
+          otherUserName: otherUser?.nombre,
+          otherUserAvatar: otherUser?.profileImageUrl,
+          otherUserRole: otherUser?.rol,
+          lastMessage: lastMessage?.message || "Nueva solicitud de chat",
+          // Legacy fields for compatibility
+          senderName: isUserSender ? "Tú" : otherUser?.nombre,
+          senderAvatar: isUserSender ? null : otherUser?.profileImageUrl,
+          senderRole: isUserSender ? "sender" : otherUser?.rol
         };
       }));
 
-      console.log('📥 STORAGE: Enhanced requests ready:', enhancedRequests.length);
+      console.log('📩 STORAGE: Enhanced requests ready:', enhancedRequests.length);
       return enhancedRequests;
     } catch (error) {
-      console.error('🚨 STORAGE ERROR in getPendingRequestsByUser:', error);
+      console.error('❌ STORAGE ERROR in getPendingRequestsByUser:', error);
       return [];
     }
   }
