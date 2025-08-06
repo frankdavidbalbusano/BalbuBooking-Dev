@@ -41,6 +41,7 @@ export default function ChatConversation() {
   const { data: chatPartner } = useQuery({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
+    staleTime: 0, // Always refetch to get latest user data
   });
 
   // Get or create conversation between users
