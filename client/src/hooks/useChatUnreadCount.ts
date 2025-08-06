@@ -1,25 +1,51 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
+import { queryClient } from "@/lib/queryClient";
 
 // Custom hook to manage unread message count across the app
 export function useChatUnreadCount() {
   const { isAuthenticated, user } = useAuth();
 
-  // Query for getting unread count - simulated for now
+  // Query for getting real unread count from the database
   const { data: unreadCount = 0, isLoading, refetch } = useQuery<number>({
-    queryKey: [`/api/chat/unread-simulation`],
+    queryKey: [`/api/chat/unread-count`],
     queryFn: async () => {
-      // Simulate real-time unread count - replace with actual API call
-      return Math.random() > 0.6 ? Math.floor(Math.random() * 8) + 1 : 0;
+      const response = await fetch('/api/chat/unread-count', {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch unread count');
+      }
+      const data = await response.json();
+      return data.unreadCount;
     },
     enabled: isAuthenticated && !!user?.id,
-    refetchInterval: 30000, // Update every 30 seconds
-    staleTime: 10 * 1000, // Cache for 10 seconds
+    refetchInterval: 10000, // Update every 10 seconds for real-time feel
+    staleTime: 5 * 1000, // Cache for 5 seconds
+  });
+
+  // Mutation to mark messages as read
+  const markMessagesAsReadMutation = useMutation({
+    mutationFn: async (conversationId: string) => {
+      const response = await fetch(`/api/chat/conversations/${conversationId}/mark-read`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to mark messages as read');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      // Refetch unread count after marking messages as read
+      refetch();
+    }
   });
 
   return {
     unreadCount,
     isLoading,
-    refetch
+    refetch,
+    markMessagesAsRead: markMessagesAsReadMutation.mutate
   };
 }

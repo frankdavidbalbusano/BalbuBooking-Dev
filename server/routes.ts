@@ -2195,6 +2195,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get unread message count for a user
+  app.get("/api/chat/unread-count", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const unreadCount = await storage.getUnreadMessageCount(userId);
+      res.json({ unreadCount });
+    } catch (error) {
+      console.error("Error getting unread message count:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Mark messages in a conversation as read
+  app.post("/api/chat/conversations/:conversationId/mark-read", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.markMessagesAsRead(conversationId, userId);
+      
+      // Broadcast that messages were read for real-time updates
+      broadcastUpdate("messages_read", { conversationId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking messages as read:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const conversationId = req.params.id;

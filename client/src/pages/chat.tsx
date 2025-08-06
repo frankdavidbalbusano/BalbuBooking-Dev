@@ -16,6 +16,7 @@ import {
   Plus
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
@@ -104,11 +105,20 @@ export default function Chat() {
     setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
   };
 
+  const { markMessagesAsRead } = useChatUnreadCount();
+
   const handleStartChat = (userId: string, userName: string) => {
     // Navigate to chat - this will create the conversation if it doesn't exist
     setLocation(`/chat/${userId}`);
     setShowNewChatModal(false);
     setNewChatSearch("");
+  };
+
+  const handleConversationClick = (conversationId: string, partnerId: string) => {
+    // Mark messages as read when clicking on a conversation
+    markMessagesAsRead(conversationId);
+    // Navigate to chat
+    setLocation(`/chat/${partnerId}`);
   };
 
   const formatTime = (date: Date) => {
@@ -269,7 +279,7 @@ export default function Chat() {
                 filteredChatRooms.map((room) => (
                   <div
                     key={room.id}
-                    onClick={() => setLocation(`/chat/${room.partnerId}`)}
+                    onClick={() => handleConversationClick(room.id, room.partnerId)}
                     className="px-4 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center space-x-3">

@@ -119,6 +119,7 @@ export interface IStorage {
   getMessages(conversationId: string, limit?: number): Promise<ChatMessage[]>;
   createMessage(message: InsertChatMessage): Promise<ChatMessage>;
   markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
+  getUnreadMessageCount(userId: string): Promise<number>;
 
   // Follows
   followUser(followerId: string, followingId: string): Promise<void>;
@@ -1329,13 +1330,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    // Mark as read all messages in the conversation that were NOT sent by the current user
     await db
       .update(chatMessages)
       .set({ isRead: true })
       .where(
         and(
           eq(chatMessages.conversationId, conversationId),
-          eq(chatMessages.senderId, userId)
+          ne(chatMessages.senderId, userId) // Mark messages from OTHER users as read
         )
       );
   }
