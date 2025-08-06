@@ -20,7 +20,7 @@ export default function NavDemo() {
             variant={selectedOption === 1 ? "default" : "outline"}
             className="w-full"
           >
-            Opción 1: Círculo Verde Suave con Escalado Suave
+            Opción 1: Círculo Azul Suave con Escalado Suave
           </Button>
           
           <Button
@@ -28,7 +28,7 @@ export default function NavDemo() {
             variant={selectedOption === 2 ? "default" : "outline"}
             className="w-full"
           >
-            Opción 2: Círculo Verde Vibrante con Bounce
+            Opción 2: Círculo Azul Vibrante con Bounce
           </Button>
           
           <Button
@@ -36,7 +36,7 @@ export default function NavDemo() {
             variant={selectedOption === 3 ? "default" : "outline"}
             className="w-full"
           >
-            Opción 3: Círculo con Gradiente y Glow Effect
+            Opción 3: Círculo con Gradiente Azul y Glow Effect
           </Button>
         </div>
 
@@ -46,9 +46,9 @@ export default function NavDemo() {
           {selectedOption === 1 && (
             <div className="space-y-2">
               <p><strong>Estilo:</strong> Minimalista y elegante</p>
-              <p><strong>Círculo:</strong> Verde claro suave (emerald-100) con opacity 60%</p>
+              <p><strong>Círculo:</strong> Azul claro suave (blue-100) con opacity 60%</p>
               <p><strong>Animación:</strong> Escalado suave (scale-110) + pulse suave</p>
-              <p><strong>Color activo:</strong> emerald-600</p>
+              <p><strong>Color activo:</strong> blue-600</p>
               <p><strong>Efecto:</strong> Transiciones suaves de 300ms</p>
             </div>
           )}
@@ -56,19 +56,19 @@ export default function NavDemo() {
           {selectedOption === 2 && (
             <div className="space-y-2">
               <p><strong>Estilo:</strong> Dinámico y llamativo</p>
-              <p><strong>Círculo:</strong> Verde más vibrante (emerald-200) con sombra</p>
+              <p><strong>Círculo:</strong> Azul más vibrante (blue-200) con sombra</p>
               <p><strong>Animación:</strong> Escalado mayor (scale-125) + bounce animation</p>
-              <p><strong>Color activo:</strong> emerald-700</p>
-              <p><strong>Efecto:</strong> Bounce effect con sombra verde</p>
+              <p><strong>Color activo:</strong> blue-700</p>
+              <p><strong>Efecto:</strong> Bounce effect con sombra azul</p>
             </div>
           )}
           
           {selectedOption === 3 && (
             <div className="space-y-2">
               <p><strong>Estilo:</strong> Moderno con efectos premium</p>
-              <p><strong>Círculo:</strong> Gradiente verde (emerald-100 a emerald-300)</p>
+              <p><strong>Círculo:</strong> Gradiente azul (blue-100 a blue-300)</p>
               <p><strong>Animación:</strong> Escalado medio (scale-115) + glow effect</p>
-              <p><strong>Color activo:</strong> emerald-700 con drop-shadow</p>
+              <p><strong>Color activo:</strong> blue-700 con drop-shadow</p>
               <p><strong>Efecto:</strong> Doble capa con blur y gradiente</p>
             </div>
           )}

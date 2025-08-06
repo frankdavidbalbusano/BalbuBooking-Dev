@@ -67,16 +67,16 @@ export default function BottomNavOption2() {
                   : "transform scale-100 hover:scale-110"
               }`}
             >
-              {/* Círculo verde más vibrante */}
+              {/* Círculo azul más vibrante */}
               {isActive && (
-                <div className="absolute -top-2 -bottom-2 -left-3 -right-3 bg-emerald-200 rounded-full opacity-80 animate-bounce shadow-lg shadow-emerald-200/50"></div>
+                <div className="absolute -top-2 -bottom-2 -left-3 -right-3 bg-blue-200 rounded-full opacity-80 animate-bounce shadow-lg shadow-blue-200/50"></div>
               )}
               
               <Icon className={`w-5 h-5 mb-1 relative z-10 transition-all duration-300 ${
-                isActive ? "text-emerald-700" : "text-gray-500"
+                isActive ? "text-blue-700" : "text-gray-500"
               }`} />
               <span className={`text-xs font-medium relative z-10 transition-all duration-300 ${
-                isActive ? "text-emerald-700 font-bold" : "text-gray-500"
+                isActive ? "text-blue-700 font-bold" : "text-gray-500"
               }`}>
                 {item.label}
               </span>

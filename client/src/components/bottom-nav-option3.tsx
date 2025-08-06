@@ -70,16 +70,16 @@ export default function BottomNavOption3() {
               {/* Círculo con gradiente y glow */}
               {isActive && (
                 <>
-                  <div className="absolute -top-2 -bottom-2 -left-3 -right-3 bg-gradient-to-br from-emerald-200 to-emerald-300 rounded-full opacity-70 blur-sm"></div>
-                  <div className="absolute -top-1 -bottom-1 -left-2 -right-2 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-full opacity-90 animate-pulse"></div>
+                  <div className="absolute -top-2 -bottom-2 -left-3 -right-3 bg-gradient-to-br from-blue-200 to-blue-300 rounded-full opacity-70 blur-sm"></div>
+                  <div className="absolute -top-1 -bottom-1 -left-2 -right-2 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full opacity-90 animate-pulse"></div>
                 </>
               )}
               
               <Icon className={`w-5 h-5 mb-1 relative z-10 transition-all duration-300 ${
-                isActive ? "text-emerald-700 drop-shadow-sm" : "text-gray-500"
+                isActive ? "text-blue-700 drop-shadow-sm" : "text-gray-500"
               }`} />
               <span className={`text-xs font-medium relative z-10 transition-all duration-300 ${
-                isActive ? "text-emerald-700 font-semibold drop-shadow-sm" : "text-gray-500"
+                isActive ? "text-blue-700 font-semibold drop-shadow-sm" : "text-gray-500"
               }`}>
                 {item.label}
               </span>
