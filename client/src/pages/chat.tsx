@@ -587,7 +587,18 @@ export default function Chat() {
                     const displayRole = isUserSender ? request.otherUserRole : request.senderRole;
                     
                     return (
-                      <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
+                      <Card 
+                        key={request.id} 
+                        className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600"
+                        onClick={() => {
+                          // Allow clicking to enter chat for pending requests
+                          if (isUserSender) {
+                            // User sent the request - can enter chat to see pending state
+                            setLocation(`/chat/${request.otherUserId}`);
+                          }
+                          // If user received the request, don't auto-navigate (let them use accept/reject buttons)
+                        }}
+                      >
                         <CardContent className="p-4">
                           <div className="flex items-start space-x-3">
                             <Avatar className="w-12 h-12">
@@ -610,14 +621,17 @@ export default function Chat() {
                               
                               {/* Show different UI based on whether user sent or received the request */}
                               {isUserSender ? (
-                                /* User sent this request - show pending status */
-                                <div className="flex items-center">
-                                  <Clock className="w-4 h-4 text-yellow-500 mr-2" />
-                                  <span className="text-sm text-yellow-600 font-medium">Pendiente</span>
+                                /* User sent this request - show pending status and make clickable */
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center">
+                                    <Clock className="w-4 h-4 text-yellow-500 mr-2" />
+                                    <span className="text-sm text-yellow-600 font-medium">Pendiente</span>
+                                  </div>
+                                  <span className="text-xs text-gray-400">Toca para ver chat</span>
                                 </div>
                               ) : (
                                 /* User received this request - show accept/reject buttons */
-                                <div className="flex space-x-2">
+                                <div className="flex space-x-2" onClick={(e) => e.stopPropagation()}>
                                   <Button
                                     size="sm"
                                     onClick={() => handleChatRequestAction(request.id, 'accept')}

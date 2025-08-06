@@ -2421,7 +2421,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Conversation not found or unauthorized" });
       }
       
-      console.log("✅ PRODUCTION: Chat request accepted successfully");
+      // Broadcast real-time updates to BOTH users so they see the conversation in "Mensajes"
+      broadcastUpdate("chat_request_accepted", { 
+        conversationId,
+        conversation: acceptedConversation
+      });
+      broadcastUpdate("conversations_updated", { userId: acceptedConversation.senderId });
+      broadcastUpdate("conversations_updated", { userId: acceptedConversation.receiverId });
+      
+      console.log("✅ PRODUCTION: Chat request accepted successfully - real-time updates sent");
       res.json({ message: "Chat request accepted successfully", conversation: acceptedConversation });
     } catch (error) {
       console.error("✅ PRODUCTION ERROR accepting request:", error);

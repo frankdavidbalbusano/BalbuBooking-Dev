@@ -150,6 +150,14 @@ export function useWebSocket() {
             }, 200);
             break;
             
+          case 'chat_request_accepted':
+            // When a chat request is accepted, refresh conversations and requests for both users
+            console.log('🎉 Chat request accepted - refreshing conversations');
+            queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/messages/pending-requests'] });
+            break;
+            
           case 'messages_read':
             // Update messages in cache to show as read immediately
             if (message.data.conversationId) {
