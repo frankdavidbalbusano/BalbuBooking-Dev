@@ -2123,7 +2123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("🔍 Looking for conversation between:", { currentUserId, otherUserId });
 
-      // Check if conversation already exists
+      // Check if conversation already exists (look both ways)
       const existingConversations = await storage.getConversationsBetween(currentUserId, otherUserId);
       
       if (existingConversations.length > 0) {
@@ -2133,10 +2133,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("🆕 Creating new conversation...");
       
-      // Create new conversation
+      // Determine roles properly: 
+      // - If current user has 'cliente' role, they should be clienteId
+      // - If current user has 'barbero' or 'duenno' role, they should be barberId
+      // - If other user has 'cliente' role, they should be clienteId
+      // - If other user has 'barbero' or 'duenno' role, they should be barberId
+      
+      const currentUser = await storage.getUser(currentUserId);
+      const otherUser = await storage.getUser(otherUserId);
+      
+      let clienteId: string;
+      let barberId: string;
+      
+      if (currentUser?.rol === 'cliente') {
+        clienteId = currentUserId;
+        barberId = otherUserId;
+      } else if (otherUser?.rol === 'cliente') {
+        clienteId = otherUserId;
+        barberId = currentUserId;
+      } else {
+        // If both are barbers/owners, default to current user as cliente
+        clienteId = currentUserId;
+        barberId = otherUserId;
+      }
+      
+      console.log("👥 Role assignment:", { 
+        currentUser: currentUser?.rol, 
+        otherUser: otherUser?.rol, 
+        clienteId, 
+        barberId 
+      });
+      
       const conversationData = insertChatConversationSchema.parse({
-        clienteId: currentUserId,
-        barberId: otherUserId,
+        clienteId,
+        barberId,
         status: "active"
       });
 
