@@ -111,13 +111,13 @@ export default function BookAppointment() {
     },
   });
 
-  // Generate available dates (next 7 days) with availability status
+  // Generate available dates starting from today with availability status
   const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
     const workingDays = getBarberWorkingDays();
     
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 0; i <= 14; i++) { // Start from today (i = 0) and show next 14 days
       const date = new Date(today);
       date.setDate(today.getDate() + i);
       
@@ -170,6 +170,23 @@ export default function BookAppointment() {
     // Generate time slots based on barber's working hours
     let currentHour = startHour;
     let currentMinute = startMinute;
+    
+    // If this is today, start from current time or later
+    const now = new Date();
+    const isToday = dateString === now.toISOString().split('T')[0];
+    
+    if (isToday) {
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      let nextAvailableTime = currentHour * 60 + currentMinute;
+      
+      // Find next available 30-minute slot after current time
+      while (nextAvailableTime <= currentTime) {
+        nextAvailableTime += 30;
+      }
+      
+      currentHour = Math.floor(nextAvailableTime / 60);
+      currentMinute = nextAvailableTime % 60;
+    }
     
     while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
       times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
