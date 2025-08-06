@@ -94,7 +94,13 @@ export default function Chat() {
 
   const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
-  // Fetch followers for new chat
+  // Fetch all users for new chat (not just followers)
+  const { data: allUsers = [] } = useQuery({
+    queryKey: [`/api/users`],
+    enabled: !!user?.id
+  });
+
+  // Fetch followers to check follow status
   const { data: followers = [] } = useQuery({
     queryKey: [`/api/users/${user?.id}/followers`],
     enabled: !!user?.id
@@ -107,9 +113,15 @@ export default function Chat() {
 
   const { markMessagesAsRead } = useChatUnreadCount();
 
-  const handleStartChat = (userId: string, userName: string) => {
-    // Navigate to chat - this will create the conversation if it doesn't exist
-    setLocation(`/chat/${userId}`);
+  const handleStartChat = (userId: string, userName: string, isFollower: boolean) => {
+    if (isFollower) {
+      // User follows you - go directly to chat
+      setLocation(`/chat/${userId}`);
+    } else {
+      // User doesn't follow you - create a chat request/solicitud
+      // For now, we'll still navigate to chat but this will be enhanced later for requests
+      setLocation(`/chat/${userId}`);
+    }
     setShowNewChatModal(false);
     setNewChatSearch("");
   };
@@ -178,9 +190,13 @@ export default function Chat() {
     room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredFollowers = (followers as any[]).filter((follower: any) =>
-    follower.nombre.toLowerCase().includes(newChatSearch.toLowerCase())
-  );
+  // Filter all users excluding current user, and create search list
+  const filteredUsers = (allUsers as any[])
+    .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
+    .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
+
+  // Create follower ID set for quick lookup
+  const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
 
   // Calculate total unread count for badge
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
@@ -395,36 +411,46 @@ export default function Chat() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Buscar en tus seguidores..."
+                placeholder="Buscar usuarios..."
                 value={newChatSearch}
                 onChange={(e) => setNewChatSearch(e.target.value)}
                 className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               />
             </div>
             <div className="max-h-60 overflow-y-auto space-y-2">
-              {filteredFollowers.length === 0 ? (
+              {filteredUsers.length === 0 ? (
                 <p className="text-center text-gray-500 dark:text-gray-400 py-4">
-                  {newChatSearch ? "No se encontraron seguidores" : "No tienes seguidores"}
+                  {newChatSearch ? "No se encontraron usuarios" : "No hay usuarios disponibles"}
                 </p>
               ) : (
-                filteredFollowers.map((follower) => (
-                  <div
-                    key={follower.id}
-                    onClick={() => handleStartChat(follower.id, follower.nombre)}
-                    className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
-                  >
-                    <Avatar className="w-10 h-10">
-                      <AvatarImage src={follower.profileImageUrl} alt={follower.nombre} />
-                      <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                        <User className="w-4 h-4" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <h4 className="font-medium text-gray-900 dark:text-gray-100">{follower.nombre}</h4>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{follower.rol}</p>
+                filteredUsers.map((targetUser) => {
+                  const isFollower = followerIds.has(targetUser.id);
+                  return (
+                    <div
+                      key={targetUser.id}
+                      onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isFollower)}
+                      className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
+                    >
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
+                        <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
+                          <User className="w-4 h-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-900 dark:text-gray-100">{targetUser.nombre}</h4>
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
+                          <span className={`text-xs px-2 py-1 rounded-full ${
+                            isFollower 
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
+                              : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+                          }`}>
+                            {isFollower ? 'Directo' : 'Solicitud'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <MessageCircle className="w-5 h-5 text-blue-600" />
-                  </div>
                 ))
               )}
             </div>
