@@ -57,7 +57,7 @@ export default function Search() {
   const queryClient = useQueryClient();
 
   // Search query for businesses and barbers
-  const { data: searchResults = [], isLoading: isSearching } = useQuery({
+  const { data: searchResults = [], isLoading: isSearching } = useQuery<SearchResult[]>({
     queryKey: ["/api/search", { 
       q: searchTerm, 
       lat: userLocation?.lat, 
@@ -67,16 +67,38 @@ export default function Search() {
       tipoServicio: serviceType
     }],
     enabled: !!searchTerm && searchTerm.length > 2,
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append('q', searchTerm);
+      if (userLocation?.lat) params.append('lat', userLocation.lat.toString());
+      if (userLocation?.lng) params.append('lng', userLocation.lng.toString());
+      if (searchType) params.append('type', searchType);
+      if (serviceType) params.append('tipoServicio', serviceType);
+      
+      const response = await fetch(`/api/search?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to search');
+      return response.json();
+    }
   });
 
   // All businesses query (when no search term)
-  const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery({
+  const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery<SearchResult[]>({
     queryKey: ["/api/businesses/all", { 
       lat: userLocation?.lat,
       lng: userLocation?.lng,
       serviceType: serviceType
     }],
     enabled: !searchTerm,
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (userLocation?.lat) params.append('lat', userLocation.lat.toString());
+      if (userLocation?.lng) params.append('lng', userLocation.lng.toString());
+      if (serviceType) params.append('tipoServicio', serviceType);
+      
+      const response = await fetch(`/api/businesses/all?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch businesses');
+      return response.json();
+    }
   });
 
   useEffect(() => {
@@ -121,7 +143,7 @@ export default function Search() {
           
           // Invalidate search queries to refresh results
           queryClient.invalidateQueries({ queryKey: ["/api/search"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/businesses/nearby"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/businesses/all"] });
         }
       } catch (error) {
         console.error("Error parsing WebSocket message:", error);

@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
-import { storage } from "./storage-simple";
+import { storage } from "./storage";
 
 // Add calculate distance helper function
 function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {

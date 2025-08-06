@@ -169,21 +169,23 @@ export class DatabaseStorage implements IStorage {
     const userBusinesses = await db
       .select()
       .from(businesses)
-      .where(eq(businesses.ownerId, userId))
+      .where(eq(businesses.duennoId, userId))
       .limit(1);
 
     if (userBusinesses.length === 0) {
       // Create a new business if none exists
       const newBusiness = await this.createBusiness({
-        name: profileData.businessName,
-        address: profileData.physicalAddress,
+        nombre: profileData.businessName,
+        direccion: profileData.physicalAddress,
         description: '',
-        ownerId: userId,
-        latitude: 0, // Will be set properly later with geocoding
-        longitude: 0,
+        duennoId: userId,
+        latitude: "0", // Will be set properly later with geocoding
+        longitude: "0",
         phone: '',
-        email: '',
-        imageUrl: profileData.businessImage
+        logoUrl: profileData.businessImage,
+        tipoServicio: 'fisico',
+        ofreceServicioDomicilio: false,
+        radioCobertura: 5
       });
       return newBusiness;
     } else {
@@ -192,10 +194,9 @@ export class DatabaseStorage implements IStorage {
       const [updatedBusiness] = await db
         .update(businesses)
         .set({
-          name: profileData.businessName,
-          address: profileData.physicalAddress,
-          imageUrl: profileData.businessImage,
-          updatedAt: new Date()
+          nombre: profileData.businessName,
+          direccion: profileData.physicalAddress,
+          logoUrl: profileData.businessImage
         })
         .where(eq(businesses.id, business.id))
         .returning();
@@ -217,14 +218,11 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: businesses.id,
         nombre: businesses.nombre,
-        descripcion: businesses.descripcion,
+        descripcion: businesses.description,
         direccion: businesses.direccion,
-        telefono: businesses.telefono,
-        email: businesses.email,
+        phone: businesses.phone,
         latitude: businesses.latitude,
         longitude: businesses.longitude,
-        horarioSemana: businesses.horarioSemana,
-        horarioFinSemana: businesses.horarioFinSemana,
         duennoId: businesses.duennoId,
         duennoNombre: users.nombre,
         creadoEn: businesses.creadoEn,
@@ -235,7 +233,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         or(
           like(businesses.nombre, `%${query}%`),
-          like(businesses.descripcion, `%${query}%`),
+          like(businesses.description, `%${query}%`),
           like(businesses.direccion, `%${query}%`)
         )
       );
@@ -247,7 +245,7 @@ export class DatabaseStorage implements IStorage {
       return results.map(business => ({
         ...business,
         distance: business.latitude && business.longitude ? 
-          this.calculateDistance(userLat, userLng, business.latitude, business.longitude) : null
+          this.calculateDistance(userLat, userLng, parseFloat(business.latitude), parseFloat(business.longitude)) : null
       })).sort((a, b) => (a.distance || 999) - (b.distance || 999));
     }
 
@@ -260,10 +258,8 @@ export class DatabaseStorage implements IStorage {
         id: barbers.id,
         userId: barbers.userId,
         businessId: barbers.businessId,
-        especialidades: barbers.especialidades,
-        experiencia: barbers.experiencia,
+        especialidades: barbers.specialties,
         disponibilidad: barbers.disponibilidad,
-        tarifa: barbers.tarifa,
         creadoEn: barbers.creadoEn,
         userName: users.nombre,
         userEmail: users.email,
@@ -281,7 +277,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         or(
           like(users.nombre, `%${query}%`),
-          like(barbers.especialidades, `%${query}%`),
+          like(barbers.specialties, `%${query}%`),
           like(businesses.nombre, `%${query}%`)
         )
       );
@@ -293,7 +289,7 @@ export class DatabaseStorage implements IStorage {
       return results.map(barber => ({
         ...barber,
         distance: barber.businessLatitude && barber.businessLongitude ? 
-          this.calculateDistance(userLat, userLng, barber.businessLatitude, barber.businessLongitude) : null
+          this.calculateDistance(userLat, userLng, parseFloat(barber.businessLatitude), parseFloat(barber.businessLongitude)) : null
       })).sort((a, b) => (a.distance || 999) - (b.distance || 999));
     }
 
@@ -306,14 +302,12 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: businesses.id,
         nombre: businesses.nombre,
-        descripcion: businesses.descripcion,
+        descripcion: businesses.description,
         direccion: businesses.direccion,
-        telefono: businesses.telefono,
-        email: businesses.email,
+        phone: businesses.phone,
         latitude: businesses.latitude,
         longitude: businesses.longitude,
-        horarioSemana: businesses.horarioSemana,
-        horarioFinSemana: businesses.horarioFinSemana,
+
         duennoId: businesses.duennoId,
         duennoNombre: users.nombre,
         creadoEn: businesses.creadoEn,
@@ -330,7 +324,7 @@ export class DatabaseStorage implements IStorage {
     return allBusinesses
       .map(business => ({
         ...business,
-        distance: this.calculateDistance(lat, lng, business.latitude!, business.longitude!)
+        distance: this.calculateDistance(lat, lng, parseFloat(business.latitude!), parseFloat(business.longitude!))
       }))
       .filter(business => business.distance <= radiusKm)
       .sort((a, b) => a.distance - b.distance);
