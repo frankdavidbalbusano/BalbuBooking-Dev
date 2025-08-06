@@ -1312,7 +1312,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(chatMessages)
       .where(eq(chatMessages.conversationId, conversationId))
-      .orderBy(desc(chatMessages.creadoEn))
+      .orderBy(asc(chatMessages.creadoEn))
       .limit(limit);
       
     console.log("📨 DB: Found", messages.length, "messages for conversation:", conversationId);
