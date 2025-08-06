@@ -197,6 +197,21 @@ export default function ChatConversation() {
     scrollToBottom();
   }, [messages]);
 
+  // Mark messages as read when entering conversation
+  useEffect(() => {
+    if (conversationId && user) {
+      markMessagesAsRead(conversationId);
+      
+      // Also trigger immediate unread count update
+      window.dispatchEvent(new CustomEvent('chat-messages-read', {
+        detail: {
+          userId: user.id,
+          conversationId: conversationId
+        }
+      }));
+    }
+  }, [conversationId, user, markMessagesAsRead]);
+
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString('es-ES', { 

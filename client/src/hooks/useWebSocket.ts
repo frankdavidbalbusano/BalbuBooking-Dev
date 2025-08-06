@@ -97,7 +97,14 @@ export function useWebSocket() {
               
               // Update conversation last message time
               queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
-              queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
+              
+              // Trigger unread count update via custom event for instant notification
+              window.dispatchEvent(new CustomEvent('chat-message-received', {
+                detail: {
+                  senderId: message.data.senderId,
+                  conversationId: message.data.conversationId
+                }
+              }));
             }
             break;
             
@@ -107,7 +114,16 @@ export function useWebSocket() {
             
           case 'conversations_updated':
             queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
-            queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
+            break;
+            
+          case 'messages_read':
+            // Trigger unread count update when messages are marked as read
+            window.dispatchEvent(new CustomEvent('chat-messages-read', {
+              detail: {
+                userId: message.data.userId,
+                conversationId: message.data.conversationId
+              }
+            }));
             break;
             
           case 'appointment_created':
