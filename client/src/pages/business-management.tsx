@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Save, MapPin, Phone, Clock, Users } from "lucide-react";
+import { ArrowLeft, Save, MapPin, Phone, Clock, Users, Camera, Upload } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -24,6 +24,7 @@ export default function BusinessManagement() {
     phone: "",
     email: "",
     website: "",
+    logoUrl: "",
     workingHours: {
       monday: { open: "09:00", close: "18:00", closed: false },
       tuesday: { open: "09:00", close: "18:00", closed: false },
@@ -43,10 +44,51 @@ export default function BusinessManagement() {
     queryKey: ["/api/my-business"],
   });
 
+  // Update form data when business data loads
+  useEffect(() => {
+    if (business) {
+      setFormData({
+        name: business.nombre || "",
+        description: business.descripcion || business.description || "",
+        address: business.direccion || "",
+        phone: business.phone || "",
+        email: business.email || "",
+        website: business.website || "",
+        logoUrl: business.logoUrl || "",
+        workingHours: business.workingHours || {
+          monday: { open: "09:00", close: "18:00", closed: false },
+          tuesday: { open: "09:00", close: "18:00", closed: false },
+          wednesday: { open: "09:00", close: "18:00", closed: false },
+          thursday: { open: "09:00", close: "18:00", closed: false },
+          friday: { open: "09:00", close: "18:00", closed: false },
+          saturday: { open: "09:00", close: "17:00", closed: false },
+          sunday: { open: "10:00", close: "16:00", closed: true },
+        },
+        acceptsAppointments: business.acceptsAppointments ?? true,
+        allowsWalkIns: business.allowsWalkIns ?? false,
+        homeServices: business.ofreceServicioDomicilio ?? false,
+      });
+    }
+  }, [business]);
+
   // Update business mutation
   const updateBusinessMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("PUT", "/api/businesses/my-business", data);
+      // Format data to match API expectations
+      const businessData = {
+        nombre: data.name,
+        descripcion: data.description,
+        direccion: data.address,
+        phone: data.phone,
+        email: data.email,
+        website: data.website,
+        logoUrl: data.logoUrl,
+        workingHours: data.workingHours,
+        acceptsAppointments: data.acceptsAppointments,
+        allowsWalkIns: data.allowsWalkIns,
+        ofreceServicioDomicilio: data.homeServices,
+      };
+      return await apiRequest("PUT", "/api/businesses/my-business", businessData);
     },
     onSuccess: () => {
       toast({
@@ -55,7 +97,8 @@ export default function BusinessManagement() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Error updating business:", error);
       toast({
         title: "Error",
         description: "No se pudo actualizar el negocio",
@@ -66,6 +109,40 @@ export default function BusinessManagement() {
 
   const handleSave = () => {
     updateBusinessMutation.mutate(formData);
+  };
+
+  // Handle image upload
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Archivo muy grande",
+        description: "La imagen debe ser menor a 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Tipo de archivo inválido",
+        description: "Solo se permiten archivos de imagen",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Convert to base64 for demo purposes
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      setFormData(prev => ({ ...prev, logoUrl: result }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const updateWorkingHours = (day: string, field: string, value: string | boolean) => {
@@ -116,6 +193,72 @@ export default function BusinessManagement() {
       </div>
 
       <div className="max-w-md mx-auto p-4 pb-32 space-y-4">
+        {/* Business Image Upload */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center">
+              <Camera className="w-5 h-5 mr-2" />
+              Imagen del Negocio
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-col items-center space-y-4">
+              {/* Image Preview */}
+              <div className="w-32 h-32 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
+                {formData.logoUrl ? (
+                  <img
+                    src={formData.logoUrl}
+                    alt="Logo del negocio"
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                ) : (
+                  <div className="text-center">
+                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-500">Sin imagen</p>
+                  </div>
+                )}
+              </div>
+              
+              {/* Upload Button */}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => document.getElementById('image-upload')?.click()}
+                  className="flex items-center"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Subir Imagen
+                </Button>
+                {formData.logoUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setFormData(prev => ({ ...prev, logoUrl: '' }))}
+                    className="text-red-600 hover:text-red-700"
+                  >
+                    Eliminar
+                  </Button>
+                )}
+              </div>
+              
+              <input
+                id="image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+              
+              <p className="text-xs text-gray-500 text-center">
+                Formatos: JPG, PNG. Máximo 5MB.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Basic Information */}
         <Card>
           <CardHeader>

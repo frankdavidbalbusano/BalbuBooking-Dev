@@ -55,12 +55,12 @@ export default function Profile() {
   const { data: followers = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "followers"],
     enabled: !!user?.id
-  });
+  }) as { data: any[] };
 
   const { data: following = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
     enabled: !!user?.id
-  });
+  }) as { data: any[] };
 
   // Fetch user's business data
   const { data: userBusiness } = useQuery({
@@ -298,26 +298,7 @@ export default function Profile() {
           </Dialog>
         </div>
 
-        {/* Contact Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Información de contacto</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center text-gray-700">
-              <Mail className="w-4 h-4 mr-3 text-gray-400" />
-              <span>{user?.email}</span>
-            </div>
-            <div className="flex items-center text-gray-700">
-              <Phone className="w-4 h-4 mr-3 text-gray-400" />
-              <span>{profileData.phone}</span>
-            </div>
-            <div className="flex items-center text-gray-700">
-              <MapPin className="w-4 h-4 mr-3 text-gray-400" />
-              <span>{profileData.address}</span>
-            </div>
-          </CardContent>
-        </Card>
+
 
         {/* Bio */}
         <Card>
@@ -465,7 +446,7 @@ export default function Profile() {
               </div>
               <div className="text-left">
                 <h4 className="font-medium text-gray-900">Mi Negocio</h4>
-                <p className="text-sm text-gray-500">{userBusiness?.nombre || businessForm.businessName}</p>
+                <p className="text-sm text-gray-500">{(userBusiness as any)?.nombre || businessForm.businessName || "Gestionar información"}</p>
               </div>
             </div>
             <div className="w-4 h-4 text-gray-400">
