@@ -10,8 +10,13 @@ export function useChatUnreadCount() {
   const { data: unreadCount = 0, isLoading, refetch } = useQuery<number>({
     queryKey: [`/api/chat/unread-count`],
     queryFn: async () => {
+      const sessionId = localStorage.getItem("sessionId") || localStorage.getItem("session_id");
       const response = await fetch('/api/chat/unread-count', {
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'x-session-id': sessionId || '',
+          'Content-Type': 'application/json'
+        }
       });
       if (!response.ok) {
         throw new Error('Failed to fetch unread count');
@@ -27,9 +32,14 @@ export function useChatUnreadCount() {
   // Mutation to mark messages as read
   const markMessagesAsReadMutation = useMutation({
     mutationFn: async (conversationId: string) => {
+      const sessionId = localStorage.getItem("sessionId") || localStorage.getItem("session_id");
       const response = await fetch(`/api/chat/conversations/${conversationId}/mark-read`, {
         method: 'POST',
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'x-session-id': sessionId || '',
+          'Content-Type': 'application/json'
+        }
       });
       if (!response.ok) {
         throw new Error('Failed to mark messages as read');
