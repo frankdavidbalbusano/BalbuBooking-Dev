@@ -101,31 +101,38 @@ export default function Chat() {
     return date.toLocaleDateString();
   };
 
-  // Transform conversations to match ChatRoom interface
+  // Transform conversations to match ChatRoom interface with proper data mapping from backend
   const chatRooms: ChatRoom[] = conversations.map((conv: any) => {
     const isUserClient = conv.clienteId === user?.id;
     const partnerId = isUserClient ? conv.barberId : conv.clienteId;
-    const partnerName = isUserClient ? conv.barberNombre : conv.clienteNombre;
-    const partnerAvatar = isUserClient ? conv.barberAvatar : conv.clienteAvatar;
-    const partnerRole = isUserClient ? 'barbero' : 'cliente';
+    
+    // Use enhanced data from backend or fallback to basic info
+    const partnerName = conv.partnerName || 
+                       (isUserClient ? (conv.barberNombre || conv.barberName || "Barbero") : (conv.clienteNombre || conv.clientName || "Cliente"));
+    const partnerAvatar = conv.partnerAvatar || (isUserClient ? conv.barberAvatar : conv.clienteAvatar);
+    const partnerRole = conv.partnerRole || (isUserClient ? 'barbero' : 'cliente');
     
     console.log('💬 Processing conversation:', {
       convId: conv.id,
       isUserClient,
       partnerId,
       partnerName,
-      userId: user?.id
+      userId: user?.id,
+      partnerData: { partnerName, partnerAvatar, partnerRole },
+      originalConv: conv
     });
     
     return {
       id: conv.id,
       partnerId,
-      partnerName: partnerName || "Usuario",
+      partnerName,
       partnerAvatar,
       partnerRole,
-      lastMessage: conv.lastMessage || "Inicia la conversación",
-      lastMessageTime: conv.lastMessageAt ? new Date(conv.lastMessageAt) : new Date(),
-      unreadCount: 0, // TODO: Implement unread count
+      lastMessage: conv.lastMessage || "Nueva conversación",
+      lastMessageTime: conv.lastMessageTime ? new Date(conv.lastMessageTime) : 
+                      conv.lastMessageAt ? new Date(conv.lastMessageAt) : 
+                      new Date(conv.creadoEn || conv.createdAt || Date.now()),
+      unreadCount: conv.unreadCount || 0,
       isActive: conv.status === 'active'
     };
   });
@@ -318,7 +325,7 @@ export default function Chat() {
             <Plus className="w-6 h-6 text-white" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-md bg-white dark:bg-gray-800">
+        <DialogContent className="max-w-md bg-white dark:bg-gray-800 animate-in slide-in-from-top-4 duration-300">
           <DialogHeader>
             <DialogTitle className="flex items-center space-x-2 text-gray-900 dark:text-gray-100">
               <MessageCircle className="w-5 h-5" />

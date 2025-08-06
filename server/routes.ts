@@ -1846,8 +1846,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("📱 Fetching conversations for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
       console.log("💬 Found conversations:", conversations.length);
-      console.log("📋 Sample conversation:", conversations[0]);
-      res.json(conversations);
+      
+      // Enhance conversations with user details for proper display
+      const enrichedConversations = await Promise.all(
+        conversations.map(async (conv: any) => {
+          // Get partner details (the user who is NOT the current user)
+          const partnerId = conv.clienteId === req.user!.id ? conv.barberId : conv.clienteId;
+          const partnerDetails = await storage.getUser(parseInt(partnerId));
+          
+          return {
+            ...conv,
+            partnerName: partnerDetails?.nombre || "Usuario",
+            partnerAvatar: partnerDetails?.profileImageUrl,
+            partnerRole: partnerDetails?.rol || "cliente"
+          };
+        })
+      );
+      
+      console.log("📋 Enhanced conversations:", enrichedConversations);
+      res.json(enrichedConversations);
     } catch (error) {
       console.error("Error fetching conversations:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -1882,8 +1899,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversation = await storage.createConversation(conversationData);
       console.log("✅ New conversation created:", conversation);
       
-      // Broadcast real-time update
+      // Broadcast real-time update to both participants
       broadcastUpdate("conversation_created", conversation);
+      broadcastUpdate("conversations_updated", { userId: currentUserId });
+      broadcastUpdate("conversations_updated", { userId: otherUserId });
       
       res.json(conversation);
     } catch (error) {
@@ -1974,8 +1993,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log("🔔 Notification created for recipient:", recipientId);
       }
       
-      // Broadcast real-time update
+      // Broadcast real-time update and refresh conversation list
       broadcastUpdate("message_sent", { ...message, conversationId });
+      broadcastUpdate("conversations_updated", { userId: senderId });
+      broadcastUpdate("conversations_updated", { userId: conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId });
       console.log("📡 WebSocket update broadcasted");
       
       res.status(201).json(message);

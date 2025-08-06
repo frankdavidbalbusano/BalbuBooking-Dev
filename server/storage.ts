@@ -738,7 +738,8 @@ export class DatabaseStorage implements IStorage {
 
       const now = new Date();
       const currentTime = now.getHours() * 60 + now.getMinutes(); // Minutes since midnight
-      const currentDay = now.toLocaleDateString('en-US', { weekday: 'lowercase' });
+      const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      const currentDay = dayNames[now.getDay()];
 
       // Get working hours (default fallback)
       const workingHours = barber.workingHours as { start: string; end: string; break_duration?: number } || 
