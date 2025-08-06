@@ -726,9 +726,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get services for current user's business
+  app.get("/api/services/my-services", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      // First get the user's business
+      const businesses = await storage.getBusinessesByOwner(userId);
+      
+      if (businesses.length === 0) {
+        return res.json([]);
+      }
+      
+      // Get services for the first business (assuming user has one business)
+      const businessId = businesses[0].id;
+      const services = await storage.getServicesByBusiness(businessId);
+      res.json(services);
+    } catch (error) {
+      console.error("Error fetching user services:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/services", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const serviceData = insertServiceSchema.parse(req.body);
+      const userId = req.user!.id;
+      
+      // Get user's business first
+      const businesses = await storage.getBusinessesByOwner(userId);
+      if (businesses.length === 0) {
+        return res.status(400).json({ message: "You must have a business to create services" });
+      }
+      
+      const businessId = businesses[0].id;
+      
+      // Add businessId to service data
+      const serviceData = {
+        ...req.body,
+        businessId: businessId,
+        precio: parseFloat(req.body.precio),
+        duracionMin: parseInt(req.body.duracion)
+      };
+      
       const service = await storage.createService(serviceData);
       res.status(201).json(service);
     } catch (error) {
@@ -736,6 +774,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update service
+  app.put("/api/services/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const serviceId = req.params.id;
+      const updates = {
+        ...req.body,
+        precio: parseFloat(req.body.precio),
+        duracionMin: parseInt(req.body.duracion)
+      };
+      
+      const updatedService = await storage.updateService(serviceId, updates);
+      res.json(updatedService);
+    } catch (error) {
+      console.error("Error updating service:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Delete service
+  app.delete("/api/services/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const serviceId = req.params.id;
+      await storage.deleteService(serviceId);
+      res.json({ message: "Service deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting service:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

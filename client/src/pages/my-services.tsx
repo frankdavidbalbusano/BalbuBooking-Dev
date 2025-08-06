@@ -15,8 +15,8 @@ interface Service {
   nombre: string;
   descripcion: string;
   precio: number;
-  duracion: number;
-  activo: boolean;
+  duracionMin: number;
+  isActive: boolean;
 }
 
 export default function MyServices() {
@@ -33,7 +33,7 @@ export default function MyServices() {
     activo: true,
   });
 
-  const { data: services = [], isLoading } = useQuery({
+  const { data: services = [], isLoading } = useQuery<Service[]>({
     queryKey: ["/api/services/my-services"],
   });
 
@@ -123,6 +123,9 @@ export default function MyServices() {
     setFormData({
       nombre: service.nombre,
       descripcion: service.descripcion || "",
+      precio: service.precio.toString(),
+      duracion: service.duracionMin.toString(),
+      activo: service.isActive
       precio: service.precio.toString(),
       duracion: service.duracion.toString(),
       activo: service.activo,
@@ -326,15 +329,15 @@ export default function MyServices() {
                     </div>
                     <div className="flex items-center">
                       <Clock className="w-4 h-4 mr-1" />
-                      <span>{service.duracion}min</span>
+                      <span>{service.duracionMin} min</span>
                     </div>
                   </div>
                   <div className={`px-2 py-1 rounded-full text-xs ${
-                    service.activo 
+                    service.isActive 
                       ? "bg-green-100 text-green-800" 
                       : "bg-gray-100 text-gray-600"
                   }`}>
-                    {service.activo ? "Activo" : "Inactivo"}
+                    {service.isActive ? "Activo" : "Inactivo"}
                   </div>
                 </div>
               </div>

@@ -36,7 +36,7 @@ export default function Dashboard() {
   };
 
   const handleManageServices = () => {
-    setLocation("/services");
+    setLocation("/my-services");
   };
 
   // Mock data for dashboard

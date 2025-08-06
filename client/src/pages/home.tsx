@@ -83,6 +83,9 @@ export default function Home() {
 
   const performLike = async (postId: string) => {
     try {
+      // First, store the current state for potential rollback
+      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      
       // Optimistic update - update UI immediately
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
         if (!oldData) return oldData;
@@ -101,15 +104,34 @@ export default function Home() {
 
       // Then make the API call
       const response = await apiRequest("POST", `/api/posts/${postId}/like`);
+      
+      if (!response.ok) {
+        // Revert on error
+        queryClient.setQueryData(["/api/posts"], currentPosts);
+        throw new Error("Failed to toggle like");
+      }
+      
       const result = await response.json();
       
-      // Invalidate posts query to sync with server state
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      // Update with server response to ensure consistency
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.id === postId) {
+            return {
+              ...post,
+              isLiked: result.isLiked,
+              likesCount: result.likesCount
+            };
+          }
+          return post;
+        });
+      });
       
     } catch (error) {
       console.error("Error toggling like:", error);
-      // Revert optimistic update on error
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      // Query will be reverted by the error handling above
     }
   };
 
