@@ -60,6 +60,7 @@ export interface IStorage {
   // Services
   getService(id: string): Promise<Service | undefined>;
   getServicesByBusiness(businessId: string): Promise<Service[]>;
+  getServicesByUser(userId: string): Promise<Service[]>;
   createService(service: InsertService): Promise<Service>;
   updateService(id: string, service: Partial<InsertService>): Promise<Service>;
   deleteService(id: string): Promise<void>;
@@ -428,6 +429,23 @@ export class DatabaseStorage implements IStorage {
       .from(services)
       .where(eq(services.businessId, businessId))
       .orderBy(asc(services.nombre));
+  }
+
+  async getServicesByUser(userId: string): Promise<Service[]> {
+    // First, check if user owns a business and get services from business
+    const userBusinesses = await this.getBusinessesByOwner(userId);
+    if (userBusinesses.length > 0) {
+      return await this.getServicesByBusiness(userBusinesses[0].id);
+    }
+
+    // If no business, check if user is a barber and get barber services
+    const barber = await this.getBarberByUserId(userId);
+    if (barber) {
+      return await this.getServicesByBarber(barber.id);
+    }
+
+    // No services found
+    return [];
   }
 
   async getServicesByBarber(barberId: string): Promise<Service[]> {
