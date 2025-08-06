@@ -60,9 +60,12 @@ export default function Chat() {
     document.title = pageTitle;
   }, [pageTitle]);
 
+  // Force fresh fetch
+  const [forceRefresh, setForceRefresh] = useState(0);
+  
   // Fetch real conversations
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`],
+    queryKey: [`/api/chat/conversations`, forceRefresh],
     enabled: !!user?.id,
     refetchInterval: 5000, // Refetch every 5 seconds to show new conversations
     cacheTime: 0, // Disable cache
@@ -218,6 +221,16 @@ export default function Chat() {
                 className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               />
             </div>
+            {/* Debug refresh button */}
+            <button
+              onClick={() => {
+                console.log('🔄 Force refresh conversations');
+                setForceRefresh(prev => prev + 1);
+              }}
+              className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
+            >
+              Debug: Force Refresh ({forceRefresh})
+            </button>
           </div>
 
           {/* Content based on active tab */}
