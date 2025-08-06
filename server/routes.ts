@@ -128,8 +128,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Appointments - Add here to have access to app
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      // Convert userId to barberId - need to get the barber record first
+      const barberUserId = req.body.barberId; // This is actually the user ID
+      const barber = await storage.getBarberByUserId(barberUserId);
+      
+      if (!barber) {
+        return res.status(400).json({ message: "Barber not found" });
+      }
+      
       const appointmentData = {
         ...req.body,
+        barberId: barber.id, // Use the actual barber ID, not user ID
         clienteId: req.user!.id,
         fecha: new Date(req.body.fecha), // Ensure fecha is a Date object
         totalPrice: parseFloat(req.body.totalPrice) // Ensure totalPrice is a number
@@ -140,7 +149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Notify the barber via WebSocket
       broadcastUpdate("appointment_created", {
         appointment,
-        barberId: appointmentData.barberId,
+        barberId: barber.id,
         clientId: req.user!.id
       });
       
@@ -161,11 +170,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get appointments for a specific barber
+  // Get appointments for a specific barber (by user ID)
   app.get("/api/appointments/barber/:barberId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const barberId = req.params.barberId;
-      const appointments = await storage.getAppointmentsByBarber(barberId);
+      const barberUserId = req.params.barberId; // This is actually the user ID
+      const barber = await storage.getBarberByUserId(barberUserId);
+      
+      if (!barber) {
+        return res.json([]); // Return empty array if no barber found
+      }
+      
+      const appointments = await storage.getAppointmentsByBarber(barber.id);
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching barber appointments:", error);
@@ -1095,26 +1110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const appointmentData = insertAppointmentSchema.parse({
-        ...req.body,
-        clienteId: req.user!.id
-      });
-      const appointment = await storage.createAppointment(appointmentData);
-      
-      // Broadcast real-time update
-      broadcastUpdate("appointment_created", appointment);
-      
-      res.status(201).json(appointment);
-    } catch (error) {
-      console.error("Error creating appointment:", error);
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid data", errors: error.errors });
-      }
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+
 
   // Posts with real-time updates (public access, authentication optional for like status)
   app.get("/api/posts", async (req: any, res) => {
