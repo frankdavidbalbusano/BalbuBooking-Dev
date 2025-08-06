@@ -40,9 +40,11 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
+  authenticateUser(email: string, password: string): Promise<User | null>;
 
   // Businesses
   getBusiness(id: string): Promise<Business | undefined>;
+  getAllBusinesses(userLat?: number, userLng?: number): Promise<any[]>;
   getBusinessesByOwner(ownerId: string): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, business: Partial<InsertBusiness>): Promise<Business>;
@@ -50,6 +52,7 @@ export interface IStorage {
   updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber>;
   searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]>;
   searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]>;
+  searchBusinessesAndBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]>;
   getNearbyBusinesses(lat: number, lng: number, radiusKm?: number): Promise<any[]>;
 
   // Services
@@ -140,10 +143,57 @@ export class DatabaseStorage implements IStorage {
     return updatedUser;
   }
 
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user || !user.passwordHash) {
+      return null;
+    }
+
+    // In a simple implementation, compare plain text passwords (NOT recommended for production)
+    // For now, we'll assume passwords are stored as plain text for testing
+    if (user.passwordHash === password) {
+      return user;
+    }
+
+    return null;
+  }
+
   // Businesses
   async getBusiness(id: string): Promise<Business | undefined> {
     const [business] = await db.select().from(businesses).where(eq(businesses.id, id));
     return business;
+  }
+
+  async getAllBusinesses(userLat?: number, userLng?: number): Promise<any[]> {
+    const allBusinesses = await db
+      .select({
+        id: businesses.id,
+        nombre: businesses.nombre,
+        descripcion: businesses.description,
+        direccion: businesses.direccion,
+        phone: businesses.phone,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+        duennoId: businesses.duennoId,
+        tipoServicio: businesses.tipoServicio,
+        ofreceServicioDomicilio: businesses.ofreceServicioDomicilio,
+        radioCobertura: businesses.radioCobertura,
+        creadoEn: businesses.creadoEn,
+        type: sql<string>`'business'`
+      })
+      .from(businesses)
+      .orderBy(businesses.creadoEn);
+
+    // Calculate distance if user location is provided
+    if (userLat && userLng) {
+      return allBusinesses.map(business => ({
+        ...business,
+        distance: business.latitude && business.longitude ? 
+          this.calculateDistance(userLat, userLng, parseFloat(business.latitude), parseFloat(business.longitude)) : null
+      })).sort((a, b) => (a.distance || 999) - (b.distance || 999));
+    }
+
+    return allBusinesses;
   }
 
   async getBusinessesByOwner(ownerId: string): Promise<Business[]> {
@@ -233,7 +283,6 @@ export class DatabaseStorage implements IStorage {
       .where(
         or(
           like(businesses.nombre, `%${query}%`),
-          like(businesses.description, `%${query}%`),
           like(businesses.direccion, `%${query}%`)
         )
       );
@@ -294,6 +343,22 @@ export class DatabaseStorage implements IStorage {
     }
 
     return results;
+  }
+
+  async searchBusinessesAndBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]> {
+    const [businessResults, barberResults] = await Promise.all([
+      this.searchBusinesses(query, userLat, userLng),
+      this.searchBarbers(query, userLat, userLng)
+    ]);
+
+    // Combine and sort by distance if location provided
+    const combinedResults = [...businessResults, ...barberResults];
+    
+    if (userLat && userLng) {
+      return combinedResults.sort((a, b) => (a.distance || 999) - (b.distance || 999));
+    }
+    
+    return combinedResults;
   }
 
   async getNearbyBusinesses(lat: number, lng: number, radiusKm: number = 10): Promise<any[]> {

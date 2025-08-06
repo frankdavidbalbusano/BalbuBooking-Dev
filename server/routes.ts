@@ -272,9 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = await storage.searchBusinessesAndBarbers(
         query as string, 
         latitude, 
-        longitude, 
-        type as string, 
-        tipoServicio as 'fisico' | 'domicilio'
+        longitude
       );
       
       res.json(results);
@@ -365,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         telefono,
         rol,
-        password,
+        passwordHash: password, // Store password as passwordHash for now
         followersCount: 0,
         followingCount: 0,
       });
