@@ -86,7 +86,7 @@ export default function Register() {
       if (data.user.rol === "cliente") {
         window.location.href = "/";
       } else {
-        // Barberos and dueños must set up their business
+        // Barberos and dueños must set up their business profile
         window.location.href = "/business-setup";
       }
     },
