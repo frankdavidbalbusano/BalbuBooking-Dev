@@ -25,7 +25,7 @@ export default function Notifications() {
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionId = localStorage.getItem('sessionId');
         const response = await fetch('/api/notifications', {
           headers: {
             'X-Session-Id': sessionId || ''
@@ -51,7 +51,7 @@ export default function Notifications() {
   // Mark notification as read
   const markAsRead = async (notificationId: string) => {
     try {
-      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionId = localStorage.getItem('sessionId');
       const response = await fetch(`/api/notifications/${notificationId}/read`, {
         method: 'PATCH',
         headers: {
@@ -72,7 +72,7 @@ export default function Notifications() {
   // Mark all notifications as read
   const markAllAsRead = async () => {
     try {
-      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionId = localStorage.getItem('sessionId');
       const response = await fetch('/api/notifications/read-all', {
         method: 'PATCH',
         headers: {
