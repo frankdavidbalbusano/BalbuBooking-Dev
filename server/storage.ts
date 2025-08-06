@@ -2051,6 +2051,84 @@ export class DatabaseStorage implements IStorage {
       console.error('Error updating appointment statuses:', error);
     }
   }
+
+  async acceptChatRequest(conversationId: string, userId: string): Promise<any> {
+    console.log('✅ STORAGE: Accepting chat request:', conversationId, 'for user:', userId);
+    
+    try {
+      // First verify this is a pending conversation where the user is the receiver
+      const conversation = await db
+        .select()
+        .from(conversations)
+        .where(
+          and(
+            eq(conversations.id, conversationId),
+            eq(conversations.receiverId, userId),
+            eq(conversations.status, "pending")
+          )
+        )
+        .limit(1);
+
+      if (conversation.length === 0) {
+        console.log('✅ STORAGE: Conversation not found or not authorized');
+        return null;
+      }
+
+      // Update conversation status to "active"
+      await db
+        .update(conversations)
+        .set({ 
+          status: "active",
+          lastMessageAt: new Date()
+        })
+        .where(eq(conversations.id, conversationId));
+
+      console.log('✅ STORAGE: Chat request accepted successfully');
+      return conversation[0];
+    } catch (error) {
+      console.error('✅ STORAGE ERROR accepting chat request:', error);
+      throw error;
+    }
+  }
+
+  async rejectChatRequest(conversationId: string, userId: string): Promise<boolean> {
+    console.log('❌ STORAGE: Rejecting chat request:', conversationId, 'for user:', userId);
+    
+    try {
+      // First verify this is a pending conversation where the user is the receiver
+      const conversation = await db
+        .select()
+        .from(conversations)
+        .where(
+          and(
+            eq(conversations.id, conversationId),
+            eq(conversations.receiverId, userId),
+            eq(conversations.status, "pending")
+          )
+        )
+        .limit(1);
+
+      if (conversation.length === 0) {
+        console.log('❌ STORAGE: Conversation not found or not authorized');
+        return false;
+      }
+
+      // Delete the conversation and all associated messages
+      await db
+        .delete(messages)
+        .where(eq(messages.conversationId, conversationId));
+
+      await db
+        .delete(conversations)
+        .where(eq(conversations.id, conversationId));
+
+      console.log('❌ STORAGE: Chat request rejected successfully');
+      return true;
+    } catch (error) {
+      console.error('❌ STORAGE ERROR rejecting chat request:', error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

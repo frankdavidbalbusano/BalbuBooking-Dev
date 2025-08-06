@@ -112,10 +112,10 @@ export default function Chat() {
     enabled: !!user?.id
   });
 
-  // Mutations for handling chat requests
+  // Mutations for handling chat requests using PRODUCTION endpoints
   const acceptRequestMutation = useMutation({
     mutationFn: async (conversationId: string) => {
-      const response = await fetch(`/api/chat/requests/${conversationId}/accept`, {
+      const response = await fetch(`/api/messages/requests/${conversationId}/accept`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -134,8 +134,8 @@ export default function Chat() {
 
   const rejectRequestMutation = useMutation({
     mutationFn: async (conversationId: string) => {
-      const response = await fetch(`/api/chat/requests/${conversationId}`, {
-        method: "DELETE",
+      const response = await fetch(`/api/messages/requests/${conversationId}/reject`, {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-session-id": localStorage.getItem("sessionId") || localStorage.getItem("session_id") || "",

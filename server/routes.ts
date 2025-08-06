@@ -93,18 +93,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   console.log("🚀🚀🚀 REGISTERING ROUTES - START 🚀🚀🚀");
   
-  // TEST VERY SIMPLE ENDPOINT TO VERIFY ROUTE REGISTRATION
-  app.get("/api/simple-debug-test", (req, res) => {
-    console.log("🎾 SIMPLE DEBUG TEST HIT 🎾");
-    res.json({ success: true, message: "Simple debug endpoint works" });
-  });
+  console.log("🔧 Starting route registration with error handling...");
   
-  console.log("🚀 SIMPLE DEBUG ENDPOINT REGISTERED 🚀");
-
-  // WRAP ALL ROUTES IN TRY-CATCH TO FIND REGISTRATION ERRORS
   try {
-    console.log("🔧 Starting route registration with error handling...");
-    
   // CONVERSATIONS WITH REAL-TIME UNREAD COUNTS
   app.get("/api/chat/conversations-with-unread", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
@@ -2399,6 +2390,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ACCEPT CHAT REQUEST ENDPOINT
+  app.post("/api/messages/requests/:conversationId/accept", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("✅ PRODUCTION: Accepting chat request:", req.params.conversationId);
+    
+    try {
+      const conversationId = req.params.conversationId;
+      const userId = req.user!.id;
+      
+      const acceptedConversation = await storage.acceptChatRequest(conversationId, userId);
+      
+      if (!acceptedConversation) {
+        return res.status(404).json({ message: "Conversation not found or unauthorized" });
+      }
+      
+      console.log("✅ PRODUCTION: Chat request accepted successfully");
+      res.json({ message: "Chat request accepted successfully", conversation: acceptedConversation });
+    } catch (error) {
+      console.error("✅ PRODUCTION ERROR accepting request:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // REJECT CHAT REQUEST ENDPOINT
+  app.post("/api/messages/requests/:conversationId/reject", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("❌ PRODUCTION: Rejecting chat request:", req.params.conversationId);
+    
+    try {
+      const conversationId = req.params.conversationId;
+      const userId = req.user!.id;
+      
+      const rejected = await storage.rejectChatRequest(conversationId, userId);
+      
+      if (!rejected) {
+        return res.status(404).json({ message: "Conversation not found or unauthorized" });
+      }
+      
+      console.log("❌ PRODUCTION: Chat request rejected successfully");
+      res.json({ message: "Chat request rejected successfully" });
+    } catch (error) {
+      console.error("❌ PRODUCTION ERROR rejecting request:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   console.log("🚀🚀🚀 ROUTES REGISTERED - Adding production chat requests endpoint 🚀🚀🚀");
 
   // Chat request management routes  
@@ -2751,5 +2786,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     await storage.updateAppointmentStatuses();
   }, 15 * 60 * 1000); // 15 minutes
 
+  console.log("🔧 All routes registered successfully!");
+  
   return httpServer;
+  
+  } catch (routeError) {
+    console.error("🚨 ERROR DURING ROUTE REGISTRATION:", routeError);
+    console.error("🚨 Stack trace:", routeError.stack);
+    throw routeError;
+  }
 }
