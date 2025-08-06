@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { format } from "date-fns";
+import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 interface Appointment {
   id: string;
@@ -49,6 +50,8 @@ export default function Appointments() {
   const [activeTab, setActiveTab] = useState("upcoming");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const pageTitle = usePageTitle();
 
   // Fetch appointments data based on user role
   useEffect(() => {
@@ -214,44 +217,35 @@ export default function Appointments() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 pb-20">
-        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-          <div className="max-w-md mx-auto px-4 py-4">
-            <h1 className="font-semibold text-lg text-center text-gray-900">
-              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-            </h1>
+      <>
+        <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+        <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+          <div className="max-w-md mx-auto px-4 py-8 text-center">
+            <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
+            <p className="text-gray-500 mt-2">Cargando citas...</p>
           </div>
         </div>
-        <div className="max-w-md mx-auto px-4 py-8 text-center">
-          <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
-          <p className="text-gray-500 mt-2">Cargando citas...</p>
-        </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="font-semibold text-lg text-gray-900">
-              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-            </h1>
-            {user?.rol === "cliente" && (
-              <Button 
-                onClick={() => setLocation("/search")}
-                className="bg-primary text-white"
-              >
-                Nueva Cita
-              </Button>
-            )}
+    <>
+      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+        {/* Action Button */}
+        {user?.rol === "cliente" && (
+          <div className="max-w-md mx-auto px-4 pt-4">
+            <Button 
+              onClick={() => setLocation("/search")}
+              className="w-full bg-primary text-white"
+            >
+              Nueva Cita
+            </Button>
           </div>
-        </div>
-      </div>
+        )}
 
-      <div className="max-w-md mx-auto px-4 py-6">
+        <div className="max-w-md mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="upcoming">Próximas</TabsTrigger>
@@ -384,7 +378,8 @@ export default function Appointments() {
             </div>
           </TabsContent>
         </Tabs>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

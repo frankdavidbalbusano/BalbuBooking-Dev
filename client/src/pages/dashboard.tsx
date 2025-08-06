@@ -18,11 +18,14 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const pageTitle = usePageTitle();
 
   // Redirect if not authenticated or not allowed
   if (!isAuthenticated || user?.rol === "cliente") {
@@ -140,13 +143,13 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+    <>
+      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+        {/* Header Actions */}
+        <div className="max-w-md mx-auto px-4 pt-4">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="font-semibold text-lg text-gray-900">Dashboard</h1>
               <p className="text-sm text-gray-600">
                 Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
               </p>
@@ -160,9 +163,8 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-md mx-auto px-4 py-6 space-y-6">
+        <div className="max-w-md mx-auto px-4 py-6 space-y-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-4">
           <Card>
@@ -372,7 +374,8 @@ export default function Dashboard() {
         
         {/* Extra bottom padding to ensure content is visible above navigation */}
         <div className="h-32"></div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

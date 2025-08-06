@@ -11,6 +11,7 @@ import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
 import { Plus, RefreshCw } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
+import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 interface Post {
   id: string;
@@ -50,6 +51,7 @@ export default function Home() {
   const isPulling = useRef<boolean>(false);
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
+  const pageTitle = usePageTitle();
 
   const { data: apiPosts = [], isLoading } = useQuery({
     queryKey: ["/api/posts"],
@@ -284,14 +286,16 @@ export default function Home() {
   }, []);
 
   return (
-    <div 
-      ref={scrollContainerRef}
-      className="overflow-y-auto h-screen bg-gray-50"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      <div className="max-w-md mx-auto px-4 py-6">
+    <>
+      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+      <div 
+        ref={scrollContainerRef}
+        className="overflow-y-auto h-screen bg-gray-50 pt-16"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div className="max-w-md mx-auto px-4 py-6">
       {/* Pull-to-refresh indicator */}
       {pullDistance > 0 && (
         <div 
@@ -482,7 +486,8 @@ export default function Home() {
         onClose={closeAuthModal}
         message="Para interactuar con las publicaciones necesitas una cuenta"
       />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
