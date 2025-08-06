@@ -59,15 +59,9 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
-  // Get user's services if they are a barber
-  const { data: userServices } = useQuery<Service[]>({
-    queryKey: ["/api/users", userId, "services"],
-    enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
-  });
-
-  // Get user's reviews
+  // Get user's reviews - using user ID since reviews are tied to users, not separate barber records
   const { data: userReviews } = useQuery<any[]>({
-    queryKey: ["/api/barbers", userId, "reviews"],
+    queryKey: ["/api/users", userId, "reviews"],
     enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
   });
 
@@ -243,12 +237,12 @@ export default function UserProfile() {
         )}
 
         {/* Services Section */}
-        {userServices && userServices.length > 0 && (
+        {userProfile?.services && userProfile.services.length > 0 && (
           <Card className="mx-6 mb-6">
             <CardContent className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Servicios</h3>
               <div className="space-y-4">
-                {userServices.filter(s => s.isActive).map((service) => (
+                {userProfile.services.filter(s => s.isActive).map((service) => (
                   <div key={service.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
@@ -290,7 +284,7 @@ export default function UserProfile() {
                   <div key={review.id} className="border-b border-gray-100 pb-4 last:border-b-0">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
-                        <span className="font-medium text-gray-900">{review.clientName}</span>
+                        <span className="font-medium text-gray-900">Cliente</span>
                         <div className="flex">
                           {[...Array(5)].map((_, i) => (
                             <Star 
@@ -300,7 +294,7 @@ export default function UserProfile() {
                           ))}
                         </div>
                       </div>
-                      <span className="text-sm text-gray-500">{new Date(review.createdAt).toLocaleDateString()}</span>
+                      <span className="text-sm text-gray-500">{new Date(review.creadoEn).toLocaleDateString()}</span>
                     </div>
                     <p className="text-gray-700 text-sm">{review.comment}</p>
                   </div>

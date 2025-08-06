@@ -591,8 +591,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get services for a specific user (if they are a barber/owner)
-  app.get("/api/users/:id/services", async (req, res) => {
+  // Get reviews for a specific user (if they are a barber/owner)
+  app.get("/api/users/:id/reviews", async (req, res) => {
     try {
       const userId = req.params.id;
       const user = await storage.getUser(userId);
@@ -601,25 +601,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      let services = [];
-      
-      if (user.rol === "barbero") {
-        // Get services from the business this barber works for
+      // Get reviews for this user if they are a barber or business owner
+      if (user.rol === "barbero" || user.rol === "duenno") {
         const barber = await storage.getBarberByUserId(userId);
-        if (barber && barber.businessId) {
-          services = await storage.getServicesByBusiness(barber.businessId);
-        }
-      } else if (user.rol === "duenno") {
-        // Get services from businesses owned by this user
-        const businesses = await storage.getBusinessesByOwner(userId);
-        if (businesses.length > 0) {
-          services = await storage.getServicesByBusiness(businesses[0].id);
+        if (barber) {
+          const reviews = await storage.getReviewsByBarber(barber.id);
+          return res.json(reviews);
         }
       }
       
-      res.json(services);
+      res.json([]);
     } catch (error) {
-      console.error("Error fetching user services:", error);
+      console.error("Error fetching user reviews:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Add review for a specific user
+  app.post("/api/users/:id/reviews", async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const { rating, comment, clientId, clientName } = req.body;
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Get the barber record for this user
+      const barber = await storage.getBarberByUserId(userId);
+      if (!barber) {
+        return res.status(404).json({ message: "Barber not found" });
+      }
+
+      const review = {
+        id: Math.random().toString(36).substr(2, 9),
+        barberId: barber.id,
+        clientId,
+        clientName,
+        rating,
+        comment,
+        createdAt: new Date().toISOString(),
+      };
+
+      const newReview = await storage.createReview(review);
+      res.status(201).json(newReview);
+    } catch (error) {
+      console.error("Error creating review:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

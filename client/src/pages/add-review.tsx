@@ -52,7 +52,7 @@ export default function AddReview() {
 
     setIsSubmitting(true);
     try {
-      const response = await apiRequest("POST", `/api/barbers/${userId}/reviews`, {
+      const response = await apiRequest("POST", `/api/users/${userId}/reviews`, {
         rating,
         comment: comment.trim(),
         clientId: user.id,
@@ -66,7 +66,7 @@ export default function AddReview() {
         });
         
         // Invalidate reviews query
-        queryClient.invalidateQueries({ queryKey: ["/api/barbers", userId, "reviews"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "reviews"] });
         
         // Go back to user profile
         setLocation(`/user/${userId}`);
