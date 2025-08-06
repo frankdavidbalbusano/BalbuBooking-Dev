@@ -1877,6 +1877,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("📱 DEBUG: Fetching conversations for user:", req.user!.id);
       console.log("📱 DEBUG: Session ID:", req.headers['x-session-id']);
       console.log("📱 DEBUG: Timestamp:", new Date().toISOString());
+      console.log("📱 DEBUG: Request headers:", req.headers);
       
       const conversations = await storage.getConversationsByUser(req.user!.id);
       console.log("💬 DEBUG: Found conversations count:", conversations.length);

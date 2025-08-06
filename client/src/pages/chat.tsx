@@ -65,7 +65,14 @@ export default function Chat() {
   
   // Fetch real conversations
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`, forceRefresh],
+    queryKey: [`/api/chat/conversations-${forceRefresh}`], // Use string concatenation instead of array
+    queryFn: () => fetch('/api/chat/conversations', {
+      method: 'GET',
+      headers: {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
+      }
+    }).then(res => res.json()),
     enabled: !!user?.id,
     refetchInterval: 5000, // Refetch every 5 seconds to show new conversations
     cacheTime: 0, // Disable cache
@@ -223,13 +230,27 @@ export default function Chat() {
             </div>
             {/* Debug refresh button */}
             <button
-              onClick={() => {
-                console.log('🔄 Force refresh conversations');
+              onClick={async () => {
+                console.log('🔄 Direct API call to bypass cache');
+                try {
+                  const response = await fetch('/api/chat/conversations', {
+                    method: 'GET',
+                    headers: {
+                      'Cache-Control': 'no-cache',
+                      'Pragma': 'no-cache',
+                      'Expires': '0'
+                    }
+                  });
+                  const data = await response.json();
+                  console.log('✅ Direct API response:', data);
+                } catch (error) {
+                  console.error('❌ Direct API error:', error);
+                }
                 setForceRefresh(prev => prev + 1);
               }}
               className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
             >
-              Debug: Force Refresh ({forceRefresh})
+              Debug: Direct Call ({forceRefresh})
             </button>
           </div>
 
