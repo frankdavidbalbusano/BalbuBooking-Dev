@@ -1186,7 +1186,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationsBetween(userId1: string, userId2: string): Promise<ChatConversation[]> {
-    return await db
+    console.log("🔍 DB: Searching conversations between users:", { userId1, userId2 });
+    
+    const conversations = await db
       .select()
       .from(chatConversations)
       .where(
@@ -1201,6 +1203,19 @@ export class DatabaseStorage implements IStorage {
           )
         )
       );
+      
+    console.log("🔍 DB: Found", conversations.length, "conversations between users");
+    
+    if (conversations.length > 0) {
+      console.log("🔍 DB: Conversation details:", conversations.map(c => ({
+        id: c.id,
+        clienteId: c.clienteId,
+        barberId: c.barberId,
+        lastMessageAt: c.lastMessageAt
+      })));
+    }
+    
+    return conversations;
   }
 
   async getConversationsByUser(userId: string): Promise<any[]> {

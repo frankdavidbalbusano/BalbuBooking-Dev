@@ -2133,33 +2133,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("🆕 Creating new conversation...");
       
-      // Determine roles properly: 
-      // - If current user has 'cliente' role, they should be clienteId
-      // - If current user has 'barbero' or 'duenno' role, they should be barberId
-      // - If other user has 'cliente' role, they should be clienteId
-      // - If other user has 'barbero' or 'duenno' role, they should be barberId
+      // Simplified approach: always use lexicographical order to ensure consistency
+      // This prevents creating duplicate conversations regardless of who initiates
+      const userIds = [currentUserId, otherUserId].sort();
+      const clienteId = userIds[0];
+      const barberId = userIds[1];
       
-      const currentUser = await storage.getUser(currentUserId);
-      const otherUser = await storage.getUser(otherUserId);
-      
-      let clienteId: string;
-      let barberId: string;
-      
-      if (currentUser?.rol === 'cliente') {
-        clienteId = currentUserId;
-        barberId = otherUserId;
-      } else if (otherUser?.rol === 'cliente') {
-        clienteId = otherUserId;
-        barberId = currentUserId;
-      } else {
-        // If both are barbers/owners, default to current user as cliente
-        clienteId = currentUserId;
-        barberId = otherUserId;
-      }
-      
-      console.log("👥 Role assignment:", { 
-        currentUser: currentUser?.rol, 
-        otherUser: otherUser?.rol, 
+      console.log("👥 Simplified assignment (lexicographical order):", { 
+        currentUserId, 
+        otherUserId, 
         clienteId, 
         barberId 
       });
