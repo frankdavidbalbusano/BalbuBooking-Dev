@@ -191,12 +191,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Session ID required" });
       }
 
-      const session = sessionStore.get(sessionId);
+      const session = activeSessions.get(sessionId);
       if (!session) {
         return res.status(401).json({ message: "Session expired or invalid" });
       }
 
-      const appointments = await storage.getAppointmentsByClient(session.user.id);
+      const appointments = await storage.getAppointmentsByClient(session.id);
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching appointments:", error);
@@ -213,7 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Session ID required" });
       }
 
-      const session = sessionStore.get(sessionId);
+      const session = activeSessions.get(sessionId);
       if (!session) {
         return res.status(401).json({ message: "Session expired or invalid" });
       }
@@ -1917,12 +1917,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Session ID required" });
       }
 
-      const session = sessionStore.get(sessionId);
+      const session = activeSessions.get(sessionId);
       if (!session) {
         return res.status(401).json({ message: "Session expired or invalid" });
       }
 
-      const notifications = await storage.getNotifications(session.user.id);
+      const notifications = await storage.getNotifications(session.id);
       res.json(notifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
