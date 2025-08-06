@@ -241,31 +241,39 @@ export default function Chat() {
 
   // Function to check chat relationships when modal opens
   useEffect(() => {
+    console.log('🔗 useEffect triggered:', { 
+      showNewChatModal, 
+      allUsersLength: Array.isArray(allUsers) ? allUsers.length : 0,
+      userIdExists: !!user?.id 
+    });
+    
     if (showNewChatModal && Array.isArray(allUsers) && allUsers.length > 0) {
       console.log('🔗 Starting chat relationships check for', allUsers.length, 'users');
+      console.log('🔗 Current user ID:', user?.id);
       
       const checkRelationships = async () => {
         const relationships = new Set<string>();
         
         // Check relationships for all users concurrently
-        const promises = (allUsers as any[])
-          .filter((u: any) => u.id !== user?.id)
-          .map(async (targetUser: any) => {
-            try {
-              console.log('🔗 Checking relationship with user:', targetUser.id, targetUser.nombre);
-              const data = await apiRequest(`/api/chat/relationships/${targetUser.id}`);
-              console.log('🔗 Response for user', targetUser.nombre, ':', data);
-              
-              if (data.hasRelationship) {
-                relationships.add(targetUser.id);
-                console.log('✅ Found chat relationship with user:', targetUser.nombre, targetUser.id);
-              } else {
-                console.log('❌ No relationship with user:', targetUser.nombre, targetUser.id);
-              }
-            } catch (error) {
-              console.error('❌ Error checking relationship for user:', targetUser.nombre, targetUser.id, error);
+        const usersToCheck = (allUsers as any[]).filter((u: any) => u.id !== user?.id);
+        console.log('🔗 Users to check relationships with:', usersToCheck.map(u => ({ id: u.id, nombre: u.nombre })));
+        
+        const promises = usersToCheck.map(async (targetUser: any) => {
+          try {
+            console.log('🔗 Checking relationship with user:', targetUser.id, targetUser.nombre);
+            const data = await apiRequest(`/api/chat/relationships/${targetUser.id}`);
+            console.log('🔗 Response for user', targetUser.nombre, ':', data);
+            
+            if (data.hasRelationship) {
+              relationships.add(targetUser.id);
+              console.log('✅ Found chat relationship with user:', targetUser.nombre, targetUser.id);
+            } else {
+              console.log('❌ No relationship with user:', targetUser.nombre, targetUser.id);
             }
-          });
+          } catch (error) {
+            console.error('❌ Error checking relationship for user:', targetUser.nombre, targetUser.id, error);
+          }
+        });
         
         await Promise.all(promises);
         console.log('🔗 Final chat relationships loaded:', Array.from(relationships));
@@ -273,6 +281,8 @@ export default function Chat() {
       };
       
       checkRelationships();
+    } else {
+      console.log('🔗 Conditions not met for relationship check');
     }
   }, [showNewChatModal, allUsers, user?.id]);
 
