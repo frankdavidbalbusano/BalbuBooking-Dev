@@ -44,6 +44,7 @@ const UserProfile = lazy(() => import("./pages/user-profile-new"));
 const BusinessProfileEdit = lazy(() => import("./pages/business-profile-edit"));
 const SelectBarber = lazy(() => import("./pages/select-barber"));
 const AddReview = lazy(() => import("./pages/add-review"));
+const ScheduleConfig = lazy(() => import("./pages/schedule-config"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -85,6 +86,11 @@ function AppRouter() {
           <Route path="/add-review/:userId">
             <ProtectedRoute>
               <AddReview />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/schedule-config">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <ScheduleConfig />
             </ProtectedRoute>
           </Route>
           

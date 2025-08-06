@@ -355,6 +355,13 @@ export default function UserProfile() {
                   <span className="text-sm text-green-700 font-medium">Disponible ahora</span>
                 </div>
               </div>
+              <Button 
+                variant="outline" 
+                className="w-full mt-4"
+                onClick={() => setLocation("/schedule-config")}
+              >
+                Configurar Horario
+              </Button>
             </CardContent>
           </Card>
         )}

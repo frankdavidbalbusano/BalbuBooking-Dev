@@ -46,7 +46,8 @@ export const businesses = pgTable("businesses", {
 
 export const services = pgTable("services", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  businessId: uuid("business_id").references(() => businesses.id).notNull(),
+  businessId: uuid("business_id").references(() => businesses.id),
+  barberId: uuid("barber_id").references(() => barbers.id),
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion").notNull(),
   precio: decimal("precio", { precision: 10, scale: 2 }).notNull(),

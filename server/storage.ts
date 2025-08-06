@@ -430,6 +430,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(services.nombre));
   }
 
+  async getServicesByBarber(barberId: string): Promise<Service[]> {
+    return await db
+      .select()
+      .from(services)
+      .where(eq(services.barberId, barberId))
+      .orderBy(asc(services.nombre));
+  }
+
   async createService(service: InsertService): Promise<Service> {
     const [newService] = await db.insert(services).values(service).returning();
     return newService;
