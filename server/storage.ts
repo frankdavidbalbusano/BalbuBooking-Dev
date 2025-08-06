@@ -648,11 +648,6 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(appointments.fecha));
   }
 
-  async getAppointment(id: string): Promise<Appointment | undefined> {
-    const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
-    return appointment;
-  }
-
   async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
     const [newAppointment] = await db.insert(appointments).values(appointment).returning();
     return newAppointment;
@@ -740,6 +735,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deletePost(id: string): Promise<void> {
+    // Delete related data first to avoid foreign key constraint violations
+    await db.delete(postLikes).where(eq(postLikes.postId, id));
+    await db.delete(postComments).where(eq(postComments.postId, id));
+    
+    // Then delete the post
     await db.delete(posts).where(eq(posts.id, id));
   }
 

@@ -62,55 +62,9 @@ export default function Chat() {
     enabled: !!user?.id
   }) as { data: any[] };
 
-  // Mock data for chat rooms - in production this would come from a real chat service
-  const mockChatRooms: ChatRoom[] = [
-    {
-      id: "1",
-      partnerId: "partner1",
-      partnerName: "Miguel Rodriguez",
-      partnerAvatar: undefined,
-      partnerRole: "barbero",
-      lastMessage: "Perfecto, nos vemos mañana a las 2pm",
-      lastMessageTime: new Date(Date.now() - 3600000), // 1 hour ago
-      unreadCount: 2,
-      isActive: true
-    },
-    {
-      id: "2", 
-      partnerId: "partner2",
-      partnerName: "Carlos Mendez",
-      partnerAvatar: undefined,
-      partnerRole: "duenno",
-      lastMessage: "Gracias por tu interés en nuestros servicios",
-      lastMessageTime: new Date(Date.now() - 86400000), // 1 day ago
-      unreadCount: 0,
-      isActive: true
-    }
-  ];
-
-  // Mock data for chat requests
-  const mockChatRequests: ChatRequest[] = [
-    {
-      id: "req1",
-      fromUserId: "user1",
-      fromUserName: "Ana Martinez",
-      fromUserAvatar: undefined,
-      fromUserRole: "cliente",
-      message: "Hola! Me gustaría agendar una cita contigo",
-      timestamp: new Date(Date.now() - 1800000), // 30 min ago
-      status: 'pending'
-    },
-    {
-      id: "req2",
-      fromUserId: "user2", 
-      fromUserName: "Pedro Silva",
-      fromUserAvatar: undefined,
-      fromUserRole: "cliente",
-      message: "¿Tienes disponibilidad para el fin de semana?",
-      timestamp: new Date(Date.now() - 7200000), // 2 hours ago
-      status: 'pending'
-    }
-  ];
+  // Real chat data will be fetched from backend when implemented
+  const mockChatRooms: ChatRoom[] = [];
+  const mockChatRequests: ChatRequest[] = [];
 
   // Mutations for handling chat requests
   const acceptRequestMutation = useMutation({

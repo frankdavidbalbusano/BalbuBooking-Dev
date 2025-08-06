@@ -28,16 +28,8 @@ export default function ChatConversation() {
     enabled: !!userId,
   });
 
-  // Mock messages - in production this would come from a real chat service
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      senderId: userId || "",
-      content: "¡Hola! Gracias por contactarme. ¿En qué puedo ayudarte?",
-      timestamp: new Date(Date.now() - 10000),
-      senderName: (chatPartner as any)?.nombre || "Usuario"
-    }
-  ]);
+  // Real messages will be fetched from backend when implemented
+  const [messages, setMessages] = useState<Message[]>([]);
 
   const sendMessage = () => {
     if (!message.trim()) return;
