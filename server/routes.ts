@@ -1919,8 +1919,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat system - FIXED: Drizzle works, the problem was caching
-  app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  // Chat system - BREAK CACHE COMPLETELY BY CHANGING URL
+  app.get("/api/chat/conversations-v2", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     // Anti-cache headers
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');

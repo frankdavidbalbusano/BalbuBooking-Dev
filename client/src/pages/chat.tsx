@@ -63,12 +63,12 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // ENABLE QUERY - DRIZZLE WORKS, PROBLEM WAS CACHING/LOOPS
+  // USE NEW URL TO BREAK CACHE COMPLETELY
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`],
+    queryKey: [`/api/chat/conversations-v2`],
     enabled: !!user?.id,
     refetchInterval: 30000, // 30 second intervals  
-    staleTime: 10000 // 10 second stale time
+    staleTime: 0 // No staleness - always fresh
   });
   
   console.log('🔍 Conversations data:', { 
