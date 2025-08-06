@@ -56,6 +56,20 @@ export default function ChatConversation() {
     userLoggedIn: !!user 
   });
 
+  console.log("💬 Processing conversation:", {
+    convId: conversation?.id,
+    isUserClient: user?.id === conversation?.clienteId,
+    partnerId: userId,
+    partnerName: (chatPartner as any)?.nombre,
+    userId: user?.id,
+    partnerData: {
+      partnerName: (chatPartner as any)?.nombre,
+      partnerAvatar: (chatPartner as any)?.profileImageUrl,
+      partnerRole: (chatPartner as any)?.rol
+    },
+    originalConv: conversation
+  });
+
   // Get messages for the conversation
   const { data: messages = [] } = useQuery<ChatMessage[]>({
     queryKey: [`/api/chat/conversations/${conversation?.id}/messages`],
