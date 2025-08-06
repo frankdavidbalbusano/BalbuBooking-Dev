@@ -31,6 +31,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import FollowersModal from "@/components/followers-modal";
 
 export default function Profile() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -211,7 +212,7 @@ export default function Profile() {
         </Card>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className={`grid ${user?.rol === "cliente" ? "grid-cols-2" : "grid-cols-3"} gap-4`}>
           <Card>
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-gray-900">{profileStats.totalAppointments}</p>
@@ -221,79 +222,29 @@ export default function Profile() {
             </CardContent>
           </Card>
           
-          {/* Followers */}
-          <Dialog open={showFollowersModal} onOpenChange={setShowFollowersModal}>
-            <DialogTrigger asChild>
-              <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold text-gray-900">{followers.length}</p>
-                  <p className="text-sm text-gray-600">Seguidores</p>
-                </CardContent>
-              </Card>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Seguidores</DialogTitle>
-              </DialogHeader>
-              <div className="max-h-80 overflow-y-auto space-y-3">
-                {followers.length === 0 ? (
-                  <p className="text-center text-gray-500 py-4">No tienes seguidores aún</p>
-                ) : (
-                  followers.map((follower: any) => (
-                    <div key={follower.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={follower.profileImageUrl} alt={follower.nombre} />
-                        <AvatarFallback className="bg-gray-200">
-                          <User className="w-5 h-5 text-gray-500" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900">{follower.nombre}</p>
-                        <p className="text-sm text-gray-500 capitalize">{follower.rol}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </DialogContent>
-          </Dialog>
+          {/* Followers - Only show for barberos and dueños */}
+          {user?.rol !== "cliente" && (
+            <Card 
+              className="cursor-pointer hover:bg-gray-50 transition-colors"
+              onClick={() => setShowFollowersModal(true)}
+            >
+              <CardContent className="p-4 text-center">
+                <p className="text-2xl font-bold text-gray-900">{followers.length}</p>
+                <p className="text-sm text-gray-600">Seguidores</p>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Following */}
-          <Dialog open={showFollowingModal} onOpenChange={setShowFollowingModal}>
-            <DialogTrigger asChild>
-              <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold text-gray-900">{following.length}</p>
-                  <p className="text-sm text-gray-600">Siguiendo</p>
-                </CardContent>
-              </Card>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Siguiendo</DialogTitle>
-              </DialogHeader>
-              <div className="max-h-80 overflow-y-auto space-y-3">
-                {following.length === 0 ? (
-                  <p className="text-center text-gray-500 py-4">No sigues a nadie aún</p>
-                ) : (
-                  following.map((followedUser: any) => (
-                    <div key={followedUser.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={followedUser.profileImageUrl} alt={followedUser.nombre} />
-                        <AvatarFallback className="bg-gray-200">
-                          <User className="w-5 h-5 text-gray-500" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900">{followedUser.nombre}</p>
-                        <p className="text-sm text-gray-500 capitalize">{followedUser.rol}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Card 
+            className="cursor-pointer hover:bg-gray-50 transition-colors"
+            onClick={() => setShowFollowingModal(true)}
+          >
+            <CardContent className="p-4 text-center">
+              <p className="text-2xl font-bold text-gray-900">{following.length}</p>
+              <p className="text-sm text-gray-600">Siguiendo</p>
+            </CardContent>
+          </Card>
         </div>
 
 
@@ -501,6 +452,27 @@ export default function Profile() {
           </button>
         </div>
       </div>
+      
+      {/* Followers/Following Modals */}
+      {user?.rol !== "cliente" && (
+        <FollowersModal
+          isOpen={showFollowersModal}
+          onClose={() => setShowFollowersModal(false)}
+          title="Seguidores"
+          users={followers}
+          type="followers"
+          currentUserId={user?.id}
+        />
+      )}
+      
+      <FollowersModal
+        isOpen={showFollowingModal}
+        onClose={() => setShowFollowingModal(false)}
+        title="Siguiendo"
+        users={following}
+        type="following"
+        currentUserId={user?.id}
+      />
     </div>
   );
 }
