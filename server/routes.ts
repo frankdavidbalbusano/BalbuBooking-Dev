@@ -1927,9 +1927,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader('Expires', '0');
     
     try {
-      console.log("✅ FIXED CHAT: Fetching conversations for user:", req.user!.id);
+      console.log("🆘 CONVERSATIONS V2: Starting for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("✅ FIXED CHAT: Found", conversations.length, "conversations");
+      console.log("🆘 CONVERSATIONS V2: Result:", conversations.length, "conversations");
+      console.log("🆘 CONVERSATIONS V2: Data:", JSON.stringify(conversations, null, 2));
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(
