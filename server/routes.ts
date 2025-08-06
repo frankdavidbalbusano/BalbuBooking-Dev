@@ -91,6 +91,32 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // ULTRA EARLY ENDPOINT - REGISTERED FIRST TO BYPASS ALL MIDDLEWARE
+  app.get("/api/early-conversations-test", async (req, res) => {
+    const timestamp = Date.now();
+    console.log("⚡ ULTRA EARLY ENDPOINT - timestamp:", timestamp);
+    
+    try {
+      // Hardcode Frank's ID to test storage directly
+      const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
+      console.log("⚡ EARLY: Testing with Frank's ID:", userId);
+      const conversations = await storage.getConversationsByUser(userId);
+      console.log("⚡ EARLY: Found", conversations.length, "conversations");
+      console.log("⚡ EARLY: Raw data:", JSON.stringify(conversations, null, 2));
+      
+      res.json({ 
+        earlyEndpoint: true, 
+        timestamp, 
+        userId, 
+        conversations, 
+        count: conversations.length 
+      });
+    } catch (error) {
+      console.error("⚡ EARLY endpoint error:", error);
+      res.status(500).json({ error: error.message, timestamp });
+    }
+  });
+  
   // BYPASS ALL MIDDLEWARE - DEFINE BEFORE ANY MIDDLEWARE  
   app.get("/api/debug-drizzle-direct", async (req, res) => {
     console.log("🆘 DIRECT DEBUG ENDPOINT CALLED");
@@ -2038,6 +2064,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("🚀 WORKING endpoint error:", error);
       res.status(500).json({ message: "Internal server error", timestamp });
+    }
+  });
+  
+  // UNIQUE ENDPOINT NAME TO AVOID ANY CONFLICTS
+  app.get("/api/chat-unique-endpoint-fix", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    const timestamp = Date.now();
+    console.log("🔥 UNIQUE ENDPOINT CALLED - timestamp:", timestamp, "user:", req.user!.id);
+    
+    try {
+      const conversations = await storage.getConversationsByUser(req.user!.id);
+      console.log("🔥 UNIQUE: Storage returned", conversations.length, "conversations");
+      console.log("🔥 UNIQUE: Raw conversations:", JSON.stringify(conversations, null, 2));
+      
+      res.json({ 
+        uniqueEndpoint: true, 
+        timestamp, 
+        userId: req.user!.id, 
+        conversations, 
+        count: conversations.length 
+      });
+    } catch (error) {
+      console.error("🔥 UNIQUE endpoint error:", error);
+      res.status(500).json({ error: error.message, timestamp });
     }
   });
 
