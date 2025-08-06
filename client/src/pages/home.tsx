@@ -318,29 +318,7 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Manual refresh button */}
-        <div className="flex justify-between items-center mb-4">
-          <Button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            variant="outline"
-            size="sm"
-            className="flex items-center space-x-2"
-          >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>{isRefreshing ? 'Actualizando...' : 'Actualizar'}</span>
-          </Button>
-          
-          {/* Connection status */}
-          <div className={`flex items-center space-x-1 text-xs ${
-            isConnected ? 'text-green-600' : 'text-red-600'
-          }`}>
-            <div className={`w-2 h-2 rounded-full ${
-              isConnected ? 'bg-green-500' : 'bg-red-500'
-            }`}></div>
-            <span>{isConnected ? 'En línea' : 'Desconectado'}</span>
-          </div>
-        </div>
+
 
         {/* Share Work Button for authenticated barbers/owners */}
         {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
