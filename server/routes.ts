@@ -361,7 +361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser({
         nombre,
         email,
-        telefono,
+        phone: telefono,
         rol,
         passwordHash: password, // Store password as passwordHash for now
         followersCount: 0,
@@ -377,7 +377,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: user.id,
           nombre: user.nombre,
           email: user.email,
-          telefono: user.telefono,
+          telefono: user.phone,
           rol: user.rol,
           profileImageUrl: user.profileImageUrl,
           followersCount: user.followersCount,
@@ -498,7 +498,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.json({
           nombre: business.nombre,
           direccion: business.direccion,
-          imagen: business.imagen,
+          imagen: business.logoUrl || "",
           ofreceServicioDomicilio: business.ofreceServicioDomicilio
         });
       } else {
@@ -534,7 +534,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         businessName: businessName.trim(),
         physicalAddress: physicalAddress?.trim() || '',
         businessImage: businessImage || '',
-        offersHomeServices: Boolean(offersHomeServices)
+        ofreceServicioDomicilio: Boolean(offersHomeServices)
       });
       
       res.json({
@@ -695,8 +695,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tipoServicio: req.body.tipoServicio || 'fisico',
         ofreceServicioDomicilio: req.body.ofreceServicioDomicilio || false,
         direccion: req.body.direccion,
-        latitude: req.body.latitude ? parseFloat(req.body.latitude) : undefined,
-        longitude: req.body.longitude ? parseFloat(req.body.longitude) : undefined,
+        latitude: req.body.latitude ? parseFloat(req.body.latitude).toString() : null,
+        longitude: req.body.longitude ? parseFloat(req.body.longitude).toString() : null,
         radioCobertura: req.body.radioCobertura ? parseInt(req.body.radioCobertura) : 5,
         duennoId: req.user!.id
       };
