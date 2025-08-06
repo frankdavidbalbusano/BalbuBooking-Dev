@@ -187,8 +187,12 @@ export default function UserProfile() {
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  requireAuth();
-                  followMutation.mutate(userProfile.id);
+                  try {
+                    requireAuth();
+                    followMutation.mutate(userProfile.id);
+                  } catch (error) {
+                    console.log("Authentication required");
+                  }
                 }}
                 disabled={followMutation.isPending}
                 className={`p-2 transition-colors ${
