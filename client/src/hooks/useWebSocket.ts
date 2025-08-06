@@ -107,15 +107,15 @@ export function useWebSocket() {
                 }
               }
               
-              // Only trigger updates for messages from OTHER users (not own messages)
+              // ONLY trigger counter increment for messages from OTHER users
               if (message.data.senderId !== currentUserId) {
-                console.log("📨 New message received from other user:", {
+                console.log("📨 SINGLE increment: message from other user:", {
                   messageId: message.data.id,
                   senderId: message.data.senderId,
                   currentUserId
                 });
                 
-                // Single custom event for new messages (no auto-mark logic here)
+                // Single event for new messages - NO DUPLICATES
                 window.dispatchEvent(new CustomEvent('chat-message-received', {
                   detail: {
                     senderId: message.data.senderId,
@@ -123,12 +123,14 @@ export function useWebSocket() {
                     messageId: message.data.id
                   }
                 }));
+              } else {
+                console.log("🚫 Skipping increment - message from current user");
               }
               
               // Single conversation update (debounced)
               setTimeout(() => {
                 queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
-              }, 100);
+              }, 200);
             }
             break;
             

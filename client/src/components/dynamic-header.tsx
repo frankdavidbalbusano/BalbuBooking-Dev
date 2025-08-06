@@ -55,7 +55,7 @@ export function usePageTitle(): string {
   const [location] = useLocation();
   
   const getTitleForRoute = (path: string): string => {
-    if (path === "/" || path === "/home") return "Balbu Community";
+    if (path === "/" || path === "/home") return "BALBU Community";
     if (path === "/appointments") return "Citas";
     if (path === "/dashboard") return "Dashboard";
     if (path === "/chat" || path.startsWith("/chat/")) return "Chats";

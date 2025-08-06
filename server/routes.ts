@@ -2222,8 +2222,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user!.id;
       const unreadCount = await storage.getUnreadMessageCount(userId);
       console.log(`📊 Unread count for user ${userId}: ${unreadCount}`);
-      // ALWAYS return object format, never array
-      res.json({ unreadCount: unreadCount || 0 });
+      
+      // CRITICAL: ALWAYS return object format, never array, disable caching for accuracy
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.json({ unreadCount: Number(unreadCount) || 0 });
     } catch (error) {
       console.error("Error getting unread message count:", error);
       res.status(500).json({ message: "Internal server error", unreadCount: 0 });

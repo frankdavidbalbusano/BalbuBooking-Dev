@@ -27,7 +27,7 @@ export function useChatUnreadCount() {
         return 0; // Default to 0 instead of throwing error
       }
       const data = await response.json();
-      console.log('📊 Unread count response:', data);
+      console.log('📊 Unread count raw response:', data);
       
       // Handle case where server returns array instead of object (cache issue)
       if (Array.isArray(data)) {
@@ -35,12 +35,19 @@ export function useChatUnreadCount() {
         return 0;
       }
       
-      return typeof data.unreadCount === 'number' ? data.unreadCount : 0;
+      if (typeof data === 'object' && data !== null && 'unreadCount' in data) {
+        const count = Number(data.unreadCount) || 0;
+        console.log('✅ Valid unread count from server:', count);
+        return count;
+      }
+      
+      console.log('⚠️ Invalid response format, using 0');
+      return 0;
     },
     enabled: isAuthenticated && !!user?.id,
     refetchInterval: false, // Disable automatic polling - rely on WebSocket updates
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes to prevent spam
-    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
+    staleTime: 0, // Always refetch for accuracy
+    cacheTime: 0, // Don't cache unread counts
   });
 
   // Sync local state with server data
