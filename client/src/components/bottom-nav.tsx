@@ -2,7 +2,7 @@ import { Home, Search, Calendar, User, BarChart3, MessageCircle } from "lucide-r
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useQuery } from "@tanstack/react-query";
+import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
@@ -10,10 +10,7 @@ export default function BottomNav() {
   const { t } = useLanguage();
   
   // Get unread messages count for chat notification badge
-  const { data: unreadCount = 0 } = useQuery<number>({
-    queryKey: [`/api/chat/unread-count`],
-    enabled: isAuthenticated,
-  });
+  const { unreadCount } = useChatUnreadCount();
 
   const navItems = [
     {
