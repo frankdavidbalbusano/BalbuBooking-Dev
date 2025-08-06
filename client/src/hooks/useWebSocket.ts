@@ -114,6 +114,10 @@ export function useWebSocket() {
           case 'appointment_confirmed':
           case 'appointment_cancelled':
             queryClient.invalidateQueries({ queryKey: ['/api/appointments'] });
+            // Invalidate barber appointments to update availability in real-time
+            if (message.data.barberId) {
+              queryClient.invalidateQueries({ queryKey: ['/api/appointments/barber', message.data.barberId] });
+            }
             break;
             
           case 'pong':

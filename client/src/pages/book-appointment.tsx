@@ -82,10 +82,11 @@ export default function BookAppointment() {
     return barberDetails.workingDays as string[];
   };
 
-  // Get existing appointments for this barber to check availability
+  // Get existing appointments for this barber to check availability - refetch every 3 seconds
   const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
     queryKey: ["/api/appointments/barber", userId],
     enabled: !!userId,
+    refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
   });
 
   const bookAppointmentMutation = useMutation({
@@ -98,7 +99,9 @@ export default function BookAppointment() {
         description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
         variant: "default",
       });
+      // Invalidate appointments and barber data to refresh availability
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", userId] });
       setLocation("/appointments");
     },
     onError: (error) => {
@@ -310,17 +313,27 @@ export default function BookAppointment() {
         });
     }
     
+    // Split times into available and booked
     allTimes.forEach(time => {
       if (bookedTimeSlots.has(time)) {
-        // This is a booked time slot
+        // This time slot is booked - don't add to available times
       } else {
         availableTimes.push(time);
       }
     });
     
+    const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
+    
+    console.log('🕐 Times for date', dateString, ':', {
+      allTimes: allTimes.length,
+      availableTimes: availableTimes.length,
+      bookedTimes: bookedTimesInWorkingHours.length,
+      bookedTimeSlots: Array.from(bookedTimeSlots)
+    });
+    
     return {
       availableTimes,
-      bookedTimes: Array.from(bookedTimeSlots).filter(time => allTimes.includes(time)),
+      bookedTimes: bookedTimesInWorkingHours,
       allTimes
     };
   };
@@ -542,9 +555,13 @@ export default function BookAppointment() {
             <div className="grid grid-cols-3 gap-3">
               {(() => {
                 const timeData = getTimesForDate(selectedDate);
+                console.log('🕐 Time data for date', selectedDate, ':', timeData);
+                
                 return timeData.allTimes.map((time) => {
                   const isBooked = timeData.bookedTimes.includes(time);
-                  const isAvailable = timeData.availableTimes.includes(time);
+                  const isAvailable = !isBooked;
+                  
+                  console.log('🕐 Time slot', time, ':', { isBooked, isAvailable });
                   
                   return (
                     <button
@@ -552,7 +569,7 @@ export default function BookAppointment() {
                       onClick={() => isAvailable ? setSelectedTime(time) : null}
                       disabled={!isAvailable}
                       className={`p-3 rounded-lg border text-sm font-medium relative ${
-                        !isAvailable
+                        isBooked
                           ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
                           : selectedTime === time
                           ? "bg-blue-600 text-white border-blue-600"
@@ -571,9 +588,16 @@ export default function BookAppointment() {
               })()}
             </div>
             
-            {availableTimes.length === 0 && (
-              <p className="text-gray-500 text-center mt-4">No hay horarios disponibles para este día</p>
-            )}
+            {(() => {
+              const timeData = getTimesForDate(selectedDate);
+              if (timeData.allTimes.length === 0) {
+                return <p className="text-gray-500 text-center mt-4">No hay horarios de trabajo para este día</p>;
+              }
+              if (timeData.availableTimes.length === 0 && timeData.bookedTimes.length > 0) {
+                return <p className="text-gray-500 text-center mt-4">Todos los horarios están reservados para este día</p>;
+              }
+              return null;
+            })()}
           </div>
         )}
 
