@@ -60,7 +60,7 @@ export default function BookAppointment() {
   });
 
   // Get existing appointments for this barber to check availability
-  const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery({
+  const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
     queryKey: ["/api/appointments/barber", userId],
     enabled: !!userId,
   });
@@ -169,7 +169,7 @@ export default function BookAppointment() {
     const appointmentData = {
       barberId: userId,
       serviceId: selectedService.id,
-      fecha: fechaHora.toISOString(),
+      fecha: fechaHora,
       estado: "pendiente",
       notes: `Cita para ${selectedService.nombre}`,
       totalPrice: selectedService.precio

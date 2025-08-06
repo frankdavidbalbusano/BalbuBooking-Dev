@@ -131,8 +131,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const appointmentData = {
         ...req.body,
         clienteId: req.user!.id,
-        estado: "pendiente",
-        createdAt: new Date().toISOString()
+        fecha: new Date(req.body.fecha), // Ensure fecha is a Date object
+        totalPrice: parseFloat(req.body.totalPrice) // Ensure totalPrice is a number
       };
       
       const appointment = await storage.createAppointment(appointmentData);
