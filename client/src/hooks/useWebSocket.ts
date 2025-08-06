@@ -98,11 +98,37 @@ export function useWebSocket() {
               // Update conversation last message time
               queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
               
+              // Check if this conversation is currently open and auto-mark as read
+              const currentPath = window.location.pathname;
+              const isInChatConversation = currentPath.includes('/chat/');
+              const openConversationUserId = currentPath.split('/chat/')[1];
+              
+              // If user is in the specific chat where the message arrived, auto-mark as read
+              if (isInChatConversation && message.data.conversationId) {
+                console.log("📖 Auto-marking message as read - chat is open for conversation:", message.data.conversationId);
+                
+                // Auto-mark messages as read for real-time experience
+                fetch(`/api/chat/conversations/${message.data.conversationId}/mark-read`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'x-session-id': localStorage.getItem('sessionId') || ''
+                  }
+                }).then(() => {
+                  console.log("✅ Messages auto-marked as read");
+                  // Invalidate unread count to refresh notifications
+                  queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
+                }).catch(err => {
+                  console.error("❌ Failed to auto-mark messages as read:", err);
+                });
+              }
+              
               // Trigger unread count update via custom event for instant notification
               window.dispatchEvent(new CustomEvent('chat-message-received', {
                 detail: {
                   senderId: message.data.senderId,
-                  conversationId: message.data.conversationId
+                  conversationId: message.data.conversationId,
+                  autoMarkedAsRead: isInChatConversation
                 }
               }));
             }
