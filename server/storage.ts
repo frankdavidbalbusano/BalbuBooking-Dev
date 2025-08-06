@@ -432,19 +432,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getServicesByUser(userId: string): Promise<Service[]> {
-    // First, check if user owns a business and get services from business
+    // Services are always associated with the user's business
+    // Every non-client user has at least one business
     const userBusinesses = await this.getBusinessesByOwner(userId);
     if (userBusinesses.length > 0) {
       return await this.getServicesByBusiness(userBusinesses[0].id);
     }
 
-    // If no business, check if user is a barber and get barber services
-    const barber = await this.getBarberByUserId(userId);
-    if (barber) {
-      return await this.getServicesByBarber(barber.id);
-    }
-
-    // No services found
+    // No services found (should only happen for 'cliente' role)
     return [];
   }
 
