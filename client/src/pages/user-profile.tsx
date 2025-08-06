@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -72,7 +72,7 @@ export default function UserProfile() {
     mutationFn: async (targetUserId: string) => {
       const isCurrentlyFollowing = isFollowingData;
       const method = isCurrentlyFollowing ? "DELETE" : "POST";
-      return apiRequest(`/api/users/${targetUserId}/follow`, { method });
+      return apiRequest(method, `/api/users/${targetUserId}/follow`);
     },
     onSuccess: () => {
       // Invalidate relevant queries
@@ -180,6 +180,33 @@ export default function UserProfile() {
                 <Edit className="w-5 h-5" />
               </Button>
             )}
+            
+            {/* Follow Button - only show for other users when authenticated */}
+            {user && userProfile && user.id !== userProfile.id && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  requireAuth();
+                  followMutation.mutate(userProfile.id);
+                }}
+                disabled={followMutation.isPending}
+                className={`p-2 transition-colors ${
+                  isFollowingData 
+                    ? 'text-blue-600 hover:text-blue-700' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {followMutation.isPending ? (
+                  <div className="w-5 h-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : isFollowingData ? (
+                  <UserMinus className="w-5 h-5" />
+                ) : (
+                  <UserPlus className="w-5 h-5" />
+                )}
+              </Button>
+            )}
+            
             <Button
               variant="ghost"
               size="sm"
