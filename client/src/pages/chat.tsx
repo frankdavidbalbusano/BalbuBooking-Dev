@@ -55,7 +55,10 @@ export default function Chat() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const pageTitle = t("nav.chats") || "Chats";
-  usePageTitle(pageTitle);
+  // Set page title dynamically
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   // Mock data - replace with real data
   const [mockChatRooms, setMockChatRooms] = useState<ChatRoom[]>([
@@ -100,9 +103,9 @@ export default function Chat() {
 
   // Fetch followers for new chat
   const { data: followers = [] } = useQuery({
-    queryKey: ["/api/users", user?.id, "followers"],
+    queryKey: [`/api/users/${user?.id}/followers`],
     enabled: !!user?.id
-  }) as { data: any[] };
+  });
 
   const handleChatRequestAction = (requestId: string, action: 'accept' | 'reject') => {
     const request = mockChatRequests.find(r => r.id === requestId);
@@ -173,7 +176,7 @@ export default function Chat() {
     room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredFollowers = followers.filter(follower =>
+  const filteredFollowers = (followers as any[]).filter((follower: any) =>
     follower.nombre.toLowerCase().includes(newChatSearch.toLowerCase())
   );
 

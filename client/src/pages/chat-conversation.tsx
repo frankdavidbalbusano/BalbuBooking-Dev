@@ -5,14 +5,25 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft, Send, User, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
-interface Message {
+interface ChatMessage {
   id: string;
+  conversationId: string;
   senderId: string;
-  content: string;
-  timestamp: Date;
-  senderName: string;
+  message: string;
+  messageType: string;
+  isRead: boolean;
+  creadoEn: string;
+}
+
+interface ChatConversation {
+  id: string;
+  clienteId: string;
+  barberId: string;
+  status: string;
+  lastMessageAt: string;
 }
 
 export default function ChatConversation() {
@@ -21,6 +32,8 @@ export default function ChatConversation() {
   const { user } = useAuth();
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+  const { sendMessage: sendWebSocketMessage } = useWebSocket();
 
   // Get chat partner info
   const { data: chatPartner } = useQuery({
@@ -28,22 +41,47 @@ export default function ChatConversation() {
     enabled: !!userId,
   });
 
-  // Real messages will be fetched from backend when implemented
-  const [messages, setMessages] = useState<Message[]>([]);
+  // Get or create conversation between users
+  const { data: conversation } = useQuery<ChatConversation>({
+    queryKey: [`/api/chat/conversations/${userId}`],
+    enabled: !!userId && !!user,
+  });
+
+  // Get messages for the conversation
+  const { data: messages = [] } = useQuery<ChatMessage[]>({
+    queryKey: [`/api/chat/conversations/${conversation?.id}/messages`],
+    enabled: !!conversation?.id,
+  });
+
+  // Send message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (messageData: { message: string }) => {
+      const response = await fetch(`/api/chat/conversations/${conversation!.id}/messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-session-id": localStorage.getItem("session_id") || "",
+        },
+        body: JSON.stringify(messageData),
+      });
+      if (!response.ok) throw new Error("Failed to send message");
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate messages to refresh
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/chat/conversations/${conversation?.id}/messages`] 
+      });
+      setMessage("");
+    },
+  });
 
   const sendMessage = () => {
-    if (!message.trim()) return;
+    if (!message.trim() || !conversation) return;
 
-    const newMessage: Message = {
-      id: Date.now().toString(),
-      senderId: user?.id || "",
-      content: message.trim(),
-      timestamp: new Date(),
-      senderName: user?.nombre || "You"
-    };
-
-    setMessages(prev => [...prev, newMessage]);
-    setMessage("");
+    sendMessageMutation.mutate({
+      message: message.trim(),
+    });
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -61,7 +99,8 @@ export default function ChatConversation() {
     scrollToBottom();
   }, [messages]);
 
-  const formatTime = (date: Date) => {
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
     return date.toLocaleTimeString('es-ES', { 
       hour: '2-digit', 
       minute: '2-digit' 
@@ -100,7 +139,7 @@ export default function ChatConversation() {
 
       {/* Messages Container */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        {messages.length === 0 ? (
+        {!messages || messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
               <MessageCircle className="w-8 h-8 text-gray-400" />
@@ -113,7 +152,7 @@ export default function ChatConversation() {
             </p>
           </div>
         ) : (
-          messages.map((msg) => {
+          messages?.map((msg: ChatMessage) => {
             const isOwn = msg.senderId === user?.id;
             return (
               <div
@@ -124,7 +163,7 @@ export default function ChatConversation() {
                   {!isOwn && (
                     <Avatar className="w-8 h-8 mr-2">
                       <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
-                      <AvatarFallback className="bg-gray-200">
+                      <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
                         <User className="w-4 h-4" />
                       </AvatarFallback>
                     </Avatar>
@@ -134,11 +173,11 @@ export default function ChatConversation() {
                       ? 'bg-blue-600 text-white rounded-br-md' 
                       : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
                   }`}>
-                    <p className="text-sm">{msg.content}</p>
+                    <p className="text-sm">{msg.message}</p>
                     <p className={`text-xs mt-1 ${
-                      isOwn ? 'text-blue-100' : 'text-gray-500'
+                      isOwn ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
                     }`}>
-                      {formatTime(msg.timestamp)}
+                      {formatTime(msg.creadoEn)}
                     </p>
                   </div>
                 </div>
@@ -163,9 +202,9 @@ export default function ChatConversation() {
           </div>
           <Button 
             onClick={sendMessage}
-            disabled={!message.trim()}
+            disabled={!message.trim() || sendMessageMutation.isPending}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
           </Button>

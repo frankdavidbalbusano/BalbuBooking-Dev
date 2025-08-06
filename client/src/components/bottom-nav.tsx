@@ -2,11 +2,18 @@ import { Home, Search, Calendar, User, BarChart3, MessageCircle } from "lucide-r
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useQuery } from "@tanstack/react-query";
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   const { t } = useLanguage();
+  
+  // Get unread messages count for chat notification badge
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: [`/api/chat/unread-count`],
+    enabled: isAuthenticated,
+  });
 
   const navItems = [
     {
@@ -34,6 +41,7 @@ export default function BottomNav() {
       label: t("nav.chats"),
       path: "/chat",
       showForAll: false, // Only for authenticated users
+
     },
     {
       icon: User,
@@ -67,15 +75,22 @@ export default function BottomNav() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 transition-all duration-200 ${
+              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 transition-all duration-200 relative ${
                 isActive
                   ? "text-primary transform scale-110"
                   : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transform scale-100"
               }`}
             >
-              <Icon className={`w-6 h-6 transition-all duration-300 ease-out ${
-                isActive ? "text-primary transform scale-110" : "text-gray-500 dark:text-gray-400 transform scale-100"
-              }`} />
+              <div className="relative">
+                <Icon className={`w-6 h-6 transition-all duration-300 ease-out ${
+                  isActive ? "text-primary transform scale-110" : "text-gray-500 dark:text-gray-400 transform scale-100"
+                }`} />
+                {item.path === "/chat" && unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold min-w-5">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </div>
             </button>
           );
         })}

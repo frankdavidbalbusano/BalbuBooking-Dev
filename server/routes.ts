@@ -1815,6 +1815,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.send(svg);
   });
 
+  // Get unread messages count for a user
+  app.get("/api/chat/unread-count", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const conversations = await storage.getConversationsByUser(userId);
+      let totalUnreadCount = 0;
+
+      for (const conversation of conversations) {
+        const messages = await storage.getMessages(conversation.id, 100);
+        const unreadMessages = messages.filter(msg => 
+          msg.senderId !== userId && !msg.isRead
+        );
+        totalUnreadCount += unreadMessages.length;
+      }
+
+      res.json(totalUnreadCount);
+    } catch (error) {
+      console.error("Error getting unread count:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
