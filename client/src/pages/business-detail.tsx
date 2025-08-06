@@ -20,7 +20,7 @@ export default function BusinessDetail() {
   });
 
   const { data: barbers = [] } = useQuery({
-    queryKey: ["/api/barbers", { business: id }],
+    queryKey: ["/api/businesses", id, "barbers"],
     enabled: !!id,
   });
 
@@ -42,46 +42,6 @@ export default function BusinessDetail() {
       </div>
     );
   }
-
-  // Mock data for demonstration
-  const mockBusiness = {
-    name: "Classic Cuts Barbershop",
-    address: "123 Main St, New York, NY",
-    phone: "+1 (555) 123-4567",
-    hours: "Open • Closes 8PM",
-    description: "A traditional barbershop with modern style. We specialize in classic cuts, beard trims, and hot towel shaves."
-  };
-
-  const mockBarbers = [
-    {
-      id: "1",
-      name: "Mike Johnson",
-      role: "barber" as const,
-      rating: 4.9,
-      reviewCount: 87,
-      specialties: ["Haircut", "Beard Trim", "Hot Towel Shave"],
-      imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
-    },
-    {
-      id: "2",
-      name: "Sarah Owner",
-      role: "shop_owner" as const,
-      rating: 4.8,
-      reviewCount: 124,
-      specialties: ["Premium Haircut", "Color & Cut", "Styling"],
-      imageUrl: "https://images.unsplash.com/photo-1494790108755-2616b612b2c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
-    },
-    {
-      id: "3",
-      name: "James Wilson",
-      role: "barber" as const,
-      rating: 4.7,
-      reviewCount: 62,
-      specialties: ["Fade Haircut", "Haircut & Beard Trim", "Kids Cut"],
-      isAvailable: false
-    }
-  ];
-
   return (
     <div>
       {/* Header */}
@@ -93,7 +53,7 @@ export default function BusinessDetail() {
             className="text-gray-600 hover:text-gray-900 p-0"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
-            {mockBusiness.name}
+            {(business as any)?.nombre || "Business"}
           </Button>
         </div>
       </div>
@@ -103,17 +63,19 @@ export default function BusinessDetail() {
         <div className="mb-6">
           <div className="flex items-center space-x-2 text-gray-600 mb-2">
             <MapPin className="w-4 h-4" />
-            <span className="text-sm">{mockBusiness.address}</span>
+            <span className="text-sm">{(business as any)?.direccion || "Address not available"}</span>
           </div>
           
           <div className="flex items-center space-x-4 mb-4">
-            <div className="flex items-center space-x-2 text-gray-600">
-              <Phone className="w-4 h-4" />
-              <span className="text-sm">{mockBusiness.phone}</span>
-            </div>
+            {(business as any)?.phone && (
+              <div className="flex items-center space-x-2 text-gray-600">
+                <Phone className="w-4 h-4" />
+                <span className="text-sm">{(business as any).phone}</span>
+              </div>
+            )}
             <div className="flex items-center space-x-2 text-gray-600">
               <Clock className="w-4 h-4" />
-              <span className="text-sm">{mockBusiness.hours}</span>
+              <span className="text-sm">Open • Closes 8PM</span>
             </div>
           </div>
 
@@ -125,7 +87,7 @@ export default function BusinessDetail() {
         {/* About Section */}
         <div className="mb-6">
           <h3 className="font-semibold text-lg text-gray-900 mb-3">About</h3>
-          <p className="text-gray-600">{mockBusiness.description}</p>
+          <p className="text-gray-600">{(business as any)?.descripcion || "Professional barbershop services."}</p>
         </div>
 
         {/* Barbers Section */}
@@ -139,19 +101,23 @@ export default function BusinessDetail() {
           </div>
 
           <div className="space-y-4">
-            {mockBarbers.map((barber) => (
-              <BarberCard
-                key={barber.id}
-                name={barber.name}
-                role={barber.role}
-                rating={barber.rating}
-                reviewCount={barber.reviewCount}
-                specialties={barber.specialties}
-                imageUrl={barber.imageUrl}
-                isAvailable={barber.isAvailable}
-                onClick={() => setLocation(`/barber/${barber.id}`)}
-              />
-            ))}
+            {barbers.length === 0 ? (
+              <p className="text-gray-500 text-center py-4">No barbers available at this time.</p>
+            ) : (
+              (barbers as any[]).map((barber) => (
+                <BarberCard
+                  key={barber.id || barber.userId}
+                  name={barber.userName || "Barber"}
+                  role="barber"
+                  rating={barber.rating || 4.9}
+                  reviewCount={barber.totalReviews || 0}
+                  specialties={["Haircut", "Beard Trim"]}
+                  imageUrl={barber.userAvatar}
+                  isAvailable={barber.isAvailable !== false}
+                  onClick={() => setLocation(`/barber/${barber.userId || barber.id}`)}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
