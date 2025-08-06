@@ -1904,18 +1904,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Debug endpoint to bypass all caching - NO AUTH FOR DEBUG
-  app.get("/api/chat/conversations-debug", async (req, res) => {
-    console.log("🚨 DEBUG ENDPOINT CALLED - NO CACHE, NO AUTH");
+  // NUCLEAR CACHE BREAKER - DEBUG ENDPOINT
+  app.get("/api/debug-storage-test", async (req, res) => {
+    const timestamp = Date.now();
+    console.log("🚨 DEBUG STORAGE TEST - TIMESTAMP:", timestamp);
+    
+    // Test if we can even call a simple storage method
     try {
-      // Test with Frank's user ID directly
+      const allUsers = await storage.getAllUsers();
+      console.log("🚨 Basic storage test - users count:", allUsers.length);
+      
+      // Now test the specific conversations method
       const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
-      console.log("🚨 Testing with hardcoded Frank's ID:", userId);
+      console.log("🚨 Testing getConversationsByUser with Frank's ID:", userId);
       const conversations = await storage.getConversationsByUser(userId);
-      res.json({ debug: true, userId, conversations, count: conversations.length });
+      console.log("🚨 Storage method returned:", conversations.length, "conversations");
+      console.log("🚨 Raw conversations data:", JSON.stringify(conversations, null, 2));
+      
+      res.json({ 
+        timestamp, 
+        userId, 
+        userCount: allUsers.length,
+        conversations, 
+        conversationCount: conversations.length,
+        success: true
+      });
     } catch (error) {
-      console.error("Debug endpoint error:", error);
-      res.status(500).json({ error: error.message });
+      console.error("🚨 Storage test error:", error);
+      res.status(500).json({ 
+        error: error.message, 
+        stack: error.stack,
+        timestamp,
+        success: false
+      });
     }
   });
 
