@@ -318,12 +318,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Calculate real rating and review count if user is a barber
+      let rating = null;
+      let reviewsCount = 0;
+      
+      if (user.rol === "barbero") {
+        const barber = await storage.getBarberByUserId(userId);
+        if (barber) {
+          const reviews = await storage.getReviewsByBarber(barber.id);
+          reviewsCount = reviews.length;
+          if (reviewsCount > 0) {
+            rating = reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount;
+            rating = Math.round(rating * 10) / 10; // Round to 1 decimal
+          }
+        }
+      }
+
       const userProfile = {
         ...user,
         business,
         services: services.filter(s => s.isActive),
-        rating: 4.5, // Mock rating for now
-        reviewsCount: 2 // Mock review count for now
+        rating,
+        reviewsCount
       };
 
       res.json(userProfile);

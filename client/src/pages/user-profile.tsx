@@ -68,7 +68,9 @@ export default function UserProfile() {
   });
 
   console.log('UserReviews data:', userReviews);
-  console.log('Reviews enabled?', !!userId && !!userProfile && (userProfile?.rol === "barbero" || userProfile?.rol === "duenno"));
+  console.log('Services count:', userProfile?.services?.length || 0);
+  console.log('Reviews count:', userReviews?.length || 0);
+  console.log('User name should be:', userProfile?.nombre);
 
   const handleBookAppointment = () => {
     requireAuth(() => {
@@ -136,7 +138,7 @@ export default function UserProfile() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-semibold text-lg">
-            {userProfile.nombre}
+            Perfil de {userProfile.nombre}
           </h1>
         </div>
         <div className="flex items-center space-x-2">
