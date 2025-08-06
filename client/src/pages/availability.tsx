@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Calendar, Sun, Coffee, Moon, Zap } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Calendar, Sun, Coffee, Moon, Zap, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Schedule {
   id: string;
@@ -14,7 +19,46 @@ interface Schedule {
 
 export default function Availability() {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedSchedule, setSelectedSchedule] = useState<string>("estandar"); // Default to "Estándar"
+  const [autoConfirmBookings, setAutoConfirmBookings] = useState<boolean>(false);
+
+  // Get current user settings
+  const { data: userSettings, isLoading } = useQuery({
+    queryKey: ["/api/auth/user"],
+    enabled: !!user?.id,
+  });
+
+  // Update the auto confirm state when user data loads
+  useEffect(() => {
+    if (userSettings && 'autoConfirmBookings' in userSettings) {
+      setAutoConfirmBookings(userSettings.autoConfirmBookings as boolean);
+    }
+  }, [userSettings]);
+
+  const updateSettingsMutation = useMutation({
+    mutationFn: async (settings: { autoConfirmBookings: boolean; scheduleType?: string }) => {
+      return await apiRequest("PATCH", "/api/users/settings", settings);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Configuración guardada",
+        description: "Tus ajustes de disponibilidad han sido actualizados",
+        variant: "default",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+    onError: (error) => {
+      console.error("Error updating settings:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo guardar la configuración. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const schedules: Schedule[] = [
     {
@@ -48,9 +92,19 @@ export default function Availability() {
   ];
 
   const handleSave = () => {
-    // Aquí se guardaría la configuración de horario
-    console.log("Selected schedule:", selectedSchedule);
-    setLocation("/profile");
+    updateSettingsMutation.mutate({
+      autoConfirmBookings,
+      scheduleType: selectedSchedule
+    });
+  };
+
+  const handleToggleAutoConfirm = (checked: boolean) => {
+    setAutoConfirmBookings(checked);
+    // Save immediately when toggled
+    updateSettingsMutation.mutate({
+      autoConfirmBookings: checked,
+      scheduleType: selectedSchedule
+    });
   };
 
   return (
@@ -74,6 +128,28 @@ export default function Availability() {
       </div>
 
       <div className="px-6 py-6 space-y-6">
+        
+        {/* Auto Confirm Bookings Setting */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-lg text-gray-900 mb-1">
+                  Confirmación Automática
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Las citas se confirman automáticamente cuando hay disponibilidad
+                </p>
+              </div>
+              <Switch
+                checked={autoConfirmBookings}
+                onCheckedChange={handleToggleAutoConfirm}
+                disabled={updateSettingsMutation.isPending}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Header Info */}
         <div className="text-center">
           <Calendar className="w-12 h-12 text-blue-500 mx-auto mb-4" />

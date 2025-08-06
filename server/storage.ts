@@ -49,6 +49,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
+  updateUserSettings(id: string, settings: { autoConfirmBookings?: boolean; scheduleType?: string }): Promise<User>;
   authenticateUser(email: string, password: string): Promise<User | null>;
   changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean>;
 
@@ -170,6 +171,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+
+  async updateUserSettings(id: string, settings: { autoConfirmBookings?: boolean; scheduleType?: string }): Promise<User> {
+    const updateData: any = {};
+    
+    if (settings.autoConfirmBookings !== undefined) {
+      updateData.autoConfirmBookings = settings.autoConfirmBookings;
+    }
+    
+    const [user] = await db.update(users).set(updateData).where(eq(users.id, id)).returning();
+    return user;
   }
 
   async authenticateUser(email: string, password: string): Promise<User | null> {

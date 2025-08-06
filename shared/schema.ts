@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   phone: varchar("phone", { length: 20 }),
   followersCount: integer("followers_count").default(0),
   followingCount: integer("following_count").default(0),
+  autoConfirmBookings: boolean("auto_confirm_bookings").notNull().default(false),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

@@ -146,34 +146,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Barber not found" });
       }
       
+      // Get the barber user to check auto-confirm settings
+      const barberUser = await storage.getUser(barber.userId);
+      const autoConfirm = barberUser?.autoConfirmBookings || false;
+      
       const appointmentData = {
         ...req.body,
         barberId: barber.id, // Use the actual barber ID, not user ID
         clienteId: req.user!.id,
         fecha: new Date(req.body.fecha), // Ensure fecha is a Date object
-        totalPrice: parseFloat(req.body.totalPrice) // Ensure totalPrice is a number
+        totalPrice: parseFloat(req.body.totalPrice), // Ensure totalPrice is a number
+        estado: autoConfirm ? 'confirmada' : 'pendiente'
       };
       
       const appointment = await storage.createAppointment(appointmentData);
       
-      // Create notification for barber
-      const barberUser = await storage.getUser(barber.userId);
+      // Create appropriate notification based on auto-confirm
+      const notificationTitle = autoConfirm ? "Nueva Cita (Auto-confirmada)" : "Nueva Cita Pendiente";
+      const notificationMessage = autoConfirm 
+        ? `${req.user!.nombre} reservó una cita para ${new Date(appointmentData.fecha).toLocaleDateString()} - Confirmada automáticamente`
+        : `Tienes una nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()}`;
+
+      // Notify the barber
       await storage.createNotification({
         userId: barber.userId,
-        title: "Nueva Cita Pendiente",
-        message: `Tienes una nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()}`,
-        type: "appointment_created",
+        title: notificationTitle,
+        message: notificationMessage,
+        type: autoConfirm ? "appointment_confirmed" : "appointment_created",
         relatedId: appointment.id,
         sentViaSms: false
       });
 
-      // Send SMS notification to barber if they have phone
-      if (barberUser?.phone) {
-        await sendSmsNotification(barberUser.phone, `Nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`);
+      // If auto-confirmed, also notify the client
+      if (autoConfirm) {
+        await storage.createNotification({
+          userId: req.user!.id,
+          title: "Cita Confirmada",
+          message: `Tu cita ha sido confirmada automáticamente para ${new Date(appointmentData.fecha).toLocaleDateString()}`,
+          type: "appointment_confirmed",
+          relatedId: appointment.id,
+          sentViaSms: false
+        });
       }
 
-      // Notify the barber via WebSocket
-      broadcastUpdate("appointment_created", {
+      // Send SMS notification to barber if they have phone
+      if (barberUser?.phone) {
+        const smsMessage = autoConfirm 
+          ? `Cita auto-confirmada para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`
+          : `Nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`;
+        await sendSmsNotification(barberUser.phone, smsMessage);
+      }
+
+      // Notify via WebSocket
+      const eventType = autoConfirm ? "appointment_confirmed" : "appointment_created";
+      broadcastUpdate(eventType, {
         appointment,
         barberId: barber.id,
         clientId: req.user!.id
@@ -2115,6 +2141,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(availabilityStatus);
     } catch (error) {
       console.error("Error getting barber availability status:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update user settings (auto confirm bookings, etc.)
+  app.patch("/api/users/settings", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { autoConfirmBookings, scheduleType } = req.body;
+      const userId = req.user!.id;
+      
+      const updatedUser = await storage.updateUserSettings(userId, {
+        autoConfirmBookings,
+        scheduleType
+      });
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user settings:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
