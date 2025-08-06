@@ -99,13 +99,36 @@ export function useWebSocket() {
               queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
               
               // Check if this conversation is currently open and auto-mark as read
+              // ONLY if the message is from ANOTHER user (not the current user)
               const currentPath = window.location.pathname;
               const isInChatConversation = currentPath.includes('/chat/');
               const openConversationUserId = currentPath.split('/chat/')[1];
               
-              // If user is in the specific chat where the message arrived, auto-mark as read
-              if (isInChatConversation && message.data.conversationId) {
-                console.log("📖 Auto-marking message as read - chat is open for conversation:", message.data.conversationId);
+              // Get current user from localStorage
+              const userDataString = localStorage.getItem('user');
+              let currentUserId = null;
+              if (userDataString) {
+                try {
+                  const userData = JSON.parse(userDataString);
+                  currentUserId = userData.id;
+                } catch (e) {
+                  console.error('Error parsing user data:', e);
+                }
+              }
+              
+              // Only auto-mark as read if:
+              // 1. User is in a chat conversation
+              // 2. The message is from someone else (not current user)
+              // 3. The conversation is the one currently open
+              if (isInChatConversation && 
+                  message.data.conversationId && 
+                  message.data.senderId !== currentUserId) {
+                
+                console.log("📖 Auto-marking message as read - recipient has chat open:", {
+                  conversationId: message.data.conversationId,
+                  senderId: message.data.senderId,
+                  currentUserId
+                });
                 
                 // Auto-mark messages as read for real-time experience
                 fetch(`/api/chat/conversations/${message.data.conversationId}/mark-read`, {
@@ -115,7 +138,7 @@ export function useWebSocket() {
                     'x-session-id': localStorage.getItem('sessionId') || ''
                   }
                 }).then(() => {
-                  console.log("✅ Messages auto-marked as read");
+                  console.log("✅ Messages auto-marked as read by recipient");
                   
                   // Update the message in cache to show as read immediately
                   queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
@@ -133,6 +156,13 @@ export function useWebSocket() {
                   queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
                 }).catch(err => {
                   console.error("❌ Failed to auto-mark messages as read:", err);
+                });
+              } else {
+                console.log("🔕 Not auto-marking - either sender's own message or chat not open:", {
+                  isInChat: isInChatConversation,
+                  senderId: message.data.senderId,
+                  currentUserId,
+                  isSenderMessage: message.data.senderId === currentUserId
                 });
               }
               

@@ -230,19 +230,7 @@ export default function ChatConversation() {
     }
   }, [conversation?.id, user, markMessagesAsRead]);
 
-  // Auto-mark messages as read when new messages arrive while chat is open
-  useEffect(() => {
-    if (conversation?.id && user && messages && messages.length > 0) {
-      console.log("💬 New messages detected, auto-marking as read since chat is open");
-      
-      // Add a small delay to ensure the message is fully processed
-      const timeout = setTimeout(() => {
-        markMessagesAsRead(conversation.id);
-      }, 100);
-      
-      return () => clearTimeout(timeout);
-    }
-  }, [messages?.length, conversation?.id, user, markMessagesAsRead]);
+  // Don't auto-mark here - let WebSocket handle it for proper sender/receiver logic
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);

@@ -31,8 +31,8 @@ export function useChatUnreadCount() {
       return typeof data.unreadCount === 'number' ? data.unreadCount : 0;
     },
     enabled: isAuthenticated && !!user?.id,
-    refetchInterval: isConnected ? false : 30000, // Only poll if WebSocket disconnected
-    staleTime: 30 * 1000, // Cache for 30 seconds
+    refetchInterval: false, // Disable automatic polling - rely on WebSocket updates
+    staleTime: 60 * 1000, // Cache for 60 seconds
   });
 
   // Sync local state with server data
