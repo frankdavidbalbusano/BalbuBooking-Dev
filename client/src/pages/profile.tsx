@@ -226,7 +226,7 @@ export default function Profile() {
             <DialogTrigger asChild>
               <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
                 <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold text-gray-900">{user?.followersCount || 0}</p>
+                  <p className="text-2xl font-bold text-gray-900">{followers.length}</p>
                   <p className="text-sm text-gray-600">Seguidores</p>
                 </CardContent>
               </Card>
@@ -263,10 +263,8 @@ export default function Profile() {
             <DialogTrigger asChild>
               <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
                 <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold text-gray-900">{user?.followingCount || 0}</p>
-                  <p className="text-sm text-gray-600">
-                    {user?.rol === "cliente" ? "Siguiendo" : "Siguiendo"}
-                  </p>
+                  <p className="text-2xl font-bold text-gray-900">{following.length}</p>
+                  <p className="text-sm text-gray-600">Siguiendo</p>
                 </CardContent>
               </Card>
             </DialogTrigger>

@@ -13,9 +13,12 @@ import {
   Plus,
   MoreHorizontal,
   Eye,
-  MessageSquare
+  MessageSquare,
+  UserPlus
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -26,6 +29,24 @@ export default function Dashboard() {
     setLocation("/");
     return null;
   }
+
+  // Fetch real appointments data
+  const { data: appointments = [], isLoading: appointmentsLoading } = useQuery({
+    queryKey: ['/api/appointments/barber', user?.id],
+    enabled: !!user?.id && (user?.rol === 'barbero' || user?.rol === 'duenno'),
+  }) as { data: any[], isLoading: boolean };
+
+  // Fetch real posts data
+  const { data: posts = [], isLoading: postsLoading } = useQuery({
+    queryKey: ['/api/posts'],
+    enabled: !!user?.id,
+  }) as { data: any[], isLoading: boolean };
+
+  // Fetch user profile data with followers/following counts
+  const { data: userProfile = {}, isLoading: profileLoading } = useQuery({
+    queryKey: ['/api/users', user?.id],
+    enabled: !!user?.id,
+  }) as { data: any, isLoading: boolean };
 
   const handleCreatePost = () => {
     setLocation("/create-post");
@@ -39,63 +60,84 @@ export default function Dashboard() {
     setLocation("/my-services");
   };
 
-  // Use real user data for dashboard stats
+  // Calculate real dashboard stats from actual data
+  const today = new Date();
+  const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+  
+  const todayAppointments = appointments.filter((apt: any) => {
+    const aptDate = new Date(apt.fecha);
+    return aptDate.toDateString() === today.toDateString();
+  }).length;
+
+  const pendingAppointments = appointments.filter((apt: any) => apt.estado === 'pendiente').length;
+  
+  const completedThisWeek = appointments.filter((apt: any) => {
+    const aptDate = new Date(apt.fecha);
+    return apt.estado === 'completada' && aptDate >= startOfWeek && aptDate <= today;
+  }).length;
+
+  const weekRevenue = appointments
+    .filter((apt: any) => {
+      const aptDate = new Date(apt.fecha);
+      return apt.estado === 'completada' && aptDate >= startOfWeek && aptDate <= today;
+    })
+    .reduce((total: number, apt: any) => total + parseFloat(apt.totalPrice || '0'), 0);
+
+  const uniqueClients = new Set(appointments.map((apt: any) => apt.clienteId)).size;
+
+  const userPosts = posts.filter((post: any) => post.autorId === user?.id);
+
   const dashboardStats = {
-    todayAppointments: 8,
-    weekRevenue: 1250,
-    totalClients: 142,
-    avgRating: 4.8,
-    pendingAppointments: 3,
-    completedThisWeek: 12,
-    followersCount: user?.followersCount || 0,
-    followingCount: user?.followingCount || 0,
+    todayAppointments,
+    weekRevenue,
+    totalClients: uniqueClients,
+    avgRating: 4.8, // This would need a reviews system to calculate
+    pendingAppointments,
+    completedThisWeek,
+    followersCount: userProfile?.followersCount || 0,
+    followingCount: userProfile?.followingCount || 0,
   };
 
-  const recentAppointments = [
-    {
-      id: "1",
-      clientName: "Carlos Martinez",
-      service: "Fade + Beard Trim",
-      time: "10:00 AM",
-      status: "confirmed",
-      price: 45,
-    },
-    {
-      id: "2", 
-      clientName: "Roberto Silva",
-      service: "Classic Cut",
-      time: "11:30 AM",
-      status: "pending",
-      price: 30,
-    },
-    {
-      id: "3",
-      clientName: "Miguel Rodriguez",
-      service: "Hot Towel Shave",
-      time: "2:00 PM", 
-      status: "confirmed",
-      price: 35,
-    },
-  ];
+  // Get real recent appointments (today and upcoming)
+  const recentAppointments = appointments
+    .filter((apt: any) => new Date(apt.fecha) >= today)
+    .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
+    .slice(0, 3)
+    .map((apt: any) => ({
+      id: apt.id,
+      clientName: apt.clienteName || 'Cliente', 
+      service: apt.serviceName || 'Servicio',
+      time: new Date(apt.fecha).toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      }),
+      status: apt.estado,
+      price: parseFloat(apt.totalPrice || '0'),
+    }));
 
-  const recentPosts = [
-    {
-      id: "1",
-      content: "Fresh cuts from today! 💯",
-      likes: 24,
-      comments: 5,
-      views: 89,
-      timeAgo: "2h ago",
-    },
-    {
-      id: "2",
-      content: "New beard styling technique 🔥",
-      likes: 31,
-      comments: 8,
-      views: 156,
-      timeAgo: "1d ago",
-    },
-  ];
+  // Get real recent posts
+  const recentPosts = userPosts
+    .sort((a: any, b: any) => new Date(b.creadoEn).getTime() - new Date(a.creadoEn).getTime())
+    .slice(0, 2)
+    .map((post: any) => ({
+      id: post.id,
+      content: post.contenido,
+      likes: post.likesCount || 0,
+      comments: 0, // Would need comments system
+      views: 0, // Would need views tracking
+      timeAgo: formatTimeAgo(post.creadoEn),
+    }));
+
+  function formatTimeAgo(dateString: string) {
+    const now = new Date();
+    const postDate = new Date(dateString);
+    const diffInHours = Math.floor((now.getTime() - postDate.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return 'Hace unos minutos';
+    if (diffInHours < 24) return `Hace ${diffInHours}h`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `Hace ${diffInDays}d`;
+  }
 
   return (
     <div>
