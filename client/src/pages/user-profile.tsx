@@ -68,6 +68,7 @@ export default function UserProfile() {
   });
 
   console.log('UserReviews data:', userReviews);
+  console.log('Reviews enabled?', !!userId && !!userProfile && (userProfile?.rol === "barbero" || userProfile?.rol === "duenno"));
 
   const handleBookAppointment = () => {
     requireAuth(() => {
@@ -267,22 +268,23 @@ export default function UserProfile() {
         )}
 
         {/* Reviews Section */}
-        <Card className="mx-6 mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Reviews</h3>
-              {user?.rol === "cliente" && (
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => setLocation(`/add-review/${userId}`)}
-                >
-                  Agregar Review
-                </Button>
-              )}
-            </div>
-            
-            {userReviews && userReviews.length > 0 ? (
+        {(userProfile?.rol === "barbero" || userProfile?.rol === "duenno") && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">Reviews</h3>
+                {user?.rol === "cliente" && (
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => setLocation(`/add-review/${userId}`)}
+                  >
+                    Agregar Review
+                  </Button>
+                )}
+              </div>
+              
+              {userReviews && userReviews.length > 0 ? (
               <div className="space-y-4">
                 {userReviews.slice(0, 3).map((review: any) => (
                   <div key={review.id} className="border-b border-gray-100 pb-4 last:border-b-0">
@@ -309,21 +311,22 @@ export default function UserProfile() {
                   </Button>
                 )}
               </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-500 mb-4">No hay reviews todavía</p>
-                {user?.rol === "cliente" && (
-                  <Button 
-                    variant="outline"
-                    onClick={() => setLocation(`/add-review/${userId}`)}
-                  >
-                    Ser el primero en escribir una review
-                  </Button>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">No hay reviews todavía</p>
+                  {user?.rol === "cliente" && (
+                    <Button 
+                      variant="outline"
+                      onClick={() => setLocation(`/add-review/${userId}`)}
+                    >
+                      Ser el primero en escribir una review
+                    </Button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Schedule Section */}
         {(userProfile.rol === "barbero" || userProfile.rol === "duenno") && (

@@ -308,15 +308,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         } else if (user.rol === "barbero") {
           // For barbers, get their associated business
-          try {
-            const barberBusinesses = await storage.getBusinessesByBarber?.(userId);
-            if (barberBusinesses && barberBusinesses.length > 0) {
-              business = barberBusinesses[0];
+          const barber = await storage.getBarberByUserId(userId);
+          if (barber && barber.businessId) {
+            business = await storage.getBusiness(barber.businessId);
+            if (business) {
               services = await storage.getServicesByBusiness(business.id);
             }
-          } catch (error) {
-            // Barber might not have an associated business yet
-            console.log("Barber has no associated business");
           }
         }
       }
