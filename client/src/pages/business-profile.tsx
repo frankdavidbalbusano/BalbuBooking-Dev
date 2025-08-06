@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar, Edit } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function BusinessProfile() {
   const params = useParams();
   const businessId = params.id;
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
   
   const { data: business, isLoading } = useQuery({
     queryKey: ["/api/businesses", businessId],
@@ -20,15 +22,22 @@ export default function BusinessProfile() {
     queryKey: ["/api/businesses", businessId, "barbers"],
   });
 
+  // Check if current user is the owner of this business
+  const isOwner = user && business && (business as any)?.ownerId === user.id;
+
   const handleGetDirections = () => {
-    if (business?.direccion) {
-      const address = encodeURIComponent(business.direccion);
+    if ((business as any)?.direccion) {
+      const address = encodeURIComponent((business as any).direccion);
       window.open(`https://maps.google.com?q=${address}`, '_blank');
     }
   };
 
   const handleViewBarber = (barberId: string) => {
     setLocation(`/barber/${barberId}`);
+  };
+
+  const handleEditBusiness = () => {
+    setLocation(`/business-management`);
   };
 
   if (isLoading) {
@@ -52,10 +61,10 @@ export default function BusinessProfile() {
       {/* Header with Background Image */}
       <div className="relative">
         <div className="h-64 bg-gradient-to-br from-gray-800 to-gray-600">
-          {business.imagenUrl && (
+          {(business as any)?.imagenUrl && (
             <img
-              src={business.imagenUrl}
-              alt={business.nombre}
+              src={(business as any).imagenUrl}
+              alt={(business as any)?.nombre}
               className="w-full h-full object-cover"
             />
           )}
@@ -71,7 +80,17 @@ export default function BusinessProfile() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         
-        <div className="absolute top-4 right-4">
+        <div className="absolute top-4 right-4 flex space-x-2">
+          {isOwner && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleEditBusiness}
+              className="p-2 text-white hover:bg-black hover:bg-opacity-20"
+            >
+              <Edit className="w-5 h-5" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -84,7 +103,7 @@ export default function BusinessProfile() {
 
       {/* Business Info */}
       <div className="bg-white px-4 py-6 -mt-8 relative z-10 rounded-t-3xl">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{business.nombre}</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{(business as any)?.nombre}</h1>
         
         <div className="flex items-center space-x-1 mb-3">
           <Star className="w-4 h-4 text-yellow-400 fill-current" />
@@ -94,13 +113,13 @@ export default function BusinessProfile() {
         
         <div className="flex items-center space-x-1 mb-3 text-gray-600">
           <MapPin className="w-4 h-4" />
-          <span className="text-sm">{business.direccion}</span>
+          <span className="text-sm">{(business as any)?.direccion}</span>
         </div>
         
-        {business.telefono && (
+        {(business as any)?.telefono && (
           <div className="flex items-center space-x-1 mb-3 text-gray-600">
             <Phone className="w-4 h-4" />
-            <span className="text-sm">{business.telefono}</span>
+            <span className="text-sm">{(business as any)?.telefono}</span>
           </div>
         )}
         
@@ -109,22 +128,42 @@ export default function BusinessProfile() {
           <span className="text-sm">Open • Closes 8PM</span>
         </div>
 
-        {/* Book Appointment Button */}
-        <Button 
-          onClick={() => setLocation(`/book-appointment?businessId=${business.id}`)}
-          className="w-full bg-primary text-white py-3 rounded-xl font-semibold mb-4"
-        >
-          <Calendar className="w-5 h-5 mr-2" />
-          Bookear Cita
-        </Button>
-        
-        <Button
-          onClick={handleGetDirections}
-          variant="outline"
-          className="w-full mb-4"
-        >
-          Get Directions
-        </Button>
+        {/* Owner Actions or Book Appointment */}
+        {isOwner ? (
+          <div className="space-y-3">
+            <Button 
+              onClick={handleEditBusiness}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold"
+            >
+              <Edit className="w-5 h-5 mr-2" />
+              Editar Mi Negocio
+            </Button>
+            <Button
+              onClick={handleGetDirections}
+              variant="outline"
+              className="w-full"
+            >
+              Get Directions
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <Button 
+              onClick={() => setLocation(`/book-appointment?businessId=${(business as any)?.id}`)}
+              className="w-full bg-primary text-white py-3 rounded-xl font-semibold"
+            >
+              <Calendar className="w-5 h-5 mr-2" />
+              Bookear Cita
+            </Button>
+            <Button
+              onClick={handleGetDirections}
+              variant="outline"
+              className="w-full"
+            >
+              Get Directions
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* About Section */}
@@ -132,7 +171,7 @@ export default function BusinessProfile() {
         <CardContent className="p-4">
           <h3 className="font-bold text-lg mb-2">About</h3>
           <p className="text-gray-700">
-            {business.descripcion || "A traditional barbershop with modern style. We specialize in classic cuts, beard trims, and hot towel shaves."}
+            {(business as any)?.descripcion || "A traditional barbershop with modern style. We specialize in classic cuts, beard trims, and hot towel shaves."}
           </p>
         </CardContent>
       </Card>
@@ -147,7 +186,7 @@ export default function BusinessProfile() {
             </Button>
           </div>
           <div className="space-y-3">
-            {barbers.map((barber: any) => (
+            {(barbers as any[]).map((barber: any) => (
               <div 
                 key={barber.id}
                 onClick={() => handleViewBarber(barber.id)}
