@@ -59,11 +59,15 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
+  console.log('UserProfile data:', userProfile);
+
   // Get user's reviews - using user ID since reviews are tied to users, not separate barber records
   const { data: userReviews } = useQuery<any[]>({
     queryKey: ["/api/users", userId, "reviews"],
     enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
   });
+
+  console.log('UserReviews data:', userReviews);
 
   const handleBookAppointment = () => {
     requireAuth(() => {
