@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ChatRequest {
   id: string;
@@ -48,6 +49,7 @@ interface ChatRoom {
 export default function Chat() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"messages" | "requests">("messages");
   const [searchQuery, setSearchQuery] = useState("");
   const [showNewChatModal, setShowNewChatModal] = useState(false);
@@ -169,18 +171,18 @@ export default function Chat() {
   return (
     <>
       <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
-      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20 pt-16">
         <div className="max-w-md mx-auto">
           {/* Search Bar with New Chat Button */}
-          <div className="p-4 bg-white border-b border-gray-200">
+          <div className="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
             <div className="flex space-x-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-4 h-4" />
                 <Input
                   placeholder="Buscar conversaciones..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full"
+                  className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
                 />
               </div>
               

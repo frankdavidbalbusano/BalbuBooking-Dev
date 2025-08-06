@@ -3,6 +3,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
@@ -20,7 +23,11 @@ import {
   Building,
   UserMinus,
   UserX,
-  Trophy
+  Trophy,
+  Settings,
+  Moon,
+  Sun,
+  Globe
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +37,9 @@ export default function ProfileNew() {
   const [, setLocation] = useLocation();
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   
   // Fetch user's business data
   const { data: userBusiness } = useQuery({
@@ -94,30 +104,87 @@ export default function ProfileNew() {
   const isBarberOrOwner = user.rol === "barbero" || user.rol === "duenno";
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <h1 className="text-lg font-semibold text-center text-gray-900">Profile</h1>
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t("profile.profile") || "Profile"}</h1>
+          <Dialog open={showSettingsModal} onOpenChange={setShowSettingsModal}>
+            <DialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 p-2"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md bg-white dark:bg-gray-800">
+              <DialogHeader>
+                <DialogTitle className="flex items-center space-x-2 text-gray-900 dark:text-gray-100">
+                  <Settings className="w-5 h-5" />
+                  <span>{t("profile.settings")}</span>
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6">
+                {/* Dark Mode Toggle */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    {theme === "dark" ? 
+                      <Moon className="w-5 h-5 text-blue-600" /> : 
+                      <Sun className="w-5 h-5 text-yellow-600" />
+                    }
+                    <div>
+                      <h4 className="font-medium text-gray-900 dark:text-gray-100">{t("profile.darkMode")}</h4>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {theme === "dark" ? "Modo oscuro activado" : "Modo claro activado"}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={theme === "dark"} 
+                    onCheckedChange={toggleTheme}
+                  />
+                </div>
+
+                {/* Language Toggle */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Globe className="w-5 h-5 text-green-600" />
+                    <div>
+                      <h4 className="font-medium text-gray-900 dark:text-gray-100">{t("profile.language")}</h4>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {language === "es" ? "Español" : "English"}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={language === "en"} 
+                    onCheckedChange={(checked) => setLanguage(checked ? "en" : "es")}
+                  />
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       <div className="max-w-md mx-auto p-4 pb-32 space-y-6">
         {/* User Profile Section */}
-        <Card>
+        <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
           <CardContent className="p-4">
             <div className="flex items-center space-x-4">
               <Avatar className="w-16 h-16">
                 <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
-                <AvatarFallback className="bg-gray-200">
-                  <User className="w-8 h-8 text-gray-400" />
+                <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
+                  <User className="w-8 h-8 text-gray-400 dark:text-gray-300" />
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg font-semibold text-gray-900">{user.nombre}</h2>
-                    <p className="text-gray-600">{user.email}</p>
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{user.nombre}</h2>
+                    <p className="text-gray-600 dark:text-gray-400">{user.email}</p>
                     <div className="flex items-center space-x-2 mt-1">
                       <span className="text-blue-600 font-medium">
                         {user.rol === "barbero" ? "Barber" : 
@@ -134,9 +201,9 @@ export default function ProfileNew() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setLocation("/edit-profile")}
-                    className="p-2"
+                    className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    <Edit3 className="w-5 h-5 text-gray-600" />
+                    <Edit3 className="w-5 h-5" />
                   </Button>
                 </div>
               </div>
