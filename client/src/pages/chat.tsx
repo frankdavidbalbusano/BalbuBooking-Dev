@@ -65,7 +65,7 @@ export default function Chat() {
   
   // STATIC ENDPOINT - NO MORE LOOPS
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/debug-drizzle-direct`], // Static key to prevent loops
+    queryKey: [`/api/chat/conversations-final`], // Static key to prevent loops
     enabled: !!user?.id,
     refetchInterval: false,
     staleTime: 5 * 60 * 1000, // 5 minutes cache 
@@ -124,8 +124,11 @@ export default function Chat() {
     return date.toLocaleDateString();
   };
 
+  // Extract conversations array from debug response or use directly
+  const conversationArray = conversations?.conversations || conversations || [];
+  
   // Transform conversations to match ChatRoom interface with proper data mapping from backend
-  const chatRooms: ChatRoom[] = Array.isArray(conversations) ? conversations.map((conv: any) => {
+  const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
     const isUserClient = conv.clienteId === user?.id;
     const partnerId = isUserClient ? conv.barberId : conv.clienteId;
     
