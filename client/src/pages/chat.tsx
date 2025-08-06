@@ -50,12 +50,14 @@ export default function Chat() {
   const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [showNewChatModal, setShowNewChatModal] = useState(false);
-  const [showRequestsModal, setShowRequestsModal] = useState(false);
   const [newChatSearch, setNewChatSearch] = useState("");
+  const [activeTab, setActiveTab] = useState<"messages" | "requests">("messages");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const pageTitle = t("nav.chats") || "Chats";
   usePageTitle(pageTitle);
+
+  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
   // Mock data - replace with real data
   const [mockChatRooms, setMockChatRooms] = useState<ChatRoom[]>([
@@ -175,53 +177,146 @@ export default function Chat() {
     follower.nombre.toLowerCase().includes(newChatSearch.toLowerCase())
   );
 
-  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
-
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <DynamicHeader 
-        title={pageTitle}
-        scrollContainerRef={scrollContainerRef}
-        rightElement={
-          pendingRequestsCount > 0 ? (
-            <Dialog open={showRequestsModal} onOpenChange={setShowRequestsModal}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="ghost" className="relative p-2">
-                  <Clock className="w-5 h-5" />
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs">
-                    {pendingRequestsCount}
-                  </Badge>
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md bg-white dark:bg-gray-800">
-                <DialogHeader>
-                  <DialogTitle className="text-gray-900 dark:text-gray-100">
-                    Solicitudes de Chat
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-3">
-                  {mockChatRequests.map((request) => (
-                    <Card key={request.id} className="bg-white dark:bg-gray-700">
+      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+
+      <div ref={scrollContainerRef} className="pt-16 pb-20">
+        <div className="max-w-md mx-auto">
+          {/* Tabs */}
+          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab("messages")}
+                className={`flex-1 py-3 px-4 text-center font-medium border-b-2 transition-colors ${
+                  activeTab === "messages"
+                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                }`}
+              >
+                <div className="flex items-center justify-center space-x-2">
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Mensajes</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab("requests")}
+                className={`flex-1 py-3 px-4 text-center font-medium border-b-2 transition-colors relative ${
+                  activeTab === "requests"
+                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                }`}
+              >
+                <div className="flex items-center justify-center space-x-2">
+                  <Clock className="w-4 h-4" />
+                  <span>Solicitudes</span>
+                  {pendingRequestsCount > 0 && (
+                    <Badge variant="destructive" className="h-5 min-w-5 text-xs">
+                      {pendingRequestsCount}
+                    </Badge>
+                  )}
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Search Bar */}
+          <div className="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder={activeTab === "messages" ? "Buscar conversaciones..." : "Buscar solicitudes..."}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+              />
+            </div>
+          </div>
+
+          {/* Content based on active tab */}
+          {activeTab === "messages" ? (
+            /* Chat Messages List */
+            <div className="bg-white dark:bg-gray-800">
+              {filteredChatRooms.length === 0 ? (
+                <div className="text-center py-12">
+                  <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay conversaciones</h3>
+                  <p className="text-gray-500 dark:text-gray-400">Inicia un chat nuevo para comenzar</p>
+                </div>
+              ) : (
+                filteredChatRooms.map((room) => (
+                  <div
+                    key={room.id}
+                    onClick={() => setLocation(`/chat/${room.partnerId}`)}
+                    className="px-4 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="relative">
+                        <Avatar className="w-12 h-12">
+                          <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
+                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
+                            <User className="w-5 h-5" />
+                          </AvatarFallback>
+                        </Avatar>
+                        {room.isActive && (
+                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <h4 className="font-medium text-gray-900 dark:text-gray-100 truncate">{room.partnerName}</h4>
+                          <span className="text-xs text-gray-500">{formatTime(room.lastMessageTime)}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{room.lastMessage}</p>
+                          {room.unreadCount > 0 && (
+                            <Badge variant="destructive" className="ml-2 h-5 min-w-5 text-xs">
+                              {room.unreadCount}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-500 capitalize mt-1">{room.partnerRole}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
+            /* Chat Requests List */
+            <div className="bg-white dark:bg-gray-800">
+              {mockChatRequests.filter(req => req.status === 'pending').length === 0 ? (
+                <div className="text-center py-12">
+                  <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay solicitudes</h3>
+                  <p className="text-gray-500 dark:text-gray-400">Las nuevas solicitudes aparecerán aquí</p>
+                </div>
+              ) : (
+                mockChatRequests
+                  .filter(req => req.status === 'pending')
+                  .filter(req => req.fromUserName.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((request) => (
+                    <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
                       <CardContent className="p-4">
                         <div className="flex items-start space-x-3">
-                          <Avatar className="w-10 h-10">
+                          <Avatar className="w-12 h-12">
                             <AvatarImage src={request.fromUserAvatar} alt={request.fromUserName} />
                             <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
                               <User className="w-5 h-5" />
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between mb-1">
                               <h4 className="font-medium text-gray-900 dark:text-gray-100">{request.fromUserName}</h4>
                               <span className="text-xs text-gray-500">{formatTime(request.timestamp)}</span>
                             </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{request.fromUserRole}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mt-2">{request.message}</p>
-                            <div className="flex space-x-2 mt-3">
+                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{request.fromUserRole}</p>
+                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{request.message}</p>
+                            <div className="flex space-x-2">
                               <Button
                                 size="sm"
                                 onClick={() => handleChatRequestAction(request.id, 'accept')}
-                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1"
+                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2"
                               >
                                 <Check className="w-4 h-4 mr-1" />
                                 Aceptar
@@ -230,7 +325,7 @@ export default function Chat() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleChatRequestAction(request.id, 'reject')}
-                                className="border-red-200 text-red-600 hover:bg-red-50 px-3 py-1"
+                                className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
                               >
                                 <X className="w-4 h-4 mr-1" />
                                 Rechazar
@@ -240,76 +335,10 @@ export default function Chat() {
                         </div>
                       </CardContent>
                     </Card>
-                  ))}
-                </div>
-              </DialogContent>
-            </Dialog>
-          ) : null
-        }
-      />
-
-      <div ref={scrollContainerRef} className="pt-16 pb-20">
-        <div className="max-w-md mx-auto">
-          {/* Search Bar */}
-          <div className="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder="Buscar conversaciones..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
+                  ))
+              )}
             </div>
-          </div>
-
-          {/* Chat Messages List */}
-          <div className="bg-white dark:bg-gray-800">
-            {filteredChatRooms.length === 0 ? (
-              <div className="text-center py-12">
-                <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay conversaciones</h3>
-                <p className="text-gray-500 dark:text-gray-400">Inicia un chat nuevo para comenzar</p>
-              </div>
-            ) : (
-              filteredChatRooms.map((room) => (
-                <div
-                  key={room.id}
-                  onClick={() => setLocation(`/chat/${room.partnerId}`)}
-                  className="px-4 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="relative">
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
-                        <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                          <User className="w-5 h-5" />
-                        </AvatarFallback>
-                      </Avatar>
-                      {room.isActive && (
-                        <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-100 truncate">{room.partnerName}</h4>
-                        <span className="text-xs text-gray-500">{formatTime(room.lastMessageTime)}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{room.lastMessage}</p>
-                        {room.unreadCount > 0 && (
-                          <Badge variant="destructive" className="ml-2 h-5 min-w-5 text-xs">
-                            {room.unreadCount}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-500 capitalize mt-1">{room.partnerRole}</p>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          )}
         </div>
       </div>
 
