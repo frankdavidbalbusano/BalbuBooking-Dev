@@ -338,6 +338,14 @@ export default function Home() {
 
 
 
+        {/* Demo Navigation Button - temporary for testing */}
+        <Button 
+          onClick={() => setLocation("/nav-demo")}
+          className="w-full bg-emerald-600 text-white mb-4 py-3"
+        >
+          🎨 Ver Demo de Navegación
+        </Button>
+
         {/* Share Work Button for authenticated barbers/owners */}
         {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
           <Button 
