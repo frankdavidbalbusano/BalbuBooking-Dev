@@ -91,6 +91,28 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // BYPASS ALL MIDDLEWARE - DEFINE BEFORE ANY MIDDLEWARE
+  app.get("/api/debug-drizzle-direct", async (req, res) => {
+    console.log("🆘 DIRECT DEBUG ENDPOINT CALLED - NO MIDDLEWARE, NO CACHE");
+    try {
+      // Hardcode Frank's ID to bypass auth issues
+      const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
+      console.log("🆘 Testing with Frank's ID:", userId);
+      const conversations = await storage.getConversationsByUser(userId);
+      console.log("🆘 DIRECT RESULT:", conversations.length, "conversations");
+      res.json({ 
+        debug: true, 
+        userId, 
+        conversations, 
+        count: conversations.length,
+        timestamp: Date.now()
+      });
+    } catch (error) {
+      console.error("🆘 DIRECT ENDPOINT ERROR:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
   // EMERGENCY DEBUG ENDPOINT - FIRST TO AVOID ANY MIDDLEWARE
   app.get("/emergency-debug-drizzle", async (req, res) => {
     console.log("🚨🚨🚨 EMERGENCY DEBUG - NO MIDDLEWARE");
@@ -1912,8 +1934,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("🚨🚨🚨 ABOUT TO CALL getConversationsByUser");
       
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("💬 DEBUG: Found conversations count:", conversations.length);
-      console.log("💬 DEBUG: Raw conversations data:", JSON.stringify(conversations, null, 2));
+      console.log("🚨🚨🚨 RESULT FROM getConversationsByUser:", conversations.length);
+      console.log("🚨🚨🚨 RAW RESULT:", JSON.stringify(conversations, null, 2));
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(

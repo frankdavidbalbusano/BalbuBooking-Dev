@@ -63,13 +63,17 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // Fetch real conversations - back to simple approach
+  // Fetch real conversations - FORCE NO CACHE AT ALL
+  const [refreshKey, setRefreshKey] = useState(0);
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`],
+    queryKey: [`/api/chat/conversations`, refreshKey, Date.now()],
     enabled: !!user?.id,
-    refetchInterval: 5000, // Refetch every 5 seconds to show new conversations
-    cacheTime: 0, // Disable cache
-    staleTime: 0 // Always consider stale
+    refetchInterval: 2000, // Refetch every 2 seconds
+    cacheTime: 0, // Disable cache completely
+    staleTime: 0, // Always consider stale
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true
   });
   
   console.log('🔍 Conversations data:', { 
@@ -224,23 +228,18 @@ export default function Chat() {
             {/* Debug refresh button */}
             <button
               onClick={async () => {
-                console.log('🚨 DEBUG ENDPOINT CALL WITH CREDENTIALS');
+                console.log('🆘 CALLING DIRECT DEBUG ENDPOINT');
                 try {
-                  const response = await fetch('/api/chat/conversations-debug', {
-                    credentials: 'include',
-                    headers: {
-                      'Content-Type': 'application/json',
-                    }
-                  });
+                  const response = await fetch('/api/debug-drizzle-direct');
                   const data = await response.json();
-                  console.log('🚨 DEBUG RESPONSE:', data);
+                  console.log('🆘 DIRECT DEBUG RESPONSE:', data);
                 } catch (error) {
-                  console.error('❌ DEBUG ERROR:', error);
+                  console.error('❌ DIRECT DEBUG ERROR:', error);
                 }
               }}
               className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
             >
-              Debug: Call Debug Endpoint
+              Test Direct Debug
             </button>
           </div>
 
