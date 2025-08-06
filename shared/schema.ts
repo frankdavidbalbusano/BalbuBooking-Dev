@@ -467,6 +467,7 @@ export const insertReportSchema = createInsertSchema(reports).omit({
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   creadoEn: true,
+  isRead: true, // Will default to false
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).omit({

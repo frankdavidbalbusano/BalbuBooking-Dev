@@ -56,23 +56,45 @@ export default function ChatConversation() {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData: { message: string }) => {
+      const sessionId = localStorage.getItem("session_id");
+      
+      console.log("🚀 Attempting to send message:", {
+        conversationId: conversation?.id,
+        message: messageData.message,
+        sessionId: sessionId ? "✅" : "❌",
+        url: `/api/chat/conversations/${conversation!.id}/messages`
+      });
+
       const response = await fetch(`/api/chat/conversations/${conversation!.id}/messages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-session-id": localStorage.getItem("session_id") || "",
+          "x-session-id": sessionId || "",
         },
-        body: JSON.stringify(messageData),
+        body: JSON.stringify({
+          message: messageData.message,
+          messageType: "text"
+        }),
       });
+      
+      console.log("📡 Response received:", {
+        status: response.status,
+        ok: response.ok,
+        statusText: response.statusText
+      });
+      
       if (!response.ok) {
         const error = await response.text();
-        console.error("Failed to send message:", error);
-        throw new Error(`Failed to send message: ${response.status}`);
+        console.error("❌ Failed to send message:", error);
+        throw new Error(`Failed to send message: ${response.status} - ${error}`);
       }
-      return response.json();
+      
+      const result = await response.json();
+      console.log("✅ Message sent successfully:", result);
+      return result;
     },
     onSuccess: (newMessage) => {
-      console.log("Message sent successfully:", newMessage);
+      console.log("🎉 Message sent and processed successfully:", newMessage);
       
       // Invalidate and refetch all chat-related queries
       queryClient.invalidateQueries({ 
@@ -89,7 +111,7 @@ export default function ChatConversation() {
       setMessage("");
     },
     onError: (error) => {
-      console.error("Error sending message:", error);
+      console.error("💥 Error sending message:", error);
     },
   });
 

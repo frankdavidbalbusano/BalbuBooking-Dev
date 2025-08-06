@@ -1887,22 +1887,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversationId = req.params.id;
       const senderId = req.user!.id;
       
-      console.log("Sending message:", { conversationId, senderId, body: req.body });
-      
-      const messageData = insertChatMessageSchema.parse({
-        ...req.body,
-        conversationId,
-        senderId
+      console.log("📨 Sending message:", { 
+        conversationId, 
+        senderId, 
+        body: req.body,
+        headers: req.headers,
+        sessionId: req.headers['x-session-id']
       });
       
+      // Validate that we have the required data
+      if (!req.body.message) {
+        return res.status(400).json({ message: "Message content is required" });
+      }
+      
+      const messageData = insertChatMessageSchema.parse({
+        message: req.body.message,
+        conversationId,
+        senderId,
+        messageType: req.body.messageType || "text"
+      });
+      
+      console.log("📋 Parsed message data:", messageData);
+      
       const message = await storage.createMessage(messageData);
-      console.log("Message created:", message);
+      console.log("✅ Message created:", message);
       
       // Get conversation to find recipient
       const conversation = await storage.getConversation(conversationId);
       if (conversation) {
         // Determine recipient ID
         const recipientId = conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId;
+        
+        console.log("👤 Creating notification for recipient:", recipientId);
         
         // Create notification for recipient
         await storage.createNotification({
@@ -1914,16 +1930,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sentViaSms: false
         });
         
-        console.log("Notification created for recipient:", recipientId);
+        console.log("🔔 Notification created for recipient:", recipientId);
       }
       
       // Broadcast real-time update
       broadcastUpdate("message_sent", { ...message, conversationId });
+      console.log("📡 WebSocket update broadcasted");
       
       res.status(201).json(message);
     } catch (error) {
-      console.error("Error sending message:", error);
+      console.error("❌ Error sending message:", error);
       if (error instanceof z.ZodError) {
+        console.error("🚨 Validation errors:", error.errors);
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
       res.status(500).json({ message: "Internal server error" });
