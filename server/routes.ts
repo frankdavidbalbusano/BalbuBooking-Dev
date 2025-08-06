@@ -1878,7 +1878,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         conversations.map(async (conv: any) => {
           // Get partner details (the user who is NOT the current user)
           const partnerId = conv.clienteId === req.user!.id ? conv.barberId : conv.clienteId;
-          const partnerDetails = await storage.getUser(parseInt(partnerId));
+          const partnerDetails = await storage.getUser(partnerId);
           
           return {
             ...conv,

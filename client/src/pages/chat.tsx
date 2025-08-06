@@ -65,6 +65,15 @@ export default function Chat() {
     queryKey: [`/api/chat/conversations`],
     enabled: !!user?.id
   });
+  
+  console.log('🔍 Conversations data:', { conversations, loading: conversationsLoading, error: conversationsError });
+  
+  // Debug the conversation fetching with authentication
+  useEffect(() => {
+    if (conversationsError) {
+      console.error('❌ Error fetching conversations:', conversationsError);
+    }
+  }, [conversationsError]);
 
   // Mock chat requests (to be replaced with real data later)
   const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([]);
@@ -102,7 +111,7 @@ export default function Chat() {
   };
 
   // Transform conversations to match ChatRoom interface with proper data mapping from backend
-  const chatRooms: ChatRoom[] = conversations.map((conv: any) => {
+  const chatRooms: ChatRoom[] = Array.isArray(conversations) ? conversations.map((conv: any) => {
     const isUserClient = conv.clienteId === user?.id;
     const partnerId = isUserClient ? conv.barberId : conv.clienteId;
     
@@ -135,7 +144,7 @@ export default function Chat() {
       unreadCount: conv.unreadCount || 0,
       isActive: conv.status === 'active'
     };
-  });
+  }) : [];
 
   const filteredChatRooms = chatRooms.filter(room =>
     room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
