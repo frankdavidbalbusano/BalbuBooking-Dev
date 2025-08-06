@@ -1206,11 +1206,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationsByUser(userId: string): Promise<any[]> {
-    console.log('🔍 Getting conversations for user:', userId);
-    console.log('🔍 UserID type:', typeof userId);
-    console.log('🔍 UserID length:', userId?.length);
+    console.log('🔍 DRIZZLE DEBUG - Getting conversations for user:', userId);
+    console.log('🔍 DRIZZLE DEBUG - UserID type:', typeof userId);
+    console.log('🔍 DRIZZLE DEBUG - UserID length:', userId?.length);
     
-    // Get basic conversations first
+    // Test direct SQL first to see if the issue is with Drizzle
+    try {
+      const rawResult = await db.execute(`
+        SELECT * FROM chat_conversations 
+        WHERE cliente_id = '${userId}' OR barber_id = '${userId}'
+        ORDER BY last_message_at DESC
+      `);
+      console.log('🔍 DRIZZLE DEBUG - Raw SQL result:', rawResult);
+    } catch (error) {
+      console.error('❌ DRIZZLE DEBUG - Raw SQL error:', error);
+    }
+    
+    // Get basic conversations with Drizzle ORM
     const conversations = await db
       .select()
       .from(chatConversations)
@@ -1222,11 +1234,11 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(chatConversations.lastMessageAt));
       
-    console.log('📋 Raw conversations found:', conversations.length, conversations);
+    console.log('📋 DRIZZLE DEBUG - ORM conversations found:', conversations.length, conversations);
     
     // Debug: Let's also get ALL conversations to see what exists
     const allConversations = await db.select().from(chatConversations);
-    console.log('📋 ALL conversations in database:', allConversations.length, allConversations);
+    console.log('📋 DRIZZLE DEBUG - ALL conversations in database:', allConversations.length, allConversations);
 
     // Enhance with user data and last message
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {

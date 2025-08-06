@@ -223,13 +223,19 @@ export default function Chat() {
             </div>
             {/* Debug refresh button */}
             <button
-              onClick={() => {
-                console.log('🔄 Force refresh conversations via refetch()');
-                refetchConversations();
+              onClick={async () => {
+                console.log('🚨 DEBUG ENDPOINT CALL');
+                try {
+                  const response = await fetch('/api/chat/conversations-debug');
+                  const data = await response.json();
+                  console.log('🚨 DEBUG RESPONSE:', data);
+                } catch (error) {
+                  console.error('❌ DEBUG ERROR:', error);
+                }
               }}
               className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
             >
-              Debug: Force Refresh
+              Debug: Call Debug Endpoint
             </button>
           </div>
 

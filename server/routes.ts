@@ -1866,6 +1866,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Debug endpoint to bypass all caching
+  app.get("/api/chat/conversations-debug", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("🚨 DEBUG ENDPOINT CALLED - NO CACHE");
+    try {
+      const conversations = await storage.getConversationsByUser(req.user!.id);
+      res.json({ debug: true, conversations, count: conversations.length });
+    } catch (error) {
+      console.error("Debug endpoint error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     // Disable caching for debugging
