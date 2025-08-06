@@ -57,8 +57,6 @@ export default function Chat() {
   const pageTitle = t("nav.chats") || "Chats";
   usePageTitle(pageTitle);
 
-  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
-
   // Mock data - replace with real data
   const [mockChatRooms, setMockChatRooms] = useState<ChatRoom[]>([
     {
@@ -97,6 +95,8 @@ export default function Chat() {
       status: 'pending'
     }
   ]);
+
+  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
   // Fetch followers for new chat
   const { data: followers = [] } = useQuery({
