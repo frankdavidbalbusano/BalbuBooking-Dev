@@ -259,24 +259,31 @@ export default function ChatConversation() {
               >
                 <div className={`flex max-w-xs lg:max-w-md ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
                   {!isOwn && (
-                    <Avatar className="w-8 h-8 mr-2">
-                      <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
-                      <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
-                        <User className="w-4 h-4" />
-                      </AvatarFallback>
-                    </Avatar>
+                    <div className="flex flex-col items-center mr-2">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
+                        <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
+                          <User className="w-4 h-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        {formatTime(msg.creadoEn)}
+                      </p>
+                    </div>
                   )}
-                  <div className={`px-4 py-2 rounded-2xl ${
-                    isOwn 
-                      ? 'bg-blue-600 text-white rounded-br-md' 
-                      : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
-                  }`}>
-                    <p className="text-sm">{msg.message}</p>
-                    <p className={`text-xs mt-1 ${
-                      isOwn ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
+                  <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
+                    <div className={`px-4 py-2 rounded-2xl ${
+                      isOwn 
+                        ? 'bg-blue-600 text-white rounded-br-md' 
+                        : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
                     }`}>
-                      {formatTime(msg.creadoEn)}
-                    </p>
+                      <p className="text-sm">{msg.message}</p>
+                    </div>
+                    {isOwn && (
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        {formatTime(msg.creadoEn)}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
