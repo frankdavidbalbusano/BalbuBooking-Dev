@@ -28,12 +28,19 @@ export const businesses = pgTable("businesses", {
   logoUrl: text("logo_url"),
   description: text("description"),
   phone: varchar("phone", { length: 20 }),
+  email: varchar("email", { length: 255 }),
+  website: text("website"),
   duennoId: uuid("duenno_id").references(() => users.id).notNull(),
   tipoServicio: text("tipo_servicio").notNull().default("fisico"), // "fisico", "domicilio", o "fisico_y_domicilio"
   ofreceServicioDomicilio: boolean("ofrece_servicio_domicilio").default(false),
   latitude: decimal("latitude", { precision: 10, scale: 8 }),
   longitude: decimal("longitude", { precision: 11, scale: 8 }),
   radioCobertura: integer("radio_cobertura").default(5), // km para servicios a domicilio
+  workingHours: jsonb("working_hours"), // { monday: { open: "09:00", close: "18:00", closed: false }, ... }
+  acceptsAppointments: boolean("accepts_appointments").default(true),
+  allowsWalkIns: boolean("allows_walk_ins").default(false),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  totalReviews: integer("total_reviews").default(0),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

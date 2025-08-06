@@ -119,26 +119,56 @@ export default function BusinessProfile() {
         
         <div className="flex items-center space-x-1 mb-3">
           <Star className="w-4 h-4 text-yellow-400 fill-current" />
-          <span className="font-semibold">4.8</span>
-          <span className="text-gray-500">(124 reviews)</span>
+          <span className="font-semibold">{(business as any)?.rating || '4.5'}</span>
+          <span className="text-gray-500">({(business as any)?.totalReviews || '0'} reviews)</span>
         </div>
+        
+        {(business as any)?.description && (
+          <p className="text-gray-700 text-sm mb-4">{(business as any).description}</p>
+        )}
         
         <div className="flex items-center space-x-1 mb-3 text-gray-600">
           <MapPin className="w-4 h-4" />
           <span className="text-sm">{(business as any)?.direccion}</span>
         </div>
         
-        {(business as any)?.telefono && (
+        {(business as any)?.phone && (
           <div className="flex items-center space-x-1 mb-3 text-gray-600">
             <Phone className="w-4 h-4" />
-            <span className="text-sm">{(business as any)?.telefono}</span>
+            <span className="text-sm">{(business as any)?.phone}</span>
           </div>
         )}
         
-        <div className="flex items-center space-x-1 mb-4 text-gray-600">
-          <Clock className="w-4 h-4" />
-          <span className="text-sm">Open • Closes 8PM</span>
-        </div>
+        {(business as any)?.email && (
+          <div className="flex items-center space-x-1 mb-3 text-gray-600">
+            <MessageCircle className="w-4 h-4" />
+            <span className="text-sm">{(business as any)?.email}</span>
+          </div>
+        )}
+        
+        {(business as any)?.website && (
+          <div className="flex items-center space-x-1 mb-3 text-gray-600">
+            <ExternalLink className="w-4 h-4" />
+            <span className="text-sm">{(business as any)?.website}</span>
+          </div>
+        )}
+        
+        {(business as any)?.workingHours && (
+          <div className="mb-4">
+            <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
+              <Clock className="w-4 h-4 mr-2" />
+              Horarios de Atención
+            </h3>
+            <div className="space-y-1 text-sm text-gray-600">
+              {Object.entries((business as any).workingHours).map(([day, hours]: [string, any]) => (
+                <div key={day} className="flex justify-between">
+                  <span className="capitalize">{day === 'monday' ? 'Lunes' : day === 'tuesday' ? 'Martes' : day === 'wednesday' ? 'Miércoles' : day === 'thursday' ? 'Jueves' : day === 'friday' ? 'Viernes' : day === 'saturday' ? 'Sábado' : 'Domingo'}</span>
+                  <span>{hours.closed ? 'Cerrado' : `${hours.open} - ${hours.close}`}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Owner Actions or Book Appointment */}
         {isOwner ? (
@@ -245,35 +275,128 @@ export default function BusinessProfile() {
       </Card>
 
       {/* Services Section */}
-      <Card className="mx-4 mb-6">
+      <Card className="mx-4 mb-4">
         <CardContent className="p-4">
-          <h3 className="font-bold text-lg mb-3">Popular Services</h3>
+          <h3 className="font-bold text-lg mb-3">Servicios</h3>
           <div className="space-y-3">
-            <div className="flex justify-between items-center py-2">
+            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
               <div>
-                <h4 className="font-medium">Haircut</h4>
-                <p className="text-sm text-gray-600">Classic haircut with clippers and scissors</p>
-                <span className="text-xs text-gray-500">30 min</span>
+                <h4 className="font-semibold">Corte Clásico</h4>
+                <p className="text-sm text-gray-600">Corte tradicional con tijeras y navaja</p>
               </div>
-              <span className="font-bold text-blue-600">$30.00</span>
+              <div className="text-right">
+                <span className="font-bold text-lg">$25</span>
+                <p className="text-xs text-gray-500">30 min</p>
+              </div>
             </div>
-            <div className="flex justify-between items-center py-2">
+            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
               <div>
-                <h4 className="font-medium">Beard Trim</h4>
-                <p className="text-sm text-gray-600">Shape and trim your beard to perfection</p>
-                <span className="text-xs text-gray-500">15 min</span>
+                <h4 className="font-semibold">Corte Moderno</h4>
+                <p className="text-sm text-gray-600">Corte contemporáneo con técnicas modernas</p>
               </div>
-              <span className="font-bold text-blue-600">$15.00</span>
+              <div className="text-right">
+                <span className="font-bold text-lg">$30</span>
+                <p className="text-xs text-gray-500">45 min</p>
+              </div>
             </div>
-            <div className="flex justify-between items-center py-2">
+            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
               <div>
-                <h4 className="font-medium">Hot Towel Shave</h4>
-                <p className="text-sm text-gray-600">Traditional straight razor shave</p>
-                <span className="text-xs text-gray-500">45 min</span>
+                <h4 className="font-semibold">Barba y Bigote</h4>
+                <p className="text-sm text-gray-600">Arreglo completo de barba y bigote</p>
               </div>
-              <span className="font-bold text-blue-600">$35.00</span>
+              <div className="text-right">
+                <span className="font-bold text-lg">$20</span>
+                <p className="text-xs text-gray-500">25 min</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <div>
+                <h4 className="font-semibold">Paquete Completo</h4>
+                <p className="text-sm text-gray-600">Corte + Barba + Lavado</p>
+              </div>
+              <div className="text-right">
+                <span className="font-bold text-lg">$40</span>
+                <p className="text-xs text-gray-500">60 min</p>
+              </div>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Reviews Section */}
+      <Card className="mx-4 mb-4">
+        <CardContent className="p-4">
+          <div className="flex justify-between items-center mb-3">
+            <h3 className="font-bold text-lg">Reviews</h3>
+            <div className="flex items-center">
+              <Star className="w-4 h-4 text-yellow-400 fill-current mr-1" />
+              <span className="font-semibold">{(business as any)?.rating || '4.5'}</span>
+              <span className="text-gray-500 ml-1">({(business as any)?.totalReviews || '0'})</span>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="border-b border-gray-100 pb-3">
+              <div className="flex items-center mb-2">
+                <Avatar className="w-8 h-8 mr-3">
+                  <AvatarFallback className="bg-blue-500 text-white text-xs">M</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-semibold text-sm">Marco R.</h5>
+                    <div className="flex">
+                      {[1,2,3,4,5].map(star => (
+                        <Star key={star} className="w-3 h-3 text-yellow-400 fill-current" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500">hace 5 días</p>
+                </div>
+              </div>
+              <p className="text-sm text-gray-700">Excelente servicio, muy profesional y atento a los detalles</p>
+            </div>
+            <div className="border-b border-gray-100 pb-3">
+              <div className="flex items-center mb-2">
+                <Avatar className="w-8 h-8 mr-3">
+                  <AvatarFallback className="bg-green-500 text-white text-xs">C</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-semibold text-sm">Carlos M.</h5>
+                    <div className="flex">
+                      {[1,2,3,4].map(star => (
+                        <Star key={star} className="w-3 h-3 text-yellow-400 fill-current" />
+                      ))}
+                      <Star className="w-3 h-3 text-gray-300" />
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500">hace 10 días</p>
+                </div>
+              </div>
+              <p className="text-sm text-gray-700">Buen corte, ambiente agradable y limpio</p>
+            </div>
+            <div>
+              <div className="flex items-center mb-2">
+                <Avatar className="w-8 h-8 mr-3">
+                  <AvatarFallback className="bg-purple-500 text-white text-xs">L</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-semibold text-sm">Luis P.</h5>
+                    <div className="flex">
+                      {[1,2,3,4,5].map(star => (
+                        <Star key={star} className="w-3 h-3 text-yellow-400 fill-current" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500">hace 15 días</p>
+                </div>
+              </div>
+              <p className="text-sm text-gray-700">El mejor barbero de la zona, totalmente recomendado</p>
+            </div>
+          </div>
+          <Button variant="outline" className="w-full mt-4">
+            Ver todos los reviews
+          </Button>
         </CardContent>
       </Card>
     </div>

@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User } from "lucide-react";
+import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User, Phone } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
@@ -47,6 +47,11 @@ interface SearchResult {
   // Common fields
   distance?: number;
   creadoEn?: string;
+  // New rating and review fields
+  rating?: number;
+  totalReviews?: number;
+  phone?: string;
+  description?: string;
 }
 
 export default function Search() {
@@ -232,9 +237,15 @@ export default function Search() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center">
                 <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                <span className="ml-1 text-sm font-medium">4.5</span>
-                <span className="ml-1 text-sm text-gray-500">(25)</span>
+                <span className="ml-1 text-sm font-medium">{result.rating || '4.5'}</span>
+                <span className="ml-1 text-sm text-gray-500">({result.totalReviews || '25'})</span>
               </div>
+              {(result.telefono || result.phone) && (
+                <div className="flex items-center">
+                  <Phone className="w-4 h-4 text-gray-500" />
+                  <span className="ml-1 text-sm text-gray-600">{result.telefono || result.phone}</span>
+                </div>
+              )}
             </div>
             
             <Button
