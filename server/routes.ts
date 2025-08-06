@@ -133,6 +133,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Notifications routes
+  app.get("/api/notifications", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const notifications = await storage.getNotifications(req.user!.id);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/notifications/:id/read", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.markNotificationAsRead(req.params.id);
+      res.json({ message: "Notification marked as read" });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/notifications/mark-all-read", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.markAllNotificationsAsRead(req.user!.id);
+      res.json({ message: "All notifications marked as read" });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Search and businesses routes
+  app.get("/api/search", async (req, res) => {
+    try {
+      const { q: query = '', lat, lng, type = 'all', tipoServicio } = req.query;
+      
+      const latitude = lat ? parseFloat(lat as string) : undefined;
+      const longitude = lng ? parseFloat(lng as string) : undefined;
+      
+      const results = await storage.searchBusinessesAndBarbers(
+        query as string, 
+        latitude, 
+        longitude, 
+        type as string, 
+        tipoServicio as 'fisico' | 'domicilio'
+      );
+      
+      res.json(results);
+    } catch (error) {
+      console.error("Error searching businesses and barbers:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/businesses/all", async (req, res) => {
+    try {
+      const { lat, lng, tipoServicio } = req.query;
+      
+      const latitude = lat ? parseFloat(lat as string) : undefined;
+      const longitude = lng ? parseFloat(lng as string) : undefined;
+      
+      const businesses = await storage.getAllBusinesses(
+        latitude, 
+        longitude, 
+        tipoServicio as 'fisico' | 'domicilio'
+      );
+      
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching all businesses:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Register new user
   app.post("/api/auth/register", async (req, res) => {
     try {

@@ -65,6 +65,18 @@ interface BlockedUser {
   createdAt: Date;
 }
 
+interface Notification {
+  id: string;
+  userId: string;
+  type: 'like' | 'comment' | 'follow' | 'appointment' | 'system';
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: Date;
+  relatedId?: string;
+  fromUserId?: string;
+}
+
 export interface IStorage {
   // Users
   getAllUsers(): Promise<User[]>;
@@ -117,6 +129,12 @@ export interface IStorage {
   
   // Search
   searchBusinessesAndBarbers(query: string, lat?: number, lng?: number, type?: string, tipoServicio?: 'fisico' | 'domicilio'): Promise<any[]>;
+
+  // Notifications
+  createNotification(notificationData: Partial<Notification>): Promise<Notification>;
+  getNotifications(userId: string): Promise<Notification[]>;
+  markNotificationAsRead(notificationId: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -128,6 +146,7 @@ export class MemStorage implements IStorage {
   private follows: Follow[] = [];
   private blockedUsers: BlockedUser[] = [];
   private likes: Set<string> = new Set(); // postId:userId
+  private notifications: Notification[] = [];
 
   async getAllUsers(): Promise<User[]> {
     return this.users;
@@ -274,6 +293,22 @@ export class MemStorage implements IStorage {
     } else {
       this.likes.add(key);
       post.likesCount++;
+      
+      // Create notification for the post owner (only if it's not self-like)
+      if (post.userId !== userId) {
+        const liker = this.users.find(u => u.id === userId);
+        if (liker) {
+          await this.createNotification({
+            userId: post.userId,
+            type: 'like',
+            title: 'Nuevo me gusta',
+            message: `A ${liker.nombre} le gustó tu publicación`,
+            relatedId: postId,
+            fromUserId: userId
+          });
+        }
+      }
+      
       return { isLiked: true };
     }
   }
@@ -581,7 +616,23 @@ export class MemStorage implements IStorage {
       let businessResults = this.businesses
         .filter(b => {
           const matchesQuery = !query || b.nombre.toLowerCase().includes(query.toLowerCase());
-          const matchesType = !tipoServicio || b.tipoServicio === tipoServicio;
+          
+          // Filter by service type if specified
+          let matchesType = true;
+          if (tipoServicio) {
+            if (tipoServicio === 'fisico') {
+              // Show businesses that offer physical service (fisico or fisico_y_domicilio)
+              matchesType = b.tipoServicio === 'fisico' || 
+                          b.tipoServicio === 'fisico_y_domicilio' ||
+                          (b.direccion && b.direccion.trim().length > 0); // Has physical location
+            } else if (tipoServicio === 'domicilio') {
+              // Show businesses that offer home service
+              matchesType = b.ofreceServicioDomicilio === true ||
+                          b.tipoServicio === 'domicilio' ||
+                          b.tipoServicio === 'fisico_y_domicilio';
+            }
+          }
+          
           return matchesQuery && matchesType;
         });
       
@@ -626,6 +677,59 @@ export class MemStorage implements IStorage {
 
   private toRadians(degrees: number): number {
     return degrees * (Math.PI/180);
+  }
+
+  // Notifications
+  async createNotification(notificationData: Partial<Notification>): Promise<Notification> {
+    const newNotification: Notification = {
+      id: `notification-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      userId: notificationData.userId || "",
+      type: notificationData.type || "system",
+      title: notificationData.title || "",
+      message: notificationData.message || "",
+      isRead: false,
+      createdAt: new Date(),
+      relatedId: notificationData.relatedId,
+      fromUserId: notificationData.fromUserId
+    };
+    
+    this.notifications.push(newNotification);
+    return newNotification;
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return this.notifications
+      .filter(n => n.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map(notification => {
+        // Get fromUser info if available
+        let fromUser;
+        if (notification.fromUserId) {
+          const user = this.users.find(u => u.id === notification.fromUserId);
+          if (user) {
+            fromUser = {
+              id: user.id,
+              nombre: user.nombre,
+              profileImageUrl: user.profileImageUrl,
+              rol: user.rol
+            };
+          }
+        }
+        return { ...notification, fromUser };
+      });
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    const notification = this.notifications.find(n => n.id === notificationId);
+    if (notification) {
+      notification.isRead = true;
+    }
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    this.notifications
+      .filter(n => n.userId === userId)
+      .forEach(n => n.isRead = true);
   }
 }
 

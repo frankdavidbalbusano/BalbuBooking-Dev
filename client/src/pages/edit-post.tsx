@@ -202,7 +202,7 @@ export default function EditPost() {
       </div>
 
       {/* Content */}
-      <div className="p-6 max-w-2xl mx-auto">
+      <div className="p-6 pb-32 max-w-2xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-3">
@@ -285,17 +285,8 @@ export default function EditPost() {
                 </div>
               )}
 
-              {/* Action Buttons */}
-              <div className="flex space-x-3 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setLocation("/")}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
-
+              {/* Fixed Bottom Buttons */}
+              <div className="fixed bottom-20 left-4 right-4 z-10 flex space-x-3">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
@@ -305,7 +296,7 @@ export default function EditPost() {
                       disabled={isDeleting}
                     >
                       <Trash2 className="w-4 h-4 mr-2" />
-                      {isDeleting ? "Eliminando..." : "Eliminar Post"}
+                      {isDeleting ? "Eliminando..." : "Eliminar"}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>

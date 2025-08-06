@@ -127,7 +127,7 @@ export default function CreatePost() {
         )}
       </div>
 
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 pb-32">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-3">
@@ -210,20 +210,12 @@ export default function CreatePost() {
                 </div>
               )}
 
-              {/* Submit Button */}
-              <div className="flex space-x-3 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setLocation("/")}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
+              {/* Fixed Bottom Button */}
+              <div className="fixed bottom-20 left-4 right-4 z-10">
                 <Button
                   type="submit"
                   disabled={!content.trim() || isSubmitting}
-                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl shadow-lg"
                 >
                   {isSubmitting ? "Publicando..." : "Publicar"}
                 </Button>
