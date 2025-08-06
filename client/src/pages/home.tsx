@@ -319,7 +319,6 @@ export default function Home() {
       )}
       
       <div className="text-center mb-6" style={{ paddingTop: pullDistance > 0 ? `${pullDistance}px` : '0' }}>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Barber Community</h2>
         
         {/* Feed/Nearby Toggle */}
         <div className="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">

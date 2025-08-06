@@ -32,6 +32,7 @@ const BookAppointment = lazy(() => import("./pages/book-appointment"));
 const Availability = lazy(() => import("./pages/availability"));
 const Appointments = lazy(() => import("./pages/appointments"));
 const Chat = lazy(() => import("./pages/chat"));
+const ChatConversation = lazy(() => import("./pages/chat-conversation"));
 const BarberProfile = lazy(() => import("./pages/barber-profile"));
 const BusinessProfile = lazy(() => import("./pages/business-profile"));
 const BusinessManagement = lazy(() => import("./pages/business-management"));
@@ -158,11 +159,12 @@ function AppRouter() {
               <Chat />
             </ProtectedRoute>
           </Route>
-          <Route path="/chat/:conversationId">
+          <Route path="/chat/:userId">
             <ProtectedRoute>
-              <Chat />
+              <ChatConversation />
             </ProtectedRoute>
           </Route>
+
           
           {/* Dashboard and business management - only for barbers and shop owners */}
           <Route path="/dashboard">
