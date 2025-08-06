@@ -432,15 +432,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getServicesByUser(userId: string): Promise<Service[]> {
-    // Services are always associated with the user's business
-    // Every non-client user has at least one business
-    const userBusinesses = await this.getBusinessesByOwner(userId);
-    if (userBusinesses.length > 0) {
-      return await this.getServicesByBusiness(userBusinesses[0].id);
-    }
-
-    // No services found (should only happen for 'cliente' role)
-    return [];
+    // Services are directly associated with the USER (barbero)
+    // Business inherits them for display purposes
+    return await db
+      .select()
+      .from(services)
+      .where(
+        or(
+          eq(services.userId, userId),
+          // Fallback: if userId is null, check if service belongs to user's business
+          and(
+            isNotNull(services.businessId),
+            eq(services.businessId, 
+              db.select({ id: businesses.id })
+                .from(businesses)
+                .where(eq(businesses.duennoId, userId))
+                .limit(1)
+            )
+          )
+        )
+      )
+      .orderBy(asc(services.nombre));
   }
 
   async getServicesByBarber(barberId: string): Promise<Service[]> {
