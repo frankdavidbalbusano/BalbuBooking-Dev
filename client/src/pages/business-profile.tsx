@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar, Edit } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar, Edit, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function BusinessProfile() {
@@ -38,6 +38,18 @@ export default function BusinessProfile() {
 
   const handleEditBusiness = () => {
     setLocation(`/business-management`);
+  };
+
+  const handleBooking = () => {
+    // If there's only one barber, go directly to appointment booking
+    // Otherwise, go to barber selection page
+    if ((barbers as any[]).length === 1) {
+      const barberId = (barbers as any[])[0].id;
+      setLocation(`/book-appointment?barberId=${barberId}&businessId=${businessId}`);
+    } else {
+      // Go to barber selection page
+      setLocation(`/select-barber?businessId=${businessId}`);
+    }
   };
 
   if (isLoading) {
@@ -81,7 +93,7 @@ export default function BusinessProfile() {
         </Button>
         
         <div className="absolute top-4 right-4 flex space-x-2">
-          {isOwner && (
+          {isOwner ? (
             <Button
               variant="ghost"
               size="sm"
@@ -90,7 +102,7 @@ export default function BusinessProfile() {
             >
               <Edit className="w-5 h-5" />
             </Button>
-          )}
+          ) : null}
           <Button
             variant="ghost"
             size="sm"
@@ -149,17 +161,26 @@ export default function BusinessProfile() {
         ) : (
           <div className="space-y-3">
             <Button 
-              onClick={() => setLocation(`/book-appointment?businessId=${(business as any)?.id}`)}
+              onClick={handleBooking}
               className="w-full bg-primary text-white py-3 rounded-xl font-semibold"
             >
               <Calendar className="w-5 h-5 mr-2" />
               Bookear Cita
             </Button>
             <Button
+              onClick={() => setLocation(`/messages?businessId=${businessId}`)}
+              variant="outline"
+              className="w-full"
+            >
+              <MessageCircle className="w-5 h-5 mr-2" />
+              Enviar Mensaje
+            </Button>
+            <Button
               onClick={handleGetDirections}
               variant="outline"
               className="w-full"
             >
+              <MapPin className="w-5 h-5 mr-2" />
               Get Directions
             </Button>
           </div>

@@ -62,6 +62,12 @@ export default function Profile() {
     enabled: !!user?.id
   });
 
+  // Fetch user's business data
+  const { data: userBusiness } = useQuery({
+    queryKey: ["/api/my-business"],
+    enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno")
+  });
+
   if (!isAuthenticated) {
     setLocation("/login");
     return null;
@@ -447,81 +453,35 @@ export default function Profile() {
           </Card>
         )}
 
-        {/* Business Profile - Only for barbers and business owners */}
+        {/* Business Profile Row - Only for barbers and business owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <button 
+            onClick={() => setLocation('/business-management')}
+            className="w-full flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+          >
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Home className="w-5 h-5 text-blue-600" />
+              </div>
+              <div className="text-left">
+                <h4 className="font-medium text-gray-900">Mi Negocio</h4>
+                <p className="text-sm text-gray-500">{userBusiness?.nombre || businessForm.businessName}</p>
+              </div>
+            </div>
+            <div className="w-4 h-4 text-gray-400">
+              <svg fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+              </svg>
+            </div>
+          </button>
+        )}
+
+        {/* Service Configuration - Only for barbers and business owners */}
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-lg text-gray-800">Business Profile</h3>
-                {!isEditingBusiness ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsEditingBusiness(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <Edit className="w-4 h-4" />
-                    Edit
-                  </Button>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsEditingBusiness(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={handleSaveBusinessProfile}
-                      disabled={updateBusinessMutation.isPending}
-                      className="flex items-center gap-2"
-                    >
-                      <Save className="w-4 h-4" />
-                      {updateBusinessMutation.isPending ? "Saving..." : "Save"}
-                    </Button>
-                  </div>
-                )}
-              </div>
-              
-              {/* Business Image */}
-              <div className="mb-4">
-                <h4 className="font-medium text-gray-700 mb-2">Business Image</h4>
-                <div className="relative bg-gray-600 rounded-lg h-48 flex items-center justify-center">
-                  <div className="text-center text-white">
-                    <div className="text-6xl font-bold opacity-30 mb-2">BA</div>
-                    <div className="flex items-center justify-center mb-2">
-                      <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <span className="text-sm">Tap to Change Image</span>
-                  </div>
-                </div>
-                <p className="text-xs text-gray-500 mt-2 text-center italic">
-                  Default image will be used if none is uploaded
-                </p>
-              </div>
-
-              {/* Business Details */}
+              <h3 className="font-bold text-lg mb-4 text-gray-800">Configuración de Servicios</h3>
               <div className="space-y-4">
-                <div>
-                  <h4 className="font-medium text-gray-700 mb-1">
-                    Business Name <span className="text-red-500">*</span>
-                  </h4>
-                  {isEditingBusiness ? (
-                    <Input
-                      value={businessForm.businessName}
-                      onChange={(e) => handleBusinessFormChange('businessName', e.target.value)}
-                      placeholder="Enter business name"
-                      className="w-full"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{businessForm.businessName}</p>
-                  )}
-                </div>
-
                 <div>
                   <h4 className="font-medium text-gray-700 mb-1">Physical Address</h4>
                   {isEditingBusiness ? (

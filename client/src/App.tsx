@@ -42,6 +42,7 @@ const ChangePassword = lazy(() => import("./pages/change-password"));
 const Notifications = lazy(() => import("./pages/notifications"));
 const UserProfile = lazy(() => import("./pages/user-profile-new"));
 const BusinessProfileEdit = lazy(() => import("./pages/business-profile-edit"));
+const SelectBarber = lazy(() => import("./pages/select-barber"));
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -79,6 +80,7 @@ function AppRouter() {
           <Route path="/barber-profile/:id" component={BarberProfile} />
           <Route path="/business-profile/:id" component={BusinessProfile} />
           <Route path="/user/:userId" component={UserProfile} />
+          <Route path="/select-barber" component={SelectBarber} />
           
           {/* Protected routes - require authentication */}
           <Route path="/profile">
