@@ -190,20 +190,29 @@ export default function Chat() {
     room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Filter all users excluding current user, and create search list
-  const filteredUsers = (allUsers as any[])
+  // Create follower ID set for quick lookup (these are users who follow the current user)
+  const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
+
+  // Filter users excluding current user and apply search
+  const baseFilteredUsers = (allUsers as any[])
     .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
     .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
 
-  // Create follower ID set for quick lookup (these are users who follow the current user)
-  const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
+  // Separate followers and non-followers, then combine with followers first
+  const followersFiltered = baseFilteredUsers.filter((targetUser: any) => followerIds.has(targetUser.id));
+  const nonFollowersFiltered = baseFilteredUsers.filter((targetUser: any) => !followerIds.has(targetUser.id));
+  
+  // Combine: followers first, then non-followers
+  const filteredUsers = [...followersFiltered, ...nonFollowersFiltered];
 
   console.log('🔍 Chat Modal Debug:', {
     currentUserId: user?.id,
     followersCount: followers.length,
     followersList: followers.map((f: any) => ({ id: f.id, name: f.nombre })),
     allUsersCount: allUsers.length,
-    filteredUsersCount: filteredUsers.length
+    filteredUsersCount: filteredUsers.length,
+    followersFilteredCount: followersFiltered.length,
+    nonFollowersFilteredCount: nonFollowersFiltered.length
   });
 
   // Calculate total unread count for badge
