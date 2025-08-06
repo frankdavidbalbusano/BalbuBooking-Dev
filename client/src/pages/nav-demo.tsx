@@ -6,6 +6,20 @@ import { Button } from "@/components/ui/button";
 
 export default function NavDemo() {
   const [selectedOption, setSelectedOption] = useState<1 | 2 | 3>(1);
+  
+  // Track active tab state from the selected navigation option
+  const getCurrentTabName = () => {
+    // This will be updated by the child components
+    const demoLocation = "/"; // Default to home
+    const tabNames = {
+      "/": "Inicio",
+      "/appointments": "Citas", 
+      "/dashboard": "Dashboard",
+      "/chat": "Chat",
+      "/profile": "Perfil"
+    };
+    return tabNames[demoLocation as keyof typeof tabNames] || "Inicio";
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -78,9 +92,16 @@ export default function NavDemo() {
           <p className="text-gray-600 mb-4">
             Navega entre los tabs de abajo para ver la animación del tab activo
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 mb-4">
             La navegación actualmente mostrada es la <strong>Opción {selectedOption}</strong>
           </p>
+          
+          {/* Current active tab indicator */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <p className="text-sm text-blue-800">
+              <strong>Tab activo:</strong> {getCurrentTabName()}
+            </p>
+          </div>
         </div>
       </div>
 

@@ -1,11 +1,12 @@
 import { Home, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
-import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
 
-// OPCIÓN 1: Círculo verde suave con escalado suave
+// OPCIÓN 1: Círculo azul suave con escalado suave
 export default function BottomNavOption1() {
-  const [location, setLocation] = useLocation();
-  const { isAuthenticated, user } = useAuth();
+  const [demoLocation, setDemoLocation] = useState("/");
+  // Mock auth for demo
+  const isAuthenticated = true;
+  const user = { rol: "barbero" };
 
   const navItems = [
     {
@@ -55,12 +56,12 @@ export default function BottomNavOption1() {
       <div className="flex items-center justify-around max-w-md mx-auto">
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
-          const isActive = location === item.path;
+          const isActive = demoLocation === item.path;
           
           return (
             <button
               key={item.path}
-              onClick={() => setLocation(item.path)}
+              onClick={() => setDemoLocation(item.path)}
               className={`relative flex flex-col items-center py-2 px-3 min-w-0 flex-1 transition-all duration-300 ease-out ${
                 isActive
                   ? "transform scale-110"
