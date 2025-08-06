@@ -2086,6 +2086,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Barber availability status 
+  app.get("/api/barbers/:id/availability-status", async (req, res) => {
+    try {
+      const barberId = req.params.id;
+      const availabilityStatus = await storage.getBarberAvailabilityStatus(barberId);
+      res.json(availabilityStatus);
+    } catch (error) {
+      console.error("Error getting barber availability status:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Follow system
   // Check if current user is following target user
   app.get("/api/users/:id/is-following", isAuthenticated, async (req: AuthenticatedRequest, res) => {

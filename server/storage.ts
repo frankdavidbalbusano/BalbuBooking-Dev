@@ -682,6 +682,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
+    // Check for double-booking prevention
+    const existingAppointment = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.barberId, appointment.barberId),
+          eq(appointments.fecha, appointment.fecha),
+          or(
+            eq(appointments.estado, "pendiente"),
+            eq(appointments.estado, "confirmada"),
+            eq(appointments.estado, "próxima")
+          )
+        )
+      )
+      .limit(1);
+
+    if (existingAppointment.length > 0) {
+      throw new Error("Este horario ya está reservado. Por favor selecciona otro horario.");
+    }
+
     const [newAppointment] = await db.insert(appointments).values(appointment).returning();
     return newAppointment;
   }
@@ -693,6 +714,216 @@ export class DatabaseStorage implements IStorage {
       .where(eq(appointments.id, id))
       .returning();
     return updatedAppointment;
+  }
+
+  // Intelligent availability status calculator
+  async getBarberAvailabilityStatus(barberId: string): Promise<{
+    status: string;
+    color: string;
+    message: string;
+    nextAvailable?: string;
+    isAvailable: boolean;
+  }> {
+    try {
+      // Get barber details including working hours
+      const barber = await this.getBarber(barberId);
+      if (!barber) {
+        return {
+          status: "unavailable",
+          color: "gray",
+          message: "Barbero no encontrado",
+          isAvailable: false
+        };
+      }
+
+      const now = new Date();
+      const currentTime = now.getHours() * 60 + now.getMinutes(); // Minutes since midnight
+      const currentDay = now.toLocaleDateString('en-US', { weekday: 'lowercase' });
+
+      // Get working hours (default fallback)
+      const workingHours = barber.workingHours as { start: string; end: string; break_duration?: number } || 
+                          { start: "09:00", end: "18:00", break_duration: 30 };
+      
+      const workingDays = barber.workingDays || ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+
+      // Parse working hours to minutes
+      const [startHour, startMin] = workingHours.start.split(':').map(Number);
+      const [endHour, endMin] = workingHours.end.split(':').map(Number);
+      const workStartTime = startHour * 60 + startMin;
+      const workEndTime = endHour * 60 + endMin;
+
+      // Check if today is a working day
+      if (!workingDays.includes(currentDay)) {
+        const nextWorkingDay = this.getNextWorkingDay(workingDays, now);
+        return {
+          status: "closed",
+          color: "gray", 
+          message: `Cerrado hoy - Abre ${nextWorkingDay}`,
+          isAvailable: false
+        };
+      }
+
+      // Check if currently within working hours
+      if (currentTime < workStartTime) {
+        const minutesUntilOpen = workStartTime - currentTime;
+        if (minutesUntilOpen <= 60) {
+          return {
+            status: "opening_soon",
+            color: "yellow",
+            message: `Abre en ${minutesUntilOpen} min`,
+            isAvailable: false
+          };
+        } else {
+          return {
+            status: "closed",
+            color: "gray",
+            message: `Abre a las ${workingHours.start}`,
+            isAvailable: false
+          };
+        }
+      }
+
+      if (currentTime >= workEndTime) {
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const nextWorkingDay = this.getNextWorkingDay(workingDays, tomorrow);
+        return {
+          status: "closed",
+          color: "gray",
+          message: `Cerrado - Abre ${nextWorkingDay}`,
+          isAvailable: false
+        };
+      }
+
+      // Within working hours - check appointments
+      const todayStart = new Date(now);
+      todayStart.setHours(0, 0, 0, 0);
+      const todayEnd = new Date(now);
+      todayEnd.setHours(23, 59, 59, 999);
+
+      // Get today's appointments
+      const todayAppointments = await db
+        .select()
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.barberId, barberId),
+            gte(appointments.fecha, todayStart),
+            lte(appointments.fecha, todayEnd),
+            or(
+              eq(appointments.estado, "pendiente"),
+              eq(appointments.estado, "confirmada"),
+              eq(appointments.estado, "próxima")
+            )
+          )
+        )
+        .orderBy(asc(appointments.fecha));
+
+      // Find next appointment
+      const nextAppointment = todayAppointments.find(apt => 
+        new Date(apt.fecha).getTime() > now.getTime()
+      );
+
+      // Find current appointment (within 15 minutes)
+      const currentAppointment = todayAppointments.find(apt => {
+        const aptTime = new Date(apt.fecha);
+        const timeDiff = aptTime.getTime() - now.getTime();
+        return timeDiff >= -15 * 60 * 1000 && timeDiff <= 15 * 60 * 1000;
+      });
+
+      if (currentAppointment) {
+        return {
+          status: "busy",
+          color: "red",
+          message: "En cita ahora",
+          isAvailable: false
+        };
+      }
+
+      // Check if next slot is available (next 30 minutes)
+      const next30Min = new Date(now.getTime() + 30 * 60 * 1000);
+      const hasAppointmentSoon = todayAppointments.some(apt => {
+        const aptTime = new Date(apt.fecha);
+        return aptTime >= now && aptTime <= next30Min;
+      });
+
+      if (hasAppointmentSoon) {
+        const minutesUntilNext = Math.floor((new Date(nextAppointment!.fecha).getTime() - now.getTime()) / (60 * 1000));
+        return {
+          status: "busy_soon",
+          color: "yellow",
+          message: `Disponible por ${minutesUntilNext} min`,
+          nextAvailable: nextAppointment!.fecha.toISOString(),
+          isAvailable: true
+        };
+      }
+
+      // Check how much time left in workday
+      const minutesUntilClose = workEndTime - currentTime;
+      
+      if (minutesUntilClose <= 60) {
+        return {
+          status: "closing_soon",
+          color: "yellow",
+          message: `Booking hasta las ${workingHours.end}`,
+          isAvailable: true
+        };
+      }
+
+      // Check if fully booked today
+      const workingMinutes = workEndTime - workStartTime;
+      const bookedMinutes = todayAppointments.reduce((total, apt) => {
+        // For now using default 60 min duration - in future could join with services table
+        return total + 60;
+      }, 0);
+
+      if (bookedMinutes >= workingMinutes * 0.9) {
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return {
+          status: "fully_booked",
+          color: "red",
+          message: "Booking completo hoy",
+          isAvailable: false
+        };
+      }
+
+      // Available now
+      return {
+        status: "available",
+        color: "green",
+        message: "Disponible ahora",
+        isAvailable: true
+      };
+
+    } catch (error) {
+      console.error('Error calculating availability status:', error);
+      return {
+        status: "error",
+        color: "gray",
+        message: "Estado no disponible",
+        isAvailable: false
+      };
+    }
+  }
+
+  private getNextWorkingDay(workingDays: string[], fromDate: Date): string {
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const spanishDays = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    
+    for (let i = 1; i <= 7; i++) {
+      const checkDate = new Date(fromDate);
+      checkDate.setDate(checkDate.getDate() + i);
+      const dayName = dayNames[checkDate.getDay()];
+      
+      if (workingDays.includes(dayName)) {
+        if (i === 1) return 'mañana';
+        if (i === 2) return 'pasado mañana';
+        return `el ${spanishDays[checkDate.getDay()]}`;
+      }
+    }
+    
+    return 'pronto';
   }
 
   // Posts

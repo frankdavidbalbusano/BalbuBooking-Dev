@@ -67,6 +67,31 @@ export default function UserProfile() {
     enabled: !!userId && !!user && user.id !== userId,
   });
 
+  // Get barber details to get barberId for availability status
+  const { data: barberDetails } = useQuery<any>({
+    queryKey: [`/api/barbers/user/${userId}`],
+    enabled: !!userId && (userProfile?.rol === "barbero" || userProfile?.rol === "duenno"),
+  });
+
+  // Get user reviews
+  const { data: userReviews } = useQuery<any[]>({
+    queryKey: [`/api/users/${userId}/reviews`],
+    enabled: !!userId && (userProfile?.rol === "barbero" || userProfile?.rol === "duenno"),
+  });
+
+  // Get dynamic availability status
+  const { data: availabilityStatus } = useQuery<{
+    status: string;
+    color: string;
+    message: string;
+    nextAvailable?: string;
+    isAvailable: boolean;
+  }>({
+    queryKey: [`/api/barbers/${barberDetails?.id}/availability-status`],
+    enabled: !!barberDetails?.id,
+    refetchInterval: 60000, // Refresh every minute
+  });
+
   // Follow/unfollow mutation with optimistic updates
   const followMutation = useMutation({
     mutationFn: async (targetUserId: string) => {
@@ -95,12 +120,6 @@ export default function UserProfile() {
   });
 
   console.log('UserProfile data:', userProfile);
-
-  // Get user's reviews - using user ID since reviews are tied to users, not separate barber records
-  const { data: userReviews } = useQuery<any[]>({
-    queryKey: ["/api/users", userId, "reviews"],
-    enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
-  });
 
   console.log('UserReviews data:', userReviews);
   console.log('Services count:', userProfile?.services?.length || 0);
@@ -198,8 +217,9 @@ export default function UserProfile() {
                 size="sm"
                 onClick={() => {
                   try {
-                    requireAuth();
-                    followMutation.mutate(userProfile.id);
+                    requireAuth(() => {
+                      followMutation.mutate(userProfile.id);
+                    });
                   } catch (error) {
                     console.log("Authentication required");
                   }
@@ -431,12 +451,31 @@ export default function UserProfile() {
                   <span className="font-medium text-gray-900">10:00 AM - 4:00 PM</span>
                 </div>
               </div>
-              <div className="mt-4 p-3 bg-green-50 rounded-lg">
-                <div className="flex items-center">
-                  <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                  <span className="text-sm text-green-700 font-medium">Disponible ahora</span>
+              {availabilityStatus && (
+                <div className={`mt-4 p-3 rounded-lg ${
+                  availabilityStatus.color === 'green' ? 'bg-green-50' :
+                  availabilityStatus.color === 'yellow' ? 'bg-yellow-50' :
+                  availabilityStatus.color === 'red' ? 'bg-red-50' :
+                  'bg-gray-50'
+                }`}>
+                  <div className="flex items-center">
+                    <div className={`w-3 h-3 rounded-full mr-2 ${
+                      availabilityStatus.color === 'green' ? 'bg-green-500' :
+                      availabilityStatus.color === 'yellow' ? 'bg-yellow-500' :
+                      availabilityStatus.color === 'red' ? 'bg-red-500' :
+                      'bg-gray-500'
+                    }`}></div>
+                    <span className={`text-sm font-medium ${
+                      availabilityStatus.color === 'green' ? 'text-green-700' :
+                      availabilityStatus.color === 'yellow' ? 'text-yellow-700' :
+                      availabilityStatus.color === 'red' ? 'text-red-700' :
+                      'text-gray-700'
+                    }`}>
+                      {availabilityStatus.message}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
               {/* Only show configure button if user is viewing their own profile */}
               {user && user.id === userId && (
                 <Button 
