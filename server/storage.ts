@@ -127,6 +127,9 @@ export interface IStorage {
   getPendingRequestsByUser(userId: string): Promise<any[]>;
   acceptChatRequest(conversationId: string, userId: string): Promise<ChatConversation | null>;
   rejectChatRequest(conversationId: string, userId: string): Promise<boolean>;
+  
+  // Conversation deletion (user-specific)
+  deleteConversationForUser(conversationId: string, userId: string): Promise<boolean>;
 
   // Follows
   followUser(followerId: string, followingId: string): Promise<void>;
@@ -1231,15 +1234,21 @@ export class DatabaseStorage implements IStorage {
   async getConversationsByUser(userId: string): Promise<any[]> {
     console.log('💬 STORAGE: Getting conversations for user:', userId);
     
-    // Get conversations where user is either sender OR receiver AND status is 'active' 
+    // Get conversations where user is either sender OR receiver AND status is 'active' AND not deleted by user
     const conversations = await db
       .select()
       .from(chatConversations)
       .where(
         and(
           or(
-            eq(chatConversations.senderId, userId),
-            eq(chatConversations.receiverId, userId)
+            and(
+              eq(chatConversations.senderId, userId),
+              eq(chatConversations.deletedBySender, false)
+            ),
+            and(
+              eq(chatConversations.receiverId, userId),
+              eq(chatConversations.deletedByReceiver, false)
+            )
           ),
           eq(chatConversations.status, "active") // Only active conversations
         )
@@ -2059,12 +2068,12 @@ export class DatabaseStorage implements IStorage {
       // First verify this is a pending conversation where the user is the receiver
       const conversation = await db
         .select()
-        .from(conversations)
+        .from(chatConversations)
         .where(
           and(
-            eq(conversations.id, conversationId),
-            eq(conversations.receiverId, userId),
-            eq(conversations.status, "pending")
+            eq(chatConversations.id, conversationId),
+            eq(chatConversations.receiverId, userId),
+            eq(chatConversations.status, "pending")
           )
         )
         .limit(1);
@@ -2076,12 +2085,12 @@ export class DatabaseStorage implements IStorage {
 
       // Update conversation status to "active"
       await db
-        .update(conversations)
+        .update(chatConversations)
         .set({ 
           status: "active",
           lastMessageAt: new Date()
         })
-        .where(eq(conversations.id, conversationId));
+        .where(eq(chatConversations.id, conversationId));
 
       console.log('✅ STORAGE: Chat request accepted successfully');
       return conversation[0];
@@ -2098,12 +2107,12 @@ export class DatabaseStorage implements IStorage {
       // First verify this is a pending conversation where the user is the receiver
       const conversation = await db
         .select()
-        .from(conversations)
+        .from(chatConversations)
         .where(
           and(
-            eq(conversations.id, conversationId),
-            eq(conversations.receiverId, userId),
-            eq(conversations.status, "pending")
+            eq(chatConversations.id, conversationId),
+            eq(chatConversations.receiverId, userId),
+            eq(chatConversations.status, "pending")
           )
         )
         .limit(1);
@@ -2115,17 +2124,85 @@ export class DatabaseStorage implements IStorage {
 
       // Delete the conversation and all associated messages
       await db
-        .delete(messages)
-        .where(eq(messages.conversationId, conversationId));
+        .delete(chatMessages)
+        .where(eq(chatMessages.conversationId, conversationId));
 
       await db
-        .delete(conversations)
-        .where(eq(conversations.id, conversationId));
+        .delete(chatConversations)
+        .where(eq(chatConversations.id, conversationId));
 
       console.log('❌ STORAGE: Chat request rejected successfully');
       return true;
     } catch (error) {
       console.error('❌ STORAGE ERROR rejecting chat request:', error);
+      throw error;
+    }
+  }
+
+  async deleteConversationForUser(conversationId: string, userId: string): Promise<boolean> {
+    console.log('🗑️ STORAGE: Deleting conversation for user:', conversationId, 'userId:', userId);
+    
+    try {
+      // Get the conversation to check if user is sender or receiver
+      const conversation = await db
+        .select()
+        .from(chatConversations)
+        .where(eq(chatConversations.id, conversationId))
+        .limit(1);
+
+      if (conversation.length === 0) {
+        console.log('🗑️ STORAGE: Conversation not found');
+        return false;
+      }
+
+      const conv = conversation[0];
+      const isSender = conv.senderId === userId;
+      const isReceiver = conv.receiverId === userId;
+
+      if (!isSender && !isReceiver) {
+        console.log('🗑️ STORAGE: User not part of this conversation');
+        return false;
+      }
+
+      // Update the appropriate deletion flag
+      if (isSender) {
+        await db
+          .update(chatConversations)
+          .set({ deletedBySender: true })
+          .where(eq(chatConversations.id, conversationId));
+        console.log('🗑️ STORAGE: Conversation deleted for sender');
+      } else {
+        await db
+          .update(chatConversations)
+          .set({ deletedByReceiver: true })
+          .where(eq(chatConversations.id, conversationId));
+        console.log('🗑️ STORAGE: Conversation deleted for receiver');
+      }
+
+      // Check if both users have deleted the conversation
+      const updatedConv = await db
+        .select()
+        .from(chatConversations)
+        .where(eq(chatConversations.id, conversationId))
+        .limit(1);
+
+      if (updatedConv.length > 0 && updatedConv[0].deletedBySender && updatedConv[0].deletedByReceiver) {
+        console.log('🗑️ STORAGE: Both users deleted conversation - removing completely');
+        
+        // Delete all messages
+        await db
+          .delete(chatMessages)
+          .where(eq(chatMessages.conversationId, conversationId));
+
+        // Delete the conversation
+        await db
+          .delete(chatConversations)
+          .where(eq(chatConversations.id, conversationId));
+      }
+
+      return true;
+    } catch (error) {
+      console.error('🗑️ STORAGE ERROR deleting conversation:', error);
       throw error;
     }
   }

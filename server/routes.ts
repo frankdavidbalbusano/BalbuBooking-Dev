@@ -2434,6 +2434,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // DELETE CONVERSATION FOR USER (SWIPE-TO-DELETE)
+  app.delete("/api/messages/conversations/:conversationId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("🗑️ PRODUCTION: Deleting conversation for user:", req.params.conversationId);
+    
+    try {
+      const conversationId = req.params.conversationId;
+      const userId = req.user!.id;
+      
+      const deleted = await storage.deleteConversationForUser(conversationId, userId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Conversation not found or unauthorized" });
+      }
+      
+      console.log("🗑️ PRODUCTION: Conversation deleted successfully for user");
+      res.json({ message: "Conversation deleted successfully" });
+    } catch (error) {
+      console.error("🗑️ PRODUCTION ERROR deleting conversation:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   console.log("🚀🚀🚀 ROUTES REGISTERED - Adding production chat requests endpoint 🚀🚀🚀");
 
   // Chat request management routes  

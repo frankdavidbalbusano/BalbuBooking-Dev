@@ -155,6 +155,8 @@ export const chatConversations = pgTable("chat_conversations", {
   appointmentId: uuid("appointment_id").references(() => appointments.id), // null if no appointment
   status: text("status", { enum: ["pending", "active", "rejected", "blocked"] }).default("pending").notNull(),
   lastMessageAt: timestamp("last_message_at").defaultNow().notNull(),
+  deletedBySender: boolean("deleted_by_sender").default(false).notNull(), // If sender deleted the conversation from their view
+  deletedByReceiver: boolean("deleted_by_receiver").default(false).notNull(), // If receiver deleted the conversation from their view
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

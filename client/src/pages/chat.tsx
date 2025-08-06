@@ -13,7 +13,8 @@ import {
   User,
   Check,
   X,
-  Plus
+  Plus,
+  Trash2
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
@@ -43,6 +44,129 @@ interface ChatRoom {
   lastMessageTime: Date;
   unreadCount: number;
   isActive: boolean;
+}
+
+// Swipeable Card Component for swipe-to-delete functionality
+interface SwipeableCardProps {
+  children: React.ReactNode;
+  onDelete: () => void;
+  isDeleting?: boolean;
+}
+
+function SwipeableCard({ children, onDelete, isDeleting = false }: SwipeableCardProps) {
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startX = useRef(0);
+  const currentX = useRef(0);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    
+    currentX.current = e.touches[0].clientX;
+    const diffX = currentX.current - startX.current;
+    
+    // Only allow left swipe (negative values)
+    if (diffX < 0) {
+      setDragX(Math.max(diffX, -120)); // Max swipe of 120px
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+    
+    // If swiped more than 60px to the left, show delete button
+    if (dragX < -60) {
+      setDragX(-120); // Snap to show delete button
+    } else {
+      setDragX(0); // Snap back to original position
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    startX.current = e.clientX;
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    
+    currentX.current = e.clientX;
+    const diffX = currentX.current - startX.current;
+    
+    // Only allow left swipe (negative values)
+    if (diffX < 0) {
+      setDragX(Math.max(diffX, -120)); // Max swipe of 120px
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+    
+    // If swiped more than 60px to the left, show delete button
+    if (dragX < -60) {
+      setDragX(-120); // Snap to show delete button
+    } else {
+      setDragX(0); // Snap back to original position
+    }
+  };
+
+  const resetSwipe = () => {
+    setDragX(0);
+  };
+
+  return (
+    <div className="relative overflow-hidden bg-white rounded-lg">
+      {/* Delete button background */}
+      <div 
+        className="absolute right-0 top-0 h-full w-32 bg-red-500 flex items-center justify-center"
+        style={{ transform: `translateX(${Math.max(0, 120 + dragX)}px)` }}
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onDelete}
+          disabled={isDeleting}
+          className="text-white hover:text-white hover:bg-red-600 h-full w-full rounded-none"
+        >
+          <Trash2 className="h-5 w-5" />
+        </Button>
+      </div>
+      
+      {/* Main content */}
+      <div
+        className="relative bg-white transition-transform duration-200 ease-out"
+        style={{ transform: `translateX(${dragX}px)` }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => {
+          if (isDragging) {
+            setIsDragging(false);
+            if (dragX < -60) {
+              setDragX(-120);
+            } else {
+              setDragX(0);
+            }
+          }
+        }}
+        onClick={() => {
+          if (dragX < 0) {
+            resetSwipe();
+          }
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export default function Chat() {
@@ -148,6 +272,31 @@ export default function Chat() {
       refetchRequests();
       refetchConversations();
       queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
+    }
+  });
+
+  // Mutation for deleting conversations (swipe-to-delete)
+  const deleteConversationMutation = useMutation({
+    mutationFn: async (conversationId: string) => {
+      console.log('🗑️ FRONTEND: Deleting conversation:', conversationId);
+      const response = await fetch(`/api/messages/conversations/${conversationId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "x-session-id": localStorage.getItem("sessionId") || localStorage.getItem("session_id") || "",
+        },
+      });
+      if (!response.ok) throw new Error("Failed to delete conversation");
+      return response.json();
+    },
+    onSuccess: () => {
+      console.log('🗑️ FRONTEND: Conversation deleted, refetching...');
+      refetchConversations();
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-count'] });
+    },
+    onError: (error) => {
+      console.error('🗑️ FRONTEND ERROR:', error);
     }
   });
 
@@ -370,49 +519,54 @@ export default function Chat() {
                 </div>
               ) : (
                 filteredChatRooms.map((room) => (
-                  <div
+                  <SwipeableCard
                     key={room.id}
-                    onClick={() => handleConversationClick(room.id, room.partnerId)}
-                    className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors active:bg-gray-100 dark:active:bg-gray-600"
+                    onDelete={() => deleteConversationMutation.mutate(room.id)}
+                    isDeleting={deleteConversationMutation.isPending}
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className="relative flex-shrink-0">
-                        <Avatar className="w-11 h-11 sm:w-12 sm:h-12">
-                          <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
-                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
-                            <User className="w-4 h-4 sm:w-5 sm:h-5" />
-                          </AvatarFallback>
-                        </Avatar>
-                        {room.isActive && (
-                          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0 pr-2">
-                        <div className="flex items-start justify-between mb-1">
-                          <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
-                            {room.partnerName}
-                          </h4>
-                          <div className="flex items-center space-x-1 flex-shrink-0">
-                            <span className="text-xs text-gray-500 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
-                            {room.unreadCount > 0 && (
-                              <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800 ml-1">
-                                {room.unreadCount > 9 ? "9+" : room.unreadCount}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
-                            {room.lastMessage}
-                          </p>
-                          {room.unreadCount > 0 && (
-                            <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
+                    <div
+                      onClick={() => handleConversationClick(room.id, room.partnerId)}
+                      className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors active:bg-gray-100 dark:active:bg-gray-600"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="relative flex-shrink-0">
+                          <Avatar className="w-11 h-11 sm:w-12 sm:h-12">
+                            <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
+                            <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
+                              <User className="w-4 h-4 sm:w-5 sm:h-5" />
+                            </AvatarFallback>
+                          </Avatar>
+                          {room.isActive && (
+                            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 capitalize mt-0.5 truncate">{room.partnerRole}</p>
+                        <div className="flex-1 min-w-0 pr-2">
+                          <div className="flex items-start justify-between mb-1">
+                            <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
+                              {room.partnerName}
+                            </h4>
+                            <div className="flex items-center space-x-1 flex-shrink-0">
+                              <span className="text-xs text-gray-500 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
+                              {room.unreadCount > 0 && (
+                                <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800 ml-1">
+                                  {room.unreadCount > 9 ? "9+" : room.unreadCount}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
+                              {room.lastMessage}
+                            </p>
+                            {room.unreadCount > 0 && (
+                              <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500 capitalize mt-0.5 truncate">{room.partnerRole}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </SwipeableCard>
                 ))
               )}
             </div>
