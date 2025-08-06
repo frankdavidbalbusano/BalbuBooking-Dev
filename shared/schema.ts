@@ -171,6 +171,14 @@ export const chatMessages = pgTable("chat_messages", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+// Chat relationships - tracks users who can message each other directly
+export const chatRelationships = pgTable("chat_relationships", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  user1Id: uuid("user1_id").references(() => users.id).notNull(),
+  user2Id: uuid("user2_id").references(() => users.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
 export const follows = pgTable("follows", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   followerId: uuid("follower_id").references(() => users.id).notNull(),
@@ -475,6 +483,11 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   isDelivered: true, // Will default to true
 });
 
+export const insertChatRelationshipSchema = createInsertSchema(chatRelationships).omit({
+  id: true,
+  creadoEn: true,
+});
+
 export const insertNotificationSchema = createInsertSchema(notifications).omit({
   id: true,
   creadoEn: true,
@@ -499,6 +512,8 @@ export type ChatConversation = typeof chatConversations.$inferSelect;
 export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type ChatRelationship = typeof chatRelationships.$inferSelect;
+export type InsertChatRelationship = z.infer<typeof insertChatRelationshipSchema>;
 export type HiddenPost = typeof hiddenPosts.$inferSelect;
 export type InsertHiddenPost = z.infer<typeof insertHiddenPostSchema>;
 export type BlockedUser = typeof blockedUsers.$inferSelect;

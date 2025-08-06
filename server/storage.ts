@@ -11,6 +11,7 @@ import {
   follows,
   chatConversations,
   chatMessages,
+  chatRelationships,
   achievements,
   userAchievements,
   type User,
@@ -31,6 +32,8 @@ import {
   type InsertChatConversation,
   type ChatMessage,
   type InsertChatMessage,
+  type ChatRelationship,
+  type InsertChatRelationship,
   type Achievement,
   type InsertAchievement,
   type UserAchievement,
@@ -127,6 +130,11 @@ export interface IStorage {
   getPendingRequestsByUser(userId: string): Promise<any[]>;
   acceptChatRequest(conversationId: string, userId: string): Promise<ChatConversation | null>;
   rejectChatRequest(conversationId: string, userId: string): Promise<boolean>;
+  
+  // Chat relationships - persistent direct messaging permissions
+  createChatRelationship(user1Id: string, user2Id: string): Promise<ChatRelationship>;
+  getChatRelationship(user1Id: string, user2Id: string): Promise<ChatRelationship | null>;
+  hasChatRelationship(user1Id: string, user2Id: string): Promise<boolean>;
   
   // Conversation deletion (user-specific)
   deleteConversationForUser(conversationId: string, userId: string): Promise<boolean>;
@@ -1474,6 +1482,14 @@ export class DatabaseStorage implements IStorage {
       .where(eq(chatConversations.id, conversationId))
       .returning();
 
+    // Create permanent chat relationship
+    try {
+      await this.createChatRelationship(conversation.senderId, conversation.receiverId);
+      console.log('✅ STORAGE: Chat relationship created successfully');
+    } catch (error) {
+      console.log('⚠️ STORAGE: Chat relationship might already exist');
+    }
+
     console.log('✅ STORAGE: Chat request accepted successfully');
     return updatedConversation;
   }
@@ -1909,6 +1925,54 @@ export class DatabaseStorage implements IStorage {
       .where(eq(barbers.userId, barberId));
     
     return results;
+  }
+
+  // Chat relationships - persistent direct messaging permissions
+  async createChatRelationship(user1Id: string, user2Id: string): Promise<ChatRelationship> {
+    console.log('💬 STORAGE: Creating chat relationship:', user1Id, '<->', user2Id);
+    
+    // Ensure consistent ordering (smaller id first)
+    const [firstId, secondId] = [user1Id, user2Id].sort();
+    
+    // Check if relationship already exists
+    const existing = await this.getChatRelationship(firstId, secondId);
+    if (existing) {
+      console.log('💬 STORAGE: Relationship already exists');
+      return existing;
+    }
+    
+    const [relationship] = await db
+      .insert(chatRelationships)
+      .values({
+        user1Id: firstId,
+        user2Id: secondId,
+      })
+      .returning();
+    
+    console.log('💬 STORAGE: Chat relationship created successfully');
+    return relationship;
+  }
+
+  async getChatRelationship(user1Id: string, user2Id: string): Promise<ChatRelationship | null> {
+    // Ensure consistent ordering (smaller id first)
+    const [firstId, secondId] = [user1Id, user2Id].sort();
+    
+    const [relationship] = await db
+      .select()
+      .from(chatRelationships)
+      .where(
+        and(
+          eq(chatRelationships.user1Id, firstId),
+          eq(chatRelationships.user2Id, secondId)
+        )
+      );
+    
+    return relationship || null;
+  }
+
+  async hasChatRelationship(user1Id: string, user2Id: string): Promise<boolean> {
+    const relationship = await this.getChatRelationship(user1Id, user2Id);
+    return relationship !== null;
   }
 
   async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean> {

@@ -236,6 +236,41 @@ export default function Chat() {
     enabled: !!user?.id
   });
 
+  // State to track chat relationships for modal display
+  const [chatRelationships, setChatRelationships] = useState<Set<string>>(new Set());
+
+  // Function to check chat relationships when modal opens
+  useEffect(() => {
+    if (showNewChatModal && Array.isArray(allUsers) && allUsers.length > 0) {
+      const checkRelationships = async () => {
+        const relationships = new Set<string>();
+        
+        // Check relationships for all users concurrently
+        const promises = (allUsers as any[])
+          .filter((u: any) => u.id !== user?.id)
+          .map(async (targetUser: any) => {
+            try {
+              const response = await fetch(`/api/chat/relationships/${targetUser.id}`, {
+                method: 'GET',
+                credentials: 'include',
+              });
+              const data = await response.json();
+              if (data.hasRelationship) {
+                relationships.add(targetUser.id);
+              }
+            } catch (error) {
+              console.error('Error checking relationship for user:', targetUser.id, error);
+            }
+          });
+        
+        await Promise.all(promises);
+        setChatRelationships(relationships);
+      };
+      
+      checkRelationships();
+    }
+  }, [showNewChatModal, allUsers, user?.id]);
+
   // Mutations for handling chat requests using PRODUCTION endpoints
   const acceptRequestMutation = useMutation({
     mutationFn: async (conversationId: string) => {
@@ -700,10 +735,13 @@ export default function Chat() {
               ) : (
                 filteredUsers.map((targetUser) => {
                   const isFollower = followerIds.has(targetUser.id);
+                  const hasChatRelationship = chatRelationships.has(targetUser.id);
+                  const isDirect = isFollower || hasChatRelationship;
+                  
                   return (
                     <div
                       key={targetUser.id}
-                      onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isFollower)}
+                      onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isDirect)}
                       className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
                     >
                       <Avatar className="w-10 h-10">
@@ -717,11 +755,11 @@ export default function Chat() {
                         <div className="flex items-center justify-between">
                           <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
                           <span className={`text-xs px-2 py-1 rounded-full ${
-                            isFollower 
+                            isDirect 
                               ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
                               : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
                           }`}>
-                            {isFollower ? 'Directo' : 'Solicitud'}
+                            {isDirect ? 'Directo' : 'Solicitud'}
                           </span>
                         </div>
                       </div>
