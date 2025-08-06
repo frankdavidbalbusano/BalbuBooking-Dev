@@ -127,23 +127,21 @@ export default function ProfileNew() {
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-6">
-                {/* Dark Mode Toggle */}
-                <div className="flex items-center justify-between">
+                {/* Dark Mode Toggle - Disabled */}
+                <div className="flex items-center justify-between opacity-50">
                   <div className="flex items-center space-x-3">
-                    {theme === "dark" ? 
-                      <Moon className="w-5 h-5 text-blue-600" /> : 
-                      <Sun className="w-5 h-5 text-yellow-600" />
-                    }
+                    <Sun className="w-5 h-5 text-yellow-600" />
                     <div>
-                      <h4 className="font-medium text-gray-900 dark:text-gray-100">{t("profile.darkMode")}</h4>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {theme === "dark" ? "Modo oscuro activado" : "Modo claro activado"}
+                      <h4 className="font-medium text-gray-900">{t("profile.darkMode")}</h4>
+                      <p className="text-sm text-gray-500">
+                        Modo claro (próximamente modo oscuro)
                       </p>
                     </div>
                   </div>
                   <Switch 
-                    checked={theme === "dark"} 
-                    onCheckedChange={toggleTheme}
+                    checked={false} 
+                    disabled={true}
+                    onCheckedChange={() => {}}
                   />
                 </div>
 

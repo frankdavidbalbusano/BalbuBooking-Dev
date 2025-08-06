@@ -10,28 +10,21 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Check localStorage first, then system preference
-    const savedTheme = localStorage.getItem("theme") as Theme;
-    if (savedTheme) return savedTheme;
-    
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  // Force light mode only - dark mode disabled
+  const [theme] = useState<Theme>("light");
 
   useEffect(() => {
     const root = document.documentElement;
-    
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+    // Always remove dark class to ensure light mode
+    root.classList.remove("dark");
+    // Clear any saved theme preference
+    localStorage.removeItem("theme");
+  }, []);
 
+  // Disabled toggle function - always returns light mode
   const toggleTheme = () => {
-    setTheme(prev => prev === "light" ? "dark" : "light");
+    // Dark mode disabled - no action taken
+    console.log("Dark mode is currently disabled");
   };
 
   return (

@@ -36,6 +36,7 @@ This is a comprehensive barbershop booking platform that connects clients with b
 - **BUILD VERIFICATION PASSED**: Application builds successfully with optimized assets ready for deployment
 - **DATABASE CLEANED**: All test posts, fake users, and mock data removed - only authentic user data remains
 - **PRODUCTION DEPLOYMENT READY**: All systems operational, no mock data, clean database, successful build verification
+- **DARK MODE DISABLED**: Dark mode functionality temporarily disabled per user request - application now runs only in light mode with toggle disabled in profile settings
 
 ## User Preferences
 
