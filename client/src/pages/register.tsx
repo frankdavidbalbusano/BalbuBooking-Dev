@@ -44,25 +44,50 @@ export default function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterForm) => {
-      const response = await apiRequest("POST", "/api/auth/register", data);
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Error al registrar");
+      }
+
       return response.json();
     },
-    onSuccess: (data) => {
-      // Set session ID and login user
-      localStorage.setItem("sessionId", data.sessionId);
+    onSuccess: async (data) => {
+      // Set session ID first - CRITICAL
+      if (data.sessionId) {
+        localStorage.setItem("sessionId", data.sessionId);
+      }
+      
+      // Set user data in localStorage immediately
+      localStorage.setItem("user", JSON.stringify(data.user));
+      
+      // Login user through auth context
       login(data.user);
+      
+      // Force refresh auth state
+      await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/auth/user"] });
       
       toast({
         title: "¡Cuenta creada!",
         description: "Tu cuenta ha sido creada exitosamente.",
       });
 
-      // Redirect based on role
+      // Redirect based on role - use window.location for hard navigation
+      // This ensures the app fully refreshes with the new auth state
       if (data.user.rol === "cliente") {
-        setLocation("/");
+        window.location.href = "/";
       } else {
         // Barberos and dueños must set up their business
-        setLocation("/business-setup");
+        window.location.href = "/business-setup";
       }
     },
     onError: (error: any) => {

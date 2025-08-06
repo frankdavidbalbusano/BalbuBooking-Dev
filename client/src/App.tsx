@@ -37,7 +37,7 @@ const BusinessProfile = lazy(() => import("./pages/business-profile"));
 const BusinessManagement = lazy(() => import("./pages/business-management"));
 const BusinessLocations = lazy(() => import("./pages/business-locations"));
 const ServicesManagement = lazy(() => import("./pages/services-management"));
-const BusinessSetup = lazy(() => import("./pages/business-setup-new"));
+const BusinessSetupNew = lazy(() => import("./pages/business-setup-new"));
 const ChangePassword = lazy(() => import("./pages/change-password"));
 const Notifications = lazy(() => import("./pages/notifications"));
 const UserProfile = lazy(() => import("./pages/user-profile-new"));
@@ -100,7 +100,7 @@ function AppRouter() {
           </Route>
           <Route path="/business-setup">
             <ProtectedRoute>
-              <BusinessSetup />
+              <BusinessSetupNew />
             </ProtectedRoute>
           </Route>
           <Route path="/edit-profile">
