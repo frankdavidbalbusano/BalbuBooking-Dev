@@ -63,11 +63,13 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // DISABLE AUTOMATIC QUERY TO PREVENT LOOP
-  const conversations = [];
-  const conversationsLoading = false;
-  const conversationsError = null;
-  const refetchConversations = () => {};
+  // ENABLE QUERY - DRIZZLE WORKS, PROBLEM WAS CACHING/LOOPS
+  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
+    queryKey: [`/api/chat/conversations`],
+    enabled: !!user?.id,
+    refetchInterval: 30000, // 30 second intervals  
+    staleTime: 10000 // 10 second stale time
+  });
   
   console.log('🔍 Conversations data:', { 
     conversations, 
@@ -218,21 +220,15 @@ export default function Chat() {
                 className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               />
             </div>
-            {/* Debug refresh button */}
+            {/* Manual refresh button */}
             <button
-              onClick={async () => {
-                console.log('🆘 CALLING DIRECT DEBUG ENDPOINT');
-                try {
-                  const response = await fetch('/api/debug-drizzle-direct');
-                  const data = await response.json();
-                  console.log('🆘 DIRECT DEBUG RESPONSE:', data);
-                } catch (error) {
-                  console.error('❌ DIRECT DEBUG ERROR:', error);
-                }
+              onClick={() => {
+                console.log('🔄 Manual refresh conversations');
+                refetchConversations();
               }}
-              className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
+              className="mt-2 px-4 py-2 bg-blue-600 text-white rounded text-sm"
             >
-              Test Direct Debug
+              Refrescar Chat
             </button>
           </div>
 

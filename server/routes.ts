@@ -1919,25 +1919,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat system
+  // Chat system - FIXED: Drizzle works, the problem was caching
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    // KILL ALL CACHE - FORCE EXECUTION ALWAYS
-    const timestamp = Date.now();
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, private');
+    // Anti-cache headers
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');  
-    res.setHeader('Last-Modified', new Date(timestamp).toUTCString());
-    res.setHeader('ETag', `"${timestamp}-${Math.random()}"`);
-    res.setHeader('Vary', '*');
+    res.setHeader('Expires', '0');
     
     try {
-      console.log("🚨🚨🚨 EXECUTION FORCED - TIMESTAMP:", timestamp);
-      console.log("🚨🚨🚨 USER ID:", req.user!.id);
-      console.log("🚨🚨🚨 ABOUT TO CALL getConversationsByUser");
-      
+      console.log("✅ FIXED CHAT: Fetching conversations for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("🚨🚨🚨 RESULT FROM getConversationsByUser:", conversations.length);
-      console.log("🚨🚨🚨 RAW RESULT:", JSON.stringify(conversations, null, 2));
+      console.log("✅ FIXED CHAT: Found", conversations.length, "conversations");
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(

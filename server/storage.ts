@@ -1224,8 +1224,7 @@ export class DatabaseStorage implements IStorage {
     }
     
     // Get basic conversations with Drizzle ORM
-    console.log('🚨 FIXED QUERY - Searching for userId in BOTH cliente_id AND barber_id:', userId);
-    console.log('🚨 SCHEMA UNDERSTANDING: barberId is NOT only for barbers, its for the OTHER user in conversation');
+    console.log('✅ CHAT FIXED: Getting conversations for userId:', userId);
     
     const conversations = await db
       .select()
@@ -1238,8 +1237,7 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(chatConversations.lastMessageAt));
     
-    console.log('🚨 DRIZZLE RESULT AFTER FIX:', conversations.length, 'conversations found');
-    console.log('🚨 DETAILED RESULT:', JSON.stringify(conversations, null, 2));
+    console.log('✅ CHAT FIXED: Found', conversations.length, 'conversations');
       
     console.log('📋 DRIZZLE DEBUG - ORM conversations found:', conversations.length, conversations);
     
