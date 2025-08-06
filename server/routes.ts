@@ -2326,9 +2326,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(403).json({ message: "Not authorized to send messages in this conversation" });
         }
 
-        // Verify conversation is active (not pending)
-        if (conversation.status !== "active") {
-          return res.status(403).json({ message: "Cannot send messages to pending conversation" });
+        // ALLOW messages in pending conversations - that's how solicitudes work!
+        // Only block if conversation is rejected/deleted
+        if (conversation.status === "rejected") {
+          return res.status(403).json({ message: "Cannot send messages to rejected conversation" });
         }
 
         // Determine recipient ID
