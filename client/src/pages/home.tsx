@@ -329,14 +329,10 @@ export default function Home() {
             Feed
           </button>
           <button 
-            onClick={() => setActiveTab("nearby")}
-            className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
-              activeTab === "nearby" 
-                ? "bg-primary text-white" 
-                : "text-gray-600"
-            }`}
+            onClick={() => setLocation("/search")}
+            className="flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors text-gray-600 hover:bg-gray-200"
           >
-            Nearby
+            Buscar
           </button>
         </div>
 

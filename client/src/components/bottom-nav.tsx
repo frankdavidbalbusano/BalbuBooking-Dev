@@ -13,12 +13,7 @@ export default function BottomNav() {
       path: "/",
       showForAll: true,
     },
-    {
-      icon: Search,
-      label: "Buscar",
-      path: "/search",
-      showForAll: true,
-    },
+
     {
       icon: Calendar,
       label: "Citas",
