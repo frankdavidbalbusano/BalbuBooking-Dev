@@ -1,4 +1,4 @@
-import { useState, useEffect } from "wouter";
+import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Clock, Calendar, Check } from "lucide-react";
@@ -40,21 +40,30 @@ interface UserProfile {
 
 export default function BookAppointment() {
   useAuthRequired();
-  const { userId } = useParams<{ userId: string }>();
+  const params = useParams();
+  const businessId = params.businessId;
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const [selectedBarber, setSelectedBarber] = useState<any>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<"digital" | "in_person">("in_person");
   const [isLoading, setIsLoading] = useState(false);
 
-  const { data: barberProfile, isLoading: profileLoading } = useQuery({
-    queryKey: ["/api/users", userId],
-    enabled: !!userId,
+  // Get business data
+  const { data: business, isLoading: businessLoading } = useQuery({
+    queryKey: ["/api/businesses", businessId],
+    enabled: !!businessId,
+  });
+
+  // Get barbers for this business
+  const { data: barbers = [], isLoading: barbersLoading } = useQuery({
+    queryKey: ["/api/businesses", businessId, "barbers"],
+    enabled: !!businessId,
   });
 
   const bookAppointmentMutation = useMutation({
@@ -64,7 +73,7 @@ export default function BookAppointment() {
     onSuccess: () => {
       toast({
         title: "¡Cita reservada!",
-        description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
+        description: `Tu cita en ${business?.nombre} ha sido reservada exitosamente`,
         variant: "default",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });

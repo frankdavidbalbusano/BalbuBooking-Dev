@@ -142,7 +142,7 @@ export default function Search() {
   }, [queryClient]);
 
   // Get the results to display based on search state
-  const displayResults = searchTerm ? searchResults : allBusinesses;
+  const displayResults: SearchResult[] = searchTerm ? searchResults : allBusinesses;
   const isLoading = searchTerm ? isSearching : isLoadingAll;
 
   // Helper function to render a search result card

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Phone, Clock, ExternalLink, Calendar } from "lucide-react";
 
 export default function BusinessProfile() {
   const params = useParams();
@@ -108,6 +108,15 @@ export default function BusinessProfile() {
           <Clock className="w-4 h-4" />
           <span className="text-sm">Open • Closes 8PM</span>
         </div>
+
+        {/* Book Appointment Button */}
+        <Button 
+          onClick={() => setLocation(`/book-appointment?businessId=${business.id}`)}
+          className="w-full bg-primary text-white py-3 rounded-xl font-semibold mb-4"
+        >
+          <Calendar className="w-5 h-5 mr-2" />
+          Bookear Cita
+        </Button>
         
         <Button
           onClick={handleGetDirections}
