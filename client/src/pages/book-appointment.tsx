@@ -111,10 +111,11 @@ export default function BookAppointment() {
     },
   });
 
-  // Generate available dates (next 7 days)
+  // Generate available dates (next 7 days) with availability status
   const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
+    const workingDays = getBarberWorkingDays();
     
     for (let i = 1; i <= 7; i++) {
       const date = new Date(today);
@@ -122,20 +123,34 @@ export default function BookAppointment() {
       
       const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
       const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][date.getDay()];
+      
+      // Check if this day is a working day
+      const isWorkingDay = workingDays.includes(dayOfWeek);
+      
+      // Check if this day has any available time slots
+      let hasAvailableSlots = false;
+      if (isWorkingDay) {
+        const dateString = date.toISOString().split('T')[0];
+        const availableTimesForDate = getAvailableTimesForDate(dateString);
+        hasAvailableSlots = availableTimesForDate.length > 0;
+      }
       
       dates.push({
         date: date.toISOString().split('T')[0],
         dayName: dayNames[date.getDay()],
         dayNumber: date.getDate(),
-        month: monthNames[date.getMonth()]
+        month: monthNames[date.getMonth()],
+        isAvailable: isWorkingDay && hasAvailableSlots,
+        isWorkingDay
       });
     }
     
     return dates;
   };
 
-  // Generate available times based on barber's working hours, filtering out booked slots
-  const getAvailableTimes = () => {
+  // Helper function to get available times for a specific date
+  const getAvailableTimesForDate = (dateString: string) => {
     const times = [];
     const workingHours = getBarberWorkingHours();
     
@@ -143,15 +158,13 @@ export default function BookAppointment() {
     const [startHour, startMinute] = workingHours.start.split(':').map(Number);
     const [endHour, endMinute] = workingHours.end.split(':').map(Number);
     
-    // Check if selected date is a working day for this barber
-    if (selectedDate) {
-      const selectedDateObj = new Date(selectedDate);
-      const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][selectedDateObj.getDay()];
-      const workingDays = getBarberWorkingDays();
-      
-      if (!workingDays.includes(dayOfWeek)) {
-        return []; // No available times on non-working days
-      }
+    // Check if this date is a working day for this barber
+    const dateObj = new Date(dateString);
+    const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
+    const workingDays = getBarberWorkingDays();
+    
+    if (!workingDays.includes(dayOfWeek)) {
+      return []; // No available times on non-working days
     }
     
     // Generate time slots based on barber's working hours
@@ -169,13 +182,13 @@ export default function BookAppointment() {
       }
     }
     
-    // Filter out booked times for the selected date
-    if (selectedDate && existingAppointments.length > 0) {
+    // Filter out booked times for this date
+    if (existingAppointments.length > 0) {
       const bookedTimes = existingAppointments
         .filter((apt: any) => {
           const aptDate = new Date(apt.fecha);
-          const selectedDateObj = new Date(selectedDate);
-          return aptDate.toDateString() === selectedDateObj.toDateString() && apt.estado !== 'cancelada';
+          const checkDate = new Date(dateString);
+          return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
         })
         .map((apt: any) => {
           const aptDate = new Date(apt.fecha);
@@ -186,6 +199,12 @@ export default function BookAppointment() {
     }
     
     return times;
+  };
+
+  // Generate available times based on barber's working hours, filtering out booked slots
+  const getAvailableTimes = () => {
+    if (!selectedDate) return [];
+    return getAvailableTimesForDate(selectedDate);
   };
 
   const formatTime = (time: string) => {
@@ -249,6 +268,17 @@ export default function BookAppointment() {
   const availableDates = getAvailableDates();
   const availableTimes = getAvailableTimes();
   const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
+
+  // Reset selected date if it becomes unavailable
+  useEffect(() => {
+    if (selectedDate) {
+      const dateInfo = availableDates.find(d => d.date === selectedDate);
+      if (dateInfo && !dateInfo.isAvailable) {
+        setSelectedDate("");
+        setSelectedTime("");
+      }
+    }
+  }, [selectedDate, availableDates]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -333,21 +363,31 @@ export default function BookAppointment() {
         {/* Select Date */}
         {selectedService && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Date</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Select Date</h3>
+            <p className="text-sm text-gray-600 mb-4">Los días en gris no están disponibles o no son días laborables</p>
             <div className="flex space-x-3 overflow-x-auto pb-2">
               {availableDates.map((dateInfo) => (
                 <button
                   key={dateInfo.date}
-                  onClick={() => setSelectedDate(dateInfo.date)}
-                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] ${
-                    selectedDate === dateInfo.date
+                  onClick={() => dateInfo.isAvailable && setSelectedDate(dateInfo.date)}
+                  disabled={!dateInfo.isAvailable}
+                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] relative ${
+                    !dateInfo.isAvailable
+                      ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                      : selectedDate === dateInfo.date
                       ? "bg-blue-600 text-white border-blue-600"
                       : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                   }`}
+                  title={!dateInfo.isWorkingDay ? 'Día no laborable' : !dateInfo.isAvailable ? 'Sin horarios disponibles' : ''}
                 >
                   <span className="text-sm font-medium">{dateInfo.dayName}</span>
                   <span className="text-2xl font-bold">{dateInfo.dayNumber}</span>
                   <span className="text-sm">{dateInfo.month}</span>
+                  {!dateInfo.isAvailable && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-0.5 h-8 bg-gray-400 rotate-45 transform"></div>
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
