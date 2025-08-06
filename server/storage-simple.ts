@@ -220,6 +220,7 @@ export class MemStorage implements IStorage {
       userName: user?.nombre,
       userRole: user?.rol,
       businessName: user?.rol === "duenno" ? "Mi Negocio" : undefined,
+      userAvatar: user?.profileImageUrl, // Include profile image when creating post
       isLiked: false
     };
     
@@ -235,20 +236,30 @@ export class MemStorage implements IStorage {
     return this.posts
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, limit)
-      .map(post => ({
-        ...post,
-        isLiked: userId ? this.likes.has(`${post.id}:${userId}`) : false
-      }));
+      .map(post => {
+        // Get updated user info for current profile image
+        const user = this.users.find(u => u.id === post.userId);
+        return {
+          ...post,
+          isLiked: userId ? this.likes.has(`${post.id}:${userId}`) : false,
+          userAvatar: user?.profileImageUrl // Include current profile image
+        };
+      });
   }
 
   async getPostsByBarber(barberId: string, userId?: string): Promise<Post[]> {
     return this.posts
       .filter(p => p.userId === barberId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map(post => ({
-        ...post,
-        isLiked: userId ? this.likes.has(`${post.id}:${userId}`) : false
-      }));
+      .map(post => {
+        // Get updated user info for current profile image
+        const user = this.users.find(u => u.id === post.userId);
+        return {
+          ...post,
+          isLiked: userId ? this.likes.has(`${post.id}:${userId}`) : false,
+          userAvatar: user?.profileImageUrl // Include current profile image
+        };
+      });
   }
 
   async toggleLike(postId: string, userId: string): Promise<{isLiked: boolean}> {
