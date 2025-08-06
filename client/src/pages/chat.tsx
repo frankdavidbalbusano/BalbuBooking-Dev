@@ -242,6 +242,8 @@ export default function Chat() {
   // Function to check chat relationships when modal opens
   useEffect(() => {
     if (showNewChatModal && Array.isArray(allUsers) && allUsers.length > 0) {
+      console.log('🔗 Starting chat relationships check for', allUsers.length, 'users');
+      
       const checkRelationships = async () => {
         const relationships = new Set<string>();
         
@@ -250,18 +252,23 @@ export default function Chat() {
           .filter((u: any) => u.id !== user?.id)
           .map(async (targetUser: any) => {
             try {
+              console.log('🔗 Checking relationship with user:', targetUser.id, targetUser.nombre);
               const data = await apiRequest(`/api/chat/relationships/${targetUser.id}`);
+              console.log('🔗 Response for user', targetUser.nombre, ':', data);
+              
               if (data.hasRelationship) {
                 relationships.add(targetUser.id);
-                console.log('✅ Found chat relationship with user:', targetUser.id);
+                console.log('✅ Found chat relationship with user:', targetUser.nombre, targetUser.id);
+              } else {
+                console.log('❌ No relationship with user:', targetUser.nombre, targetUser.id);
               }
             } catch (error) {
-              console.error('❌ Error checking relationship for user:', targetUser.id, error);
+              console.error('❌ Error checking relationship for user:', targetUser.nombre, targetUser.id, error);
             }
           });
         
         await Promise.all(promises);
-        console.log('🔗 Chat relationships loaded:', Array.from(relationships));
+        console.log('🔗 Final chat relationships loaded:', Array.from(relationships));
         setChatRelationships(relationships);
       };
       
