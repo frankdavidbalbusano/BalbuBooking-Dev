@@ -290,27 +290,49 @@ export default function BookAppointment() {
     const availableTimes = [];
     
     if (existingAppointments.length > 0) {
-      existingAppointments
+      const appointmentsForDate = existingAppointments
         .filter((apt: any) => {
           const aptDate = new Date(apt.fecha);
           const checkDate = new Date(dateString);
-          return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
-        })
-        .forEach((apt: any) => {
-          const aptDate = new Date(apt.fecha);
           
-          // Find the service to get duration
-          const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
-          const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          console.log('🔍 Checking appointment for booking:', {
+            appointmentId: apt.id,
+            appointmentDate: aptDate.toDateString(),
+            selectedDate: checkDate.toDateString(),
+            estado: apt.estado,
+            matches: aptDate.toDateString() === checkDate.toDateString(),
+            isConfirmed: apt.estado === 'confirmada',
+            shouldBlock: aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada'
+          });
           
-          // Mark all time slots within the service duration as booked
-          const aptDateTime = new Date(apt.fecha);
-          for (let i = 0; i < serviceDuration; i += 30) {
-            const slotTime = new Date(aptDateTime.getTime() + i * 60000);
-            const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
-            bookedTimeSlots.add(slotTimeStr);
-          }
+          // Only confirmed appointments should block time slots
+          return aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada';
         });
+        
+      console.log('📅 Confirmed appointments for date', dateString, ':', appointmentsForDate);
+        
+      appointmentsForDate.forEach((apt: any) => {
+        const aptDate = new Date(apt.fecha);
+        
+        // Find the service to get duration
+        const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
+        const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+        
+        console.log('⏰ Blocking slots for appointment:', {
+          appointmentTime: aptDate.toLocaleTimeString(),
+          serviceDuration,
+          serviceId: apt.serviceId
+        });
+        
+        // Mark all time slots within the service duration as booked
+        const aptDateTime = new Date(apt.fecha);
+        for (let i = 0; i < serviceDuration; i += 30) {
+          const slotTime = new Date(aptDateTime.getTime() + i * 60000);
+          const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
+          bookedTimeSlots.add(slotTimeStr);
+          console.log('🚫 Blocked time slot:', slotTimeStr);
+        }
+      });
     }
     
     // Split times into available and booked
