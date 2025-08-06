@@ -65,7 +65,7 @@ export default function Chat() {
   
   // STATIC ENDPOINT - NO MORE LOOPS
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations-final`], // Static key to prevent loops
+    queryKey: [`/api/chat/conversations-working`], // Static key to prevent loops
     enabled: !!user?.id,
     refetchInterval: false,
     staleTime: 5 * 60 * 1000, // 5 minutes cache 

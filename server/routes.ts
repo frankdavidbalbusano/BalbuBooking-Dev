@@ -1989,6 +1989,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+  
+  // WORKING CONVERSATIONS ENDPOINT - FRESH NAME  
+  app.get("/api/chat/conversations-working", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    const timestamp = Date.now();
+    // Anti-cache headers
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('X-Timestamp', timestamp.toString());
+    
+    console.log("🚀 WORKING ENDPOINT - Getting conversations for user:", req.user!.id, "timestamp:", timestamp);
+    
+    try {
+      const conversations = await storage.getConversationsByUser(req.user!.id);
+      console.log("🚀 WORKING: Found", conversations.length, "conversations");
+      console.log("🚀 WORKING: Raw data:", JSON.stringify(conversations, null, 2));
+      
+      // Enhance conversations with user details for proper display  
+      const enrichedConversations = await Promise.all(
+        conversations.map(async (conv: any) => {
+          // Get partner details (the user who is NOT the current user)
+          const partnerId = conv.clienteId === req.user!.id ? conv.barberId : conv.clienteId;
+          const partnerDetails = await storage.getUser(partnerId);
+          
+          console.log("🚀 Partner details for conversation", conv.id, ":", {
+            partnerId,
+            partnerDetails: partnerDetails ? {
+              id: partnerDetails.id,
+              name: partnerDetails.nombre,
+              avatar: partnerDetails.profileImageUrl,
+              role: partnerDetails.rol
+            } : 'NOT_FOUND'
+          });
+          
+          return {
+            ...conv,
+            partnerName: partnerDetails?.nombre || 'Usuario',
+            partnerAvatar: partnerDetails?.profileImageUrl,
+            partnerRole: partnerDetails?.rol || 'cliente'
+          };
+        })
+      );
+      
+      console.log("🚀 WORKING: Enriched conversations ready:", enrichedConversations.length);
+      res.json(enrichedConversations);
+      
+    } catch (error) {
+      console.error("🚀 WORKING endpoint error:", error);
+      res.status(500).json({ message: "Internal server error", timestamp });
+    }
+  });
 
   // Get or create conversation with another user
   app.get("/api/chat/conversations/:userId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
