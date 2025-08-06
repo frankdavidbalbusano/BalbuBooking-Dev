@@ -114,8 +114,17 @@ export default function Chat() {
 
   // Mutations for handling chat requests
   const acceptRequestMutation = useMutation({
-    mutationFn: (conversationId: string) => 
-      apiRequest(`/api/chat/requests/${conversationId}/accept`, { method: "POST" }),
+    mutationFn: async (conversationId: string) => {
+      const response = await fetch(`/api/chat/requests/${conversationId}/accept`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-session-id": localStorage.getItem("sessionId") || localStorage.getItem("session_id") || "",
+        },
+      });
+      if (!response.ok) throw new Error("Failed to accept request");
+      return response.json();
+    },
     onSuccess: () => {
       refetchRequests();
       refetchConversations();
@@ -124,8 +133,17 @@ export default function Chat() {
   });
 
   const rejectRequestMutation = useMutation({
-    mutationFn: (conversationId: string) => 
-      apiRequest(`/api/chat/requests/${conversationId}`, { method: "DELETE" }),
+    mutationFn: async (conversationId: string) => {
+      const response = await fetch(`/api/chat/requests/${conversationId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "x-session-id": localStorage.getItem("sessionId") || localStorage.getItem("session_id") || "",
+        },
+      });
+      if (!response.ok) throw new Error("Failed to reject request");
+      return response.json();
+    },
     onSuccess: () => {
       refetchRequests();
       refetchConversations();
@@ -182,18 +200,37 @@ export default function Chat() {
   
   // Transform conversations to match ChatRoom interface with proper data mapping from backend
   const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
-    const isUserClient = conv.clienteId === user?.id;
-    const partnerId = isUserClient ? conv.barberId : conv.clienteId;
+    // Handle both old structure (clienteId/barberId) and new structure (senderId/receiverId)
+    let partnerId: string;
+    let isUserSender: boolean;
+    
+    if (conv.senderId && conv.receiverId) {
+      // New structure
+      isUserSender = conv.senderId === user?.id;
+      partnerId = isUserSender ? conv.receiverId : conv.senderId;
+    } else {
+      // Old structure fallback
+      const isUserClient = conv.clienteId === user?.id;
+      partnerId = isUserClient ? conv.barberId : conv.clienteId;
+      isUserSender = conv.clienteId === user?.id;
+    }
     
     // Use enhanced data from backend or fallback to basic info
-    const partnerName = conv.partnerName || 
-                       (isUserClient ? (conv.barberNombre || conv.barberName || "Barbero") : (conv.clienteNombre || conv.clientName || "Cliente"));
-    const partnerAvatar = conv.partnerAvatar || (isUserClient ? conv.barberAvatar : conv.clienteAvatar);
-    const partnerRole = conv.partnerRole || (isUserClient ? 'barbero' : 'cliente');
+    const partnerName = conv.otherUserName || conv.partnerName || 
+                       (conv.senderName && conv.senderId !== user?.id ? conv.senderName : 
+                        conv.receiverName && conv.receiverId !== user?.id ? conv.receiverName : 
+                        "Usuario");
+    const partnerAvatar = conv.otherUserAvatar || conv.partnerAvatar || 
+                         (conv.senderAvatar && conv.senderId !== user?.id ? conv.senderAvatar : 
+                          conv.receiverAvatar && conv.receiverId !== user?.id ? conv.receiverAvatar : null);
+    const partnerRole = conv.otherUserRole || conv.partnerRole || 
+                       (conv.senderRole && conv.senderId !== user?.id ? conv.senderRole : 
+                        conv.receiverRole && conv.receiverId !== user?.id ? conv.receiverRole : 
+                        'usuario');
     
     console.log('💬 Processing conversation:', {
       convId: conv.id,
-      isUserClient,
+      isUserSender,
       partnerId,
       partnerName,
       userId: user?.id,

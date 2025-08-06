@@ -21,8 +21,10 @@ interface ChatMessage {
 
 interface ChatConversation {
   id: string;
-  clienteId: string;
-  barberId: string;
+  senderId: string;
+  receiverId: string;
+  clienteId?: string; // Keep for backwards compatibility
+  barberId?: string; // Keep for backwards compatibility
   status: string;
   lastMessageAt: string;
 }
@@ -59,7 +61,8 @@ export default function ChatConversation() {
 
   console.log("💬 Processing conversation:", {
     convId: conversation?.id,
-    isUserClient: user?.id === conversation?.clienteId,
+    isUserSender: user?.id === conversation?.senderId,
+    isUserReceiver: user?.id === conversation?.receiverId,
     partnerId: userId,
     partnerName: (chatPartner as any)?.nombre,
     userId: user?.id,
