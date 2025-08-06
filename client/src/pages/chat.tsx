@@ -196,30 +196,30 @@ export default function Chat() {
             <div className="flex">
               <button
                 onClick={() => setActiveTab("messages")}
-                className={`flex-1 py-3 px-4 text-center font-medium border-b-2 transition-colors ${
+                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
                   activeTab === "messages"
                     ? "border-blue-600 text-blue-600 dark:text-blue-400"
                     : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                 }`}
               >
-                <div className="flex items-center justify-center space-x-2">
+                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
                   <MessageCircle className="w-4 h-4" />
-                  <span>Mensajes</span>
+                  <span className="text-sm sm:text-base">Mensajes</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab("requests")}
-                className={`flex-1 py-3 px-4 text-center font-medium border-b-2 transition-colors relative ${
+                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
                   activeTab === "requests"
                     ? "border-blue-600 text-blue-600 dark:text-blue-400"
                     : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                 }`}
               >
-                <div className="flex items-center justify-center space-x-2">
+                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
                   <Clock className="w-4 h-4" />
-                  <span>Solicitudes</span>
+                  <span className="text-sm sm:text-base">Solicitudes</span>
                   {pendingRequestsCount > 0 && (
-                    <Badge variant="destructive" className="h-5 min-w-5 text-xs">
+                    <Badge variant="destructive" className="h-4 min-w-4 sm:h-5 sm:min-w-5 text-xs">
                       {pendingRequestsCount}
                     </Badge>
                   )}
@@ -229,26 +229,17 @@ export default function Chat() {
           </div>
 
           {/* Search Bar */}
-          <div className="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 placeholder={activeTab === "messages" ? "Buscar conversaciones..." : "Buscar solicitudes..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                className="pl-10 pr-4 py-2.5 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-sm rounded-lg"
               />
             </div>
-            {/* Manual refresh button */}
-            <button
-              onClick={() => {
-                console.log('🔄 Manual refresh conversations');
-                window.location.reload(); // Force page reload to break cache
-              }}
-              className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
-            >
-              Recargar Página Completa
-            </button>
+
           </div>
 
           {/* Content based on active tab */}
@@ -280,43 +271,43 @@ export default function Chat() {
                   <div
                     key={room.id}
                     onClick={() => handleConversationClick(room.id, room.partnerId)}
-                    className="px-4 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                    className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors active:bg-gray-100 dark:active:bg-gray-600"
                   >
                     <div className="flex items-center space-x-3">
-                      <div className="relative">
-                        <Avatar className="w-12 h-12">
+                      <div className="relative flex-shrink-0">
+                        <Avatar className="w-11 h-11 sm:w-12 sm:h-12">
                           <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
-                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                            <User className="w-5 h-5" />
+                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
+                            <User className="w-4 h-4 sm:w-5 sm:h-5" />
                           </AvatarFallback>
                         </Avatar>
                         {room.isActive && (
-                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
+                          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
                         )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-1">
-                          <h4 className={`font-medium truncate ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
+                      <div className="flex-1 min-w-0 pr-2">
+                        <div className="flex items-start justify-between mb-1">
+                          <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
                             {room.partnerName}
                           </h4>
-                          <div className="flex items-center space-x-2 flex-shrink-0">
-                            <span className="text-xs text-gray-500">{formatTime(room.lastMessageTime)}</span>
+                          <div className="flex items-center space-x-1 flex-shrink-0">
+                            <span className="text-xs text-gray-500 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
                             {room.unreadCount > 0 && (
-                              <div className="bg-red-500 text-white rounded-full min-w-5 h-5 flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800">
+                              <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800 ml-1">
                                 {room.unreadCount > 9 ? "9+" : room.unreadCount}
                               </div>
                             )}
                           </div>
                         </div>
                         <div className="flex items-center justify-between">
-                          <p className={`text-sm truncate ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
+                          <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
                             {room.lastMessage}
                           </p>
                           {room.unreadCount > 0 && (
                             <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 capitalize mt-1">{room.partnerRole}</p>
+                        <p className="text-xs text-gray-500 capitalize mt-0.5 truncate">{room.partnerRole}</p>
                       </div>
                     </div>
                   </div>

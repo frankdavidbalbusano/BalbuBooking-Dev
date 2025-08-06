@@ -208,8 +208,8 @@ export default function ChatConversation() {
   return (
     <div className="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 max-w-md mx-auto">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
-        <div className="px-4 py-4 flex items-center">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 safe-area-top">
+        <div className="px-3 py-3 sm:px-4 sm:py-4 flex items-center">
           <Button
             variant="ghost"
             size="sm"
@@ -218,17 +218,17 @@ export default function ChatConversation() {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <Avatar className="w-10 h-10 mr-3">
+          <Avatar className="w-9 h-9 sm:w-10 sm:h-10 mr-3">
             <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
-            <AvatarFallback className="bg-blue-100 text-blue-600">
-              <User className="w-5 h-5" />
+            <AvatarFallback className="bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400">
+              <User className="w-4 h-4 sm:w-5 sm:h-5" />
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1">
-            <h3 className="font-medium text-gray-900 dark:text-gray-100">
+          <div className="flex-1 min-w-0">
+            <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate">
               {(chatPartner as any)?.nombre || "Usuario"}
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 capitalize truncate">
               {(chatPartner as any)?.rol || "usuario"}
             </p>
           </div>
@@ -236,7 +236,7 @@ export default function ChatConversation() {
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3 pb-6">
         {!messages || messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
@@ -257,7 +257,7 @@ export default function ChatConversation() {
                 key={msg.id}
                 className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
               >
-                <div className={`flex max-w-xs lg:max-w-md ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+                <div className={`flex max-w-[75%] sm:max-w-xs lg:max-w-md ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
                   {!isOwn && (
                     <div className="flex flex-col items-center mr-2">
                       <Avatar className="w-8 h-8">
@@ -272,12 +272,12 @@ export default function ChatConversation() {
                     </div>
                   )}
                   <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
-                    <div className={`px-4 py-2 rounded-2xl ${
+                    <div className={`px-3 py-2 rounded-2xl max-w-full break-words ${
                       isOwn 
                         ? 'bg-blue-600 text-white rounded-br-md' 
                         : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
                     }`}>
-                      <p className="text-sm">{msg.message}</p>
+                      <p className="text-sm leading-relaxed">{msg.message}</p>
                     </div>
                     {isOwn && (
                       <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
@@ -294,24 +294,29 @@ export default function ChatConversation() {
       </div>
 
       {/* Message Input - Fixed at bottom above navigation */}
-      <div className="fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 py-3 z-40">
-        <div className="max-w-md mx-auto flex space-x-3 items-end">
-          <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full px-4 py-3 flex items-center">
+      <div className="fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-3 py-3 z-40 safe-area-pb">
+        <div className="max-w-md mx-auto flex space-x-2 items-end">
+          <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full px-3 py-2 flex items-center min-h-[40px]">
             <Input
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Escribe un mensaje..."
-              className="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
+              className="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 resize-none"
+              style={{ minHeight: '20px', maxHeight: '80px' }}
             />
           </div>
           <Button 
             onClick={sendMessage}
             disabled={!message.trim() || sendMessageMutation.isPending}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0 disabled:opacity-50"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Send className="w-4 h-4" />
+            {sendMessageMutation.isPending ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
           </Button>
         </div>
       </div>
