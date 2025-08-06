@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useLocation } from "lucide-react";
+import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Clock, Calendar, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,648 +12,648 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
 interface Service {
- id: string;
- nombre: string;
- descripcion: string;
- precio: number;
- duracionMin: number;
- isActive: boolean;
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  duracionMin: number;
+  isActive: boolean;
 }
 
 interface UserProfile {
- id: string;
- nombre: string;
- email: string;
- telefono: string;
- rol:"  | "  | " ;
- profileImageUrl?: string;
- business?: {
- id: string;
- nombre: string;
- direccion: string;
- descripcion: string;
- telefono: string;
- imagen?: string;
- };
- services?: Service[];
+  id: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  rol: "barbero" | "duenno" | "cliente";
+  profileImageUrl?: string;
+  business?: {
+    id: string;
+    nombre: string;
+    direccion: string;
+    descripcion: string;
+    telefono: string;
+    imagen?: string;
+  };
+  services?: Service[];
 }
 
 export default function BookAppointment() {
- useAuthRequired();
- const params = useParams();
- const userId = params.userId; // This is the barber's userId, not businessId
- const [, setLocation] = useLocation();
- const { user } = useAuth();
- const { toast } = useToast();
- const queryClient = useQueryClient();
+  useAuthRequired();
+  const params = useParams();
+  const userId = params.userId; // This is the barber's userId, not businessId
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
- const [selectedService, setSelectedService] = useState<Service | null>(null);
- const [selectedDate, setSelectedDate] = useState<string>(" );
- const [selectedTime, setSelectedTime] = useState<string>(" );
- const [paymentMethod, setPaymentMethod] = useState<"grid" | "list">("grid");
- const [appointmentNotes, setAppointmentNotes] = useState<string>(" );
- const [isLoading, setIsLoading] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [selectedTime, setSelectedTime] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<"digital" | "in_person">("in_person");
+  const [appointmentNotes, setAppointmentNotes] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
- // Get barber/user data - this includes their services
- const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
- queryKey: ["/api/posts", userId],
- enabled: !!userId,
- });
+  // Get barber/user data - this includes their services
+  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
+    queryKey: ["/api/users", userId],
+    enabled: !!userId,
+  });
 
- // Get barber's detailed profile with working hours
- const { data: barberDetails } = useQuery<any>({
- queryKey: [`/api/barbers/user/${userId}`],
- enabled: !!userId,
- });
+  // Get barber's detailed profile with working hours
+  const { data: barberDetails } = useQuery<any>({
+    queryKey: [`/api/barbers/user/${userId}`],
+    enabled: !!userId,
+  });
 
- // Get barber's working schedule for availability
- const getBarberWorkingHours = () => {
- if (!barberDetails?.workingHours) {
- // Default fallback schedule if no working hours are set
- return { start:"09:00 ", end: "18:00 ", break_duration: 30 };
- }
- return barberDetails.workingHours as { start: string; end: string; break_duration?: number };
- };
+  // Get barber's working schedule for availability
+  const getBarberWorkingHours = () => {
+    if (!barberDetails?.workingHours) {
+      // Default fallback schedule if no working hours are set
+      return { start: "09:00", end: "18:00", break_duration: 30 };
+    }
+    return barberDetails.workingHours as { start: string; end: string; break_duration?: number };
+  };
 
- const getBarberWorkingDays = () => {
- if (!barberDetails?.workingDays) {
- return ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
- }
- return barberDetails.workingDays as string[];
- };
+  const getBarberWorkingDays = () => {
+    if (!barberDetails?.workingDays) {
+      return ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+    }
+    return barberDetails.workingDays as string[];
+  };
 
- // Get existing appointments for this barber to check availability - refetch every 3 seconds
- const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
- queryKey: ["/api/posts", userId],
- enabled: !!userId,
- refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
- });
+  // Get existing appointments for this barber to check availability - refetch every 3 seconds
+  const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
+    queryKey: ["/api/appointments/barber", userId],
+    enabled: !!userId,
+    refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
+  });
 
- const bookAppointmentMutation = useMutation({
- mutationFn: async (appointmentData: any) => {
- return await apiRequest("DELETE", " , appointmentData);
- },
- onSuccess: () => {
- toast({
- title:"¡Cita reservada! ",
- description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
- variant:" ,
- });
- // Invalidate appointments and barber data to refresh availability
- queryClient.invalidateQueries({ queryKey: ["/api/appointments"]} });
- queryClient.invalidateQueries({ queryKey: ["/api/posts", userId] });
- setLocation(" );
- },
- onError: (error) => {
- console.error("Error booking appointment: ", error);
- toast({
- title:" ,
- description:"No se pudo reservar la cita. Inténtalo de nuevo. ",
- variant:" ,
- });
- },
- });
+  const bookAppointmentMutation = useMutation({
+    mutationFn: async (appointmentData: any) => {
+      return await apiRequest("POST", "/api/appointments", appointmentData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "¡Cita reservada!",
+        description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
+        variant: "default",
+      });
+      // Invalidate appointments and barber data to refresh availability
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", userId] });
+      setLocation("/appointments");
+    },
+    onError: (error) => {
+      console.error("Error booking appointment:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo reservar la cita. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
 
- // Generate available dates starting from today with availability status
- const getAvailableDates = () => {
- const dates = [];
- const today = new Date();
- const workingDays = getBarberWorkingDays();
- 
- for (let i = 0; i <= 14; i++) { // Start from today (i = 0) and show next 14 days
- const date = new Date(today);
- date.setDate(today.getDate() + i);
- 
- const dayNames = [" , " , " , " , " , " , "Sáb"]};
- const monthNames = [" , " , " , " , " , " , " , " , " , " , " , "Dic"]};
- const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][date.getDay()];
- 
- // Check if this day is a working day
- const isWorkingDay = workingDays.includes(dayOfWeek);
- 
- // Check if this day has any available time slots
- let hasAvailableSlots = false;
- if (isWorkingDay) {
- const dateString = date.toISOString().split('T')[0];
- const availableTimesForDate = getAvailableTimesForDate(dateString);
- hasAvailableSlots = availableTimesForDate.length > 0;
- }
- 
- dates.push({
- date: date.toISOString().split('T')[0],
- dayName: dayNames[date.getDay()],
- dayNumber: date.getDate(),
- month: monthNames[date.getMonth()],
- isAvailable: isWorkingDay && hasAvailableSlots,
- isWorkingDay
- });
- }
- 
- return dates;
- };
+  // Generate available dates starting from today with availability status
+  const getAvailableDates = () => {
+    const dates = [];
+    const today = new Date();
+    const workingDays = getBarberWorkingDays();
+    
+    for (let i = 0; i <= 14; i++) { // Start from today (i = 0) and show next 14 days
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      
+      const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][date.getDay()];
+      
+      // Check if this day is a working day
+      const isWorkingDay = workingDays.includes(dayOfWeek);
+      
+      // Check if this day has any available time slots
+      let hasAvailableSlots = false;
+      if (isWorkingDay) {
+        const dateString = date.toISOString().split('T')[0];
+        const availableTimesForDate = getAvailableTimesForDate(dateString);
+        hasAvailableSlots = availableTimesForDate.length > 0;
+      }
+      
+      dates.push({
+        date: date.toISOString().split('T')[0],
+        dayName: dayNames[date.getDay()],
+        dayNumber: date.getDate(),
+        month: monthNames[date.getMonth()],
+        isAvailable: isWorkingDay && hasAvailableSlots,
+        isWorkingDay
+      });
+    }
+    
+    return dates;
+  };
 
- // Helper function to get available times for a specific date
- const getAvailableTimesForDate = (dateString: string) => {
- const times = [];
- const workingHours = getBarberWorkingHours();
- 
- // Parse start and end times from barber's working hours
- const [startHour, startMinute] = workingHours.start.split(':').map(Number);
- const [endHour, endMinute] = workingHours.end.split(':').map(Number);
- 
- // Check if this date is a working day for this barber
- const dateObj = new Date(dateString);
- const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
- const workingDays = getBarberWorkingDays();
- 
- if (!workingDays.includes(dayOfWeek)) {
- return []; // No available times on non-working days
- }
- 
- // Generate time slots based on barber's working hours
- let currentHour = startHour;
- let currentMinute = startMinute;
- 
- // If this is today, start from current time or later
- const now = new Date();
- const isToday = dateString === now.toISOString().split('T')[0];
- 
- if (isToday) {
- const currentTime = now.getHours() * 60 + now.getMinutes();
- let nextAvailableTime = currentHour * 60 + currentMinute;
- 
- // Find next available 30-minute slot after current time
- while (nextAvailableTime <= currentTime) {
- nextAvailableTime += 30;
- }
- 
- currentHour = Math.floor(nextAvailableTime / 60);
- currentMinute = nextAvailableTime % 60;
- }
- 
- while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
- times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
- 
- // Increment by 30 minutes
- currentMinute += 30;
- if (currentMinute >= 60) {
- currentMinute = 0;
- currentHour += 1;
- }
- }
- 
- // Filter out booked times for this date, considering service duration
- if (existingAppointments.length > 0) {
- const bookedTimeSlots = new Set();
- 
- existingAppointments
- .filter((apt: any) => {
- const aptDate = new Date(apt.fecha);
- const checkDate = new Date(dateString);
- return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
- })
- .forEach((apt: any) => {
- const aptDate = new Date(apt.fecha);
- const startTime = `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
- 
- // Find the service to get duration
- const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
- const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
- 
- // Mark all time slots within the service duration as booked
- const aptDateTime = new Date(apt.fecha);
- for (let i = 0; i < serviceDuration; i += 30) {
- const slotTime = new Date(aptDateTime.getTime() + i * 60000);
- const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
- bookedTimeSlots.add(slotTimeStr);
- }
- });
- 
- return times.filter(time => !bookedTimeSlots.has(time));
- }
- 
- return times;
- };
+  // Helper function to get available times for a specific date
+  const getAvailableTimesForDate = (dateString: string) => {
+    const times = [];
+    const workingHours = getBarberWorkingHours();
+    
+    // Parse start and end times from barber's working hours
+    const [startHour, startMinute] = workingHours.start.split(':').map(Number);
+    const [endHour, endMinute] = workingHours.end.split(':').map(Number);
+    
+    // Check if this date is a working day for this barber
+    const dateObj = new Date(dateString);
+    const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
+    const workingDays = getBarberWorkingDays();
+    
+    if (!workingDays.includes(dayOfWeek)) {
+      return []; // No available times on non-working days
+    }
+    
+    // Generate time slots based on barber's working hours
+    let currentHour = startHour;
+    let currentMinute = startMinute;
+    
+    // If this is today, start from current time or later
+    const now = new Date();
+    const isToday = dateString === now.toISOString().split('T')[0];
+    
+    if (isToday) {
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      let nextAvailableTime = currentHour * 60 + currentMinute;
+      
+      // Find next available 30-minute slot after current time
+      while (nextAvailableTime <= currentTime) {
+        nextAvailableTime += 30;
+      }
+      
+      currentHour = Math.floor(nextAvailableTime / 60);
+      currentMinute = nextAvailableTime % 60;
+    }
+    
+    while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+      times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      
+      // Increment by 30 minutes
+      currentMinute += 30;
+      if (currentMinute >= 60) {
+        currentMinute = 0;
+        currentHour += 1;
+      }
+    }
+    
+    // Filter out booked times for this date, considering service duration
+    if (existingAppointments.length > 0) {
+      const bookedTimeSlots = new Set();
+      
+      existingAppointments
+        .filter((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          const checkDate = new Date(dateString);
+          return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
+        })
+        .forEach((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          const startTime = `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
+          
+          // Find the service to get duration
+          const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
+          const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          
+          // Mark all time slots within the service duration as booked
+          const aptDateTime = new Date(apt.fecha);
+          for (let i = 0; i < serviceDuration; i += 30) {
+            const slotTime = new Date(aptDateTime.getTime() + i * 60000);
+            const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
+            bookedTimeSlots.add(slotTimeStr);
+          }
+        });
+      
+      return times.filter(time => !bookedTimeSlots.has(time));
+    }
+    
+    return times;
+  };
 
- // Generate available times and booked times for display
- const getTimesForDate = (dateString: string) => {
- const allTimes = [];
- const workingHours = getBarberWorkingHours();
- 
- // Parse start and end times from barber's working hours
- const [startHour, startMinute] = workingHours.start.split(':').map(Number);
- const [endHour, endMinute] = workingHours.end.split(':').map(Number);
- 
- // Check if this date is a working day for this barber
- const dateObj = new Date(dateString);
- const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
- const workingDays = getBarberWorkingDays();
- 
- if (!workingDays.includes(dayOfWeek)) {
- return { availableTimes: [], bookedTimes: [] };
- }
- 
- // Generate all possible time slots
- let currentHour = startHour;
- let currentMinute = startMinute;
- 
- // If this is today, start from current time or later
- const now = new Date();
- const isToday = dateString === now.toISOString().split('T')[0];
- 
- if (isToday) {
- const currentTime = now.getHours() * 60 + now.getMinutes();
- let nextAvailableTime = currentHour * 60 + currentMinute;
- 
- // Find next available 30-minute slot after current time
- while (nextAvailableTime <= currentTime) {
- nextAvailableTime += 30;
- }
- 
- currentHour = Math.floor(nextAvailableTime / 60);
- currentMinute = nextAvailableTime % 60;
- }
- 
- while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
- allTimes.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
- 
- // Increment by 30 minutes
- currentMinute += 30;
- if (currentMinute >= 60) {
- currentMinute = 0;
- currentHour += 1;
- }
- }
- 
- // Separate booked and available times
- const bookedTimeSlots = new Set();
- const availableTimes = [];
- 
- if (existingAppointments.length > 0) {
- const appointmentsForDate = existingAppointments
- .filter((apt: any) => {
- const aptDate = new Date(apt.fecha);
- const checkDate = new Date(dateString);
- 
- console.log('🔍 Checking appointment for booking:', {
- appointmentId: apt.id,
- appointmentDate: aptDate.toDateString(),
- selectedDate: checkDate.toDateString(),
- estado: apt.estado,
- matches: aptDate.toDateString() === checkDate.toDateString(),
- isConfirmed: apt.estado === 'confirmada',
- shouldBlock: aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada'
- });
- 
- // Only confirmed appointments should block time slots
- return aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada';
- });
- 
- console.log('📅 Confirmed appointments for date', dateString, ':', appointmentsForDate);
- 
- appointmentsForDate.forEach((apt: any) => {
- const aptDate = new Date(apt.fecha);
- 
- // Find the service to get duration
- const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
- const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
- 
- console.log('⏰ Blocking slots for appointment:', {
- appointmentTime: aptDate.toLocaleTimeString(),
- serviceDuration,
- serviceId: apt.serviceId
- });
- 
- // Mark all time slots within the service duration as booked
- const aptDateTime = new Date(apt.fecha);
- for (let i = 0; i < serviceDuration; i += 30) {
- const slotTime = new Date(aptDateTime.getTime() + i * 60000);
- const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
- bookedTimeSlots.add(slotTimeStr);
- console.log('🚫 Blocked time slot:', slotTimeStr);
- }
- });
- }
- 
- // Split times into available and booked
- allTimes.forEach(time => {
- if (bookedTimeSlots.has(time)) {
- // This time slot is booked - don't add to available times
- } else {
- availableTimes.push(time);
- }
- });
- 
- const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
- 
- console.log('🕐 Times for date', dateString, ':', {
- allTimes: allTimes.length,
- availableTimes: availableTimes.length,
- bookedTimes: bookedTimesInWorkingHours.length,
- bookedTimeSlots: Array.from(bookedTimeSlots)
- });
- 
- return {
- availableTimes,
- bookedTimes: bookedTimesInWorkingHours,
- allTimes
- };
- };
+  // Generate available times and booked times for display
+  const getTimesForDate = (dateString: string) => {
+    const allTimes = [];
+    const workingHours = getBarberWorkingHours();
+    
+    // Parse start and end times from barber's working hours
+    const [startHour, startMinute] = workingHours.start.split(':').map(Number);
+    const [endHour, endMinute] = workingHours.end.split(':').map(Number);
+    
+    // Check if this date is a working day for this barber
+    const dateObj = new Date(dateString);
+    const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
+    const workingDays = getBarberWorkingDays();
+    
+    if (!workingDays.includes(dayOfWeek)) {
+      return { availableTimes: [], bookedTimes: [] };
+    }
+    
+    // Generate all possible time slots
+    let currentHour = startHour;
+    let currentMinute = startMinute;
+    
+    // If this is today, start from current time or later
+    const now = new Date();
+    const isToday = dateString === now.toISOString().split('T')[0];
+    
+    if (isToday) {
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      let nextAvailableTime = currentHour * 60 + currentMinute;
+      
+      // Find next available 30-minute slot after current time
+      while (nextAvailableTime <= currentTime) {
+        nextAvailableTime += 30;
+      }
+      
+      currentHour = Math.floor(nextAvailableTime / 60);
+      currentMinute = nextAvailableTime % 60;
+    }
+    
+    while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+      allTimes.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      
+      // Increment by 30 minutes
+      currentMinute += 30;
+      if (currentMinute >= 60) {
+        currentMinute = 0;
+        currentHour += 1;
+      }
+    }
+    
+    // Separate booked and available times
+    const bookedTimeSlots = new Set();
+    const availableTimes = [];
+    
+    if (existingAppointments.length > 0) {
+      const appointmentsForDate = existingAppointments
+        .filter((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          const checkDate = new Date(dateString);
+          
+          console.log('🔍 Checking appointment for booking:', {
+            appointmentId: apt.id,
+            appointmentDate: aptDate.toDateString(),
+            selectedDate: checkDate.toDateString(),
+            estado: apt.estado,
+            matches: aptDate.toDateString() === checkDate.toDateString(),
+            isConfirmed: apt.estado === 'confirmada',
+            shouldBlock: aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada'
+          });
+          
+          // Only confirmed appointments should block time slots
+          return aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada';
+        });
+        
+      console.log('📅 Confirmed appointments for date', dateString, ':', appointmentsForDate);
+        
+      appointmentsForDate.forEach((apt: any) => {
+        const aptDate = new Date(apt.fecha);
+        
+        // Find the service to get duration
+        const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
+        const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+        
+        console.log('⏰ Blocking slots for appointment:', {
+          appointmentTime: aptDate.toLocaleTimeString(),
+          serviceDuration,
+          serviceId: apt.serviceId
+        });
+        
+        // Mark all time slots within the service duration as booked
+        const aptDateTime = new Date(apt.fecha);
+        for (let i = 0; i < serviceDuration; i += 30) {
+          const slotTime = new Date(aptDateTime.getTime() + i * 60000);
+          const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
+          bookedTimeSlots.add(slotTimeStr);
+          console.log('🚫 Blocked time slot:', slotTimeStr);
+        }
+      });
+    }
+    
+    // Split times into available and booked
+    allTimes.forEach(time => {
+      if (bookedTimeSlots.has(time)) {
+        // This time slot is booked - don't add to available times
+      } else {
+        availableTimes.push(time);
+      }
+    });
+    
+    const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
+    
+    console.log('🕐 Times for date', dateString, ':', {
+      allTimes: allTimes.length,
+      availableTimes: availableTimes.length,
+      bookedTimes: bookedTimesInWorkingHours.length,
+      bookedTimeSlots: Array.from(bookedTimeSlots)
+    });
+    
+    return {
+      availableTimes,
+      bookedTimes: bookedTimesInWorkingHours,
+      allTimes
+    };
+  };
 
- // Generate available times based on barber's working hours, filtering out booked slots
- const getAvailableTimes = () => {
- if (!selectedDate) return [];
- return getTimesForDate(selectedDate).availableTimes;
- };
+  // Generate available times based on barber's working hours, filtering out booked slots
+  const getAvailableTimes = () => {
+    if (!selectedDate) return [];
+    return getTimesForDate(selectedDate).availableTimes;
+  };
 
- const formatTime = (time: string) => {
- const [hours, minutes] = time.split(':');
- const hour = parseInt(hours);
- const ampm = hour >= 12 ? 'PM' : 'AM';
- const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
- return `${displayHour}:${minutes} ${ampm}`;
- };
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+    return `${displayHour}:${minutes} ${ampm}`;
+  };
 
- const handleContinue = async () => {
- if (!selectedService || !selectedDate || !selectedTime) {
- toast({
- title:"Información incompleta ",
- description:"Por favor selecciona servicio, fecha y hora ",
- variant:" ,
- });
- return;
- }
+  const handleContinue = async () => {
+    if (!selectedService || !selectedDate || !selectedTime) {
+      toast({
+        title: "Información incompleta",
+        description: "Por favor selecciona servicio, fecha y hora",
+        variant: "destructive",
+      });
+      return;
+    }
 
- setIsLoading(true);
+    setIsLoading(true);
 
- // Combine date and time into proper timestamp
- const fechaHora = new Date(`${selectedDate}T${selectedTime}:00`);
- 
- const appointmentData = {
- barberId: userId,
- serviceId: selectedService.id,
- fecha: fechaHora,
- estado:" ,
- notes: appointmentNotes.trim() || `Servicio: ${selectedService.nombre}`,
- totalPrice: selectedService.precio
- };
+    // Combine date and time into proper timestamp
+    const fechaHora = new Date(`${selectedDate}T${selectedTime}:00`);
+    
+    const appointmentData = {
+      barberId: userId,
+      serviceId: selectedService.id,
+      fecha: fechaHora,
+      estado: "pendiente",
+      notes: appointmentNotes.trim() || `Servicio: ${selectedService.nombre}`,
+      totalPrice: selectedService.precio
+    };
 
- bookAppointmentMutation.mutate(appointmentData);
- setIsLoading(false);
- };
+    bookAppointmentMutation.mutate(appointmentData);
+    setIsLoading(false);
+  };
 
- if (barberLoading) {
- return (
- <div className="min-h-screen bg-gray-50 flex items-center justify-center ">
- <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full " />
- </div>
- );
- }
+  if (barberLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
- if (!barberProfile || barberProfile.rol ===" ) {
- return (
- <div className="min-h-screen bg-gray-50 flex items-center justify-center ">
- <div className=" >
- <h2 className="text-xl font-semibold text-gray-900 mb-2 ">No disponible</h2>
- <p className="text-gray-600 mb-4 ">Este usuario no ofrece servicios de barbería.</p>
- <Button onClick={() => setLocation(" )} variant=" >
- Volver
- </Button>
- </div>
- </div>
- );
- }
+  if (!barberProfile || barberProfile.rol === "cliente") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">No disponible</h2>
+          <p className="text-gray-600 mb-4">Este usuario no ofrece servicios de barbería.</p>
+          <Button onClick={() => setLocation("/")} variant="outline">
+            Volver
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
- const availableDates = getAvailableDates();
- const availableTimes = getAvailableTimes();
- const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
+  const availableDates = getAvailableDates();
+  const availableTimes = getAvailableTimes();
+  const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
 
- // Reset selected date if it becomes unavailable
- useEffect(() => {
- if (selectedDate) {
- const dateInfo = availableDates.find(d => d.date === selectedDate);
- if (dateInfo && !dateInfo.isAvailable) {
- setSelectedDate(" );
- setSelectedTime(" );
- }
- }
- }, [selectedDate, availableDates]);
+  // Reset selected date if it becomes unavailable
+  useEffect(() => {
+    if (selectedDate) {
+      const dateInfo = availableDates.find(d => d.date === selectedDate);
+      if (dateInfo && !dateInfo.isAvailable) {
+        setSelectedDate("");
+        setSelectedTime("");
+      }
+    }
+  }, [selectedDate, availableDates]);
 
- return (
- <div className="min-h-screen bg-gray-50 ">
- {/* Header */}
- <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center ">
- <Button
- variant=" 
- size=" 
- onClick={() => setLocation(`/user/${userId}`)}
- className="mr-3 p-0 "
- >
- <ArrowLeft className="w-5 h-5 " />
- </Button>
- <h1 className="font-semibold text-lg text-gray-900 ">Book Appointment</h1>
- </div>
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation(`/user/${userId}`)}
+          className="mr-3 p-0"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <h1 className="font-semibold text-lg text-gray-900">Book Appointment</h1>
+      </div>
 
- <div className="p-4 space-y-6 ">
- {/* Barber Info */}
- <Card>
- <CardContent className=" >
- <div className="flex items-center space-x-3 ">
- <Avatar className="w-12 h-12 ">
- <AvatarImage 
- src={barberProfile.business?.imagen || barberProfile.profileImageUrl} 
- alt={barberProfile.nombre} 
- />
- <AvatarFallback>
- {barberProfile.nombre.charAt(0).toUpperCase()}
- </AvatarFallback>
- </Avatar>
- <div>
- <h2 className="font-semibold text-lg text-gray-900 ">
- Book with {barberProfile.nombre}
- </h2>
- {barberProfile.business && (
- <p className="text-sm text-gray-600 ">{barberProfile.business.nombre}</p>
- )}
- </div>
- </div>
- </CardContent>
- </Card>
+      <div className="p-4 space-y-6">
+        {/* Barber Info */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Avatar className="w-12 h-12">
+                <AvatarImage 
+                  src={barberProfile.business?.imagen || barberProfile.profileImageUrl} 
+                  alt={barberProfile.nombre} 
+                />
+                <AvatarFallback>
+                  {barberProfile.nombre.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h2 className="font-semibold text-lg text-gray-900">
+                  Book with {barberProfile.nombre}
+                </h2>
+                {barberProfile.business && (
+                  <p className="text-sm text-gray-600">{barberProfile.business.nombre}</p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
- {/* Select Service */}
- <div>
- <h3 className="text-lg font-semibold text-gray-900 mb-4 ">Select Service</h3>
- <div className=" >
- {activeServices.map((service) => (
- <Card 
- key={service.id} 
- className={`cursor-pointer transition-all ${
- selectedService?.id === service.id 
- ?"ring-2 ring-blue-500 bg-blue-50 "
- :"hover:bg-gray-50 "
- }`}
- onClick={() => setSelectedService(service)}
- >
- <CardContent className=" >
- <div className="flex items-center justify-between ">
- <div className=" >
- <h4 className="font-semibold text-gray-900 mb-1 ">{service.nombre}</h4>
- <p className="text-sm text-gray-600 mb-2 ">{service.descripcion}</p>
- <div className="flex items-center text-sm text-gray-500 ">
- <Clock className="w-4 h-4 mr-1 " />
- <span>{service.duracionMin} min</span>
- </div>
- </div>
- <div className=" >
- <span className="text-xl font-bold text-blue-600 ">${service.precio}</span>
- {selectedService?.id === service.id && (
- <div className=" >
- <Check className="w-5 h-5 text-blue-600 ml-auto " />
- </div>
- )}
- </div>
- </div>
- </CardContent>
- </Card>
- ))}
- </div>
- </div>
+        {/* Select Service */}
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Service</h3>
+          <div className="space-y-3">
+            {activeServices.map((service) => (
+              <Card 
+                key={service.id} 
+                className={`cursor-pointer transition-all ${
+                  selectedService?.id === service.id 
+                    ? "ring-2 ring-blue-500 bg-blue-50" 
+                    : "hover:bg-gray-50"
+                }`}
+                onClick={() => setSelectedService(service)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
+                      <p className="text-sm text-gray-600 mb-2">{service.descripcion}</p>
+                      <div className="flex items-center text-sm text-gray-500">
+                        <Clock className="w-4 h-4 mr-1" />
+                        <span>{service.duracionMin} min</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-xl font-bold text-blue-600">${service.precio}</span>
+                      {selectedService?.id === service.id && (
+                        <div className="mt-1">
+                          <Check className="w-5 h-5 text-blue-600 ml-auto" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
 
- {/* Select Date */}
- {selectedService && (
- <div>
- <h3 className="text-lg font-semibold text-gray-900 mb-2 ">Select Date</h3>
- <p className="text-sm text-gray-600 mb-4 ">Los días en gris no están disponibles o no son días laborables</p>
- <div className="flex space-x-3 overflow-x-auto pb-2 ">
- {availableDates.map((dateInfo) => (
- <button
- key={dateInfo.date}
- onClick={() => dateInfo.isAvailable && setSelectedDate(dateInfo.date)}
- disabled={!dateInfo.isAvailable}
- className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] relative ${
- !dateInfo.isAvailable
- ?"bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 "
- : selectedDate === dateInfo.date
- ?"bg-blue-600 text-white border-blue-600 "
- :"bg-white text-gray-700 border-gray-200 hover:bg-gray-50 "
- }`}
- title={!dateInfo.isWorkingDay ? 'Día no laborable' : !dateInfo.isAvailable ? 'Sin horarios disponibles' : ''}
- >
- <span className="text-sm font-medium ">{dateInfo.dayName}</span>
- <span className="text-2xl font-bold ">{dateInfo.dayNumber}</span>
- <span className=" >{dateInfo.month}</span>
- {!dateInfo.isAvailable && (
- <div className="absolute inset-0 flex items-center justify-center ">
- <div className="w-0.5 h-8 bg-gray-400 rotate-45 transform "></div>
- </div>
- )}
- </button>
- ))}
- </div>
- </div>
- )}
+        {/* Select Date */}
+        {selectedService && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Select Date</h3>
+            <p className="text-sm text-gray-600 mb-4">Los días en gris no están disponibles o no son días laborables</p>
+            <div className="flex space-x-3 overflow-x-auto pb-2">
+              {availableDates.map((dateInfo) => (
+                <button
+                  key={dateInfo.date}
+                  onClick={() => dateInfo.isAvailable && setSelectedDate(dateInfo.date)}
+                  disabled={!dateInfo.isAvailable}
+                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] relative ${
+                    !dateInfo.isAvailable
+                      ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                      : selectedDate === dateInfo.date
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                  }`}
+                  title={!dateInfo.isWorkingDay ? 'Día no laborable' : !dateInfo.isAvailable ? 'Sin horarios disponibles' : ''}
+                >
+                  <span className="text-sm font-medium">{dateInfo.dayName}</span>
+                  <span className="text-2xl font-bold">{dateInfo.dayNumber}</span>
+                  <span className="text-sm">{dateInfo.month}</span>
+                  {!dateInfo.isAvailable && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-0.5 h-8 bg-gray-400 rotate-45 transform"></div>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
- {/* Select Time */}
- {selectedDate && (
- <div>
- <h3 className="text-lg font-semibold text-gray-900 mb-4 ">Seleccionar Hora</h3>
- 
- {/* Color legend */}
- <div className="flex items-center gap-4 mb-4 text-sm ">
- <div className="flex items-center gap-2 ">
- <div className="w-4 h-4 bg-blue-600 rounded border "></div>
- <span className=" >Disponible</span>
- </div>
- <div className="flex items-center gap-2 ">
- <div className="w-4 h-4 bg-gray-300 rounded border relative ">
- <div className="absolute inset-0 flex items-center justify-center ">
- <div className="w-0.5 h-4 bg-gray-500 rotate-45 transform "></div>
- </div>
- </div>
- <span className=" >Reservado</span>
- </div>
- </div>
- 
- <div className="grid grid-cols-3 gap-3 ">
- {(() => {
- const timeData = getTimesForDate(selectedDate);
- console.log('🕐 Time data for date', selectedDate, ':', timeData);
- 
- return timeData.allTimes.map((time) => {
- const isBooked = timeData.bookedTimes.includes(time);
- const isAvailable = !isBooked;
- 
- console.log('🕐 Time slot', time, ':', { isBooked, isAvailable });
- 
- return (
- <button
- key={time}
- onClick={() => isAvailable ? setSelectedTime(time) : null}
- disabled={!isAvailable}
- className={`p-3 rounded-lg border text-sm font-medium relative ${
- isBooked
- ?"bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 "
- : selectedTime === time
- ?"bg-blue-600 text-white border-blue-600 "
- :"bg-white text-gray-700 border-gray-200 hover:bg-gray-50 "
- }`}
- >
- {formatTime(time)}
- {isBooked && (
- <div className="absolute inset-0 flex items-center justify-center ">
- <div className="w-0.5 h-6 bg-gray-500 rotate-45 transform "></div>
- </div>
- )}
- </button>
- );
- });
- })()}
- </div>
- 
- {(() => {
- const timeData = getTimesForDate(selectedDate);
- if (timeData.allTimes.length === 0) {
- return <p className="text-gray-500 text-center mt-4 ">No hay horarios de trabajo para este día</p>;
- }
- if (timeData.availableTimes.length === 0 && timeData.bookedTimes.length > 0) {
- return <p className="text-gray-500 text-center mt-4 ">Todos los horarios están reservados para este día</p>;
- }
- return null;
- })()}
- </div>
- )}
+        {/* Select Time */}
+        {selectedDate && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Seleccionar Hora</h3>
+            
+            {/* Color legend */}
+            <div className="flex items-center gap-4 mb-4 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-600 rounded border"></div>
+                <span className="text-gray-600">Disponible</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-gray-300 rounded border relative">
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-0.5 h-4 bg-gray-500 rotate-45 transform"></div>
+                  </div>
+                </div>
+                <span className="text-gray-600">Reservado</span>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              {(() => {
+                const timeData = getTimesForDate(selectedDate);
+                console.log('🕐 Time data for date', selectedDate, ':', timeData);
+                
+                return timeData.allTimes.map((time) => {
+                  const isBooked = timeData.bookedTimes.includes(time);
+                  const isAvailable = !isBooked;
+                  
+                  console.log('🕐 Time slot', time, ':', { isBooked, isAvailable });
+                  
+                  return (
+                    <button
+                      key={time}
+                      onClick={() => isAvailable ? setSelectedTime(time) : null}
+                      disabled={!isAvailable}
+                      className={`p-3 rounded-lg border text-sm font-medium relative ${
+                        isBooked
+                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                          : selectedTime === time
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      {formatTime(time)}
+                      {isBooked && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-0.5 h-6 bg-gray-500 rotate-45 transform"></div>
+                        </div>
+                      )}
+                    </button>
+                  );
+                });
+              })()}
+            </div>
+            
+            {(() => {
+              const timeData = getTimesForDate(selectedDate);
+              if (timeData.allTimes.length === 0) {
+                return <p className="text-gray-500 text-center mt-4">No hay horarios de trabajo para este día</p>;
+              }
+              if (timeData.availableTimes.length === 0 && timeData.bookedTimes.length > 0) {
+                return <p className="text-gray-500 text-center mt-4">Todos los horarios están reservados para este día</p>;
+              }
+              return null;
+            })()}
+          </div>
+        )}
 
- {/* Optional Notes */}
- {selectedTime && (
- <div>
- <h3 className="text-lg font-semibold text-gray-900 mb-4 ">Notas adicionales (opcional)</h3>
- <textarea
- value={appointmentNotes}
- onChange={(e) => setAppointmentNotes(e.target.value)}
- placeholder="Agregar una nota especial para tu cita... "
- className="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 "
- rows={3}
- maxLength={200}
- />
- <p className="text-sm text-gray-500 mt-1 ">
- {appointmentNotes.length}/200 caracteres
- </p>
- </div>
- )}
+        {/* Optional Notes */}
+        {selectedTime && (
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Notas adicionales (opcional)</h3>
+            <textarea
+              value={appointmentNotes}
+              onChange={(e) => setAppointmentNotes(e.target.value)}
+              placeholder="Agregar una nota especial para tu cita..."
+              className="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              rows={3}
+              maxLength={200}
+            />
+            <p className="text-sm text-gray-500 mt-1">
+              {appointmentNotes.length}/200 caracteres
+            </p>
+          </div>
+        )}
 
- {/* Continue Button */}
- {selectedService && selectedDate && selectedTime && (
- <div className=" >
- <Button
- onClick={handleContinue}
- disabled={isLoading}
- className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-lg "
- >
- {isLoading ?"Reservando... " : " }
- </Button>
- </div>
- )}
- </div>
- </div>
- );
+        {/* Continue Button */}
+        {selectedService && selectedDate && selectedTime && (
+          <div className="pt-4">
+            <Button
+              onClick={handleContinue}
+              disabled={isLoading}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-lg"
+            >
+              {isLoading ? "Reservando..." : "Continue"}
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

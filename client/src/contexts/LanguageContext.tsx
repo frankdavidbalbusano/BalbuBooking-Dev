@@ -13,7 +13,7 @@ const translations: Record<Language, Record<string, string>> = {
   es: {
     // Navigation
     "nav.home": "Inicio",
-    "nav.search": "Buscar", 
+    "nav.search": "Buscar",
     "nav.appointments": "Citas",
     "nav.dashboard": "Dashboard",
     "nav.profile": "Perfil",
@@ -24,7 +24,7 @@ const translations: Record<Language, Record<string, string>> = {
     "common.cancel": "Cancelar",
     "common.delete": "Eliminar",
     "common.edit": "Editar",
-    "common.back": "Atrás",
+    "common.back": "Volver",
     "common.next": "Siguiente",
     "common.previous": "Anterior",
     "common.loading": "Cargando...",
@@ -63,12 +63,42 @@ const translations: Record<Language, Record<string, string>> = {
     "chat.accept": "Aceptar",
     "chat.reject": "Rechazar",
     "chat.message": "Mensaje...",
+    "chat.startConversation": "Inicia la conversación",
+    
+    // Appointments
+    "appointments.book": "Reservar Cita",
+    "appointments.upcoming": "Próximas",
+    "appointments.history": "Historial",
+    "appointments.pending": "Pendiente",
+    "appointments.confirmed": "Confirmada",
+    "appointments.completed": "Completada",
+    "appointments.cancelled": "Cancelada",
+    
+    // Business
+    "business.services": "Servicios",
+    "business.hours": "Horarios",
+    "business.location": "Ubicación",
+    "business.contact": "Contacto",
+    "business.reviews": "Reseñas",
+    
+    // Search
+    "search.placeholder": "Buscar barberos, servicios...",
+    "search.nearby": "Cerca de mi",
+    "search.all": "Todo",
+    "search.businesses": "Negocios",
+    "search.barbers": "Barberos",
+    
+    // Dashboard
+    "dashboard.revenue": "Ingresos",
+    "dashboard.appointments": "Citas",
+    "dashboard.clients": "Clientes",
+    "dashboard.rating": "Calificación",
   },
   en: {
     // Navigation
     "nav.home": "Home",
     "nav.search": "Search",
-    "nav.appointments": "Appointments", 
+    "nav.appointments": "Appointments",
     "nav.dashboard": "Dashboard",
     "nav.profile": "Profile",
     "nav.chats": "Chats",
@@ -112,39 +142,73 @@ const translations: Record<Language, Record<string, string>> = {
     "chat.requests": "Requests",
     "chat.newChat": "New Chat",
     "chat.searchFollowers": "Search your followers...",
-    "chat.noFollowers": "You have no followers",
+    "chat.noFollowers": "No followers",
     "chat.noConversations": "No conversations",
     "chat.accept": "Accept",
     "chat.reject": "Reject",
     "chat.message": "Message...",
+    "chat.startConversation": "Start the conversation",
+    
+    // Appointments
+    "appointments.book": "Book Appointment",
+    "appointments.upcoming": "Upcoming",
+    "appointments.history": "History",
+    "appointments.pending": "Pending",
+    "appointments.confirmed": "Confirmed",
+    "appointments.completed": "Completed",
+    "appointments.cancelled": "Cancelled",
+    
+    // Business
+    "business.services": "Services",
+    "business.hours": "Hours",
+    "business.location": "Location",
+    "business.contact": "Contact",
+    "business.reviews": "Reviews",
+    
+    // Search
+    "search.placeholder": "Search barbers, services...",
+    "search.nearby": "Near me",
+    "search.all": "All",
+    "search.businesses": "Businesses",
+    "search.barbers": "Barbers",
+    
+    // Dashboard
+    "dashboard.revenue": "Revenue",
+    "dashboard.appointments": "Appointments",
+    "dashboard.clients": "Clients",
+    "dashboard.rating": "Rating",
   }
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("es"); // Default to Spanish
-
-  // Load saved language preference
-  useEffect(() => {
+  const [language, setLanguageState] = useState<Language>(() => {
+    // Check localStorage first, then browser language
     const savedLanguage = localStorage.getItem("language") as Language;
-    if (savedLanguage && (savedLanguage === "es" || savedLanguage === "en")) {
-      setLanguage(savedLanguage);
-    }
-  }, []);
+    if (savedLanguage) return savedLanguage;
+    
+    const browserLang = navigator.language.toLowerCase();
+    return browserLang.startsWith("es") ? "es" : "en";
+  });
 
-  // Save language preference when it changes
   useEffect(() => {
     localStorage.setItem("language", language);
+    document.documentElement.lang = language;
   }, [language]);
 
-  const t = (key: string, params?: Record<string, string>): string => {
-    const translation = translations[language][key] || key;
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+  };
+
+  const t = (key: string, params?: Record<string, string>) => {
+    let translation = translations[language][key] || key;
     
+    // Replace parameters in translation
     if (params) {
-      return Object.keys(params).reduce((result, param) => {
-        return result.replace(new RegExp(`{{${param}}}`, 'g'), params[param]);
-      }, translation);
+      Object.entries(params).forEach(([param, value]) => {
+        translation = translation.replace(`{{${param}}}`, value);
+      });
     }
     
     return translation;
@@ -159,7 +223,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useLanguage must be used within a LanguageProvider");
   }
   return context;

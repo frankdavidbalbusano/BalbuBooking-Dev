@@ -16,6 +16,7 @@ import {
   EyeOff,
   Flag,
   UserX,
+  X,
   Edit,
   Trash2
 } from "lucide-react";
@@ -27,10 +28,10 @@ interface Post {
   userId: string;
   userName: string;
   userAvatar?: string;
-  userRole: "barbero" | "cliente" | "duenno";
+  userRole: "barbero" | "duenno";
   businessName?: string;
   content: string;
-  imageUrls?: string[];
+  imageUrls?: string[]; // Changed to array with max 3 images
   likesCount: number;
   commentsCount: number;
   sharesCount: number;
@@ -86,16 +87,19 @@ export default function PostCard({
   };
 
   const handleHidePost = async () => {
+    // Hide post functionality - complies with Apple's content management policies
     setShowOptionsModal(false);
     
     try {
-      await apiRequest(`/api/posts/${post.id}/hide`, "POST");
+      await apiRequest("POST", `/api/posts/${post.id}/hide`);
       
       toast({
         title: "Post ocultado",
         description: "Este post ha sido ocultado de tu feed",
+        variant: "default",
       });
       
+      // Invalidate posts query to refresh the feed
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
     } catch (error) {
@@ -109,14 +113,16 @@ export default function PostCard({
   };
 
   const handleReportPost = async () => {
+    // Report post functionality - required by Apple's community guidelines
     setShowOptionsModal(false);
     
     try {
-      await apiRequest(`/api/posts/${post.id}/report`, "POST");
+      await apiRequest("POST", `/api/posts/${post.id}/report`);
       
       toast({
         title: "Post reportado",
         description: "Hemos recibido tu reporte y lo revisaremos pronto",
+        variant: "default",
       });
       
     } catch (error) {
@@ -130,6 +136,7 @@ export default function PostCard({
   };
 
   const handleBlockUser = async () => {
+    // Block user functionality - essential for user safety per Apple guidelines
     setShowOptionsModal(false);
     
     if (!window.confirm("¿Estás seguro de que quieres bloquear a este usuario? No verás más sus publicaciones.")) {
@@ -137,13 +144,15 @@ export default function PostCard({
     }
     
     try {
-      await apiRequest(`/api/users/${post.userId}/block`, "POST");
+      await apiRequest("POST", `/api/users/${post.userId}/block`);
       
       toast({
         title: "Usuario bloqueado",
         description: "Ya no verás las publicaciones de este usuario",
+        variant: "default",
       });
       
+      // Invalidate posts query to refresh the feed
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
     } catch (error) {
@@ -164,15 +173,18 @@ export default function PostCard({
     }
     
     try {
-      await apiRequest(`/api/posts/${post.id}`, "DELETE");
+      const response = await apiRequest("DELETE", `/api/posts/${post.id}`);
       
-      toast({
-        title: "Post eliminado",
-        description: "Tu post ha sido eliminado exitosamente",
-      });
-      
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      
+      if (response.ok) {
+        toast({
+          title: "Post eliminado",
+          description: "Tu post ha sido eliminado exitosamente",
+          variant: "default",
+        });
+        
+        // Invalidate posts query to refresh the feed
+        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      }
     } catch (error) {
       console.error("Error deleting post:", error);
       toast({
@@ -185,10 +197,13 @@ export default function PostCard({
 
   const handleProfileClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    // Navigate to user profile when clicking on avatar or name
     setLocation(`/user/${post.userId}`);
   };
 
   const handlePostClick = () => {
+    // Make the whole post clickable for future post detail view
+    // For now, this could expand the post or show more details
     console.log("Post clicked:", post.id);
   };
 
@@ -200,16 +215,16 @@ export default function PostCard({
           <div className="flex items-center space-x-3">
             <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity" onClick={handleProfileClick}>
               {post.userAvatar ? (
-                <AvatarImage src={post.userAvatar} alt={post.userName} />
+                <AvatarImage src={post.userAvatar} alt={post.userName} className="object-cover" />
               ) : null}
-              <AvatarFallback>
+              <AvatarFallback className="bg-gray-200">
                 <User className="w-5 h-5 text-gray-500" />
               </AvatarFallback>
             </Avatar>
             <div>
               <div className="flex items-center space-x-2">
                 <h3 
-                  className="font-semibold text-gray-900 text-sm cursor-pointer hover:text-blue-600 transition-colors"
+                  className="font-semibold text-gray-900 text-sm cursor-pointer hover:text-blue-600 transition-colors" 
                   onClick={handleProfileClick}
                 >
                   {post.userName}
@@ -229,7 +244,6 @@ export default function PostCard({
               </p>
             </div>
           </div>
-          
           {/* Options Button */}
           <Dialog open={showOptionsModal} onOpenChange={setShowOptionsModal}>
             <DialogTrigger asChild>
@@ -249,9 +263,10 @@ export default function PostCard({
                   <h3 className="text-lg font-semibold text-gray-900">Post Options</h3>
                 </div>
                 
-                <div className="space-y-2">
+                <div className="space-y-1">
                   {isOwnPost ? (
                     <>
+                      {/* Edit Post - Only for post owner */}
                       <button
                         onClick={() => {
                           setShowOptionsModal(false);
@@ -263,6 +278,7 @@ export default function PostCard({
                         <span className="text-blue-600 font-medium">Editar Post</span>
                       </button>
                       
+                      {/* Delete Post - Only for post owner */}
                       <button
                         onClick={handleDeletePost}
                         className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
@@ -273,6 +289,7 @@ export default function PostCard({
                     </>
                   ) : (
                     <>
+                      {/* Hide Post */}
                       <button
                         onClick={handleHidePost}
                         className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
@@ -281,6 +298,7 @@ export default function PostCard({
                         <span className="text-gray-700 font-medium">Hide Post</span>
                       </button>
                       
+                      {/* Report Post */}
                       <button
                         onClick={handleReportPost}
                         className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
@@ -289,6 +307,7 @@ export default function PostCard({
                         <span className="text-orange-500 font-medium">Report Post</span>
                       </button>
                       
+                      {/* Block User */}
                       <button
                         onClick={handleBlockUser}
                         className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
@@ -300,6 +319,7 @@ export default function PostCard({
                   )}
                 </div>
                 
+                {/* Cancel Button */}
                 <div className="mt-6 pt-4 border-t border-gray-100">
                   <button
                     onClick={() => setShowOptionsModal(false)}
@@ -354,6 +374,7 @@ export default function PostCard({
                       });
                     }}
                     onError={(e) => {
+                      // If image fails to load, try placeholder
                       const target = e.target as HTMLImageElement;
                       if (!target.src.includes('/api/placeholder/')) {
                         target.src = '/api/placeholder/400/300';
@@ -378,7 +399,7 @@ export default function PostCard({
                 <Heart
                   className={`w-5 h-5 transition-all duration-200 ${
                     post.isLiked 
-                      ? "fill-red-500 text-red-500 scale-110"
+                      ? "fill-red-500 text-red-500 scale-110" 
                       : "text-gray-600 hover:text-red-500 hover:scale-105"
                   }`}
                 />
@@ -406,7 +427,7 @@ export default function PostCard({
               </button>
             </div>
             
-            {/* Follow button */}
+            {/* Follow button moved to actions area */}
             {!isOwnPost && canFollow && (
               <Button
                 onClick={handleFollow}
@@ -414,11 +435,11 @@ export default function PostCard({
                 size="sm"
                 className={`h-6 px-3 text-xs border rounded-full ${
                   isFollowing 
-                    ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100"
+                    ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100" 
                     : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
                 }`}
               >
-                {isFollowing ? "Following" : "Follow"}
+                {isFollowing ? "Followed" : "Follow"}
               </Button>
             )}
           </div>

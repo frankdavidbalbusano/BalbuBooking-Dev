@@ -7,7 +7,7 @@ interface AppointmentCardProps {
   time: string;
   price: string;
   type: string;
-  status: "pending" | "confirmed" | "cancelled";
+  status: "confirmada" | "pendiente" | "cancelada";
   showActions?: boolean;
   onConfirm?: () => void;
   onCancel?: () => void;
@@ -22,19 +22,6 @@ export default function AppointmentCard({
   onConfirm,
   onCancel,
 }: AppointmentCardProps) {
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "confirmed":
-        return "bg-green-100 text-green-800";
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "cancelled":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
       <div className="flex items-center justify-between">
@@ -48,17 +35,15 @@ export default function AppointmentCard({
           <div className="flex items-center space-x-2">
             <Button
               onClick={onConfirm}
-              variant="outline"
+              className="action-button-confirm"
               size="sm"
-              className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200"
             >
               <Check className="w-4 h-4" />
             </Button>
             <Button
               onClick={onCancel}
-              variant="outline"
+              className="action-button-cancel"
               size="sm"
-              className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -66,11 +51,15 @@ export default function AppointmentCard({
         ) : (
           <Badge 
             className={cn(
-              "capitalize",
-              getStatusColor(status)
+              "status-badge",
+              status === "confirmada" && "status-confirmed",
+              status === "pendiente" && "status-pending",
+              status === "cancelada" && "status-cancelled"
             )}
           >
-            {status}
+            {status === "confirmada" && "Confirmada"}
+            {status === "pendiente" && "Pendiente"}
+            {status === "cancelada" && "Cancelada"}
           </Badge>
         )}
       </div>

@@ -5,8 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
-// import PostCard from "@/components/post-card"; // Temporarily disabled due to syntax errors
-// import CommentsModal from "@/components/comments-modal"; // Temporarily disabled due to syntax errors
+import PostCard from "@/components/post-card";
+import CommentsModal from "@/components/comments-modal";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
 import { Plus, RefreshCw } from "lucide-react";
@@ -18,10 +18,10 @@ interface Post {
   userId: string;
   userName: string;
   userAvatar?: string;
-  userRole: "cliente" | "barbero" | "duenno";
+  userRole: "barbero" | "duenno";
   businessName?: string;
   content: string;
-  imageUrls?: string[];
+  imageUrls?: string[]; // Updated to array for multiple images
   likesCount: number;
   commentsCount: number;
   sharesCount: number;
@@ -39,254 +39,471 @@ interface Comment {
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"todos" | "siguiendo">("todos");
+  const [activeTab, setActiveTab] = useState<"feed" | "nearby">("feed");
   const { isAuthenticated, user } = useAuth();
   const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [, setLocation] = useLocation();
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const { isConnected } = useWebSocket(); // Initialize WebSocket connection
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
-  const [isPulling, setIsPulling] = useState(false);
-  const touchStartY = useRef(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number>(0);
+  const isPulling = useRef<boolean>(false);
+  const [selectedPost, setSelectedPost] = useState<string | null>(null);
+  const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
+  const pageTitle = usePageTitle();
 
-  usePageTitle("Home", "");
-
-  // Initialize WebSocket for real-time updates
-  useWebSocket();
-
-  // Fetch all posts
-  const { data: allPosts = [], isLoading: isLoadingAll, refetch: refetchAll } = useQuery({
+  const { data: apiPosts = [], isLoading } = useQuery({
     queryKey: ["/api/posts"],
-    enabled: true
-  }) as { data: Post[], isLoading: boolean, refetch: () => void };
+  });
 
-  // Fetch following posts (only if authenticated)
-  const { data: followingPosts = [], isLoading: isLoadingFollowing, refetch: refetchFollowing } = useQuery({
-    queryKey: ["/api/posts/following"],
-    enabled: isAuthenticated && activeTab === "siguiendo"
-  }) as { data: Post[], isLoading: boolean, refetch: () => void };
+  // No more mock posts - using only real data from API
 
-  // Get current posts based on active tab
-  const currentPosts = activeTab === "todos" ? allPosts : followingPosts;
-  const isLoading = activeTab === "todos" ? isLoadingAll : isLoadingFollowing;
+  // No more mock comments - using only real data from API
 
-  // Fetch following users for follow button state
-  const { data: followingUsers = [] } = useQuery({
-    queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id
-  }) as { data: any[] };
+  const handleShareWork = () => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
+    }
+    
+    if (user?.rol === "barbero" || user?.rol === "duenno") {
+      setLocation("/create-post");
+    } else {
+      alert("Solo los barberos y dueños de barbería pueden compartir posts");
+    }
+  };
 
-  // Handle like functionality
+  // Use only API posts - no more mock data - ensure type safety
+  const allPosts: Post[] = Array.isArray(apiPosts) ? apiPosts : [];
+
   const handleLike = async (postId: string) => {
-    if (!requireAuth("You need to be logged in to like posts")) return;
+    requireAuth(() => {
+      performLike(postId);
+    }, "Para dar like a las publicaciones necesitas una cuenta");
+  };
 
+  const performLike = async (postId: string) => {
     try {
-      await apiRequest("/api/posts/" + postId + "/like", { method: "POST" });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts/following"] });
+      // First, store the current state for potential rollback
+      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      
+      // Optimistic update - update UI immediately
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.id === postId) {
+            return {
+              ...post,
+              isLiked: !post.isLiked,
+              likesCount: post.isLiked ? post.likesCount - 1 : post.likesCount + 1
+            };
+          }
+          return post;
+        });
+      });
+
+      // Then make the API call
+      const response = await apiRequest("POST", `/api/posts/${postId}/like`);
+      
+      if (!response.ok) {
+        // Revert on error
+        queryClient.setQueryData(["/api/posts"], currentPosts);
+        throw new Error("Failed to toggle like");
+      }
+      
+      const result = await response.json();
+      
+      // Update with server response to ensure consistency
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.id === postId) {
+            return {
+              ...post,
+              isLiked: result.isLiked,
+              likesCount: result.likesCount
+            };
+          }
+          return post;
+        });
+      });
+      
     } catch (error) {
-      console.error("Error liking post:", error);
+      console.error("Error toggling like:", error);
+      // Query will be reverted by the error handling above
     }
   };
 
-  // Handle comment functionality
-  const handleComment = (post: Post) => {
-    if (!requireAuth("You need to be logged in to comment")) return;
-    setSelectedPost(post);
+  const handleComment = (postId: string) => {
+    requireAuth(() => {
+      setSelectedPost(postId);
+    }, "Para comentar en las publicaciones necesitas una cuenta");
   };
 
-  // Handle follow functionality
+  const handleShare = (postId: string) => {
+    requireAuth(() => {
+      console.log("Share post:", postId);
+      // Implementation for sharing posts
+    }, "Para compartir publicaciones necesitas una cuenta");
+  };
+
   const handleFollow = async (userId: string) => {
-    if (!requireAuth("You need to be logged in to follow users")) return;
+    requireAuth(() => {
+      performFollow(userId);
+    }, "Para seguir usuarios necesitas una cuenta");
+  };
 
+  const performFollow = async (userId: string) => {
     try {
-      await apiRequest(`/api/users/${userId}/follow`, { method: "POST" });
+      // Store current state for potential rollback
+      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      const currentFollowingUsers = new Set(followingUsers);
+      
+      // Optimistic update - update follow status immediately
+      const isCurrentlyFollowing = followingUsers.has(userId);
+      const newFollowingState = new Set(followingUsers);
+      
+      if (isCurrentlyFollowing) {
+        newFollowingState.delete(userId);
+      } else {
+        newFollowingState.add(userId);
+      }
+      
+      setFollowingUsers(newFollowingState);
+      
+      // Update posts cache immediately with new follow state
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.userId === userId) {
+            return {
+              ...post,
+              isFollowing: !isCurrentlyFollowing
+            };
+          }
+          return post;
+        });
+      });
+
+      // Make API call
+      const method = isCurrentlyFollowing ? "DELETE" : "POST";
+      const response = await apiRequest(method, `/api/users/${userId}/follow`);
+      
+      if (!response.ok) {
+        // Revert on error
+        setFollowingUsers(currentFollowingUsers);
+        queryClient.setQueryData(["/api/posts"], currentPosts);
+        throw new Error("Failed to toggle follow");
+      }
+
+      // Invalidate related queries in background for consistency
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
+      
     } catch (error) {
-      console.error("Error following user:", error);
+      console.error("Error toggling follow:", error);
     }
   };
 
-  // Check if user is following someone
-  const isFollowing = (userId: string) => {
-    return followingUsers.some(following => following.id === userId);
+  const handleAddComment = async (postId: string, content: string) => {
+    requireAuth(() => {
+      performAddComment(postId, content);
+    }, "Para comentar necesitas una cuenta");
   };
 
-  // Handle pull to refresh
+  const performAddComment = async (postId: string, content: string) => {
+
+    try {
+      await apiRequest("POST", `/api/posts/${postId}/comments`, {
+        content: content.trim()
+      });
+      
+      // Invalidate both comments and posts queries to refresh UI
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+      setSelectedPost(null); // Close comments modal
+    } catch (error) {
+      console.error("Error adding comment:", error);
+    }
+  };
+
+  const handleJoinNow = () => {
+    setLocation("/signup");
+  };
+
+  // Pull-to-refresh functionality
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      if (activeTab === "todos") {
-        await refetchAll();
-      } else {
-        await refetchFollowing();
-      }
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
     } catch (error) {
-      console.error("Error refreshing:", error);
+      console.error("Error refreshing feed:", error);
     } finally {
       setIsRefreshing(false);
       setPullDistance(0);
-      setIsPulling(false);
+      isPulling.current = false;
     }
   };
 
-  // Touch handlers for pull to refresh
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (scrollContainerRef.current?.scrollTop === 0) {
+    if (scrollContainerRef.current && scrollContainerRef.current.scrollTop === 0) {
       touchStartY.current = e.touches[0].clientY;
-      setIsPulling(true);
+      isPulling.current = true;
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (isPulling && !isRefreshing) {
-      const currentY = e.touches[0].clientY;
-      const distance = currentY - touchStartY.current;
-      
-      if (distance > 0 && scrollContainerRef.current?.scrollTop === 0) {
-        e.preventDefault();
-        setPullDistance(Math.min(distance, 100));
-      }
+    if (!isPulling.current || isRefreshing) return;
+    
+    const currentY = e.touches[0].clientY;
+    const deltaY = currentY - touchStartY.current;
+    
+    if (deltaY > 0 && scrollContainerRef.current && scrollContainerRef.current.scrollTop === 0) {
+      e.preventDefault();
+      const maxPull = 120;
+      const resistance = 0.5;
+      const distance = Math.min(deltaY * resistance, maxPull);
+      setPullDistance(distance);
     }
   };
 
   const handleTouchEnd = () => {
-    if (isPulling) {
-      if (pullDistance > 60) {
-        handleRefresh();
-      } else {
-        setPullDistance(0);
-        setIsPulling(false);
-      }
+    if (!isPulling.current) return;
+    
+    const refreshThreshold = 60;
+    if (pullDistance > refreshThreshold) {
+      handleRefresh();
+    } else {
+      setPullDistance(0);
+      isPulling.current = false;
     }
   };
 
+  // Reset pull distance when scrolling
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      if (container.scrollTop > 0) {
+        setPullDistance(0);
+        isPulling.current = false;
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll);
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <>
-      <DynamicHeader
-        title="Home"
-        showSearch={true}
-        rightContent={
-          isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation("/post/create")}
-            >
-              <Plus className="h-5 w-5" />
-            </Button>
-          ) : null
-        }
-      />
-
-      <div className="min-h-screen bg-gray-50 pb-20">
-        {/* Tab Navigation */}
-        <div className="bg-white border-b sticky top-16 z-40">
-          <div className="flex">
-            <button
-              onClick={() => setActiveTab("todos")}
-              className={`flex-1 py-3 text-center font-medium transition-colors ${
-                activeTab === "todos"
-                  ? "text-blue-600 border-b-2 border-blue-600"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              All Posts
-            </button>
-            <button
-              onClick={() => setActiveTab("siguiendo")}
-              className={`flex-1 py-3 text-center font-medium transition-colors ${
-                activeTab === "siguiendo"
-                  ? "text-blue-600 border-b-2 border-blue-600"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              Following
-            </button>
-          </div>
-        </div>
-
-        {/* Pull to refresh indicator */}
-        {isPulling && (
-          <div 
-            className="flex justify-center items-center bg-blue-50 transition-all duration-200"
-            style={{ height: `${pullDistance}px` }}
-          >
-            <RefreshCw 
-              className={`h-5 w-5 text-blue-600 ${pullDistance > 60 ? 'animate-spin' : ''}`} 
-            />
-          </div>
-        )}
-
-        {/* Posts Container */}
-        <div
-          ref={scrollContainerRef}
-          className="overflow-y-auto"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+      <div 
+        ref={scrollContainerRef}
+        className="overflow-y-auto h-screen bg-gray-50 pt-16"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div className="max-w-md mx-auto px-4 py-6">
+      {/* Pull-to-refresh indicator */}
+      {pullDistance > 0 && (
+        <div 
+          className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 flex items-center justify-center transition-all duration-300"
+          style={{ 
+            height: `${Math.min(pullDistance, 80)}px`,
+            transform: `translateY(${Math.max(0, pullDistance - 80)}px)`
+          }}
         >
-          <div className="container mx-auto px-4 py-4 max-w-2xl">
-            {isLoading ? (
-              <div className="flex justify-center py-8">
-                <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
-              </div>
-            ) : currentPosts.length > 0 ? (
-              <div className="space-y-4">
-                {currentPosts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onLike={() => handleLike(post.id)}
-                    onComment={() => handleComment(post)}
-                    onShare={() => {}}
-                    onFollow={() => handleFollow(post.userId)}
-                    isFollowing={isFollowing(post.userId)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <div className="text-gray-500 mb-4">
-                  {activeTab === "siguiendo" ? (
-                    isAuthenticated ? (
-                      user ? (
-                        "No posts from people you follow yet"
-                      ) : (
-                        "Loading user data..."
-                      )
-                    ) : (
-                      "Please log in to see posts from people you follow"
-                    )
-                  ) : (
-                    "No posts yet"
-                  )}
-                </div>
-                {!isAuthenticated && (
-                  <Button onClick={() => setLocation("/login")}>
-                    Join now
-                  </Button>
-                )}
-              </div>
-            )}
+          <div className="flex items-center space-x-2 text-gray-600">
+            <RefreshCw 
+              className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''} ${
+                pullDistance > 60 ? 'text-blue-600' : 'text-gray-400'
+              }`} 
+            />
+            <span className="text-sm font-medium">
+              {isRefreshing ? 'Actualizando...' : pullDistance > 60 ? 'Suelta para actualizar' : 'Desliza para actualizar'}
+            </span>
           </div>
         </div>
+      )}
+      
+      <div className="text-center mb-6" style={{ paddingTop: pullDistance > 0 ? `${pullDistance}px` : '0' }}>
+        
+        {/* Feed/Nearby Toggle */}
+        <div className="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">
+          <button 
+            onClick={() => setActiveTab("feed")}
+            className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
+              activeTab === "feed" 
+                ? "bg-primary text-white" 
+                : "text-gray-600"
+            }`}
+          >
+            Feed
+          </button>
+          <button 
+            onClick={() => setLocation("/search")}
+            className="flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors text-gray-600 hover:bg-gray-200"
+          >
+            Buscar
+          </button>
+        </div>
 
-        {/* Comments Modal */}
-        {selectedPost && (
-          <CommentsModal
-            post={selectedPost}
-            isOpen={!!selectedPost}
-            onClose={() => setSelectedPost(null)}
-          />
+
+
+
+
+        {/* Share Work Button for authenticated barbers/owners */}
+        {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Button 
+            onClick={handleShareWork}
+            className="w-full bg-primary text-white mb-6 py-3"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Share your work
+          </Button>
         )}
 
-        {/* Auth Required Modal */}
-        <AuthRequiredModal
-          isOpen={showAuthModal}
-          onClose={closeAuthModal}
+        {/* Welcome Message for guests */}
+        {!isAuthenticated && (
+          <div className="bg-gray-50 rounded-xl p-6 mb-6 text-center">
+            <h3 className="text-xl font-bold text-gray-900 mb-3">
+              Welcome to BarberConnect!
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.
+            </p>
+            <Button 
+              onClick={handleJoinNow}
+              className="bg-primary text-white font-semibold py-3 px-6 rounded-xl"
+            >
+              Join Now
+            </Button>
+          </div>
+        )}
+
+        {/* Guest notice */}
+        {!isAuthenticated && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <p className="text-sm text-blue-800">
+              Navegando como invitado. Para interactuar con posts y reservar servicios, 
+              <button 
+                onClick={() => setLocation("/login")}
+                className="text-blue-600 font-medium ml-1 underline"
+              >
+                inicia sesión
+              </button>
+              {" o "}
+              <button 
+                onClick={() => setLocation("/signup")}
+                className="text-blue-600 font-medium underline"
+              >
+                crea una cuenta
+              </button>
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Feed Content */}
+      {activeTab === "feed" && (
+        <div className="space-y-6">
+          {allPosts.length > 0 ? (
+            <>
+              {allPosts.map((post) => (
+                <PostCard 
+                  key={post.id} 
+                  post={post}
+                  onLike={handleLike}
+                  onComment={handleComment}
+                  onShare={handleShare}
+                  onFollow={handleFollow}
+                  isFollowing={followingUsers.has(post.userId)}
+                />
+              ))}
+              {/* End of feed message */}
+              <div className="text-center py-8 border-t border-gray-100 mt-8">
+                <div className="text-gray-400 mb-2">
+                  <div className="w-8 h-8 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
+                    <span className="text-sm">✨</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-500 font-medium">
+                  ¡Estás al día con todas las publicaciones!
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Nuevas publicaciones aparecerán aquí
+                </p>
+              </div>
+              {/* Extra padding for mobile scroll */}
+              <div className="h-24"></div>
+            </>
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-gray-400 mb-4">
+                <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
+                  <span className="text-gray-500">📱</span>
+                </div>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                No hay publicaciones aún
+              </h3>
+              <p className="text-gray-600 mb-4">
+                {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
+                  "Sé el primero en compartir tu trabajo"
+                ) : (
+                  "Aquí podrás ver los trabajos de los barberos de nuestra comunidad"
+                )}
+              </p>
+              {!isAuthenticated && (
+                <Button onClick={() => setLocation("/signup")} variant="outline">
+                  Únete ahora
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Nearby Content */}
+      {activeTab === "nearby" && (
+        <div className="text-center py-8">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            No hay barberos cerca
+          </h3>
+          <p className="text-gray-600">
+            No encontramos barberos en tu área
+          </p>
+        </div>
+      )}
+
+      {/* Comments Modal */}
+      {selectedPost && (
+        <CommentsModal
+          isOpen={!!selectedPost}
+          onClose={() => setSelectedPost(null)}
+          postId={selectedPost}
+          onAddComment={handleAddComment}
+          postOwnerId={allPosts.find((p: Post) => p.id === selectedPost)?.userId || ""}
         />
+      )}
+
+      {/* Auth Required Modal */}
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={closeAuthModal}
+        message="Para interactuar con las publicaciones necesitas una cuenta"
+      />
+        </div>
       </div>
     </>
   );

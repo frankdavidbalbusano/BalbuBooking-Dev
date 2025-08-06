@@ -3,27 +3,25 @@ import { useLocation } from "wouter";
 
 interface DynamicHeaderProps {
   title: string;
-  scrollContainerRef?: React.RefObject<HTMLElement>;
-  rightContent?: React.ReactNode;
+  scrollContainerRef?: React.RefObject<HTMLDivElement>;
 }
 
-export function DynamicHeader({ title, scrollContainerRef, rightContent }: DynamicHeaderProps) {
+export default function DynamicHeader({ title, scrollContainerRef }: DynamicHeaderProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollY = scrollContainerRef?.current?.scrollTop || window.scrollY;
+      const currentScrollY = scrollContainerRef?.current?.scrollTop || window.scrollY;
       
-      if (scrollY > lastScrollY && scrollY > 100) {
-        // Scrolling down - hide header
-        setIsVisible(false);
-      } else {
-        // Scrolling up - show header
+      // Show header when scrolling up, hide when scrolling down
+      if (currentScrollY < lastScrollY || currentScrollY < 50) {
         setIsVisible(true);
+      } else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsVisible(false);
       }
       
-      setLastScrollY(scrollY);
+      setLastScrollY(currentScrollY);
     };
 
     if (scrollContainerRef?.current) {
@@ -44,16 +42,9 @@ export function DynamicHeader({ title, scrollContainerRef, rightContent }: Dynam
       }`}
     >
       <div className="max-w-md mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-gray-900 flex-1 text-center">
-            {title}
-          </h1>
-          {rightContent && (
-            <div className="ml-2">
-              {rightContent}
-            </div>
-          )}
-        </div>
+        <h1 className="text-lg font-semibold text-center text-gray-900">
+          {title}
+        </h1>
       </div>
     </div>
   );
@@ -65,20 +56,17 @@ export function usePageTitle(): string {
   
   const getTitleForRoute = (path: string): string => {
     if (path === "/" || path === "/home") return "BALBU Community";
-    if (path === "/profile") return "Perfil";
+    if (path === "/appointments") return "Citas";
+    if (path === "/dashboard") return "Dashboard";
+    if (path === "/chat" || path.startsWith("/chat/")) return "Chats";
+    if (path === "/profile" || path === "/profile-new") return "Profile";
     if (path === "/search") return "Buscar";
-    if (path === "/appointments" || path.startsWith("/book-appointment")) return "Citas";
-    if (path === "/notifications" || path === "/chat") return "Notificaciones";
-    if (path === "/my-feed") return "Mis Posts";
     if (path === "/create-post") return "Crear Post";
     if (path === "/my-services") return "Mis Servicios";
-    if (path === "/business-setup") return "Configurar Negocio";
-    if (path.startsWith("/barber/")) return "Perfil Barbero";
+    if (path === "/business-management") return "Gestión";
+    if (path.startsWith("/user/")) return "Perfil";
     return "BALBU";
   };
   
   return getTitleForRoute(location);
 }
-
-// Default export for compatibility
-export default DynamicHeader;
