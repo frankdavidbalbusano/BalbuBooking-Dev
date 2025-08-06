@@ -199,29 +199,136 @@ export default function BookAppointment() {
       }
     }
     
-    // Filter out booked times for this date
+    // Filter out booked times for this date, considering service duration
     if (existingAppointments.length > 0) {
-      const bookedTimes = existingAppointments
+      const bookedTimeSlots = new Set();
+      
+      existingAppointments
         .filter((apt: any) => {
           const aptDate = new Date(apt.fecha);
           const checkDate = new Date(dateString);
           return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
         })
-        .map((apt: any) => {
+        .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
-          return `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
+          const startTime = `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
+          
+          // Find the service to get duration
+          const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
+          const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          
+          // Mark all time slots within the service duration as booked
+          const aptDateTime = new Date(apt.fecha);
+          for (let i = 0; i < serviceDuration; i += 30) {
+            const slotTime = new Date(aptDateTime.getTime() + i * 60000);
+            const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
+            bookedTimeSlots.add(slotTimeStr);
+          }
         });
       
-      return times.filter(time => !bookedTimes.includes(time));
+      return times.filter(time => !bookedTimeSlots.has(time));
     }
     
     return times;
   };
 
+  // Generate available times and booked times for display
+  const getTimesForDate = (dateString: string) => {
+    const allTimes = [];
+    const workingHours = getBarberWorkingHours();
+    
+    // Parse start and end times from barber's working hours
+    const [startHour, startMinute] = workingHours.start.split(':').map(Number);
+    const [endHour, endMinute] = workingHours.end.split(':').map(Number);
+    
+    // Check if this date is a working day for this barber
+    const dateObj = new Date(dateString);
+    const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateObj.getDay()];
+    const workingDays = getBarberWorkingDays();
+    
+    if (!workingDays.includes(dayOfWeek)) {
+      return { availableTimes: [], bookedTimes: [] };
+    }
+    
+    // Generate all possible time slots
+    let currentHour = startHour;
+    let currentMinute = startMinute;
+    
+    // If this is today, start from current time or later
+    const now = new Date();
+    const isToday = dateString === now.toISOString().split('T')[0];
+    
+    if (isToday) {
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      let nextAvailableTime = currentHour * 60 + currentMinute;
+      
+      // Find next available 30-minute slot after current time
+      while (nextAvailableTime <= currentTime) {
+        nextAvailableTime += 30;
+      }
+      
+      currentHour = Math.floor(nextAvailableTime / 60);
+      currentMinute = nextAvailableTime % 60;
+    }
+    
+    while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+      allTimes.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      
+      // Increment by 30 minutes
+      currentMinute += 30;
+      if (currentMinute >= 60) {
+        currentMinute = 0;
+        currentHour += 1;
+      }
+    }
+    
+    // Separate booked and available times
+    const bookedTimeSlots = new Set();
+    const availableTimes = [];
+    
+    if (existingAppointments.length > 0) {
+      existingAppointments
+        .filter((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          const checkDate = new Date(dateString);
+          return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
+        })
+        .forEach((apt: any) => {
+          const aptDate = new Date(apt.fecha);
+          
+          // Find the service to get duration
+          const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
+          const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          
+          // Mark all time slots within the service duration as booked
+          const aptDateTime = new Date(apt.fecha);
+          for (let i = 0; i < serviceDuration; i += 30) {
+            const slotTime = new Date(aptDateTime.getTime() + i * 60000);
+            const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
+            bookedTimeSlots.add(slotTimeStr);
+          }
+        });
+    }
+    
+    allTimes.forEach(time => {
+      if (bookedTimeSlots.has(time)) {
+        // This is a booked time slot
+      } else {
+        availableTimes.push(time);
+      }
+    });
+    
+    return {
+      availableTimes,
+      bookedTimes: Array.from(bookedTimeSlots).filter(time => allTimes.includes(time)),
+      allTimes
+    };
+  };
+
   // Generate available times based on barber's working hours, filtering out booked slots
   const getAvailableTimes = () => {
     if (!selectedDate) return [];
-    return getAvailableTimesForDate(selectedDate);
+    return getTimesForDate(selectedDate).availableTimes;
   };
 
   const formatTime = (time: string) => {
@@ -414,22 +521,59 @@ export default function BookAppointment() {
         {/* Select Time */}
         {selectedDate && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Time</h3>
-            <div className="grid grid-cols-3 gap-3">
-              {availableTimes.map((time) => (
-                <button
-                  key={time}
-                  onClick={() => setSelectedTime(time)}
-                  className={`p-3 rounded-lg border text-sm font-medium ${
-                    selectedTime === time
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                  }`}
-                >
-                  {formatTime(time)}
-                </button>
-              ))}
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Seleccionar Hora</h3>
+            
+            {/* Color legend */}
+            <div className="flex items-center gap-4 mb-4 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-600 rounded border"></div>
+                <span className="text-gray-600">Disponible</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-gray-300 rounded border relative">
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-0.5 h-4 bg-gray-500 rotate-45 transform"></div>
+                  </div>
+                </div>
+                <span className="text-gray-600">Reservado</span>
+              </div>
             </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              {(() => {
+                const timeData = getTimesForDate(selectedDate);
+                return timeData.allTimes.map((time) => {
+                  const isBooked = timeData.bookedTimes.includes(time);
+                  const isAvailable = timeData.availableTimes.includes(time);
+                  
+                  return (
+                    <button
+                      key={time}
+                      onClick={() => isAvailable ? setSelectedTime(time) : null}
+                      disabled={!isAvailable}
+                      className={`p-3 rounded-lg border text-sm font-medium relative ${
+                        !isAvailable
+                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                          : selectedTime === time
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      {formatTime(time)}
+                      {isBooked && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-0.5 h-6 bg-gray-500 rotate-45 transform"></div>
+                        </div>
+                      )}
+                    </button>
+                  );
+                });
+              })()}
+            </div>
+            
+            {availableTimes.length === 0 && (
+              <p className="text-gray-500 text-center mt-4">No hay horarios disponibles para este día</p>
+            )}
           </div>
         )}
 
