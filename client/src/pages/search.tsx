@@ -236,48 +236,43 @@ export default function Search() {
   };
 
   return (
-    <div>
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <h1 className="font-semibold text-lg text-gray-900 mb-4">Buscar</h1>
-        
-        {/* Search Bar */}
-        <div className="relative mb-4">
-          <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-          <Input
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Buscar barberías, servicios..."
-            className="pl-10 pr-4"
-          />
-        </div>
+    <div className="px-6 py-6">
+      {/* Search Bar */}
+      <div className="relative mb-4">
+        <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+        <Input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Buscar barberías, servicios..."
+          className="pl-10 pr-4"
+        />
+      </div>
 
-        {/* Service type toggle */}
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-2">
-            <Building2 className={`h-4 w-4 ${serviceType === 'fisico' ? 'text-blue-600' : 'text-gray-400'}`} />
-            <Label htmlFor="service-toggle" className="text-sm font-medium">
-              {serviceType === 'fisico' ? 'Barberías Físicas' : 'Servicios a Domicilio'}
-            </Label>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className={`text-xs ${serviceType === 'fisico' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
-              Físico
-            </span>
-            <Switch
-              id="service-toggle"
-              checked={serviceType === 'domicilio'}
-              onCheckedChange={(checked) => setServiceType(checked ? 'domicilio' : 'fisico')}
-            />
-            <span className={`text-xs ${serviceType === 'domicilio' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
-              Domicilio
-            </span>
-            <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-600' : 'text-gray-400'}`} />
-          </div>
+      {/* Service type toggle */}
+      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg mb-6">
+        <div className="flex items-center gap-2">
+          <Building2 className={`h-4 w-4 ${serviceType === 'fisico' ? 'text-blue-600' : 'text-gray-400'}`} />
+          <Label htmlFor="service-toggle" className="text-sm font-medium">
+            {serviceType === 'fisico' ? 'Barberías Físicas' : 'Servicios a Domicilio'}
+          </Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={`text-xs ${serviceType === 'fisico' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+            Físico
+          </span>
+          <Switch
+            id="service-toggle"
+            checked={serviceType === 'domicilio'}
+            onCheckedChange={(checked) => setServiceType(checked ? 'domicilio' : 'fisico')}
+          />
+          <span className={`text-xs ${serviceType === 'domicilio' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+            Domicilio
+          </span>
+          <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-600' : 'text-gray-400'}`} />
         </div>
       </div>
 
-      <div className="px-6 py-6">
+      <div>
         {/* Location Status */}
         <div className="mb-6">
           {locationGranted ? (

@@ -174,146 +174,139 @@ export default function Home() {
   };
 
   return (
-    <div>
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <h1 className="font-semibold text-lg text-gray-900">Home</h1>
-      </div>
-
-      <div className="px-6 py-6">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Barber Community</h2>
-          
-          {/* Feed/Nearby Toggle */}
-          <div className="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">
-            <button 
-              onClick={() => setActiveTab("feed")}
-              className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
-                activeTab === "feed" 
-                  ? "bg-primary text-white" 
-                  : "text-gray-600"
-              }`}
-            >
-              Feed
-            </button>
-            <button 
-              onClick={() => setActiveTab("nearby")}
-              className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
-                activeTab === "nearby" 
-                  ? "bg-primary text-white" 
-                  : "text-gray-600"
-              }`}
-            >
-              Nearby
-            </button>
-          </div>
-
-          {/* Share Work Button for authenticated barbers/owners */}
-          {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
-            <Button 
-              onClick={handleShareWork}
-              className="w-full bg-primary text-white mb-6 py-3"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              Share your work
-            </Button>
-          )}
-
-          {/* Welcome Message for guests */}
-          {!isAuthenticated && (
-            <div className="bg-gray-50 rounded-xl p-6 mb-6 text-center">
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
-                Welcome to BarberConnect!
-              </h3>
-              <p className="text-gray-600 mb-4">
-                Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.
-              </p>
-              <Button 
-                onClick={handleJoinNow}
-                className="bg-primary text-white font-semibold py-3 px-6 rounded-xl"
-              >
-                Join Now
-              </Button>
-            </div>
-          )}
-
-          {/* Guest notice */}
-          {!isAuthenticated && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-              <p className="text-sm text-blue-800">
-                Navegando como invitado. Para interactuar con posts y reservar servicios, 
-                <button 
-                  onClick={() => setLocation("/login")}
-                  className="text-blue-600 font-medium ml-1 underline"
-                >
-                  inicia sesión
-                </button>
-                {" o "}
-                <button 
-                  onClick={() => setLocation("/signup")}
-                  className="text-blue-600 font-medium underline"
-                >
-                  crea una cuenta
-                </button>
-              </p>
-            </div>
-          )}
+    <div className="px-6 py-6">
+      <div className="text-center mb-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">Barber Community</h2>
+        
+        {/* Feed/Nearby Toggle */}
+        <div className="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">
+          <button 
+            onClick={() => setActiveTab("feed")}
+            className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
+              activeTab === "feed" 
+                ? "bg-primary text-white" 
+                : "text-gray-600"
+            }`}
+          >
+            Feed
+          </button>
+          <button 
+            onClick={() => setActiveTab("nearby")}
+            className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
+              activeTab === "nearby" 
+                ? "bg-primary text-white" 
+                : "text-gray-600"
+            }`}
+          >
+            Nearby
+          </button>
         </div>
 
-        {/* Feed Content */}
-        {activeTab === "feed" && (
-          <div className="space-y-6">
-            {allPosts.length > 0 ? (
-              allPosts.map((post) => (
-                <PostCard 
-                  key={post.id} 
-                  post={post}
-                  onLike={handleLike}
-                  onComment={handleComment}
-                  onShare={handleShare}
-                  onFollow={handleFollow}
-                  isFollowing={followingUsers.has(post.userId)}
-                />
-              ))
-            ) : (
-              <div className="text-center py-12">
-                <div className="text-gray-400 mb-4">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
-                    <span className="text-gray-500">📱</span>
-                  </div>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No hay publicaciones aún
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
-                    "Sé el primero en compartir tu trabajo"
-                  ) : (
-                    "Aquí podrás ver los trabajos de los barberos de nuestra comunidad"
-                  )}
-                </p>
-                {!isAuthenticated && (
-                  <Button onClick={() => setLocation("/signup")} variant="outline">
-                    Únete ahora
-                  </Button>
-                )}
-              </div>
-            )}
+        {/* Share Work Button for authenticated barbers/owners */}
+        {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Button 
+            onClick={handleShareWork}
+            className="w-full bg-primary text-white mb-6 py-3"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Share your work
+          </Button>
+        )}
+
+        {/* Welcome Message for guests */}
+        {!isAuthenticated && (
+          <div className="bg-gray-50 rounded-xl p-6 mb-6 text-center">
+            <h3 className="text-xl font-bold text-gray-900 mb-3">
+              Welcome to BarberConnect!
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.
+            </p>
+            <Button 
+              onClick={handleJoinNow}
+              className="bg-primary text-white font-semibold py-3 px-6 rounded-xl"
+            >
+              Join Now
+            </Button>
           </div>
         )}
 
-        {/* Nearby Content */}
-        {activeTab === "nearby" && (
-          <div className="text-center py-8">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No hay barberos cerca
-            </h3>
-            <p className="text-gray-600">
-              No encontramos barberos en tu área
+        {/* Guest notice */}
+        {!isAuthenticated && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <p className="text-sm text-blue-800">
+              Navegando como invitado. Para interactuar con posts y reservar servicios, 
+              <button 
+                onClick={() => setLocation("/login")}
+                className="text-blue-600 font-medium ml-1 underline"
+              >
+                inicia sesión
+              </button>
+              {" o "}
+              <button 
+                onClick={() => setLocation("/signup")}
+                className="text-blue-600 font-medium underline"
+              >
+                crea una cuenta
+              </button>
             </p>
           </div>
         )}
       </div>
+
+      {/* Feed Content */}
+      {activeTab === "feed" && (
+        <div className="space-y-6">
+          {allPosts.length > 0 ? (
+            allPosts.map((post) => (
+              <PostCard 
+                key={post.id} 
+                post={post}
+                onLike={handleLike}
+                onComment={handleComment}
+                onShare={handleShare}
+                onFollow={handleFollow}
+                isFollowing={followingUsers.has(post.userId)}
+              />
+            ))
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-gray-400 mb-4">
+                <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
+                  <span className="text-gray-500">📱</span>
+                </div>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                No hay publicaciones aún
+              </h3>
+              <p className="text-gray-600 mb-4">
+                {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
+                  "Sé el primero en compartir tu trabajo"
+                ) : (
+                  "Aquí podrás ver los trabajos de los barberos de nuestra comunidad"
+                )}
+              </p>
+              {!isAuthenticated && (
+                <Button onClick={() => setLocation("/signup")} variant="outline">
+                  Únete ahora
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Nearby Content */}
+      {activeTab === "nearby" && (
+        <div className="text-center py-8">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            No hay barberos cerca
+          </h3>
+          <p className="text-gray-600">
+            No encontramos barberos en tu área
+          </p>
+        </div>
+      )}
 
       {/* Comments Modal */}
       {selectedPost && (

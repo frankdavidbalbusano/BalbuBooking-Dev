@@ -1,4 +1,4 @@
-import { Home, Search, Calendar, User, BarChart3 } from "lucide-react";
+import { Home, Search, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -31,6 +31,12 @@ export default function BottomNav() {
       path: "/dashboard",
       showForAll: false, // Only for barbers and owners
       restrictedRoles: ["barbero", "duenno"],
+    },
+    {
+      icon: MessageCircle,
+      label: "Chat",
+      path: "/chat",
+      showForAll: false, // Only for authenticated users
     },
     {
       icon: User,
