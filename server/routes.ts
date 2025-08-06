@@ -1919,18 +1919,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat system - BREAK CACHE COMPLETELY BY CHANGING URL
-  app.get("/api/chat/conversations-v2", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  // Chat system - FORCE FRESH DATA
+  app.get("/api/chat/list", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     // Anti-cache headers
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     
     try {
-      console.log("🆘 CONVERSATIONS V2: Starting for user:", req.user!.id);
+      console.log("💬 CHAT LIST: Starting for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("🆘 CONVERSATIONS V2: Result:", conversations.length, "conversations");
-      console.log("🆘 CONVERSATIONS V2: Data:", JSON.stringify(conversations, null, 2));
+      console.log("💬 CHAT LIST: Found", conversations.length, "conversations");
+      
+      if (conversations.length > 0) {
+        console.log("💬 CHAT LIST: Sample conversation:", {
+          id: conversations[0].id,
+          clienteId: conversations[0].clienteId, 
+          barberId: conversations[0].barberId,
+          status: conversations[0].status
+        });
+      }
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(

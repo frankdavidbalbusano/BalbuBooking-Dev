@@ -63,12 +63,13 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // USE NEW URL TO BREAK CACHE COMPLETELY
+  // FORCE COMPLETELY FRESH ENDPOINT
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations-v2`],
+    queryKey: [`/api/chat/list`],
     enabled: !!user?.id,
-    refetchInterval: 30000, // 30 second intervals  
-    staleTime: 0 // No staleness - always fresh
+    refetchInterval: false, // Disable automatic polling
+    staleTime: 0, // No staleness - always fresh
+    cacheTime: 0 // No cache time
   });
   
   console.log('🔍 Conversations data:', { 
@@ -224,11 +225,11 @@ export default function Chat() {
             <button
               onClick={() => {
                 console.log('🔄 Manual refresh conversations');
-                refetchConversations();
+                window.location.reload(); // Force page reload to break cache
               }}
-              className="mt-2 px-4 py-2 bg-blue-600 text-white rounded text-sm"
+              className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm"
             >
-              Refrescar Chat
+              Recargar Página Completa
             </button>
           </div>
 
