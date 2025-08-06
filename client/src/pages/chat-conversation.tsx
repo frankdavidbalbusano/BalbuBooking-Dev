@@ -68,7 +68,7 @@ export default function ChatConversation() {
         throw new Error("No conversation available");
       }
       
-      const sessionId = localStorage.getItem("session_id");
+      const sessionId = localStorage.getItem("sessionId") || localStorage.getItem("session_id");
       
       console.log("🚀 Attempting to send message:", {
         conversationId: conversation.id,
@@ -128,7 +128,20 @@ export default function ChatConversation() {
   });
 
   const sendMessage = () => {
-    const sessionId = localStorage.getItem("session_id");
+    // Try both possible session key names
+    const sessionId = localStorage.getItem("sessionId") || localStorage.getItem("session_id");
+    
+    console.log("🔍 Send message debug:", {
+      messageEmpty: !message.trim(),
+      conversationExists: !!conversation,
+      sessionId: sessionId ? `Present (${sessionId.substring(0, 8)}...)` : "Missing",
+      userAuthenticated: !!user,
+      localStorage: {
+        sessionId: localStorage.getItem("sessionId") ? "✅" : "❌",
+        session_id: localStorage.getItem("session_id") ? "✅" : "❌",
+        allKeys: Object.keys(localStorage)
+      }
+    });
     
     if (!message.trim()) {
       console.log("❌ Empty message");
@@ -145,16 +158,11 @@ export default function ChatConversation() {
       return;
     }
     
-    if (!sessionId) {
-      console.log("❌ No session ID found, redirecting to login");
-      setLocation("/login");
-      return;
-    }
-
+    // Try without session ID check first - let the server handle it
     console.log("📤 Sending message:", { 
       message: message.trim(), 
       conversationId: conversation.id,
-      sessionPresent: true
+      sessionPresent: !!sessionId
     });
     
     sendMessageMutation.mutate({
