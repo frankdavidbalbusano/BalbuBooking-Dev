@@ -18,16 +18,26 @@ import { useLocation } from "wouter";
 
 interface Appointment {
   id: string;
-  clientName: string;
-  serviceName: string;
-  date: string;
-  time: string;
-  duration: number;
-  price: number;
-  status: "pendiente" | "confirmada" | "próxima" | "completada" | "cancelada";
+  fecha: string;
+  estado: "pendiente" | "confirmada" | "próxima" | "completada" | "cancelada";
   notes?: string;
+  totalPrice: number;
+  clienteId: string;
+  barberId: string;
+  serviceId: string;
+  creadoEn: string;
+  // Service info
+  serviceName: string;
+  serviceDuration: number;
+  servicePrice: number;
+  // Client info
+  clientName: string;
   clientPhone?: string;
-  barberName?: string;
+  clientEmail?: string;
+  // Barber info
+  barberName: string;
+  barberPhone?: string;
+  // Business info
   businessName?: string;
   businessAddress?: string;
 }
@@ -73,69 +83,25 @@ export default function Appointments() {
     }
   }, [user]);
 
-  // Fallback mock data for demo purposes (in case no real data is available)
-  const mockAppointments: Appointment[] = [
-    {
-      id: "1",
-      clientName: "Carlos Martinez",
-      serviceName: "Premium Haircut",
-      date: "2024-08-07",
-      time: "10:00 AM",
-      duration: 60,
-      price: 60,
-      status: "confirmada",
-      clientPhone: "(305) 123-4567",
-      barberName: "Sarah Owner",
-      businessName: "Classic Cuts Barbershop",
-      businessAddress: "123 Ocean Drive, Miami Beach"
-    },
-    {
-      id: "2",
-      clientName: "Roberto Silva",
-      serviceName: "Styling Package",
-      date: "2024-08-07",
-      time: "2:30 PM",
-      duration: 90,
-      price: 80,
-      status: "pendiente",
-      clientPhone: "(305) 987-6543",
-      barberName: "Mike Rodriguez",
-      businessName: "Classic Cuts Barbershop",
-      businessAddress: "123 Ocean Drive, Miami Beach"
-    },
-    {
-      id: "3",
-      clientName: "Miguel Rodriguez",
-      serviceName: "Color & Cut",
-      date: "2024-08-05",
-      time: "11:00 AM",
-      duration: 120,
-      price: 120,
-      status: "completada",
-      clientPhone: "(305) 456-7890",
-      barberName: "Sarah Owner",
-      businessName: "Classic Cuts Barbershop",
-      businessAddress: "123 Ocean Drive, Miami Beach"
-    }
-  ];
+  // No mock data - using real appointment data only
 
   const getFilteredAppointments = (filter: string) => {
     const today = new Date();
-    const allAppointments = appointments.length > 0 ? appointments : mockAppointments;
-    const appointmentDate = (appointment: Appointment) => new Date(appointment.date);
+    const allAppointments = appointments || [];
+    const appointmentDate = (appointment: Appointment) => new Date(appointment.fecha);
     
     switch (filter) {
       case "upcoming":
         return allAppointments.filter(apt => 
-          (apt.status === "pendiente" || apt.status === "confirmada" || apt.status === "próxima") && 
+          (apt.estado === "pendiente" || apt.estado === "confirmada" || apt.estado === "próxima") && 
           appointmentDate(apt) >= today
         );
       case "pending":
-        return allAppointments.filter(apt => apt.status === "pendiente");
+        return allAppointments.filter(apt => apt.estado === "pendiente");
       case "completed":
-        return allAppointments.filter(apt => apt.status === "completada");
+        return allAppointments.filter(apt => apt.estado === "completada");
       case "cancelled":
-        return allAppointments.filter(apt => apt.status === "cancelada");
+        return allAppointments.filter(apt => apt.estado === "cancelada");
       default:
         return allAppointments;
     }
@@ -285,15 +251,15 @@ export default function Appointments() {
                             )}
                           </div>
                         </div>
-                        <Badge className={getStatusColor(appointment.status)}>
-                          {getStatusText(appointment.status)}
+                        <Badge className={getStatusColor(appointment.estado)}>
+                          {getStatusText(appointment.estado)}
                         </Badge>
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div className="flex items-center text-sm text-gray-600">
                           <Calendar className="w-4 h-4 mr-2" />
-                          {new Date(appointment.date).toLocaleDateString('es-ES', {
+                          {new Date(appointment.fecha).toLocaleDateString('es-ES', {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
@@ -302,7 +268,7 @@ export default function Appointments() {
                         </div>
                         <div className="flex items-center text-sm text-gray-600">
                           <Clock className="w-4 h-4 mr-2" />
-                          {appointment.time} ({appointment.duration} min)
+                          {format(new Date(appointment.fecha), 'HH:mm')} ({appointment.serviceDuration} min)
                         </div>
                         {user?.rol === "cliente" && appointment.businessAddress && (
                           <div className="flex items-center text-sm text-gray-600 col-span-2">
@@ -320,11 +286,11 @@ export default function Appointments() {
 
                       <div className="flex items-center justify-between">
                         <div className="text-lg font-semibold text-gray-900">
-                          ${appointment.price}
+                          S/ {appointment.totalPrice}
                         </div>
                         
                         <div className="flex space-x-2">
-                          {appointment.status === "pendiente" && user?.rol !== "cliente" && (
+                          {appointment.estado === "pendiente" && user?.rol !== "cliente" && (
                             <>
                               <Button
                                 onClick={() => handleConfirmAppointment(appointment.id)}
@@ -346,7 +312,7 @@ export default function Appointments() {
                             </>
                           )}
                           
-                          {(appointment.status === "confirmada" || appointment.status === "completada") && (
+                          {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && (
                             <Button
                               size="sm"
                               variant="outline"

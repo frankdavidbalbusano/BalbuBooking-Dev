@@ -544,20 +544,77 @@ export class DatabaseStorage implements IStorage {
     return appointment;
   }
 
-  async getAppointmentsByClient(clientId: string): Promise<Appointment[]> {
-    return await db
-      .select()
+  async getAppointmentsByClient(clientId: string): Promise<any[]> {
+    const appointmentsList = await db
+      .select({
+        id: appointments.id,
+        fecha: appointments.fecha,
+        estado: appointments.estado,
+        notes: appointments.notes,
+        totalPrice: appointments.totalPrice,
+        clienteId: appointments.clienteId,
+        barberId: appointments.barberId,
+        serviceId: appointments.serviceId,
+        creadoEn: appointments.creadoEn,
+        // Service info
+        serviceName: services.nombre,
+        serviceDuration: services.duracionMin,
+        servicePrice: services.precio,
+        // Client info
+        clientName: sql<string>`client_user.nombre`,
+        clientPhone: sql<string>`client_user.phone`,
+        clientEmail: sql<string>`client_user.email`,
+        // Barber info
+        barberName: sql<string>`barber_user.nombre`,
+        barberPhone: sql<string>`barber_user.phone`,
+        // Business info
+        businessName: businesses.nombre,
+        businessAddress: businesses.direccion,
+      })
       .from(appointments)
+      .innerJoin(services, eq(appointments.serviceId, services.id))
+      .innerJoin(sql`users AS client_user`, sql`client_user.id = appointments.cliente_id`)
+      .innerJoin(barbers, eq(appointments.barberId, barbers.id))
+      .innerJoin(sql`users AS barber_user`, sql`barber_user.id = barbers.user_id`)
+      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
       .where(eq(appointments.clienteId, clientId))
       .orderBy(desc(appointments.fecha));
+    
+    return appointmentsList;
   }
 
-  async getAppointmentsByBarber(barberId: string): Promise<Appointment[]> {
-    return await db
-      .select()
+  async getAppointmentsByBarber(barberId: string): Promise<any[]> {
+    const appointmentsList = await db
+      .select({
+        id: appointments.id,
+        fecha: appointments.fecha,
+        estado: appointments.estado,
+        notes: appointments.notes,
+        totalPrice: appointments.totalPrice,
+        clienteId: appointments.clienteId,
+        barberId: appointments.barberId,
+        serviceId: appointments.serviceId,
+        creadoEn: appointments.creadoEn,
+        // Service info
+        serviceName: services.nombre,
+        serviceDuration: services.duracionMin,
+        servicePrice: services.precio,
+        // Client info
+        clientName: sql<string>`client_user.nombre`,
+        clientPhone: sql<string>`client_user.phone`,
+        clientEmail: sql<string>`client_user.email`,
+        // Barber info
+        barberName: sql<string>`barber_user.nombre`,
+      })
       .from(appointments)
+      .innerJoin(services, eq(appointments.serviceId, services.id))
+      .innerJoin(sql`users AS client_user`, sql`client_user.id = appointments.cliente_id`)
+      .innerJoin(barbers, eq(appointments.barberId, barbers.id))
+      .innerJoin(sql`users AS barber_user`, sql`barber_user.id = barbers.user_id`)
       .where(eq(appointments.barberId, barberId))
       .orderBy(desc(appointments.fecha));
+    
+    return appointmentsList;
   }
 
   async getUpcomingAppointments(barberId: string): Promise<Appointment[]> {
