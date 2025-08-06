@@ -126,6 +126,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error loading conversations" });
     }
   });
+
+  // SIMPLE CONVERSATIONS ENDPOINT WITH ENHANCED DATA  
+  app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      console.log("💬 Getting enhanced conversations for user:", userId);
+      
+      const conversations = await storage.getConversationsByUser(userId);
+      console.log("💬 Found", conversations.length, "enhanced conversations");
+      
+      res.json(conversations);
+    } catch (error) {
+      console.error("💬 Error getting enhanced conversations:", error);
+      res.status(500).json({ message: "Error loading conversations" });
+    }
+  });
   
   // ULTRA EARLY ENDPOINT - REGISTERED FIRST TO BYPASS ALL MIDDLEWARE
   app.get("/api/early-conversations-test", async (req, res) => {

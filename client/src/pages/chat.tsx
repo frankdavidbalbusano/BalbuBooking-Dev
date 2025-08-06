@@ -188,9 +188,9 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // BACK TO WORKING ENDPOINT - ADD UNREAD LOGIC IN FRONTEND
+  // Use the production endpoint with enhanced conversation data
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/early-conversations-test`], // Back to working endpoint
+    queryKey: [`/api/chat/conversations`], // Production endpoint with enhanced data
     enabled: !!user?.id,
     refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
     staleTime: 10 * 1000, // 10 seconds cache 
@@ -342,10 +342,8 @@ export default function Chat() {
     return date.toLocaleDateString();
   };
 
-  // Extract conversations array from debug response or use directly
-  const conversationArray = (conversations && typeof conversations === 'object' && 'conversations' in conversations) 
-    ? (conversations as any).conversations 
-    : Array.isArray(conversations) ? conversations : [];
+  // Extract conversations array directly - backend now returns the correct format
+  const conversationArray = Array.isArray(conversations) ? conversations : [];
   
   // Transform conversations to match ChatRoom interface with proper data mapping from backend
   const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
@@ -364,18 +362,10 @@ export default function Chat() {
       isUserSender = conv.clienteId === user?.id;
     }
     
-    // Use enhanced data from backend or fallback to basic info
-    const partnerName = conv.otherUserName || conv.partnerName || 
-                       (conv.senderName && conv.senderId !== user?.id ? conv.senderName : 
-                        conv.receiverName && conv.receiverId !== user?.id ? conv.receiverName : 
-                        "Usuario");
-    const partnerAvatar = conv.otherUserAvatar || conv.partnerAvatar || 
-                         (conv.senderAvatar && conv.senderId !== user?.id ? conv.senderAvatar : 
-                          conv.receiverAvatar && conv.receiverId !== user?.id ? conv.receiverAvatar : null);
-    const partnerRole = conv.otherUserRole || conv.partnerRole || 
-                       (conv.senderRole && conv.senderId !== user?.id ? conv.senderRole : 
-                        conv.receiverRole && conv.receiverId !== user?.id ? conv.receiverRole : 
-                        'usuario');
+    // Use data from backend - the backend already calculates the correct "other user"
+    const partnerName = conv.otherUserName || "Usuario";
+    const partnerAvatar = conv.otherUserAvatar || null;
+    const partnerRole = conv.otherUserRole || 'usuario';
     
     console.log('💬 Processing conversation:', {
       convId: conv.id,
