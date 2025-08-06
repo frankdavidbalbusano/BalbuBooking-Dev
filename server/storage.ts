@@ -961,8 +961,9 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-  async getConversationsByUser(userId: string): Promise<ChatConversation[]> {
-    return await db
+  async getConversationsByUser(userId: string): Promise<any[]> {
+    // Get basic conversations first
+    const conversations = await db
       .select()
       .from(chatConversations)
       .where(
@@ -972,6 +973,49 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(desc(chatConversations.lastMessageAt));
+
+    // Enhance with user data and last message
+    const enhancedConversations = await Promise.all(conversations.map(async (conv) => {
+      // Get cliente data
+      const [cliente] = await db
+        .select({
+          nombre: users.nombre,
+          profileImageUrl: users.profileImageUrl
+        })
+        .from(users)
+        .where(eq(users.id, conv.clienteId));
+
+      // Get barbero data
+      const [barbero] = await db
+        .select({
+          nombre: users.nombre,
+          profileImageUrl: users.profileImageUrl
+        })
+        .from(users)
+        .where(eq(users.id, conv.barberId));
+
+      // Get last message
+      const [lastMessage] = await db
+        .select({
+          message: chatMessages.message
+        })
+        .from(chatMessages)
+        .where(eq(chatMessages.conversationId, conv.id))
+        .orderBy(desc(chatMessages.creadoEn))
+        .limit(1);
+
+      return {
+        ...conv,
+        clienteNombre: cliente?.nombre,
+        clienteAvatar: cliente?.profileImageUrl,
+        barberNombre: barbero?.nombre,
+        barberAvatar: barbero?.profileImageUrl,
+        lastMessage: lastMessage?.message
+      };
+    }));
+
+    console.log("🔍 Enhanced conversations result:", enhancedConversations);
+    return enhancedConversations;
   }
 
   async createConversation(conversation: InsertChatConversation): Promise<ChatConversation> {

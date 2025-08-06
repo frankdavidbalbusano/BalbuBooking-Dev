@@ -60,44 +60,14 @@ export default function Chat() {
     document.title = pageTitle;
   }, [pageTitle]);
 
-  // Mock data - replace with real data
-  const [mockChatRooms, setMockChatRooms] = useState<ChatRoom[]>([
-    {
-      id: "1",
-      partnerId: "user1",
-      partnerName: "Ana García",
-      partnerAvatar: "/avatars/ana.jpg",
-      partnerRole: "barbero",
-      lastMessage: "¡Perfecto! Te veo mañana a las 3pm",
-      lastMessageTime: new Date(Date.now() - 1000 * 60 * 30),
-      unreadCount: 0,
-      isActive: true
-    },
-    {
-      id: "2", 
-      partnerId: "user2",
-      partnerName: "Carlos Mendez",
-      partnerAvatar: "/avatars/carlos.jpg",
-      partnerRole: "cliente",
-      lastMessage: "¿Tienes disponibilidad para el viernes?",
-      lastMessageTime: new Date(Date.now() - 1000 * 60 * 60 * 2),
-      unreadCount: 2,
-      isActive: false
-    }
-  ]);
+  // Fetch real conversations
+  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError } = useQuery({
+    queryKey: [`/api/chat/conversations`],
+    enabled: !!user?.id
+  });
 
-  const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([
-    {
-      id: "req1",
-      fromUserId: "user3",
-      fromUserName: "María López", 
-      fromUserAvatar: "/avatars/maria.jpg",
-      fromUserRole: "cliente",
-      message: "Hola! Me gustaría agendar una cita contigo",
-      timestamp: new Date(Date.now() - 1000 * 60 * 15),
-      status: 'pending'
-    }
-  ]);
+  // Mock chat requests (to be replaced with real data later)
+  const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([]);
 
   const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
@@ -108,53 +78,12 @@ export default function Chat() {
   });
 
   const handleChatRequestAction = (requestId: string, action: 'accept' | 'reject') => {
-    const request = mockChatRequests.find(r => r.id === requestId);
-    if (!request) return;
-
-    if (action === 'accept') {
-      // Add to active chats
-      const newChatRoom: ChatRoom = {
-        id: `chat-${Date.now()}`,
-        partnerId: request.fromUserId,
-        partnerName: request.fromUserName,
-        partnerAvatar: request.fromUserAvatar,
-        partnerRole: request.fromUserRole,
-        lastMessage: request.message,
-        lastMessageTime: new Date(),
-        unreadCount: 1,
-        isActive: true
-      };
-      
-      setMockChatRooms(prev => [newChatRoom, ...prev]);
-    }
-    
     // Remove from requests
     setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
   };
 
   const handleStartChat = (userId: string, userName: string) => {
-    // Check if chat already exists
-    const existingChat = mockChatRooms.find(room => room.partnerId === userId);
-    if (existingChat) {
-      setLocation(`/chat/${userId}`);
-      setShowNewChatModal(false);
-      return;
-    }
-
-    // Create new chat room
-    const newChatRoom: ChatRoom = {
-      id: `chat-${Date.now()}`,
-      partnerId: userId,
-      partnerName: userName,
-      partnerAvatar: undefined,
-      partnerRole: "follower",
-      lastMessage: "Chat iniciado",
-      lastMessageTime: new Date(),
-      unreadCount: 0,
-      isActive: true
-    };
-    
-    setMockChatRooms(prev => [newChatRoom, ...prev]);
+    // Navigate to chat - this will create the conversation if it doesn't exist
     setLocation(`/chat/${userId}`);
     setShowNewChatModal(false);
     setNewChatSearch("");
@@ -172,7 +101,36 @@ export default function Chat() {
     return date.toLocaleDateString();
   };
 
-  const filteredChatRooms = mockChatRooms.filter(room =>
+  // Transform conversations to match ChatRoom interface
+  const chatRooms: ChatRoom[] = conversations.map((conv: any) => {
+    const isUserClient = conv.clienteId === user?.id;
+    const partnerId = isUserClient ? conv.barberId : conv.clienteId;
+    const partnerName = isUserClient ? conv.barberNombre : conv.clienteNombre;
+    const partnerAvatar = isUserClient ? conv.barberAvatar : conv.clienteAvatar;
+    const partnerRole = isUserClient ? 'barbero' : 'cliente';
+    
+    console.log('💬 Processing conversation:', {
+      convId: conv.id,
+      isUserClient,
+      partnerId,
+      partnerName,
+      userId: user?.id
+    });
+    
+    return {
+      id: conv.id,
+      partnerId,
+      partnerName: partnerName || "Usuario",
+      partnerAvatar,
+      partnerRole,
+      lastMessage: conv.lastMessage || "Inicia la conversación",
+      lastMessageTime: conv.lastMessageAt ? new Date(conv.lastMessageAt) : new Date(),
+      unreadCount: 0, // TODO: Implement unread count
+      isActive: conv.status === 'active'
+    };
+  });
+
+  const filteredChatRooms = chatRooms.filter(room =>
     room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -240,7 +198,12 @@ export default function Chat() {
           {activeTab === "messages" ? (
             /* Chat Messages List */
             <div className="bg-white dark:bg-gray-800">
-              {filteredChatRooms.length === 0 ? (
+              {conversationsLoading ? (
+                <div className="text-center py-12">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                  <p className="text-gray-500 dark:text-gray-400">Cargando conversaciones...</p>
+                </div>
+              ) : filteredChatRooms.length === 0 ? (
                 <div className="text-center py-12">
                   <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay conversaciones</h3>

@@ -1843,7 +1843,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      console.log("📱 Fetching conversations for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
+      console.log("💬 Found conversations:", conversations.length);
+      console.log("📋 Sample conversation:", conversations[0]);
       res.json(conversations);
     } catch (error) {
       console.error("Error fetching conversations:", error);
