@@ -549,10 +549,7 @@ export class DatabaseStorage implements IStorage {
       .then(results => results[0]);
   }
 
-  async getBarberByUserId(userId: string): Promise<Barber | undefined> {
-    const [barber] = await db.select().from(barbers).where(eq(barbers.userId, userId));
-    return barber;
-  }
+
 
   async getBarbersByBusiness(businessId: string): Promise<Barber[]> {
     return await db.select().from(barbers).where(eq(barbers.businessId, businessId));
@@ -1273,9 +1270,6 @@ export class DatabaseStorage implements IStorage {
     }));
 
     console.log('🚨 STORAGE: Enhanced conversations ready:', enhancedConversations.length);
-    return enhancedConversations;
-
-    console.log("🔍 Enhanced conversations result:", enhancedConversations);
     return enhancedConversations;
   }
 
