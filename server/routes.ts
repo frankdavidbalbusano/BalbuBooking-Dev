@@ -2011,6 +2011,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+
   // Notifications API
   app.get("/api/notifications", async (req, res) => {
     try {
