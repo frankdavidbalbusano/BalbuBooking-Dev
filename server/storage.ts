@@ -328,7 +328,6 @@ export class DatabaseStorage implements IStorage {
       .where(
         or(
           like(users.nombre, `%${query}%`),
-          like(barbers.specialties, `%${query}%`),
           like(businesses.nombre, `%${query}%`)
         )
       );
