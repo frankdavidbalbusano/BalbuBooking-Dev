@@ -65,22 +65,17 @@ export default function BottomNav() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={`relative flex flex-col items-center py-2 px-3 min-w-0 flex-1 transition-all duration-300 ease-out ${
+              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 ${
                 isActive
-                  ? "transform scale-110"
-                  : "transform scale-100 hover:scale-105"
+                  ? "text-primary"
+                  : "text-gray-500 hover:text-gray-700"
               }`}
             >
-              {/* Círculo azul claro suave */}
-              {isActive && (
-                <div className="absolute -top-1 -bottom-1 -left-2 -right-2 bg-blue-100 rounded-full opacity-60 animate-pulse"></div>
-              )}
-              
-              <Icon className={`w-5 h-5 mb-1 relative z-10 transition-colors duration-300 ${
-                isActive ? "text-blue-600" : "text-gray-500"
+              <Icon className={`w-5 h-5 mb-1 transition-all duration-300 ease-out ${
+                isActive ? "text-primary transform scale-110" : "text-gray-500 transform scale-100"
               }`} />
-              <span className={`text-xs font-medium relative z-10 transition-colors duration-300 ${
-                isActive ? "text-blue-600 font-semibold" : "text-gray-500"
+              <span className={`text-xs font-medium transition-colors duration-300 ${
+                isActive ? "text-primary font-semibold" : "text-gray-500"
               }`}>
                 {item.label}
               </span>
