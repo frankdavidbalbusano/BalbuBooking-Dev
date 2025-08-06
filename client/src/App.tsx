@@ -45,7 +45,7 @@ const BusinessProfileEdit = lazy(() => import("./pages/business-profile-edit"));
 const SelectBarber = lazy(() => import("./pages/select-barber"));
 const AddReview = lazy(() => import("./pages/add-review"));
 const ScheduleConfig = lazy(() => import("./pages/schedule-config"));
-const NavDemo = lazy(() => import("./pages/nav-demo"));
+
 
 function AppRouter() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -78,7 +78,7 @@ function AppRouter() {
           {/* Public routes - accessible to everyone */}
           <Route path="/" component={Home} />
           <Route path="/search" component={Search} />
-          <Route path="/nav-demo" component={NavDemo} />
+
           {/* Removed /barber/:id route - use /user/:id instead for barber profiles */}
           <Route path="/business/:id" component={BusinessDetail} />
           <Route path="/barber-profile/:id" component={BarberProfile} />
