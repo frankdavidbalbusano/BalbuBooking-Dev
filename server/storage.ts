@@ -1343,36 +1343,78 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUnreadMessageCount(userId: string): Promise<number> {
-    // Count unread messages in conversations where user is participant
+    // Count messages where user is recipient AND message is NOT read
     const result = await db
       .select({ count: sql<number>`count(*)` })
       .from(chatMessages)
       .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
       .where(
         and(
+          // User is participant in conversation
           or(
             eq(chatConversations.clienteId, userId),
             eq(chatConversations.barberId, userId)
           ),
-          eq(chatMessages.isRead, false),
-          ne(chatMessages.senderId, userId) // Don't count own messages as unread
+          // Message is NOT from the user (they are the recipient)
+          ne(chatMessages.senderId, userId),
+          // Message is NOT read yet
+          eq(chatMessages.isRead, false)
         )
       );
 
-    return result[0]?.count || 0;
+    const count = result[0]?.count || 0;
+    console.log(`💬 Unread count for user ${userId}:`, count);
+    return count;
   }
 
   async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
-    // Mark as read all messages in the conversation that were NOT sent by the current user
-    await db
+    // Mark as read all messages in the conversation that were sent by OTHER users
+    const result = await db
       .update(chatMessages)
       .set({ isRead: true })
       .where(
         and(
           eq(chatMessages.conversationId, conversationId),
-          ne(chatMessages.senderId, userId) // Mark messages from OTHER users as read
+          ne(chatMessages.senderId, userId), // Only messages from OTHER users
+          eq(chatMessages.isRead, false) // Only unread messages
         )
-      );
+      )
+      .returning();
+    
+    console.log(`✅ Marked ${result.length} messages as read in conversation ${conversationId} for user ${userId}`);
+  }
+
+  async getUnreadMessageCountByConversation(userId: string): Promise<{[conversationId: string]: number}> {
+    // Get unread count grouped by conversation
+    const results = await db
+      .select({ 
+        conversationId: chatMessages.conversationId,
+        count: sql<number>`count(*)`
+      })
+      .from(chatMessages)
+      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+      .where(
+        and(
+          // User is participant in conversation
+          or(
+            eq(chatConversations.clienteId, userId),
+            eq(chatConversations.barberId, userId)
+          ),
+          // Message is NOT from the user (they are the recipient)
+          ne(chatMessages.senderId, userId),
+          // Message is NOT read yet
+          eq(chatMessages.isRead, false)
+        )
+      )
+      .groupBy(chatMessages.conversationId);
+
+    const counts: {[conversationId: string]: number} = {};
+    results.forEach(result => {
+      counts[result.conversationId] = result.count;
+    });
+
+    console.log(`💬 Unread counts by conversation for user ${userId}:`, counts);
+    return counts;
   }
 
   // Follows - removed duplicates above

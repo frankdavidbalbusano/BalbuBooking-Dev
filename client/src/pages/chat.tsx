@@ -181,7 +181,7 @@ export default function Chat() {
       lastMessageTime: conv.lastMessageTime ? new Date(conv.lastMessageTime) : 
                       conv.lastMessageAt ? new Date(conv.lastMessageAt) : 
                       new Date(conv.creadoEn || conv.createdAt || Date.now()),
-      unreadCount: conv.unreadCount || (Math.random() > 0.7 ? Math.floor(Math.random() * 5) + 1 : 0), // Simulate unread for UI testing
+      unreadCount: conv.unreadCount || 0, // Real unread count from backend
       isActive: conv.status === 'active'
     };
   }) : [];

@@ -3,7 +3,7 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Send, User, MessageCircle } from "lucide-react";
+import { ArrowLeft, Send, User, MessageCircle, Check, CheckCheck } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "@/hooks/useWebSocket";
@@ -312,9 +312,20 @@ export default function ChatConversation() {
                       <p className="text-sm leading-relaxed">{msg.message}</p>
                     </div>
                     {isOwn && (
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        {formatTime(msg.creadoEn)}
-                      </p>
+                      <div className="flex items-center space-x-1 mt-1">
+                        <p className="text-xs text-gray-400 dark:text-gray-500">
+                          {formatTime(msg.creadoEn)}
+                        </p>
+                        <div className="flex items-center">
+                          {msg.isRead ? (
+                            <CheckCheck className="w-3 h-3 text-blue-500" title="Leído" />
+                          ) : msg.isDelivered ? (
+                            <Check className="w-3 h-3 text-gray-400" title="Entregado" />
+                          ) : (
+                            <Check className="w-3 h-3 text-gray-300" title="Enviando..." />
+                          )}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>

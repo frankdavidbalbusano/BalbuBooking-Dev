@@ -164,7 +164,8 @@ export const chatMessages = pgTable("chat_messages", {
   senderId: uuid("sender_id").references(() => users.id).notNull(),
   message: text("message").notNull(),
   messageType: text("message_type", { enum: ["text", "image", "system"] }).default("text").notNull(),
-  isRead: boolean("is_read").default(false).notNull(),
+  isDelivered: boolean("is_delivered").default(true).notNull(), // Message delivered (1 paloma)
+  isRead: boolean("is_read").default(false).notNull(), // Message read (2 palomas)
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
@@ -469,6 +470,7 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   creadoEn: true,
   isRead: true, // Will default to false
+  isDelivered: true, // Will default to true
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).omit({

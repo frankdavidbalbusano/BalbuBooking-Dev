@@ -100,18 +100,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversations = await storage.getConversationsByUser(userId);
       console.log("💬 Found", conversations.length, "conversations");
       
-      // Add unread count using storage method instead of direct db access
-      const conversationsWithUnread = await Promise.all(conversations.map(async (conv) => {
-        // Use storage method to get unread count for this conversation
-        const allUnreadCount = await storage.getUnreadMessageCount(userId);
-        // For now, distribute evenly - in production we'd need a method per conversation
-        const unreadCount = allUnreadCount > 0 ? Math.min(allUnreadCount, 5) : 0;
+      // Get real unread counts per conversation
+      const unreadCountsByConversation = await storage.getUnreadMessageCountByConversation(userId);
+      
+      const conversationsWithUnread = conversations.map((conv) => {
+        const unreadCount = unreadCountsByConversation[conv.id] || 0;
+        
+        console.log(`💬 Conversation ${conv.id}: ${unreadCount} unread messages`);
         
         return {
           ...conv,
           unreadCount
         };
-      }));
+      });
       
       console.log("💬 Conversations with unread counts prepared:", conversationsWithUnread.length);
       res.json(conversationsWithUnread);
@@ -2223,6 +2224,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ unreadCount });
     } catch (error) {
       console.error("Error getting unread message count:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/chat/unread-count-by-conversation", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const counts = await storage.getUnreadMessageCountByConversation(userId);
+      res.json(counts);
+    } catch (error) {
+      console.error("Error fetching unread counts by conversation:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
