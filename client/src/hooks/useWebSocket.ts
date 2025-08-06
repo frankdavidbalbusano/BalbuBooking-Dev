@@ -79,7 +79,7 @@ export function useWebSocket() {
     };
 
     ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
+      console.warn('WebSocket connection issue, continuing without real-time updates');
       setIsConnected(false);
     };
 

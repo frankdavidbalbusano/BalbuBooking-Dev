@@ -54,10 +54,8 @@ export default function Appointments() {
     const fetchAppointments = async () => {
       try {
         const sessionId = localStorage.getItem('sessionId');
-        console.log('SessionId from storage:', sessionId);
         
         if (!sessionId) {
-          console.error('No session ID found');
           setLoading(false);
           return;
         }
@@ -69,22 +67,15 @@ export default function Appointments() {
           endpoint = `/api/appointments/barber/${user.id}`;
         }
         
-        console.log('Fetching from endpoint:', endpoint);
-        
         const response = await fetch(endpoint, {
           headers: {
             'X-Session-Id': sessionId
           }
         });
         
-        console.log('Response status:', response.status);
-        
         if (response.ok) {
           const data = await response.json();
-          console.log('Appointments data:', data);
           setAppointments(data);
-        } else {
-          console.error('Failed to fetch appointments:', response.status, await response.text());
         }
       } catch (error) {
         console.error('Error fetching appointments:', error);
