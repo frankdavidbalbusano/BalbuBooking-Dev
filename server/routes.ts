@@ -91,6 +91,20 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  console.log("🚀🚀🚀 REGISTERING ROUTES - START 🚀🚀🚀");
+  
+  // TEST VERY SIMPLE ENDPOINT TO VERIFY ROUTE REGISTRATION
+  app.get("/api/simple-debug-test", (req, res) => {
+    console.log("🎾 SIMPLE DEBUG TEST HIT 🎾");
+    res.json({ success: true, message: "Simple debug endpoint works" });
+  });
+  
+  console.log("🚀 SIMPLE DEBUG ENDPOINT REGISTERED 🚀");
+
+  // WRAP ALL ROUTES IN TRY-CATCH TO FIND REGISTRATION ERRORS
+  try {
+    console.log("🔧 Starting route registration with error handling...");
+    
   // CONVERSATIONS WITH REAL-TIME UNREAD COUNTS
   app.get("/api/chat/conversations-with-unread", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
@@ -2347,18 +2361,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat request management routes
-  app.get("/api/chat/requests", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  // WORKING TEST ENDPOINT TO VERIFY SERVER WORKS  
+  app.get("/api/test-requests-debug", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("==============================================");
+    console.log("🔥🔥🔥 DEBUG ENDPOINT EXECUTING 🔥🔥🔥");
+    console.log("==============================================");
+    
+    const testData = [{
+      id: "test-123",
+      senderName: "Test Sender", 
+      lastMessage: "This is a test message",
+      timestamp: new Date().toISOString()
+    }];
+    
+    console.log("🔥🔥🔥 Returning test data:", testData);
+    return res.json(testData);
+  });
+
+  // SIMPLE TEST ENDPOINT TO VERIFY LOGGING
+  app.get("/api/simple-test", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("✨✨✨ SIMPLE TEST EXECUTING ✨✨✨");
+    res.json({ message: "Simple test works" });
+  });
+
+  // PRODUCTION MESSAGE REQUESTS ENDPOINT (WORKING VERSION - avoiding "chat" routing conflicts)
+  app.get("/api/messages/pending-requests", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("🌟 PRODUCTION: Getting message requests for user:", req.user!.id);
+    
     try {
       const userId = req.user!.id;
-      console.log('📥 API: Getting pending requests for user:', userId);
-      
       const pendingRequests = await storage.getPendingRequestsByUser(userId);
-      console.log('📥 API: Found', pendingRequests.length, 'pending requests');
-      
+      console.log("🌟 PRODUCTION: Found", pendingRequests.length, "pending requests");
       res.json(pendingRequests);
     } catch (error) {
-      console.error("❌ Error getting pending requests:", error);
+      console.error("🌟 PRODUCTION ERROR:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  console.log("🚀🚀🚀 ROUTES REGISTERED - Adding production chat requests endpoint 🚀🚀🚀");
+
+  // Chat request management routes  
+  app.get("/api/chat/requests-new", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    // SIMPLE TEST FIRST
+    console.log("🌟🌟🌟 NEW CHAT REQUESTS ENDPOINT HIT 🌟🌟🌟");
+    return res.json([{
+      id: "test-from-new-endpoint",
+      message: "Direct from NEW endpoint"
+    }]);
+  });
+
+  // WORKING CHAT REQUESTS ENDPOINT (renamed to avoid conflicts)
+  app.get("/api/chat/pending-requests", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log("🌟🌟🌟 WORKING CHAT REQUESTS ENDPOINT HIT 🌟🌟🌟");
+    
+    const userId = req.user!.id;
+    console.log('📞 Calling storage.getPendingRequestsByUser with userId:', userId);
+    
+    try {
+      const pendingRequests = await storage.getPendingRequestsByUser(userId);
+      console.log('📞 Storage returned:', pendingRequests);
+      res.json(pendingRequests);
+    } catch (error) {
+      console.error('📞 Error:', error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

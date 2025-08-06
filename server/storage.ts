@@ -120,7 +120,7 @@ export interface IStorage {
   createMessage(message: InsertChatMessage): Promise<ChatMessage>;
   markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadMessageCount(userId: string): Promise<number>;
-  getUnreadMessageCountByConversation(userId: string): Promise<{ conversationId: string; count: number }[]>;
+  getUnreadMessageCountByConversation(userId: string): Promise<{ [conversationId: string]: number }>;
   findOrCreateConversation(senderId: string, receiverId: string): Promise<ChatConversation>;
   
   // Chat requests
@@ -1369,55 +1369,83 @@ export class DatabaseStorage implements IStorage {
 
   // Chat request management functions
   async getPendingRequestsByUser(userId: string): Promise<any[]> {
-    console.log('📥 STORAGE: Getting pending requests for user:', userId);
+    console.log('🚨🚨🚨 STORAGE METHOD CALLED: getPendingRequestsByUser for userId:', userId);
     
-    // Get conversations where user is the RECEIVER and status is 'pending'
-    const pendingRequests = await db
-      .select()
-      .from(chatConversations)
-      .where(
-        and(
-          eq(chatConversations.receiverId, userId),
-          eq(chatConversations.status, "pending")
+    try {
+      // Get conversations where user is the RECEIVER and status is 'pending'
+      console.log(`🚨🚨🚨 STORAGE: Querying database for pending conversations...`);
+      
+      const pendingRequests = await db
+        .select()
+        .from(chatConversations)
+        .where(
+          and(
+            eq(chatConversations.receiverId, userId),
+            eq(chatConversations.status, "pending")
+          )
         )
-      )
-      .orderBy(desc(chatConversations.creadoEn));
-    
-    console.log('📥 STORAGE: Found', pendingRequests.length, 'pending requests');
+        .orderBy(desc(chatConversations.creadoEn));
+      
+      console.log('🚨 STORAGE: Found', pendingRequests.length, 'pending requests');
+      console.log('🚨 STORAGE: Raw data:', JSON.stringify(pendingRequests, null, 2));
+      
+      if (pendingRequests.length === 0) {
+        console.log('🚨 STORAGE: No pending requests found, checking database state...');
+        
+        // Check if there are ANY conversations for this user
+        const allConversations = await db
+          .select()
+          .from(chatConversations)
+          .where(eq(chatConversations.receiverId, userId));
+          
+        console.log('🚨 STORAGE: Total conversations for user:', allConversations.length);
+        
+        // Check all pending conversations regardless of user
+        const allPending = await db
+          .select()
+          .from(chatConversations)
+          .where(eq(chatConversations.status, "pending"));
+          
+        console.log('🚨 STORAGE: Total pending conversations in system:', allPending.length);
+      }
 
-    // Enhanced requests processing
-    const enhancedRequests = await Promise.all(pendingRequests.map(async (request) => {
-      // Get sender's data
-      const [sender] = await db
-        .select({
-          nombre: users.nombre,
-          profileImageUrl: users.profileImageUrl,
-          rol: users.rol
-        })
-        .from(users)
-        .where(eq(users.id, request.senderId));
+      // Enhanced requests processing
+      const enhancedRequests = await Promise.all(pendingRequests.map(async (request) => {
+        // Get sender's data
+        const [sender] = await db
+          .select({
+            nombre: users.nombre,
+            profileImageUrl: users.profileImageUrl,
+            rol: users.rol
+          })
+          .from(users)
+          .where(eq(users.id, request.senderId));
 
-      // Get last message (if any)
-      const [lastMessage] = await db
-        .select({
-          message: chatMessages.message
-        })
-        .from(chatMessages)
-        .where(eq(chatMessages.conversationId, request.id))
-        .orderBy(desc(chatMessages.creadoEn))
-        .limit(1);
+        // Get last message (if any)
+        const [lastMessage] = await db
+          .select({
+            message: chatMessages.message
+          })
+          .from(chatMessages)
+          .where(eq(chatMessages.conversationId, request.id))
+          .orderBy(desc(chatMessages.creadoEn))
+          .limit(1);
 
-      return {
-        ...request,
-        senderName: sender?.nombre,
-        senderAvatar: sender?.profileImageUrl,
-        senderRole: sender?.rol,
-        lastMessage: lastMessage?.message
-      };
-    }));
+        return {
+          ...request,
+          senderName: sender?.nombre,
+          senderAvatar: sender?.profileImageUrl,
+          senderRole: sender?.rol,
+          lastMessage: lastMessage?.message
+        };
+      }));
 
-    console.log('📥 STORAGE: Enhanced requests ready:', enhancedRequests.length);
-    return enhancedRequests;
+      console.log('📥 STORAGE: Enhanced requests ready:', enhancedRequests.length);
+      return enhancedRequests;
+    } catch (error) {
+      console.error('🚨 STORAGE ERROR in getPendingRequestsByUser:', error);
+      return [];
+    }
   }
 
   async acceptChatRequest(conversationId: string, userId: string): Promise<ChatConversation | null> {

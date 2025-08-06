@@ -89,9 +89,9 @@ export default function Chat() {
     }
   }, [conversationsError]);
 
-  // Fetch real chat requests
+  // Fetch real chat requests using PRODUCTION endpoint (avoiding "chat" routing conflicts)
   const { data: chatRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
-    queryKey: [`/api/chat/requests`],
+    queryKey: [`/api/messages/pending-requests`],
     enabled: !!user?.id,
     refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
     staleTime: 10 * 1000, // 10 seconds cache 
