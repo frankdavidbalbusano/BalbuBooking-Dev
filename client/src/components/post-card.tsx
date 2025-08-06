@@ -373,6 +373,13 @@ export default function PostCard({
                         return newLoaded;
                       });
                     }}
+                    onError={(e) => {
+                      // If image fails to load, try placeholder
+                      const target = e.target as HTMLImageElement;
+                      if (!target.src.includes('/api/placeholder/')) {
+                        target.src = '/api/placeholder/400/300';
+                      }
+                    }}
                     loading="lazy"
                   />
                 </div>

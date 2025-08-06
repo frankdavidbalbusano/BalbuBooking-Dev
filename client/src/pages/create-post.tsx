@@ -61,7 +61,7 @@ export default function CreatePost() {
       // Create post data
       const postData = {
         content: content.trim(),
-        imageUrls: selectedImage ? ["/api/placeholder/400/300"] : [] // Placeholder for now
+        imageUrls: selectedImage && imagePreview ? [imagePreview] : []
       };
 
       // Call API to create post

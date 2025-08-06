@@ -258,17 +258,35 @@ export default function Home() {
       {activeTab === "feed" && (
         <div className="space-y-6">
           {allPosts.length > 0 ? (
-            allPosts.map((post) => (
-              <PostCard 
-                key={post.id} 
-                post={post}
-                onLike={handleLike}
-                onComment={handleComment}
-                onShare={handleShare}
-                onFollow={handleFollow}
-                isFollowing={followingUsers.has(post.userId)}
-              />
-            ))
+            <>
+              {allPosts.map((post) => (
+                <PostCard 
+                  key={post.id} 
+                  post={post}
+                  onLike={handleLike}
+                  onComment={handleComment}
+                  onShare={handleShare}
+                  onFollow={handleFollow}
+                  isFollowing={followingUsers.has(post.userId)}
+                />
+              ))}
+              {/* End of feed message */}
+              <div className="text-center py-8 border-t border-gray-100 mt-8">
+                <div className="text-gray-400 mb-2">
+                  <div className="w-8 h-8 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
+                    <span className="text-sm">✨</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-500 font-medium">
+                  ¡Estás al día con todas las publicaciones!
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Nuevas publicaciones aparecerán aquí
+                </p>
+              </div>
+              {/* Extra padding for mobile scroll */}
+              <div className="h-24"></div>
+            </>
           ) : (
             <div className="text-center py-12">
               <div className="text-gray-400 mb-4">

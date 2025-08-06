@@ -108,7 +108,7 @@ export default function EditPost() {
       // Update post data
       const postData = {
         content: content.trim(),
-        imageUrls: selectedImage ? ["/api/placeholder/400/300"] : post.imageUrls || []
+        imageUrls: selectedImage && imagePreview ? [imagePreview] : post.imageUrls || []
       };
 
       // Call API to update post
