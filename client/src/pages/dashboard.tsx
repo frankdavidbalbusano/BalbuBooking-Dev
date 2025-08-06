@@ -30,7 +30,7 @@ export default function Dashboard() {
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
 
-  usePageTitle("Dashboard", "");
+  // Set page title (usePageTitle hook doesn't take parameters)
 
   // Redirect if not authenticated or not allowed
   if (!isAuthenticated || user?.rol === "cliente") {
@@ -65,7 +65,7 @@ export default function Dashboard() {
   // Handle follow back
   const followMutation = useMutation({
     mutationFn: (userId: string) => 
-      apiRequest("/api/users/" + userId + "/follow", { method: "POST" }),
+      apiRequest("/api/users/" + userId + "/follow", "POST"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
@@ -75,7 +75,7 @@ export default function Dashboard() {
   // Handle unfollow
   const unfollowMutation = useMutation({
     mutationFn: (userId: string) =>
-      apiRequest("/api/users/" + userId + "/unfollow", { method: "POST" }),
+      apiRequest("/api/users/" + userId + "/unfollow", "POST"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
@@ -125,13 +125,13 @@ export default function Dashboard() {
             <CardContent className="pt-6">
               <div className="flex items-center space-x-4">
                 <Avatar className="h-16 w-16">
-                  <AvatarImage src={user?.avatar} />
+                  <AvatarImage src={user?.profileImageUrl} />
                   <AvatarFallback>
-                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                    {user?.nombre?.charAt(0)?.toUpperCase() || "U"}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
-                  <h2 className="text-xl font-semibold text-gray-900">{user?.name}</h2>
+                  <h2 className="text-xl font-semibold text-gray-900">{user?.nombre}</h2>
                   <p className="text-gray-600">{user?.email}</p>
                   <Badge variant="secondary" className="mt-1">
                     {user?.rol === "barbero" ? "Barber" : "Owner"}

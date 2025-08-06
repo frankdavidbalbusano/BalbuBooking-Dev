@@ -4,9 +4,10 @@ import { useLocation } from "wouter";
 interface DynamicHeaderProps {
   title: string;
   scrollContainerRef?: React.RefObject<HTMLElement>;
+  rightContent?: React.ReactNode;
 }
 
-export function DynamicHeader({ title, scrollContainerRef }: DynamicHeaderProps) {
+export function DynamicHeader({ title, scrollContainerRef, rightContent }: DynamicHeaderProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
 
@@ -43,9 +44,16 @@ export function DynamicHeader({ title, scrollContainerRef }: DynamicHeaderProps)
       }`}
     >
       <div className="max-w-md mx-auto px-4 py-3">
-        <h1 className="text-lg font-semibold text-center text-gray-900">
-          {title}
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-gray-900 flex-1 text-center">
+            {title}
+          </h1>
+          {rightContent && (
+            <div className="ml-2">
+              {rightContent}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -71,3 +79,6 @@ export function usePageTitle(): string {
   
   return getTitleForRoute(location);
 }
+
+// Default export for compatibility
+export default DynamicHeader;
