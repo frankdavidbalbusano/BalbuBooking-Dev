@@ -283,7 +283,7 @@ export default function ChatConversation() {
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3 pb-6">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3 pb-32">
         {!messages || messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
@@ -333,11 +333,11 @@ export default function ChatConversation() {
                         </p>
                         <div className="flex items-center">
                           {msg.isRead ? (
-                            <CheckCheck className="w-3 h-3 text-blue-500" title="Leído" />
-                          ) : msg.isDelivered ? (
-                            <Check className="w-3 h-3 text-gray-400" title="Entregado" />
+                            <CheckCheck className="w-3 h-3 text-blue-500" />
+                          ) : (msg as any).isDelivered ? (
+                            <Check className="w-3 h-3 text-gray-400" />
                           ) : (
-                            <Check className="w-3 h-3 text-gray-300" title="Enviando..." />
+                            <Check className="w-3 h-3 text-gray-300" />
                           )}
                         </div>
                       </div>
@@ -352,7 +352,7 @@ export default function ChatConversation() {
       </div>
 
       {/* Message Input - Fixed at bottom above navigation */}
-      <div className="fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-3 py-3 z-40 safe-area-pb">
+      <div className="fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-3 py-3 z-50 safe-area-pb">
         <div className="max-w-md mx-auto flex space-x-2 items-end">
           <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full px-3 py-2 flex items-center min-h-[40px]">
             <Input

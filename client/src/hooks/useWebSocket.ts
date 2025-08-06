@@ -116,6 +116,19 @@ export function useWebSocket() {
                   }
                 }).then(() => {
                   console.log("✅ Messages auto-marked as read");
+                  
+                  // Update the message in cache to show as read immediately
+                  queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
+                    if (!oldData) return oldData;
+                    
+                    return oldData.map(msg => {
+                      if (msg.id === message.data.id) {
+                        return { ...msg, isRead: true };
+                      }
+                      return msg;
+                    });
+                  });
+                  
                   // Invalidate unread count to refresh notifications
                   queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
                 }).catch(err => {
@@ -143,6 +156,23 @@ export function useWebSocket() {
             break;
             
           case 'messages_read':
+            // Update messages in cache to show as read immediately
+            if (message.data.conversationId) {
+              const messagesQueryKey = [`/api/chat/conversations/${message.data.conversationId}/messages`];
+              
+              queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
+                if (!oldData) return oldData;
+                
+                // Mark all messages from OTHER users as read
+                return oldData.map(msg => {
+                  if (msg.senderId !== message.data.userId) {
+                    return { ...msg, isRead: true };
+                  }
+                  return msg;
+                });
+              });
+            }
+            
             // Trigger unread count update when messages are marked as read
             window.dispatchEvent(new CustomEvent('chat-messages-read', {
               detail: {

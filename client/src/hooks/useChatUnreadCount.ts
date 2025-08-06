@@ -23,10 +23,12 @@ export function useChatUnreadCount() {
         }
       });
       if (!response.ok) {
-        throw new Error('Failed to fetch unread count');
+        console.error('Failed to fetch unread count:', response.status);
+        return 0; // Default to 0 instead of throwing error
       }
       const data = await response.json();
-      return data.unreadCount;
+      console.log('📊 Unread count response:', data);
+      return typeof data.unreadCount === 'number' ? data.unreadCount : 0;
     },
     enabled: isAuthenticated && !!user?.id,
     refetchInterval: isConnected ? false : 30000, // Only poll if WebSocket disconnected
@@ -66,10 +68,13 @@ export function useChatUnreadCount() {
   // Listen for real-time updates via custom events
   useEffect(() => {
     const handleMessageReceived = (event: CustomEvent) => {
-      const { senderId } = event.detail;
-      // Only increment if the message is from someone else
-      if (senderId !== user?.id) {
+      const { senderId, autoMarkedAsRead } = event.detail;
+      // Only increment if the message is from someone else AND not auto-marked as read
+      if (senderId !== user?.id && !autoMarkedAsRead) {
+        console.log("📊 Incrementing unread count - new message from other user");
         setLocalUnreadCount(prev => prev + 1);
+      } else if (autoMarkedAsRead) {
+        console.log("📖 Message auto-marked as read - not incrementing count");
       }
     };
 
