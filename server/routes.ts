@@ -1868,6 +1868,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    // Disable caching for debugging
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
     try {
       console.log("📱 Fetching conversations for user:", req.user!.id);
       console.log("📱 Session ID:", req.headers['x-session-id']);
