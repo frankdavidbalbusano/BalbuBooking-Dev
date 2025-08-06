@@ -197,8 +197,8 @@ export default function PostCard({
 
   const handleProfileClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Navigate to barber profile when clicking on avatar or name
-    setLocation(`/barber-profile/${post.userId}`);
+    // Navigate to user profile when clicking on avatar or name
+    setLocation(`/user/${post.userId}`);
   };
 
   const handlePostClick = () => {

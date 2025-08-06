@@ -135,6 +135,9 @@ export interface IStorage {
   getNotifications(userId: string): Promise<Notification[]>;
   markNotificationAsRead(notificationId: string): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
+
+  // Business-barber relationship
+  getBusinessesByBarber?(userId: string): Promise<Business[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -730,6 +733,17 @@ export class MemStorage implements IStorage {
     this.notifications
       .filter(n => n.userId === userId)
       .forEach(n => n.isRead = true);
+  }
+
+  // Business-barber relationship (for future implementation)
+  async getBusinessesByBarber(userId: string): Promise<Business[]> {
+    // For now, return businesses where this user might be associated
+    // In a real implementation, this would check a barber-business relationship table
+    return this.businesses.filter(b => 
+      b.duennoId === userId || 
+      // Could also check if barber is invited/associated with business
+      false
+    );
   }
 }
 

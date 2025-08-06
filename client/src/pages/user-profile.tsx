@@ -1,0 +1,282 @@
+import { useParams, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, MapPin, Clock, Star, Share } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthRequired } from "@/hooks/useAuthRequired";
+
+interface Service {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  duracionMin: number;
+  isActive: boolean;
+}
+
+interface Business {
+  id: string;
+  nombre: string;
+  direccion: string;
+  descripcion: string;
+  telefono: string;
+  tipoServicio: string;
+  ofreceServicioDomicilio: boolean;
+  radioDomicilio: number;
+}
+
+interface UserProfile {
+  id: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  rol: "barbero" | "duenno" | "cliente";
+  profileImageUrl?: string;
+  // Barber specific
+  especialidades?: string;
+  experiencia?: string;
+  tarifa?: number;
+  business?: Business;
+  services?: Service[];
+  // Ratings
+  rating?: number;
+  reviewsCount?: number;
+}
+
+export default function UserProfile() {
+  const { userId } = useParams();
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { requireAuth } = useAuthRequired();
+
+  const { data: userProfile, isLoading } = useQuery<UserProfile>({
+    queryKey: ["/api/users", userId],
+    enabled: !!userId,
+  });
+
+  const handleBookAppointment = () => {
+    const authResult = requireAuth();
+    if (!authResult) return;
+    setLocation(`/book-appointment/${userId}`);
+  };
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${userProfile?.nombre} - Balbu`,
+          text: `Conoce a ${userProfile?.nombre} en Balbu`,
+          url: window.location.href,
+        });
+      } else {
+        // Fallback: copy to clipboard
+        await navigator.clipboard.writeText(window.location.href);
+      }
+    } catch (error) {
+      console.log("Error sharing:", error);
+      // Fallback: copy to clipboard
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+      } catch (clipboardError) {
+        console.log("Error copying to clipboard:", clipboardError);
+      }
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  if (!userProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Usuario no encontrado</h2>
+          <p className="text-gray-600 mb-4">No se pudo encontrar este perfil</p>
+          <Button onClick={() => setLocation("/")}>Volver al inicio</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const isBarberOrOwner = userProfile.rol === "barbero" || userProfile.rol === "duenno";
+  const canBook = user?.rol === "cliente" && isBarberOrOwner;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-blue-600 text-white px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation("/")}
+            className="mr-3 p-0 text-white hover:bg-blue-700"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="font-semibold text-lg">
+            {userProfile.business?.nombre || `${userProfile.nombre}'s Profile`}
+          </h1>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleShare}
+          className="p-2 text-white hover:bg-blue-700"
+        >
+          <Share className="w-5 h-5" />
+        </Button>
+      </div>
+
+      <div className="pb-24">
+        {/* Profile Header */}
+        <div className="bg-white px-6 py-6">
+          <div className="flex items-start space-x-4 mb-4">
+            <Avatar className="w-16 h-16">
+              <AvatarImage src={userProfile.profileImageUrl} alt={userProfile.nombre} />
+              <AvatarFallback className="bg-gray-200 text-xl">
+                {userProfile.nombre.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <h2 className="text-xl font-bold text-gray-900 mb-1">
+                {userProfile.business?.nombre || userProfile.nombre}
+              </h2>
+              {userProfile.rol !== "cliente" && (
+                <Badge variant="secondary" className="mb-2">
+                  {userProfile.rol === "barbero" ? "Barber" : "Owner"}
+                </Badge>
+              )}
+              <div className="flex items-center space-x-4 text-sm text-gray-600">
+                <div className="flex items-center">
+                  <Star className="w-4 h-4 text-yellow-500 fill-current mr-1" />
+                  <span className="font-medium">{userProfile.rating || "4.5"}</span>
+                  <span className="ml-1">({userProfile.reviewsCount || "2"} reviews)</span>
+                </div>
+              </div>
+              {userProfile.business?.direccion && (
+                <div className="flex items-center text-sm text-gray-600 mt-2">
+                  <MapPin className="w-4 h-4 mr-1" />
+                  <span>{userProfile.business.direccion}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* About Section */}
+        {(userProfile.especialidades || userProfile.business?.descripcion) && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">About</h3>
+              <p className="text-gray-700 leading-relaxed">
+                {userProfile.business?.descripcion || userProfile.especialidades || 
+                 `Especialista en cortes clásicos y estilos modernos con ${userProfile.experiencia || "10+"} años de experiencia.`}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Business Section */}
+        {userProfile.business && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Business</h3>
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                  <span className="font-bold text-gray-700 text-lg">
+                    {userProfile.business.nombre.charAt(0).toUpperCase()}
+                    {userProfile.business.nombre.split(' ')[1]?.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-900">{userProfile.business.nombre}</h4>
+                  <p className="text-sm text-gray-600">{userProfile.business.direccion}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Services Section */}
+        {userProfile.services && userProfile.services.length > 0 && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Services</h3>
+              <div className="space-y-4">
+                {userProfile.services.filter(s => s.isActive).map((service) => (
+                  <div key={service.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
+                      <p className="text-sm text-gray-600 mb-2">{service.descripcion}</p>
+                      <div className="flex items-center text-sm text-gray-500">
+                        <Clock className="w-4 h-4 mr-1" />
+                        <span>{service.duracionMin} min</span>
+                      </div>
+                    </div>
+                    <div className="text-right ml-4">
+                      <span className="text-lg font-bold text-blue-600">${service.precio}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Contact Information */}
+        <Card className="mx-6 mb-6">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact</h3>
+            <div className="space-y-3">
+              {userProfile.telefono && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">Phone</span>
+                  <span className="font-medium text-gray-900">{userProfile.telefono}</span>
+                </div>
+              )}
+              {userProfile.business?.telefono && userProfile.business.telefono !== userProfile.telefono && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">Business Phone</span>
+                  <span className="font-medium text-gray-900">{userProfile.business.telefono}</span>
+                </div>
+              )}
+              {userProfile.business?.ofreceServicioDomicilio && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">Home Service</span>
+                  <span className="font-medium text-green-600">Available</span>
+                </div>
+              )}
+              {userProfile.business?.radioDomicilio && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">Service Radius</span>
+                  <span className="font-medium text-gray-900">{userProfile.business.radioDomicilio} km</span>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Fixed Bottom Button */}
+      {canBook && (
+        <div className="fixed bottom-20 left-4 right-4 z-10">
+          <Button
+            onClick={handleBookAppointment}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg"
+          >
+            Book Appointment
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

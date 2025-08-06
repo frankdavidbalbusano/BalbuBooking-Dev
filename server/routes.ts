@@ -207,6 +207,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User profile route
+  app.get("/api/users/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Get user's business if they're a barber or owner
+      let business = null;
+      let services: any[] = [];
+      
+      if (user.rol === "barbero" || user.rol === "duenno") {
+        if (user.rol === "duenno") {
+          // For business owners, get their business
+          const businesses = await storage.getBusinessesByOwner(userId);
+          if (businesses.length > 0) {
+            business = businesses[0]; // Get the first business
+            services = await storage.getServicesByBusiness(business.id);
+          }
+        } else if (user.rol === "barbero") {
+          // For barbers, get their associated business
+          try {
+            const barberBusinesses = await storage.getBusinessesByBarber?.(userId);
+            if (barberBusinesses && barberBusinesses.length > 0) {
+              business = barberBusinesses[0];
+              services = await storage.getServicesByBusiness(business.id);
+            }
+          } catch (error) {
+            // Barber might not have an associated business yet
+            console.log("Barber has no associated business");
+          }
+        }
+      }
+
+      const userProfile = {
+        ...user,
+        business,
+        services: services.filter(s => s.isActive),
+        rating: 4.5, // Mock rating for now
+        reviewsCount: 2 // Mock review count for now
+      };
+
+      res.json(userProfile);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Register new user
   app.post("/api/auth/register", async (req, res) => {
     try {
