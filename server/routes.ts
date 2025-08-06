@@ -411,18 +411,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
       
+      // Check if barbero/duenno needs business setup
+      let needsBusinessSetup = false;
+      if (user.rol === "barbero" || user.rol === "duenno") {
+        const userBusinesses = await storage.getBusinessesByOwner(user.id);
+        needsBusinessSetup = userBusinesses.length === 0;
+      }
+      
       res.json({
         user: {
           id: user.id,
           nombre: user.nombre,
           email: user.email,
-          telefono: user.telefono,
+          telefono: user.phone,
           rol: user.rol,
           profileImageUrl: user.profileImageUrl,
           followersCount: user.followersCount,
           followingCount: user.followingCount
         },
         sessionId,
+        needsBusinessSetup
       });
     } catch (error) {
       console.error("Error in login:", error);

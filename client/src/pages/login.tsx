@@ -47,7 +47,12 @@ export default function Login() {
         description: `Bienvenido, ${data.user.nombre}`,
       });
 
-      setLocation("/");
+      // Check if user needs business setup
+      if (data.needsBusinessSetup && (data.user.rol === "barbero" || data.user.rol === "duenno")) {
+        setLocation("/business-setup");
+      } else {
+        setLocation("/");
+      }
     },
     onError: (error: any) => {
       toast({
