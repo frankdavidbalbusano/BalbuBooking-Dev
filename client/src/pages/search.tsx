@@ -190,9 +190,9 @@ export default function Search() {
       >
         <div className="h-48 bg-gray-200 relative flex items-center justify-center">
           {/* Show actual business/barber image if available, otherwise show default profile icon */}
-          {(result.logoUrl || result.imagen || result.profileImageUrl) ? (
+          {(isBarber ? (result.userProfileImage || result.profileImageUrl) : (result.logoUrl || result.imagen)) ? (
             <img
-              src={result.logoUrl || result.imagen || result.profileImageUrl}
+              src={isBarber ? (result.userProfileImage || result.profileImageUrl) : (result.logoUrl || result.imagen)}
               alt={name || 'Barbería'}
               className="w-full h-full object-cover"
             />

@@ -244,7 +244,7 @@ export default function BusinessProfile() {
                 className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
               >
                 <Avatar className="w-12 h-12">
-                  <AvatarImage src={barber.userAvatar} alt={barber.userName} />
+                  <AvatarImage src={barber.userProfileImage || barber.userAvatar || barber.profileImageUrl} alt={barber.userName} />
                   <AvatarFallback className="bg-gray-200">
                     {barber.userName?.charAt(0) || "B"}
                   </AvatarFallback>

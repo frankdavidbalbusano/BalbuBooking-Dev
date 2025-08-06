@@ -708,6 +708,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           businessId: businessId,
           userName: owner.nombre,
           userAvatar: owner.profileImageUrl || null,
+          userProfileImage: owner.profileImageUrl || null,
           rating: 4.9, // Default rating for now
           totalReviews: 0,
           isAvailable: true
@@ -730,6 +731,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               ...barber,
               userName: user?.nombre || 'Unknown',
               userAvatar: user?.profileImageUrl || null,
+              userProfileImage: user?.profileImageUrl || null,
               rating: 4.9, // Default for now
               totalReviews: 0
             };

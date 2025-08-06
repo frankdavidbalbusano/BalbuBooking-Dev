@@ -72,14 +72,14 @@ export default function SelectBarber() {
               <CardContent className="p-4">
                 <div className="flex items-center space-x-4">
                   <Avatar className="w-16 h-16">
-                    <AvatarImage src={barber.profileImageUrl} alt={barber.nombre} />
+                    <AvatarImage src={barber.userProfileImage || barber.userAvatar || barber.profileImageUrl} alt={barber.nombre || barber.userName} />
                     <AvatarFallback className="bg-gray-200">
                       <User className="w-8 h-8 text-gray-500" />
                     </AvatarFallback>
                   </Avatar>
                   
                   <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900">{barber.nombre}</h4>
+                    <h4 className="font-semibold text-gray-900">{barber.userName || barber.nombre}</h4>
                     
                     {barber.rating && (
                       <div className="flex items-center space-x-1 mt-1">
