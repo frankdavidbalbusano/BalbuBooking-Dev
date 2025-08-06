@@ -1206,8 +1206,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationsByUser(userId: string): Promise<any[]> {
-    console.log('💬 Getting conversations for user:', userId);
+    console.log('🚨 STORAGE: Getting conversations for user:', userId);
+    console.log('🚨 STORAGE: UserID type and length:', typeof userId, userId?.length);
     
+    console.log('🚨 STORAGE: About to execute Drizzle query...');
     const conversations = await db
       .select()
       .from(chatConversations)
@@ -1219,7 +1221,8 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(chatConversations.lastMessageAt));
     
-    console.log('💬 Found', conversations.length, 'conversations');
+    console.log('🚨 STORAGE: Drizzle query completed - Found', conversations.length, 'conversations');
+    console.log('🚨 STORAGE: Raw conversations data:', JSON.stringify(conversations, null, 2));
 
     // Enhance with user data and last message
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {

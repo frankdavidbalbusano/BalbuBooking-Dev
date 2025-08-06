@@ -1927,18 +1927,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader('Expires', '0');
     
     try {
-      console.log("💬 CHAT LIST: Starting for user:", req.user!.id);
-      const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("💬 CHAT LIST: Found", conversations.length, "conversations");
+      console.log("🚨 CHAT LIST: Starting for user:", req.user!.id);
+      console.log("🚨 CHAT LIST: About to call storage.getConversationsByUser");
       
-      if (conversations.length > 0) {
-        console.log("💬 CHAT LIST: Sample conversation:", {
-          id: conversations[0].id,
-          clienteId: conversations[0].clienteId, 
-          barberId: conversations[0].barberId,
-          status: conversations[0].status
-        });
-      }
+      const conversations = await storage.getConversationsByUser(req.user!.id);
+      
+      console.log("🚨 CHAT LIST: After storage call - Found", conversations.length, "conversations");
+      console.log("🚨 CHAT LIST: Raw result:", JSON.stringify(conversations, null, 2));
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(
