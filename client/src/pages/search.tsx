@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2 } from "lucide-react";
+import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
@@ -26,6 +26,8 @@ interface SearchResult {
   horarioFinSemana?: string;
   duennoId?: string;
   duennoNombre?: string;
+  logoUrl?: string;
+  imagen?: string;
   // Barber fields
   userId?: string;
   businessId?: string;
@@ -37,6 +39,7 @@ interface SearchResult {
   userEmail?: string;
   userPhone?: string;
   userProfileImage?: string;
+  profileImageUrl?: string;
   businessName?: string;
   businessAddress?: string;
   businessLatitude?: number;
@@ -180,12 +183,19 @@ export default function Search() {
         className="bg-white rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-200"
         onClick={() => handleResultClick(result)}
       >
-        <div className="h-48 bg-gray-200 relative">
-          <img
-            src={`/api/placeholder/300/200`}
-            alt={name || 'Barbería'}
-            className="w-full h-full object-cover"
-          />
+        <div className="h-48 bg-gray-200 relative flex items-center justify-center">
+          {/* Show actual business/barber image if available, otherwise show default profile icon */}
+          {(result.logoUrl || result.imagen || result.profileImageUrl) ? (
+            <img
+              src={result.logoUrl || result.imagen || result.profileImageUrl}
+              alt={name || 'Barbería'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center">
+              <User className="w-10 h-10 text-gray-500" />
+            </div>
+          )}
           <div className="absolute top-3 left-3">
             <Badge variant={isBarber ? "secondary" : "default"} className="bg-white text-gray-800">
               {isBarber ? "Barbero" : "Barbería"}
@@ -251,7 +261,8 @@ export default function Search() {
 
   const handleResultClick = (result: SearchResult) => {
     if (result.type === 'barber') {
-      setLocation(`/barber-profile/${result.userId}`);
+      // Navigate to user profile page for appointment booking like when clicking from posts
+      setLocation(`/user/${result.userId}`);
     } else {
       setLocation(`/business/${result.id}`);
     }

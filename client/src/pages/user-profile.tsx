@@ -26,6 +26,8 @@ interface Business {
   tipoServicio: string;
   ofreceServicioDomicilio: boolean;
   radioDomicilio: number;
+  imagen?: string;
+  logoUrl?: string;
 }
 
 interface UserProfile {
@@ -58,9 +60,9 @@ export default function UserProfile() {
   });
 
   const handleBookAppointment = () => {
-    const authResult = requireAuth();
-    if (!authResult) return;
-    setLocation(`/book-appointment/${userId}`);
+    requireAuth(() => {
+      setLocation(`/book-appointment/${userId}`);
+    }, "Para reservar citas necesitas una cuenta");
   };
 
   const handleShare = async () => {
@@ -206,9 +208,9 @@ export default function UserProfile() {
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Business</h3>
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                  {userProfile.business.imagen ? (
+                  {(userProfile.business.imagen || userProfile.business.logoUrl) ? (
                     <img 
-                      src={userProfile.business.imagen} 
+                      src={userProfile.business.imagen || userProfile.business.logoUrl} 
                       alt={userProfile.business.nombre} 
                       className="w-full h-full object-cover"
                     />
