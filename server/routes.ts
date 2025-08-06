@@ -1463,6 +1463,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Remove follower endpoint (remove someone who follows you)
+  app.post("/api/users/:id/remove-follower", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const followerId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      // Remove the follower by unfollowing them from the current user
+      await storage.unfollowUser(followerId, currentUserId);
+      
+      // Broadcast follower removed event
+      broadcastUpdate("follower_removed", { followerId: followerId, followingId: currentUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing follower:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Block/unblock user with real-time updates
   app.post("/api/users/:id/block", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
