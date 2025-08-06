@@ -116,7 +116,7 @@ export default function Appointments() {
 
   const handleConfirmAppointment = async (appointmentId: string) => {
     try {
-      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionId = localStorage.getItem('sessionId');
       const response = await fetch(`/api/appointments/${appointmentId}/confirm`, {
         method: 'PATCH',
         headers: {
@@ -129,7 +129,7 @@ export default function Appointments() {
         console.log("Appointment confirmed successfully");
         // Update local state optimistically
         setAppointments(prev => prev.map(apt => 
-          apt.id === appointmentId ? { ...apt, status: "confirmada" } : apt
+          apt.id === appointmentId ? { ...apt, estado: "confirmada" } : apt
         ));
       } else {
         console.error("Failed to confirm appointment");
@@ -139,9 +139,29 @@ export default function Appointments() {
     }
   };
 
-  const handleCancelAppointment = (appointmentId: string) => {
-    console.log("Cancelling appointment:", appointmentId);
-    // Aquí se cancelaría la cita
+  const handleCancelAppointment = async (appointmentId: string) => {
+    try {
+      const sessionId = localStorage.getItem('sessionId');
+      const response = await fetch(`/api/appointments/${appointmentId}/cancel`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Id': sessionId || ''
+        },
+      });
+
+      if (response.ok) {
+        console.log("Appointment cancelled successfully");
+        // Update local state optimistically
+        setAppointments(prev => prev.map(apt => 
+          apt.id === appointmentId ? { ...apt, estado: "cancelada" } : apt
+        ));
+      } else {
+        console.error("Failed to cancel appointment");
+      }
+    } catch (error) {
+      console.error("Error cancelling appointment:", error);
+    }
   };
 
   const getStatusColor = (status: string) => {
