@@ -183,9 +183,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/appointments", async (req, res) => {
     try {
-      const appointments = await storage.getUserAppointments(req.user!.id);
+      const sessionId = req.headers['x-session-id'] as string;
+      
+      if (!sessionId) {
+        return res.status(401).json({ message: "Session ID required" });
+      }
+
+      const session = sessionStore.get(sessionId);
+      if (!session) {
+        return res.status(401).json({ message: "Session expired or invalid" });
+      }
+
+      const appointments = await storage.getAppointmentsByClient(session.user.id);
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching appointments:", error);
@@ -194,8 +205,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get appointments for a specific barber (by user ID)
-  app.get("/api/appointments/barber/:barberId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/appointments/barber/:barberId", async (req, res) => {
     try {
+      const sessionId = req.headers['x-session-id'] as string;
+      
+      if (!sessionId) {
+        return res.status(401).json({ message: "Session ID required" });
+      }
+
+      const session = sessionStore.get(sessionId);
+      if (!session) {
+        return res.status(401).json({ message: "Session expired or invalid" });
+      }
+
       const barberUserId = req.params.barberId; // This is actually the user ID
       const barber = await storage.getBarberByUserId(barberUserId);
       
@@ -1887,9 +1909,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Notifications API
-  app.get("/api/notifications", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/notifications", async (req, res) => {
     try {
-      const notifications = await storage.getNotifications(req.user!.id);
+      const sessionId = req.headers['x-session-id'] as string;
+      
+      if (!sessionId) {
+        return res.status(401).json({ message: "Session ID required" });
+      }
+
+      const session = sessionStore.get(sessionId);
+      if (!session) {
+        return res.status(401).json({ message: "Session expired or invalid" });
+      }
+
+      const notifications = await storage.getNotifications(session.user.id);
       res.json(notifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
