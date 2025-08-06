@@ -109,18 +109,23 @@ export function useWebSocket() {
               
               // ONLY trigger counter increment for messages from OTHER users
               if (message.data.senderId !== currentUserId) {
+                // Create unique event ID to prevent duplicates
+                const eventId = `${message.data.id}-${Date.now()}`;
+                
                 console.log("📨 SINGLE increment: message from other user:", {
                   messageId: message.data.id,
                   senderId: message.data.senderId,
-                  currentUserId
+                  currentUserId,
+                  eventId
                 });
                 
-                // Single event for new messages - NO DUPLICATES
+                // Single event for new messages - NO DUPLICATES with unique ID
                 window.dispatchEvent(new CustomEvent('chat-message-received', {
                   detail: {
                     senderId: message.data.senderId,
                     conversationId: message.data.conversationId,
-                    messageId: message.data.id
+                    messageId: message.data.id,
+                    eventId // Add unique event identifier
                   }
                 }));
               } else {

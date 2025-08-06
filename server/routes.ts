@@ -2232,7 +2232,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const response = { unreadCount: Number(unreadCount) || 0 };
       console.log(`📊 Sending response:`, response);
-      res.json(response);
+      
+      // Force JSON response, never array
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(response));
     } catch (error) {
       console.error("❌ Error getting unread message count:", error);
       const errorResponse = { message: "Internal server error", unreadCount: 0 };
@@ -2244,10 +2247,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/chat/unread-count-by-conversation", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const userId = req.user!.id;
+      console.log(`📊 API call: Getting unread count by conversation for user ${userId}`);
+      
       const counts = await storage.getUnreadMessageCountByConversation(userId);
-      res.json(counts);
+      console.log(`📊 Counts by conversation:`, counts);
+      
+      // CRITICAL: Ensure proper format, disable caching
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache'); 
+      res.setHeader('Expires', '0');
+      res.setHeader('Content-Type', 'application/json');
+      
+      res.end(JSON.stringify(counts));
     } catch (error) {
-      console.error("Error fetching unread counts by conversation:", error);
+      console.error("❌ Error fetching unread counts by conversation:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

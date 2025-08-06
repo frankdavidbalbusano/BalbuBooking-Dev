@@ -83,10 +83,20 @@ export function useChatUnreadCount() {
     }
   });
 
-  // Listen for real-time updates via custom events (simplified)
+  // Listen for real-time updates via custom events (DEDUPLICATED)
   useEffect(() => {
+    let messageHistory = new Set<string>(); // Track processed messages
+    
     const handleMessageReceived = (event: CustomEvent) => {
       const { senderId, messageId } = event.detail;
+      
+      // PREVENT DUPLICATES - check if we already processed this message
+      if (messageHistory.has(messageId)) {
+        console.log("🚫 Duplicate message ignored:", messageId);
+        return;
+      }
+      
+      messageHistory.add(messageId);
       console.log("📨 Custom event: New message received", { 
         senderId, 
         messageId,
@@ -97,9 +107,15 @@ export function useChatUnreadCount() {
       if (senderId !== user?.id) {
         setLocalUnreadCount(prev => {
           const newCount = prev + 1;
-          console.log("📊 Incrementing unread count:", prev, "→", newCount);
+          console.log("📊 SINGLE increment (deduplicated):", prev, "→", newCount);
           return newCount;
         });
+      }
+      
+      // Clean up old message IDs to prevent memory leak (keep last 100)
+      if (messageHistory.size > 100) {
+        const firstItem = messageHistory.values().next().value;
+        messageHistory.delete(firstItem);
       }
     };
 
