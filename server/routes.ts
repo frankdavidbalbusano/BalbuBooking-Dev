@@ -1851,6 +1851,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get or create conversation with another user
+  app.get("/api/chat/conversations/:userId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const currentUserId = req.user!.id;
+      const otherUserId = req.params.userId;
+
+      console.log("🔍 Looking for conversation between:", { currentUserId, otherUserId });
+
+      // Check if conversation already exists
+      const existingConversations = await storage.getConversationsBetween(currentUserId, otherUserId);
+      
+      if (existingConversations.length > 0) {
+        console.log("✅ Found existing conversation:", existingConversations[0]);
+        return res.json(existingConversations[0]);
+      }
+
+      console.log("🆕 Creating new conversation...");
+      
+      // Create new conversation
+      const conversationData = insertChatConversationSchema.parse({
+        clienteId: currentUserId,
+        barberId: otherUserId,
+        status: "active"
+      });
+
+      const conversation = await storage.createConversation(conversationData);
+      console.log("✅ New conversation created:", conversation);
+      
+      // Broadcast real-time update
+      broadcastUpdate("conversation_created", conversation);
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("❌ Error getting/creating conversation:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const conversationData = insertChatConversationSchema.parse({

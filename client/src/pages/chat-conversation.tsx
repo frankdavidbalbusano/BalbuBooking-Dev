@@ -42,9 +42,16 @@ export default function ChatConversation() {
   });
 
   // Get or create conversation between users
-  const { data: conversation } = useQuery<ChatConversation>({
+  const { data: conversation, isLoading: conversationLoading } = useQuery<ChatConversation>({
     queryKey: [`/api/chat/conversations/${userId}`],
     enabled: !!userId && !!user,
+  });
+
+  console.log("🔄 Conversation state:", { 
+    conversation, 
+    conversationLoading, 
+    userId, 
+    userLoggedIn: !!user 
   });
 
   // Get messages for the conversation
@@ -117,11 +124,17 @@ export default function ChatConversation() {
 
   const sendMessage = () => {
     if (!message.trim() || !conversation) {
-      console.log("Cannot send message:", { message: message.trim(), conversation });
+      console.log("❌ Cannot send message:", { 
+        message: message.trim(), 
+        conversation,
+        conversationLoading,
+        userId,
+        user: !!user
+      });
       return;
     }
 
-    console.log("Sending message:", { message: message.trim(), conversationId: conversation.id });
+    console.log("📤 Sending message:", { message: message.trim(), conversationId: conversation.id });
     
     sendMessageMutation.mutate({
       message: message.trim(),
