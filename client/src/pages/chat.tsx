@@ -89,10 +89,16 @@ export default function Chat() {
     }
   }, [conversationsError]);
 
-  // Mock chat requests (to be replaced with real data later)
-  const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([]);
+  // Fetch real chat requests
+  const { data: chatRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
+    queryKey: [`/api/chat/requests`],
+    enabled: !!user?.id,
+    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+    staleTime: 10 * 1000, // 10 seconds cache 
+    retry: 2
+  });
 
-  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
+  const pendingRequestsCount = Array.isArray(chatRequests) ? chatRequests.filter((req: any) => req.status === 'pending').length : 0;
 
   // Fetch followers for new chat (users who follow the current user can receive direct messages)
   const { data: followers = [] } = useQuery({
@@ -106,9 +112,33 @@ export default function Chat() {
     enabled: !!user?.id
   });
 
+  // Mutations for handling chat requests
+  const acceptRequestMutation = useMutation({
+    mutationFn: (conversationId: string) => 
+      apiRequest(`/api/chat/requests/${conversationId}/accept`, { method: "POST" }),
+    onSuccess: () => {
+      refetchRequests();
+      refetchConversations();
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
+    }
+  });
+
+  const rejectRequestMutation = useMutation({
+    mutationFn: (conversationId: string) => 
+      apiRequest(`/api/chat/requests/${conversationId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      refetchRequests();
+      refetchConversations();
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
+    }
+  });
+
   const handleChatRequestAction = (requestId: string, action: 'accept' | 'reject') => {
-    // Remove from requests
-    setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
+    if (action === 'accept') {
+      acceptRequestMutation.mutate(requestId);
+    } else {
+      rejectRequestMutation.mutate(requestId);
+    }
   };
 
   const { markMessagesAsRead } = useChatUnreadCount();
@@ -191,10 +221,12 @@ export default function Chat() {
   );
 
   // Create follower ID set for quick lookup (these are users who follow the current user)
-  const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
+  const followersArray = Array.isArray(followers) ? followers : [];
+  const allUsersArray = Array.isArray(allUsers) ? allUsers : [];
+  const followerIds = new Set(followersArray.map((follower: any) => follower.id));
 
   // Filter users excluding current user and apply search
-  const baseFilteredUsers = (allUsers as any[])
+  const baseFilteredUsers = allUsersArray
     .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
     .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
 
@@ -207,9 +239,9 @@ export default function Chat() {
 
   console.log('🔍 Chat Modal Debug:', {
     currentUserId: user?.id,
-    followersCount: followers.length,
-    followersList: followers.map((f: any) => ({ id: f.id, name: f.nombre })),
-    allUsersCount: allUsers.length,
+    followersCount: followersArray.length,
+    followersList: followersArray,
+    allUsersCount: allUsersArray.length,
     filteredUsersCount: filteredUsers.length,
     followersFilteredCount: followersFiltered.length,
     nonFollowersFilteredCount: nonFollowersFiltered.length
@@ -350,50 +382,60 @@ export default function Chat() {
           ) : (
             /* Chat Requests List */
             <div className="bg-white dark:bg-gray-800">
-              {mockChatRequests.filter(req => req.status === 'pending').length === 0 ? (
+              {requestsLoading ? (
+                <div className="text-center py-12">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                  <p className="text-gray-500 dark:text-gray-400">Cargando solicitudes...</p>
+                </div>
+              ) : !Array.isArray(chatRequests) || chatRequests.length === 0 ? (
                 <div className="text-center py-12">
                   <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay solicitudes</h3>
                   <p className="text-gray-500 dark:text-gray-400">Las nuevas solicitudes aparecerán aquí</p>
                 </div>
               ) : (
-                mockChatRequests
-                  .filter(req => req.status === 'pending')
-                  .filter(req => req.fromUserName.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map((request) => (
+                chatRequests
+                  .filter((request: any) => request.senderName?.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((request: any) => (
                     <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
                       <CardContent className="p-4">
                         <div className="flex items-start space-x-3">
                           <Avatar className="w-12 h-12">
-                            <AvatarImage src={request.fromUserAvatar} alt={request.fromUserName} />
+                            <AvatarImage src={request.senderAvatar} alt={request.senderName} />
                             <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
                               <User className="w-5 h-5" />
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1">
-                              <h4 className="font-medium text-gray-900 dark:text-gray-100">{request.fromUserName}</h4>
-                              <span className="text-xs text-gray-500">{formatTime(request.timestamp)}</span>
+                              <h4 className="font-medium text-gray-900 dark:text-gray-100">{request.senderName}</h4>
+                              <span className="text-xs text-gray-500">
+                                {formatTime(new Date(request.creadoEn || request.createdAt || Date.now()))}
+                              </span>
                             </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{request.fromUserRole}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{request.message}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{request.senderRole}</p>
+                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                              {request.lastMessage || "Quiere iniciar una conversación contigo"}
+                            </p>
                             <div className="flex space-x-2">
                               <Button
                                 size="sm"
                                 onClick={() => handleChatRequestAction(request.id, 'accept')}
+                                disabled={acceptRequestMutation.isPending}
                                 className="bg-green-600 hover:bg-green-700 text-white px-4 py-2"
                               >
                                 <Check className="w-4 h-4 mr-1" />
-                                Aceptar
+                                {acceptRequestMutation.isPending ? "Aceptando..." : "Aceptar"}
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleChatRequestAction(request.id, 'reject')}
+                                disabled={rejectRequestMutation.isPending}
                                 className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
                               >
                                 <X className="w-4 h-4 mr-1" />
-                                Rechazar
+                                {rejectRequestMutation.isPending ? "Rechazando..." : "Rechazar"}
                               </Button>
                             </div>
                           </div>

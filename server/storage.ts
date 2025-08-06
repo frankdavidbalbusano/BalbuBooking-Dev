@@ -120,6 +120,13 @@ export interface IStorage {
   createMessage(message: InsertChatMessage): Promise<ChatMessage>;
   markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadMessageCount(userId: string): Promise<number>;
+  getUnreadMessageCountByConversation(userId: string): Promise<{ conversationId: string; count: number }[]>;
+  findOrCreateConversation(senderId: string, receiverId: string): Promise<ChatConversation>;
+  
+  // Chat requests
+  getPendingRequestsByUser(userId: string): Promise<any[]>;
+  acceptChatRequest(conversationId: string, userId: string): Promise<ChatConversation | null>;
+  rejectChatRequest(conversationId: string, userId: string): Promise<boolean>;
 
   // Follows
   followUser(followerId: string, followingId: string): Promise<void>;
@@ -1194,12 +1201,12 @@ export class DatabaseStorage implements IStorage {
       .where(
         or(
           and(
-            eq(chatConversations.clienteId, userId1),
-            eq(chatConversations.barberId, userId2)
+            eq(chatConversations.senderId, userId1),
+            eq(chatConversations.receiverId, userId2)
           ),
           and(
-            eq(chatConversations.clienteId, userId2),
-            eq(chatConversations.barberId, userId1)
+            eq(chatConversations.senderId, userId2),
+            eq(chatConversations.receiverId, userId1)
           )
         )
       );
@@ -1209,8 +1216,9 @@ export class DatabaseStorage implements IStorage {
     if (conversations.length > 0) {
       console.log("🔍 DB: Conversation details:", conversations.map(c => ({
         id: c.id,
-        clienteId: c.clienteId,
-        barberId: c.barberId,
+        senderId: c.senderId,
+        receiverId: c.receiverId,
+        status: c.status,
         lastMessageAt: c.lastMessageAt
       })));
     } else {
@@ -1221,51 +1229,39 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationsByUser(userId: string): Promise<any[]> {
-    console.log('🚨 STORAGE: Getting conversations for user:', userId);
-    console.log('🚨 STORAGE: UserID type and length:', typeof userId, userId?.length);
+    console.log('💬 STORAGE: Getting conversations for user:', userId);
     
-    console.log('🚨 STORAGE: About to execute Drizzle query...');
+    // Get conversations where user is either sender OR receiver AND status is 'active' 
     const conversations = await db
       .select()
       .from(chatConversations)
       .where(
-        or(
-          eq(chatConversations.clienteId, userId),
-          eq(chatConversations.barberId, userId)
+        and(
+          or(
+            eq(chatConversations.senderId, userId),
+            eq(chatConversations.receiverId, userId)
+          ),
+          eq(chatConversations.status, "active") // Only active conversations
         )
       )
       .orderBy(desc(chatConversations.lastMessageAt));
     
-    console.log('🚨 STORAGE: Drizzle query completed - Found', conversations.length, 'conversations');
-    console.log('🚨 STORAGE: Raw conversations data:', JSON.stringify(conversations, null, 2));
-    
-    // Force fresh check - let's test with a direct SQL query too
-    try {
-      const directCheck = await db.execute(sql`SELECT COUNT(*) as total FROM chat_conversations WHERE cliente_id = ${userId} OR barber_id = ${userId}`);
-      console.log('🚨 STORAGE: Direct SQL count check:', directCheck.rows[0]);
-    } catch (error) {
-      console.error('🚨 STORAGE: Direct SQL error:', error);
-    }
+    console.log('💬 STORAGE: Found', conversations.length, 'active conversations');
 
     // Enhanced conversations processing
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {
-      // Get cliente data
-      const [cliente] = await db
+      // Determine the other participant
+      const otherUserId = conv.senderId === userId ? conv.receiverId : conv.senderId;
+      
+      // Get other user's data
+      const [otherUser] = await db
         .select({
           nombre: users.nombre,
-          profileImageUrl: users.profileImageUrl
+          profileImageUrl: users.profileImageUrl,
+          rol: users.rol
         })
         .from(users)
-        .where(eq(users.id, conv.clienteId));
-
-      // Get barbero data
-      const [barbero] = await db
-        .select({
-          nombre: users.nombre,
-          profileImageUrl: users.profileImageUrl
-        })
-        .from(users)
-        .where(eq(users.id, conv.barberId));
+        .where(eq(users.id, otherUserId));
 
       // Get last message
       const [lastMessage] = await db
@@ -1279,16 +1275,82 @@ export class DatabaseStorage implements IStorage {
 
       return {
         ...conv,
-        clienteNombre: cliente?.nombre,
-        clienteAvatar: cliente?.profileImageUrl,
-        barberNombre: barbero?.nombre,
-        barberAvatar: barbero?.profileImageUrl,
+        otherUserId,
+        otherUserName: otherUser?.nombre,
+        otherUserAvatar: otherUser?.profileImageUrl,
+        otherUserRole: otherUser?.rol,
         lastMessage: lastMessage?.message
       };
     }));
 
-    console.log('🚨 STORAGE: Enhanced conversations ready:', enhancedConversations.length);
+    console.log('💬 STORAGE: Enhanced conversations ready:', enhancedConversations.length);
     return enhancedConversations;
+  }
+
+  async findOrCreateConversation(currentUserId: string, otherUserId: string): Promise<ChatConversation> {
+    console.log(`🔍 Looking for conversation between: {
+  currentUserId: '${currentUserId}',
+  otherUserId: '${otherUserId}'
+}`);
+    
+    // Look for existing conversation between the two users (any order)
+    const existingConversations = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        or(
+          and(
+            eq(chatConversations.senderId, currentUserId),
+            eq(chatConversations.receiverId, otherUserId)
+          ),
+          and(
+            eq(chatConversations.senderId, otherUserId),
+            eq(chatConversations.receiverId, currentUserId)
+          )
+        )
+      )
+      .orderBy(desc(chatConversations.lastMessageAt));
+
+    console.log('🔍 DB: Found', existingConversations.length, 'conversations between users');
+
+    if (existingConversations.length > 0) {
+      const conversation = existingConversations[0];
+      console.log('✅ Found existing conversation:', {
+        id: conversation.id,
+        senderId: conversation.senderId,
+        receiverId: conversation.receiverId,
+        status: conversation.status
+      });
+      return conversation;
+    }
+
+    console.log('🆕 No existing conversation found');
+    
+    // Check if users are following each other
+    const [isFollowing] = await db
+      .select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, otherUserId), // Other user follows current user
+          eq(follows.followingId, currentUserId)
+        )
+      );
+
+    // Create new conversation with appropriate status
+    const status = isFollowing ? "active" : "pending"; // If receiver follows sender, auto-accept
+    
+    const newConversation = await db
+      .insert(chatConversations)
+      .values({
+        senderId: currentUserId,     // Who initiated the conversation
+        receiverId: otherUserId,     // Who receives the request
+        status: status
+      })
+      .returning();
+
+    console.log(`✅ Created new conversation with status '${status}':`, newConversation[0]);
+    return newConversation[0];
   }
 
   async createConversation(conversation: InsertChatConversation): Promise<ChatConversation> {
@@ -1303,6 +1365,118 @@ export class DatabaseStorage implements IStorage {
       .where(eq(chatConversations.id, id))
       .returning();
     return updatedConversation;
+  }
+
+  // Chat request management functions
+  async getPendingRequestsByUser(userId: string): Promise<any[]> {
+    console.log('📥 STORAGE: Getting pending requests for user:', userId);
+    
+    // Get conversations where user is the RECEIVER and status is 'pending'
+    const pendingRequests = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        and(
+          eq(chatConversations.receiverId, userId),
+          eq(chatConversations.status, "pending")
+        )
+      )
+      .orderBy(desc(chatConversations.creadoEn));
+    
+    console.log('📥 STORAGE: Found', pendingRequests.length, 'pending requests');
+
+    // Enhanced requests processing
+    const enhancedRequests = await Promise.all(pendingRequests.map(async (request) => {
+      // Get sender's data
+      const [sender] = await db
+        .select({
+          nombre: users.nombre,
+          profileImageUrl: users.profileImageUrl,
+          rol: users.rol
+        })
+        .from(users)
+        .where(eq(users.id, request.senderId));
+
+      // Get last message (if any)
+      const [lastMessage] = await db
+        .select({
+          message: chatMessages.message
+        })
+        .from(chatMessages)
+        .where(eq(chatMessages.conversationId, request.id))
+        .orderBy(desc(chatMessages.creadoEn))
+        .limit(1);
+
+      return {
+        ...request,
+        senderName: sender?.nombre,
+        senderAvatar: sender?.profileImageUrl,
+        senderRole: sender?.rol,
+        lastMessage: lastMessage?.message
+      };
+    }));
+
+    console.log('📥 STORAGE: Enhanced requests ready:', enhancedRequests.length);
+    return enhancedRequests;
+  }
+
+  async acceptChatRequest(conversationId: string, userId: string): Promise<ChatConversation | null> {
+    console.log('✅ STORAGE: Accepting chat request:', conversationId, 'by user:', userId);
+    
+    // Verify user is the receiver of this conversation
+    const [conversation] = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        and(
+          eq(chatConversations.id, conversationId),
+          eq(chatConversations.receiverId, userId),
+          eq(chatConversations.status, "pending")
+        )
+      );
+
+    if (!conversation) {
+      console.log('❌ STORAGE: Conversation not found or user not authorized');
+      return null;
+    }
+
+    // Update status to active
+    const [updatedConversation] = await db
+      .update(chatConversations)
+      .set({ status: "active" })
+      .where(eq(chatConversations.id, conversationId))
+      .returning();
+
+    console.log('✅ STORAGE: Chat request accepted successfully');
+    return updatedConversation;
+  }
+
+  async rejectChatRequest(conversationId: string, userId: string): Promise<boolean> {
+    console.log('❌ STORAGE: Rejecting chat request:', conversationId, 'by user:', userId);
+    
+    // Verify user is the receiver of this conversation
+    const [conversation] = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        and(
+          eq(chatConversations.id, conversationId),
+          eq(chatConversations.receiverId, userId),
+          eq(chatConversations.status, "pending")
+        )
+      );
+
+    if (!conversation) {
+      console.log('❌ STORAGE: Conversation not found or user not authorized');
+      return false;
+    }
+
+    // Delete the conversation and all its messages
+    await db.delete(chatMessages).where(eq(chatMessages.conversationId, conversationId));
+    await db.delete(chatConversations).where(eq(chatConversations.id, conversationId));
+
+    console.log('✅ STORAGE: Chat request rejected and deleted');
+    return true;
   }
 
   async getMessages(conversationId: string, limit: number = 50): Promise<ChatMessage[]> {
@@ -1355,8 +1529,8 @@ export class DatabaseStorage implements IStorage {
           and(
             // User is participant in conversation
             or(
-              eq(chatConversations.clienteId, userId),
-              eq(chatConversations.barberId, userId)
+              eq(chatConversations.senderId, userId),
+              eq(chatConversations.receiverId, userId)
             ),
             // Message is NOT from the user (they are the recipient)
             ne(chatMessages.senderId, userId),
@@ -1410,8 +1584,8 @@ export class DatabaseStorage implements IStorage {
         and(
           // User is participant in conversation
           or(
-            eq(chatConversations.clienteId, userId),
-            eq(chatConversations.barberId, userId)
+            eq(chatConversations.senderId, userId),
+            eq(chatConversations.receiverId, userId)
           ),
           // Message is NOT from the user (they are the recipient)
           ne(chatMessages.senderId, userId),

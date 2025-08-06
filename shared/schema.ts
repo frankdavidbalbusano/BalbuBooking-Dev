@@ -150,10 +150,10 @@ export const reviews = pgTable("reviews", {
 // Chat system
 export const chatConversations = pgTable("chat_conversations", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  clienteId: uuid("cliente_id").references(() => users.id).notNull(),
-  barberId: uuid("barber_id").references(() => users.id).notNull(),
+  senderId: uuid("sender_id").references(() => users.id).notNull(), // Who initiated the conversation
+  receiverId: uuid("receiver_id").references(() => users.id).notNull(), // Who received the request
   appointmentId: uuid("appointment_id").references(() => appointments.id), // null if no appointment
-  status: text("status", { enum: ["active", "pending", "blocked"] }).default("pending").notNull(),
+  status: text("status", { enum: ["pending", "active", "rejected", "blocked"] }).default("pending").notNull(),
   lastMessageAt: timestamp("last_message_at").defaultNow().notNull(),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
@@ -262,11 +262,11 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   followers: many(follows, {
     relationName: "userFollowers",
   }),
-  clienteConversations: many(chatConversations, {
-    relationName: "clienteConversations",
+  senderConversations: many(chatConversations, {
+    relationName: "senderConversations",
   }),
-  barberConversations: many(chatConversations, {
-    relationName: "barberConversations",
+  receiverConversations: many(chatConversations, {
+    relationName: "receiverConversations",
   }),
   sentMessages: many(chatMessages),
   achievements: many(userAchievements),
@@ -327,15 +327,15 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
 }));
 
 export const chatConversationsRelations = relations(chatConversations, ({ one, many }) => ({
-  cliente: one(users, {
-    fields: [chatConversations.clienteId],
+  sender: one(users, {
+    fields: [chatConversations.senderId],
     references: [users.id],
-    relationName: "clienteConversations",
+    relationName: "senderConversations",
   }),
-  barber: one(users, {
-    fields: [chatConversations.barberId],
+  receiver: one(users, {
+    fields: [chatConversations.receiverId],
     references: [users.id],
-    relationName: "barberConversations",
+    relationName: "receiverConversations",
   }),
   appointment: one(appointments, {
     fields: [chatConversations.appointmentId],

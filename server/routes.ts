@@ -2124,43 +2124,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("🔍 Looking for conversation between:", { currentUserId, otherUserId });
 
-      // Check if conversation already exists (look both ways)
-      const existingConversations = await storage.getConversationsBetween(currentUserId, otherUserId);
+      // Use the new findOrCreateConversation function
+      const conversation = await storage.findOrCreateConversation(currentUserId, otherUserId);
       
-      console.log("🔍 Existing conversations found:", existingConversations.length);
-      
-      if (existingConversations.length > 0) {
-        console.log("✅ Found existing conversation:", {
-          id: existingConversations[0].id,
-          clienteId: existingConversations[0].clienteId,
-          barberId: existingConversations[0].barberId
-        });
-        return res.json(existingConversations[0]);
-      }
-
-      console.log("🆕 Creating new conversation...");
-      
-      // Simplified approach: always use lexicographical order to ensure consistency
-      // This prevents creating duplicate conversations regardless of who initiates
-      const userIds = [currentUserId, otherUserId].sort();
-      const clienteId = userIds[0];
-      const barberId = userIds[1];
-      
-      console.log("👥 Simplified assignment (lexicographical order):", { 
-        currentUserId, 
-        otherUserId, 
-        clienteId, 
-        barberId 
+      console.log("✅ Conversation ready:", {
+        id: conversation.id,
+        senderId: conversation.senderId,
+        receiverId: conversation.receiverId,
+        status: conversation.status
       });
-      
-      const conversationData = insertChatConversationSchema.parse({
-        clienteId,
-        barberId,
-        status: "active"
-      });
-
-      const conversation = await storage.createConversation(conversationData);
-      console.log("✅ New conversation created:", conversation);
       
       // Broadcast real-time update to both participants
       broadcastUpdate("conversation_created", conversation);
@@ -2198,7 +2170,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const conversationId = req.params.id;
-      console.log("🔍 Fetching messages for conversation:", conversationId, "user:", req.user!.id);
+      const userId = req.user!.id;
+      console.log("🔍 Fetching messages for conversation:", conversationId, "user:", userId);
+      
+      // First verify user is authorized to access this conversation
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      // Check if user is a participant
+      if (conversation.senderId !== userId && conversation.receiverId !== userId) {
+        return res.status(403).json({ message: "Not authorized to access this conversation" });
+      }
       
       const messages = await storage.getMessages(conversationId);
       console.log("📨 Messages found:", messages.length, "for conversation:", conversationId);
@@ -2316,8 +2300,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get conversation to find recipient
       const conversation = await storage.getConversation(conversationId);
       if (conversation) {
+        // Verify sender is authorized to send messages in this conversation
+        if (conversation.senderId !== senderId && conversation.receiverId !== senderId) {
+          return res.status(403).json({ message: "Not authorized to send messages in this conversation" });
+        }
+
+        // Verify conversation is active (not pending)
+        if (conversation.status !== "active") {
+          return res.status(403).json({ message: "Cannot send messages to pending conversation" });
+        }
+
         // Determine recipient ID
-        const recipientId = conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId;
+        const recipientId = conversation.senderId === senderId ? conversation.receiverId : conversation.senderId;
         
         console.log("👤 Creating notification for recipient:", recipientId);
         
@@ -2338,7 +2332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       broadcastUpdate("message_sent", { ...message, conversationId });
       broadcastUpdate("conversations_updated", { userId: senderId });
       if (conversation) {
-        broadcastUpdate("conversations_updated", { userId: conversation.clienteId === senderId ? conversation.barberId : conversation.clienteId });
+        broadcastUpdate("conversations_updated", { userId: conversation.senderId === senderId ? conversation.receiverId : conversation.senderId });
       }
       console.log("📡 WebSocket update broadcasted");
       
@@ -2349,6 +2343,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("🚨 Validation errors:", error.errors);
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Chat request management routes
+  app.get("/api/chat/requests", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      console.log('📥 API: Getting pending requests for user:', userId);
+      
+      const pendingRequests = await storage.getPendingRequestsByUser(userId);
+      console.log('📥 API: Found', pendingRequests.length, 'pending requests');
+      
+      res.json(pendingRequests);
+    } catch (error) {
+      console.error("❌ Error getting pending requests:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/chat/requests/:conversationId/accept", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user!.id;
+      
+      console.log('✅ API: Accepting chat request:', conversationId, 'by user:', userId);
+      
+      const updatedConversation = await storage.acceptChatRequest(conversationId, userId);
+      
+      if (!updatedConversation) {
+        return res.status(404).json({ message: "Request not found or not authorized" });
+      }
+      
+      // Broadcast real-time updates
+      broadcastUpdate("chat_request_accepted", { 
+        conversationId, 
+        acceptedBy: userId,
+        conversation: updatedConversation
+      });
+      broadcastUpdate("conversations_updated", { userId });
+      
+      res.json({ success: true, conversation: updatedConversation });
+    } catch (error) {
+      console.error("❌ Error accepting chat request:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/chat/requests/:conversationId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user!.id;
+      
+      console.log('❌ API: Rejecting chat request:', conversationId, 'by user:', userId);
+      
+      const success = await storage.rejectChatRequest(conversationId, userId);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Request not found or not authorized" });
+      }
+      
+      // Broadcast real-time updates
+      broadcastUpdate("chat_request_rejected", { 
+        conversationId, 
+        rejectedBy: userId
+      });
+      broadcastUpdate("conversations_updated", { userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("❌ Error rejecting chat request:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
