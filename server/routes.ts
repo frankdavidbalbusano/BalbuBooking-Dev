@@ -2485,14 +2485,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Chat relationships endpoint
   app.get('/api/chat/relationships/:userId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    console.log('🔗 Chat relationships endpoint hit for userId:', req.params.userId);
+    console.log('🔗 Current user ID:', req.user?.id);
+    
     try {
       const { userId } = req.params;
       const currentUserId = req.user!.id;
       
+      console.log('🔗 Checking relationship between:', currentUserId, 'and', userId);
       const hasRelationship = await storage.hasChatRelationship(currentUserId, userId);
+      console.log('🔗 Relationship exists:', hasRelationship);
+      
       return res.json({ hasRelationship });
     } catch (error) {
-      console.error('Error checking chat relationship:', error);
+      console.error('🔗 Error checking chat relationship:', error);
       return res.status(500).json({ message: 'Error checking chat relationship' });
     }
   });

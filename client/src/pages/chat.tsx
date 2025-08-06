@@ -250,20 +250,18 @@ export default function Chat() {
           .filter((u: any) => u.id !== user?.id)
           .map(async (targetUser: any) => {
             try {
-              const response = await fetch(`/api/chat/relationships/${targetUser.id}`, {
-                method: 'GET',
-                credentials: 'include',
-              });
-              const data = await response.json();
+              const data = await apiRequest(`/api/chat/relationships/${targetUser.id}`);
               if (data.hasRelationship) {
                 relationships.add(targetUser.id);
+                console.log('✅ Found chat relationship with user:', targetUser.id);
               }
             } catch (error) {
-              console.error('Error checking relationship for user:', targetUser.id, error);
+              console.error('❌ Error checking relationship for user:', targetUser.id, error);
             }
           });
         
         await Promise.all(promises);
+        console.log('🔗 Chat relationships loaded:', Array.from(relationships));
         setChatRelationships(relationships);
       };
       
