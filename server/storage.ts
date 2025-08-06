@@ -1206,6 +1206,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationsByUser(userId: string): Promise<any[]> {
+    console.log('🔍 Getting conversations for user:', userId);
+    
     // Get basic conversations first
     const conversations = await db
       .select()
@@ -1217,6 +1219,8 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(desc(chatConversations.lastMessageAt));
+      
+    console.log('📋 Raw conversations found:', conversations.length, conversations);
 
     // Enhance with user data and last message
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {
