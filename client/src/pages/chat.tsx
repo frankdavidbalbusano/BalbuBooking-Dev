@@ -63,18 +63,11 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // Fetch real conversations - FORCE NO CACHE AT ALL
-  const [refreshKey, setRefreshKey] = useState(0);
-  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`, refreshKey, Date.now()],
-    enabled: !!user?.id,
-    refetchInterval: 2000, // Refetch every 2 seconds
-    cacheTime: 0, // Disable cache completely
-    staleTime: 0, // Always consider stale
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true
-  });
+  // DISABLE AUTOMATIC QUERY TO PREVENT LOOP
+  const conversations = [];
+  const conversationsLoading = false;
+  const conversationsError = null;
+  const refetchConversations = () => {};
   
   console.log('🔍 Conversations data:', { 
     conversations, 

@@ -91,25 +91,27 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // BYPASS ALL MIDDLEWARE - DEFINE BEFORE ANY MIDDLEWARE
+  // BYPASS ALL MIDDLEWARE - DEFINE BEFORE ANY MIDDLEWARE  
   app.get("/api/debug-drizzle-direct", async (req, res) => {
-    console.log("🆘 DIRECT DEBUG ENDPOINT CALLED - NO MIDDLEWARE, NO CACHE");
+    console.log("🆘 DIRECT DEBUG ENDPOINT CALLED");
+    res.setHeader('Content-Type', 'application/json');
     try {
-      // Hardcode Frank's ID to bypass auth issues
       const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
       console.log("🆘 Testing with Frank's ID:", userId);
       const conversations = await storage.getConversationsByUser(userId);
       console.log("🆘 DIRECT RESULT:", conversations.length, "conversations");
-      res.json({ 
+      const result = { 
         debug: true, 
         userId, 
         conversations, 
         count: conversations.length,
-        timestamp: Date.now()
-      });
+        timestamp: Date.now(),
+        success: true
+      };
+      res.json(result);
     } catch (error) {
       console.error("🆘 DIRECT ENDPOINT ERROR:", error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: error.message, success: false });
     }
   });
   
