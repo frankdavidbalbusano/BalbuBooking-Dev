@@ -224,9 +224,14 @@ export default function Chat() {
             {/* Debug refresh button */}
             <button
               onClick={async () => {
-                console.log('🚨 DEBUG ENDPOINT CALL');
+                console.log('🚨 DEBUG ENDPOINT CALL WITH CREDENTIALS');
                 try {
-                  const response = await fetch('/api/chat/conversations-debug');
+                  const response = await fetch('/api/chat/conversations-debug', {
+                    credentials: 'include',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    }
+                  });
                   const data = await response.json();
                   console.log('🚨 DEBUG RESPONSE:', data);
                 } catch (error) {
