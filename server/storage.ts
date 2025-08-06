@@ -1232,7 +1232,7 @@ export class DatabaseStorage implements IStorage {
       console.error('🚨 STORAGE: Direct SQL error:', error);
     }
 
-    // Enhance with user data and last message
+    // Enhanced conversations processing
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {
       // Get cliente data
       const [cliente] = await db
@@ -1271,6 +1271,9 @@ export class DatabaseStorage implements IStorage {
         lastMessage: lastMessage?.message
       };
     }));
+
+    console.log('🚨 STORAGE: Enhanced conversations ready:', enhancedConversations.length);
+    return enhancedConversations;
 
     console.log("🔍 Enhanced conversations result:", enhancedConversations);
     return enhancedConversations;
