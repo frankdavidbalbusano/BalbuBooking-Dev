@@ -167,13 +167,16 @@ export function useWebSocket() {
               }
               
               // Trigger unread count update via custom event for instant notification
-              window.dispatchEvent(new CustomEvent('chat-message-received', {
-                detail: {
-                  senderId: message.data.senderId,
-                  conversationId: message.data.conversationId,
-                  autoMarkedAsRead: isInChatConversation
-                }
-              }));
+              // Only dispatch if this is a NEW message from someone else
+              if (message.data.senderId !== currentUserId) {
+                window.dispatchEvent(new CustomEvent('chat-message-received', {
+                  detail: {
+                    senderId: message.data.senderId,
+                    conversationId: message.data.conversationId,
+                    autoMarkedAsRead: isInChatConversation && message.data.senderId !== currentUserId
+                  }
+                }));
+              }
             }
             break;
             

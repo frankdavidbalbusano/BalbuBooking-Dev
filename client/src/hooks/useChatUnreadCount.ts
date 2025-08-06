@@ -32,7 +32,8 @@ export function useChatUnreadCount() {
     },
     enabled: isAuthenticated && !!user?.id,
     refetchInterval: false, // Disable automatic polling - rely on WebSocket updates
-    staleTime: 60 * 1000, // Cache for 60 seconds
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes to prevent spam
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
 
   // Sync local state with server data
