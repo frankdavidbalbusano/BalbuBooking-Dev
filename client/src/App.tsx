@@ -77,7 +77,7 @@ function AppRouter() {
           {/* Public routes - accessible to everyone */}
           <Route path="/" component={Home} />
           <Route path="/search" component={Search} />
-          <Route path="/barber/:id" component={BarberDetail} />
+          {/* Removed /barber/:id route - use /user/:id instead for barber profiles */}
           <Route path="/business/:id" component={BusinessDetail} />
           <Route path="/barber-profile/:id" component={BarberProfile} />
           <Route path="/business-profile/:id" component={BusinessProfile} />
