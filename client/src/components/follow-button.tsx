@@ -43,20 +43,20 @@ export default function FollowButton({
   return (
     <Button
       onClick={handleFollow}
-      variant="outline"
+      variant={isFollowing ? "outline" : "default"}
       size={size}
       disabled={disabled || isLoading}
       className={`
-        border rounded-full transition-colors
+        rounded-full transition-colors
         ${isFollowing 
-          ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100" 
-          : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
+          ? "bg-white text-blue-600 border-blue-600 hover:bg-blue-50" 
+          : "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
         }
-        ${size === "sm" ? "h-6 px-3 text-xs" : ""}
+        ${size === "sm" ? "h-6 px-3 text-xs" : size === "default" ? "py-3" : ""}
         ${className}
       `}
     >
-      {isLoading ? "..." : isFollowing ? "Following" : "Follow"}
+      {isLoading ? "..." : isFollowing ? "Siguiendo" : "Seguir"}
     </Button>
   );
 }

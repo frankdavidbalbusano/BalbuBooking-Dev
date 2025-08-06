@@ -1,12 +1,14 @@
 import { useParams, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
+import FollowButton from "@/components/follow-button";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface Service {
   id: string;
@@ -57,6 +59,29 @@ export default function UserProfile() {
   const { data: userProfile, isLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
+  });
+
+  // Check if current user is following this user
+  const { data: isFollowingData } = useQuery<boolean>({
+    queryKey: ["/api/users", userId, "is-following"],
+    enabled: !!userId && !!user && user.id !== userId,
+  });
+
+  // Follow/unfollow mutation
+  const followMutation = useMutation({
+    mutationFn: async (targetUserId: string) => {
+      const isCurrentlyFollowing = isFollowingData;
+      const method = isCurrentlyFollowing ? "DELETE" : "POST";
+      return apiRequest(`/api/users/${targetUserId}/follow`, { method });
+    },
+    onSuccess: () => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
+    },
   });
 
   console.log('UserProfile data:', userProfile);
@@ -381,26 +406,49 @@ export default function UserProfile() {
         )}
 
         {/* Action Buttons */}
-        {user?.rol === "cliente" && userProfile.rol === "barbero" && (
+        {user && (
           <Card className="mx-6 mb-6">
             <CardContent className="p-6">
-              <div className="grid grid-cols-2 gap-3">
-                <Button 
-                  className="bg-blue-600 hover:bg-blue-700 text-white py-3"
-                  onClick={() => setLocation(`/book-appointment/${userId}`)}
-                >
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Reservar Cita
-                </Button>
-                <Button 
-                  variant="outline"
-                  className="py-3"
-                  onClick={() => setLocation(`/messages?userId=${userId}`)}
-                >
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  Mensaje
-                </Button>
-              </div>
+              {user.rol === "cliente" && userProfile.rol === "barbero" ? (
+                // Client viewing barber profile - show booking and messaging
+                <div className="grid grid-cols-2 gap-3">
+                  <Button 
+                    className="bg-blue-600 hover:bg-blue-700 text-white py-3"
+                    onClick={() => setLocation(`/book-appointment/${userId}`)}
+                  >
+                    <Calendar className="w-5 h-5 mr-2" />
+                    Reservar Cita
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    className="py-3"
+                    onClick={() => setLocation(`/messages?userId=${userId}`)}
+                  >
+                    <MessageCircle className="w-5 h-5 mr-2" />
+                    Mensaje
+                  </Button>
+                </div>
+              ) : (
+                // Any user viewing any other user - show follow button and message
+                <div className="grid grid-cols-2 gap-3">
+                  <FollowButton
+                    userId={userProfile.id}
+                    isFollowing={isFollowingData || false}
+                    onFollow={() => followMutation.mutate(userProfile.id)}
+                    disabled={followMutation.isPending}
+                    size="default"
+                    className="py-3 col-span-1"
+                  />
+                  <Button 
+                    variant="outline"
+                    className="py-3"
+                    onClick={() => setLocation(`/messages?userId=${userId}`)}
+                  >
+                    <MessageCircle className="w-5 h-5 mr-2" />
+                    Mensaje
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
