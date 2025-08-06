@@ -74,11 +74,11 @@ export default function Chat() {
   
   console.log('🔍 Conversations data:', { 
     conversations, 
-    conversationsLength: conversations?.length,
+    conversationsLength: Array.isArray(conversations) ? conversations.length : 0,
     loading: conversationsLoading, 
     error: conversationsError,
     userId: user?.id,
-    errorMessage: conversationsError?.message 
+    errorMessage: conversationsError instanceof Error ? conversationsError.message : String(conversationsError)
   });
   
   // Debug the conversation fetching with authentication
@@ -124,7 +124,9 @@ export default function Chat() {
   };
 
   // Extract conversations array from debug response or use directly
-  const conversationArray = conversations?.conversations || conversations || [];
+  const conversationArray = (conversations && typeof conversations === 'object' && 'conversations' in conversations) 
+    ? (conversations as any).conversations 
+    : Array.isArray(conversations) ? conversations : [];
   
   // Transform conversations to match ChatRoom interface with proper data mapping from backend
   const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
@@ -169,9 +171,6 @@ export default function Chat() {
   const filteredFollowers = (followers as any[]).filter((follower: any) =>
     follower.nombre.toLowerCase().includes(newChatSearch.toLowerCase())
   );
-
-  // Calculate total unread count for badge
-  const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
 
   // Calculate total unread count for badge
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
