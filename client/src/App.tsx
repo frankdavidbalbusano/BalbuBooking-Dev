@@ -14,6 +14,7 @@ import BarberDetail from "@/pages/barber-detail";
 import BusinessDetail from "@/pages/business-detail";
 import MobileContainer from "@/components/mobile-container";
 import BottomNav from "@/components/bottom-nav";
+import ProtectedRoute from "@/components/protected-route";
 
 // Lazy load authentication and profile pages
 const Signup = lazy(() => import("./pages/signup"));
@@ -80,37 +81,113 @@ function AppRouter() {
           <Route path="/user/:userId" component={UserProfile} />
           
           {/* Protected routes - require authentication */}
-          {isAuthenticated ? (
-            <>
-              <Route path="/profile" component={ProfileNew} />
-              <Route path="/profile-new" component={ProfileNew} />
-              <Route path="/profile-setup" component={ProfileSetup} />
-              <Route path="/business-setup" component={BusinessSetup} />
-              <Route path="/edit-profile" component={EditProfile} />
-              <Route path="/change-password" component={ChangePassword} />
-              <Route path="/book-appointment/:userId" component={BookAppointment} />
-              <Route path="/availability" component={Availability} />
-              <Route path="/appointments" component={Appointments} />
-              <Route path="/notifications" component={Notifications} />
-              <Route path="/chat" component={Chat} />
-              <Route path="/chat/:conversationId" component={Chat} />
-              
-              {/* Dashboard and business management - only for barbers and shop owners */}
-              {(user?.rol === "barbero" || user?.rol === "duenno") && (
-                <>
-                  <Route path="/dashboard" component={Dashboard} />
-                  <Route path="/my-services" component={MyServices} />
-                  <Route path="/my-feed" component={MyFeed} />
-                  <Route path="/create-post" component={CreatePost} />
-                  <Route path="/edit-post/:id" component={EditPost} />
-                  <Route path="/business-management" component={BusinessManagement} />
-                  <Route path="/business-locations" component={BusinessLocations} />
-                  <Route path="/services-management" component={ServicesManagement} />
-                  <Route path="/business-profile-edit" component={BusinessProfileEdit} />
-                </>
-              )}
-            </>
-          ) : null}
+          <Route path="/profile">
+            <ProtectedRoute>
+              <ProfileNew />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/profile-new">
+            <ProtectedRoute>
+              <ProfileNew />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/profile-setup">
+            <ProtectedRoute>
+              <ProfileSetup />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/business-setup">
+            <ProtectedRoute>
+              <BusinessSetup />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/edit-profile">
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/change-password">
+            <ProtectedRoute>
+              <ChangePassword />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/book-appointment/:userId">
+            <ProtectedRoute>
+              <BookAppointment />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/availability">
+            <ProtectedRoute>
+              <Availability />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/appointments">
+            <ProtectedRoute>
+              <Appointments />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/notifications">
+            <ProtectedRoute>
+              <Notifications />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/chat">
+            <ProtectedRoute>
+              <Chat />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/chat/:conversationId">
+            <ProtectedRoute>
+              <Chat />
+            </ProtectedRoute>
+          </Route>
+          
+          {/* Dashboard and business management - only for barbers and shop owners */}
+          <Route path="/dashboard">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <Dashboard />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/my-services">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <MyServices />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/my-feed">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <MyFeed />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/create-post">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <CreatePost />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/edit-post/:id">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <EditPost />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/business-management">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <BusinessManagement />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/business-locations">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <BusinessLocations />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/services-management">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <ServicesManagement />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/business-profile-edit">
+            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+              <BusinessProfileEdit />
+            </ProtectedRoute>
+          </Route>
           
           <Route component={NotFound} />
         </Switch>
