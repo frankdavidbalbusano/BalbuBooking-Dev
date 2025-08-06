@@ -397,33 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Login user
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { email } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ message: "Email es requerido" });
-      }
-      
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        return res.status(400).json({ message: "Usuario no encontrado" });
-      }
 
-      // Create session
-      const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      activeSessions.set(sessionId, { id: user.id, rol: user.rol });
-
-      res.json({
-        user,
-        sessionId,
-      });
-    } catch (error) {
-      console.error("Error logging in:", error);
-      res.status(500).json({ message: "Error al iniciar sesión" });
-    }
-  });
 
   // Update business profile
   // Get user's business data
