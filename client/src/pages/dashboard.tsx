@@ -2,6 +2,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Calendar, 
   Users, 
@@ -14,11 +16,15 @@ import {
   MoreHorizontal,
   Eye,
   MessageSquare,
-  UserPlus
+  UserPlus,
+  User,
+  UserX,
+  UserMinus
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 export default function Dashboard() {
@@ -26,6 +32,8 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pageTitle = usePageTitle();
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
 
   // Redirect if not authenticated or not allowed
   if (!isAuthenticated || user?.rol === "cliente") {
@@ -50,6 +58,42 @@ export default function Dashboard() {
     queryKey: ['/api/users', user?.id],
     enabled: !!user?.id,
   }) as { data: any, isLoading: boolean };
+
+  // Fetch followers and following for the modals
+  const { data: followers = [] } = useQuery({
+    queryKey: ["/api/users", user?.id, "followers"],
+    enabled: !!user?.id
+  }) as { data: any[] };
+
+  const { data: following = [] } = useQuery({
+    queryKey: ["/api/users", user?.id, "following"],
+    enabled: !!user?.id
+  }) as { data: any[] };
+
+  // Unfollow mutation
+  const unfollowMutation = useMutation({
+    mutationFn: async (targetUserId: string) => {
+      return apiRequest(`/api/users/${targetUserId}/follow`, {
+        method: "DELETE"
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
+    }
+  });
+
+  // Remove follower mutation
+  const removeFollowerMutation = useMutation({
+    mutationFn: async (followerId: string) => {
+      return apiRequest(`/api/users/${followerId}/remove-follower`, {
+        method: "POST"
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
+    }
+  });
 
   const handleCreatePost = () => {
     setLocation("/create-post");
@@ -97,8 +141,8 @@ export default function Dashboard() {
     avgRating: 4.8, // This would need a reviews system to calculate
     pendingAppointments,
     completedThisWeek,
-    followersCount: userProfile?.followersCount || 0,
-    followingCount: userProfile?.followingCount || 0,
+    followersCount: followers.length,
+    followingCount: following.length,
   };
 
   // Get real recent appointments (today and upcoming)
@@ -193,31 +237,109 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Seguidores</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followersCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
-                </div>
-                <Users className="w-8 h-8 text-blue-500" />
+          {/* Followers Card with Modal */}
+          <Dialog open={showFollowersModal} onOpenChange={setShowFollowersModal}>
+            <DialogTrigger asChild>
+              <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Seguidores</p>
+                      <p className="text-2xl font-bold text-gray-900">{dashboardStats.followersCount}</p>
+                      <p className="text-xs text-gray-500">Total</p>
+                    </div>
+                    <Users className="w-8 h-8 text-blue-500" />
+                  </div>
+                </CardContent>
+              </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Seguidores</DialogTitle>
+              </DialogHeader>
+              <div className="max-h-80 overflow-y-auto space-y-3">
+                {followers.length === 0 ? (
+                  <p className="text-center text-gray-500 py-4">No tienes seguidores aún</p>
+                ) : (
+                  followers.map((follower: any) => (
+                    <div key={follower.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg">
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src={follower.profileImageUrl} alt={follower.nombre} />
+                        <AvatarFallback className="bg-gray-200">
+                          <User className="w-5 h-5 text-gray-500" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900">{follower.nombre}</p>
+                        <p className="text-sm text-gray-500 capitalize">{follower.rol}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFollowerMutation.mutate(follower.id)}
+                        disabled={removeFollowerMutation.isPending}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <UserX className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))
+                )}
               </div>
-            </CardContent>
-          </Card>
+            </DialogContent>
+          </Dialog>
 
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Siguiendo</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followingCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
-                </div>
-                <UserPlus className="w-8 h-8 text-purple-500" />
+          {/* Following Card with Modal */}
+          <Dialog open={showFollowingModal} onOpenChange={setShowFollowingModal}>
+            <DialogTrigger asChild>
+              <Card className="cursor-pointer hover:bg-gray-50 transition-colors">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Siguiendo</p>
+                      <p className="text-2xl font-bold text-gray-900">{dashboardStats.followingCount}</p>
+                      <p className="text-xs text-gray-500">Total</p>
+                    </div>
+                    <UserPlus className="w-8 h-8 text-purple-500" />
+                  </div>
+                </CardContent>
+              </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Siguiendo</DialogTitle>
+              </DialogHeader>
+              <div className="max-h-80 overflow-y-auto space-y-3">
+                {following.length === 0 ? (
+                  <p className="text-center text-gray-500 py-4">No sigues a nadie aún</p>
+                ) : (
+                  following.map((followedUser: any) => (
+                    <div key={followedUser.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg">
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src={followedUser.profileImageUrl} alt={followedUser.nombre} />
+                        <AvatarFallback className="bg-gray-200">
+                          <User className="w-5 h-5 text-gray-500" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900">{followedUser.nombre}</p>
+                        <p className="text-sm text-gray-500 capitalize">{followedUser.rol}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => unfollowMutation.mutate(followedUser.id)}
+                        disabled={unfollowMutation.isPending}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <UserMinus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))
+                )}
               </div>
-            </CardContent>
-          </Card>
+            </DialogContent>
+          </Dialog>
 
           <Card>
             <CardContent className="p-4">
