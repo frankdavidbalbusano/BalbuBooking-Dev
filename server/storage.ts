@@ -41,14 +41,16 @@ export interface IStorage {
   createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
   authenticateUser(email: string, password: string): Promise<User | null>;
+  changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean>;
 
   // Businesses
   getBusiness(id: string): Promise<Business | undefined>;
   getAllBusinesses(userLat?: number, userLng?: number): Promise<any[]>;
   getBusinessesByOwner(ownerId: string): Promise<Business[]>;
+  getBusinessesByBarber(barberId: string): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, business: Partial<InsertBusiness>): Promise<Business>;
-  updateBusinessProfile(userId: string, profileData: { businessName: string; physicalAddress: string; businessImage: string }): Promise<any>;
+  updateBusinessProfile(userId: string, profileData: { businessName: string; physicalAddress: string; businessImage: string; ofreceServicioDomicilio?: boolean }): Promise<any>;
   updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber>;
   searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]>;
   searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]>;
@@ -75,6 +77,7 @@ export interface IStorage {
   getAppointmentsByClient(clientId: string): Promise<Appointment[]>;
   getAppointmentsByBarber(barberId: string): Promise<Appointment[]>;
   getUpcomingAppointments(barberId: string): Promise<Appointment[]>;
+  getUserAppointments(userId: string): Promise<Appointment[]>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment>;
 
@@ -82,6 +85,7 @@ export interface IStorage {
   getPost(id: string): Promise<Post | undefined>;
   getFeedPosts(limit?: number): Promise<Post[]>;
   getPostsByBarber(barberId: string, currentUserId?: string): Promise<any[]>;
+  getCommentsByPost(postId: string): Promise<any[]>;
   createPost(post: InsertPost): Promise<Post>;
   updatePost(id: string, post: Partial<InsertPost>): Promise<Post>;
   deletePost(id: string): Promise<void>;
@@ -111,6 +115,13 @@ export interface IStorage {
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
   getFollowers(userId: string): Promise<User[]>;
   getFollowing(userId: string): Promise<User[]>;
+  blockUser(blockerId: string, blockedId: string): Promise<void>;
+  unblockUser(blockerId: string, blockedId: string): Promise<void>;
+
+  // Notifications
+  getNotifications(userId: string): Promise<any[]>;
+  markNotificationAsRead(notificationId: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -254,15 +265,6 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateBarber(id: string, barber: Partial<InsertBarber>): Promise<Barber> {
-    const [updatedBarber] = await db
-      .update(barbers)
-      .set(barber)
-      .where(eq(barbers.id, id))
-      .returning();
-    return updatedBarber;
-  }
-
   async searchBusinesses(query: string, userLat?: number, userLng?: number): Promise<any[]> {
     const businessesQuery = db
       .select({
@@ -301,7 +303,7 @@ export class DatabaseStorage implements IStorage {
     return results;
   }
 
-  async searchBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]> {
+  async searchBarbersWithLocation(query: string, userLat?: number, userLng?: number): Promise<any[]> {
     const barbersQuery = db
       .select({
         id: barbers.id,
@@ -348,7 +350,7 @@ export class DatabaseStorage implements IStorage {
   async searchBusinessesAndBarbers(query: string, userLat?: number, userLng?: number): Promise<any[]> {
     const [businessResults, barberResults] = await Promise.all([
       this.searchBusinesses(query, userLat, userLng),
-      this.searchBarbers(query, userLat, userLng)
+      this.searchBarbersWithLocation(query, userLat, userLng)
     ]);
 
     // Combine and sort by distance if location provided
@@ -469,11 +471,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchBarbers(query: string): Promise<Barber[]> {
-    return await db
-      .select()
+    const results = await db
+      .select({
+        id: barbers.id,
+        creadoEn: barbers.creadoEn,
+        userId: barbers.userId,
+        businessId: barbers.businessId,
+        bio: barbers.bio,
+        fotoUrl: barbers.fotoUrl,
+        disponibilidad: barbers.disponibilidad,
+        scheduleType: barbers.scheduleType,
+        workingHours: barbers.workingHours,
+        workingDays: barbers.workingDays,
+        rating: barbers.rating,
+        totalReviews: barbers.totalReviews,
+        specialties: barbers.specialties,
+      })
       .from(barbers)
       .innerJoin(users, eq(barbers.userId, users.id))
       .where(like(users.nombre, `%${query}%`));
+    
+    return results;
   }
 
   // Appointments
@@ -863,6 +881,8 @@ export class DatabaseStorage implements IStorage {
         phone: users.phone,
         rol: users.rol,
         passwordHash: users.passwordHash,
+        followersCount: users.followersCount,
+        followingCount: users.followingCount,
         creadoEn: users.creadoEn,
       })
       .from(follows)
@@ -880,6 +900,8 @@ export class DatabaseStorage implements IStorage {
         phone: users.phone,
         rol: users.rol,
         passwordHash: users.passwordHash,
+        followersCount: users.followersCount,
+        followingCount: users.followingCount,
         creadoEn: users.creadoEn,
       })
       .from(follows)
@@ -915,6 +937,110 @@ export class DatabaseStorage implements IStorage {
     
     // User can delete comment if they are the comment author or the post owner
     return result.commentUserId === userId || result.postUserId === userId;
+  }
+
+  // Missing methods implementation
+  async getUserAppointments(userId: string): Promise<Appointment[]> {
+    // Get appointments where user is either client or barber
+    return await db
+      .select()
+      .from(appointments)
+      .where(
+        or(
+          eq(appointments.clienteId, userId),
+          eq(appointments.barberId, userId)
+        )
+      )
+      .orderBy(desc(appointments.fecha));
+  }
+
+  async getBusinessesByBarber(barberId: string): Promise<Business[]> {
+    // Get businesses associated with a barber
+    const results = await db
+      .select({
+        id: businesses.id,
+        nombre: businesses.nombre,
+        phone: businesses.phone,
+        creadoEn: businesses.creadoEn,
+        direccion: businesses.direccion,
+        logoUrl: businesses.logoUrl,
+        description: businesses.description,
+        duennoId: businesses.duennoId,
+        tipoServicio: businesses.tipoServicio,
+        ofreceServicioDomicilio: businesses.ofreceServicioDomicilio,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+        radioCobertura: businesses.radioCobertura,
+      })
+      .from(businesses)
+      .leftJoin(barbers, eq(businesses.id, barbers.businessId))
+      .where(eq(barbers.userId, barberId));
+    
+    return results;
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean> {
+    const bcrypt = await import('bcryptjs');
+    
+    // Get current user
+    const user = await this.getUser(userId);
+    if (!user) return false;
+    
+    // Verify current password
+    const isValid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isValid) return false;
+    
+    // Hash new password and update
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+    await this.updateUser(userId, { passwordHash: newPasswordHash });
+    
+    return true;
+  }
+
+  async getCommentsByPost(postId: string): Promise<any[]> {
+    return await db
+      .select({
+        id: postComments.id,
+        content: postComments.content,
+        creadoEn: postComments.creadoEn,
+        userId: postComments.userId,
+        userName: users.nombre,
+        userProfileImage: users.profileImageUrl,
+      })
+      .from(postComments)
+      .leftJoin(users, eq(postComments.userId, users.id))
+      .where(eq(postComments.postId, postId))
+      .orderBy(desc(postComments.creadoEn));
+  }
+
+  async blockUser(blockerId: string, blockedId: string): Promise<void> {
+    // Implementation would require a blocks table in schema
+    // For now, just a placeholder
+    console.log(`User ${blockerId} blocked user ${blockedId}`);
+  }
+
+  async unblockUser(blockerId: string, blockedId: string): Promise<void> {
+    // Implementation would require a blocks table in schema
+    // For now, just a placeholder
+    console.log(`User ${blockerId} unblocked user ${blockedId}`);
+  }
+
+  async getNotifications(userId: string): Promise<any[]> {
+    // Implementation would require a notifications table in schema
+    // For now, return empty array
+    return [];
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    // Implementation would require a notifications table in schema
+    // For now, just a placeholder
+    console.log(`Notification ${notificationId} marked as read`);
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    // Implementation would require a notifications table in schema
+    // For now, just a placeholder
+    console.log(`All notifications for user ${userId} marked as read`);
   }
 }
 

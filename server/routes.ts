@@ -201,7 +201,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedUser = await storage.updateUser(userId, {
         nombre: nombre.trim(),
         email: email.trim(),
-        telefono: telefono?.trim() || '',
+        phone: telefono?.trim() || '',
         profileImageUrl: profileImageUrl || ''
       });
 
@@ -533,8 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedBusiness = await storage.updateBusinessProfile(userId, {
         businessName: businessName.trim(),
         physicalAddress: physicalAddress?.trim() || '',
-        businessImage: businessImage || '',
-        ofreceServicioDomicilio: Boolean(offersHomeServices)
+        businessImage: businessImage || ''
       });
       
       res.json({
@@ -660,9 +659,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = await storage.searchBusinessesAndBarbers(
         q as string, 
         lat ? parseFloat(lat as string) : undefined,
-        lng ? parseFloat(lng as string) : undefined,
-        type as string,
-        tipoServicio as 'fisico' | 'domicilio'
+        lng ? parseFloat(lng as string) : undefined
       );
       
       res.json(results);
@@ -1352,7 +1349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let results: any[] = [];
 
       try {
-        results = await storage.searchBusinessesAndBarbers(query, userLat, userLng, type as string, serviceType);
+        results = await storage.searchBusinessesAndBarbers(query, userLat, userLng);
       } catch (error) {
         console.error("Error searching:", error);
         results = [];
