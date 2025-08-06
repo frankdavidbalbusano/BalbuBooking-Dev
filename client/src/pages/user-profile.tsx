@@ -59,6 +59,18 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
+  // Get user's services if they are a barber
+  const { data: userServices } = useQuery<Service[]>({
+    queryKey: ["/api/users", userId, "services"],
+    enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
+  });
+
+  // Get user's reviews
+  const { data: userReviews } = useQuery<any[]>({
+    queryKey: ["/api/barbers", userId, "reviews"],
+    enabled: !!userId && !!userProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno"),
+  });
+
   const handleBookAppointment = () => {
     requireAuth(() => {
       setLocation(`/book-appointment/${userId}`);
@@ -125,7 +137,7 @@ export default function UserProfile() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-semibold text-lg">
-            {userProfile.business?.nombre || `${userProfile.nombre}'s Profile`}
+            {userProfile.nombre}
           </h1>
         </div>
         <div className="flex items-center space-x-2">
@@ -164,7 +176,7 @@ export default function UserProfile() {
             </Avatar>
             <div className="flex-1">
               <h2 className="text-xl font-bold text-gray-900 mb-1">
-                {userProfile.business?.nombre || userProfile.nombre}
+                {userProfile.nombre}
               </h2>
               {userProfile.rol !== "cliente" && (
                 <Badge variant="secondary" className="mb-2">
@@ -231,12 +243,12 @@ export default function UserProfile() {
         )}
 
         {/* Services Section */}
-        {userProfile.services && userProfile.services.length > 0 && (
+        {userServices && userServices.length > 0 && (
           <Card className="mx-6 mb-6">
             <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Services</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Servicios</h3>
               <div className="space-y-4">
-                {userProfile.services.filter(s => s.isActive).map((service) => (
+                {userServices.filter(s => s.isActive).map((service) => (
                   <div key={service.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
@@ -251,6 +263,94 @@ export default function UserProfile() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Reviews Section */}
+        <Card className="mx-6 mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Reviews</h3>
+              {user?.rol === "cliente" && (
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => setLocation(`/add-review/${userId}`)}
+                >
+                  Agregar Review
+                </Button>
+              )}
+            </div>
+            
+            {userReviews && userReviews.length > 0 ? (
+              <div className="space-y-4">
+                {userReviews.slice(0, 3).map((review: any) => (
+                  <div key={review.id} className="border-b border-gray-100 pb-4 last:border-b-0">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center space-x-2">
+                        <span className="font-medium text-gray-900">{review.clientName}</span>
+                        <div className="flex">
+                          {[...Array(5)].map((_, i) => (
+                            <Star 
+                              key={i} 
+                              className={`w-4 h-4 ${i < review.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-sm text-gray-500">{new Date(review.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <p className="text-gray-700 text-sm">{review.comment}</p>
+                  </div>
+                ))}
+                {userReviews.length > 3 && (
+                  <Button variant="ghost" size="sm" className="w-full mt-2">
+                    Ver todas las reviews ({userReviews.length})
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-500 mb-4">No hay reviews todavía</p>
+                {user?.rol === "cliente" && (
+                  <Button 
+                    variant="outline"
+                    onClick={() => setLocation(`/add-review/${userId}`)}
+                  >
+                    Ser el primero en escribir una review
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Schedule Section */}
+        {(userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
+          <Card className="mx-6 mb-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Horarios</h3>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Lunes - Viernes</span>
+                  <span className="font-medium text-gray-900">9:00 AM - 7:00 PM</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Sábado</span>
+                  <span className="font-medium text-gray-900">9:00 AM - 6:00 PM</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Domingo</span>
+                  <span className="font-medium text-gray-900">10:00 AM - 4:00 PM</span>
+                </div>
+              </div>
+              <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center">
+                  <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                  <span className="text-sm text-green-700 font-medium">Disponible ahora</span>
+                </div>
               </div>
             </CardContent>
           </Card>

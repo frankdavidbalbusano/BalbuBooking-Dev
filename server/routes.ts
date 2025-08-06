@@ -562,9 +562,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      res.json(user);
+      
+      // If user is a barber or business owner, get their business info
+      let businessInfo = null;
+      if (user.rol === "barbero" || user.rol === "duenno") {
+        if (user.rol === "barbero") {
+          // Get the business this barber works for
+          const barber = await storage.getBarberByUserId(user.id);
+          if (barber && barber.businessId) {
+            businessInfo = await storage.getBusiness(barber.businessId);
+          }
+        } else if (user.rol === "duenno") {
+          // Get the business owned by this user
+          const businesses = await storage.getBusinessesByOwner(user.id);
+          if (businesses.length > 0) {
+            businessInfo = businesses[0]; // Get first business for simplicity
+          }
+        }
+      }
+      
+      res.json({
+        ...user,
+        business: businessInfo
+      });
     } catch (error) {
       console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get services for a specific user (if they are a barber/owner)
+  app.get("/api/users/:id/services", async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      let services = [];
+      
+      if (user.rol === "barbero") {
+        // Get services from the business this barber works for
+        const barber = await storage.getBarberByUserId(userId);
+        if (barber && barber.businessId) {
+          services = await storage.getServicesByBusiness(barber.businessId);
+        }
+      } else if (user.rol === "duenno") {
+        // Get services from businesses owned by this user
+        const businesses = await storage.getBusinessesByOwner(userId);
+        if (businesses.length > 0) {
+          services = await storage.getServicesByBusiness(businesses[0].id);
+        }
+      }
+      
+      res.json(services);
+    } catch (error) {
+      console.error("Error fetching user services:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
