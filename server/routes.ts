@@ -1919,12 +1919,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat system - FORCE FRESH DATA
-  app.get("/api/chat/list", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    // Anti-cache headers
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  // Chat system - FINAL CACHE BREAKER
+  app.get("/api/chat/conversations-final", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    // Nuclear anti-cache headers
+    const timestamp = Date.now();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, private');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
+    res.setHeader('Last-Modified', new Date(timestamp).toUTCString());
+    res.setHeader('ETag', `"conversations-${timestamp}-${Math.random()}"`);
+    res.setHeader('Vary', '*');
+    res.setHeader('X-Force-Fresh', timestamp.toString());
     
     try {
       console.log("🚨 CHAT LIST: Starting for user:", req.user!.id);

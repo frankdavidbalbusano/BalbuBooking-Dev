@@ -1223,6 +1223,14 @@ export class DatabaseStorage implements IStorage {
     
     console.log('🚨 STORAGE: Drizzle query completed - Found', conversations.length, 'conversations');
     console.log('🚨 STORAGE: Raw conversations data:', JSON.stringify(conversations, null, 2));
+    
+    // Force fresh check - let's test with a direct SQL query too
+    try {
+      const directCheck = await db.execute(sql`SELECT COUNT(*) as total FROM chat_conversations WHERE cliente_id = ${userId} OR barber_id = ${userId}`);
+      console.log('🚨 STORAGE: Direct SQL count check:', directCheck.rows[0]);
+    } catch (error) {
+      console.error('🚨 STORAGE: Direct SQL error:', error);
+    }
 
     // Enhance with user data and last message
     const enhancedConversations = await Promise.all(conversations.map(async (conv) => {

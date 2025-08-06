@@ -63,13 +63,14 @@ export default function Chat() {
   // Force fresh fetch
   const [forceRefresh, setForceRefresh] = useState(0);
   
-  // FORCE COMPLETELY FRESH ENDPOINT
+  // FINAL CACHE BREAKER ENDPOINT
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/list`],
+    queryKey: [`/api/chat/conversations-final`, Date.now()], // Timestamp forces unique query
     enabled: !!user?.id,
-    refetchInterval: false, // Disable automatic polling
-    staleTime: 0, // No staleness - always fresh
-    cacheTime: 0 // No cache time
+    refetchInterval: false,
+    staleTime: 0,
+    cacheTime: 0,
+    retry: false // Disable retries for cleaner logs
   });
   
   console.log('🔍 Conversations data:', { 
