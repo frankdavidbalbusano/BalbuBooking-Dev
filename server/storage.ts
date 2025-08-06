@@ -1289,12 +1289,28 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getMessages(conversationId: string, limit: number = 50): Promise<ChatMessage[]> {
-    return await db
+    console.log("🔍 DB: Searching for messages in conversation:", conversationId);
+    
+    const messages = await db
       .select()
       .from(chatMessages)
       .where(eq(chatMessages.conversationId, conversationId))
       .orderBy(desc(chatMessages.creadoEn))
       .limit(limit);
+      
+    console.log("📨 DB: Found", messages.length, "messages for conversation:", conversationId);
+    
+    if (messages.length > 0) {
+      console.log("📨 DB: First message sample:", {
+        id: messages[0].id,
+        conversationId: messages[0].conversationId,
+        senderId: messages[0].senderId,
+        message: messages[0].message.substring(0, 50) + "...",
+        creadoEn: messages[0].creadoEn
+      });
+    }
+    
+    return messages;
   }
 
   async createMessage(message: InsertChatMessage): Promise<ChatMessage> {

@@ -2178,10 +2178,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/chat/conversations/:id/messages", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const messages = await storage.getMessages(req.params.id);
+      const conversationId = req.params.id;
+      console.log("🔍 Fetching messages for conversation:", conversationId, "user:", req.user!.id);
+      
+      const messages = await storage.getMessages(conversationId);
+      console.log("📨 Messages found:", messages.length, "for conversation:", conversationId);
+      
+      if (messages.length === 0) {
+        console.log("⚠️ No messages found for conversation:", conversationId);
+      } else {
+        console.log("📨 Sample message:", messages[0]);
+      }
+      
       res.json(messages);
     } catch (error) {
-      console.error("Error fetching messages:", error);
+      console.error("❌ Error fetching messages:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
