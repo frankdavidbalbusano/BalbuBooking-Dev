@@ -437,13 +437,16 @@ export default function UserProfile() {
                   <span className="text-sm text-green-700 font-medium">Disponible ahora</span>
                 </div>
               </div>
-              <Button 
-                variant="outline" 
-                className="w-full mt-4"
-                onClick={() => setLocation("/schedule-config")}
-              >
-                Configurar Horario
-              </Button>
+              {/* Only show configure button if user is viewing their own profile */}
+              {user && user.id === userId && (
+                <Button 
+                  variant="outline" 
+                  className="w-full mt-4"
+                  onClick={() => setLocation("/schedule-config")}
+                >
+                  Configurar Horario
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}
