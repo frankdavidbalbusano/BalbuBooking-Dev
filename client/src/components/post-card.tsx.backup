@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from " ;
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -19,16 +19,16 @@ import {
  X,
  Edit,
  Trash2
-} from " ;
-import { formatDistanceToNow } from " ;
-import { es } from " ;
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 interface Post {
  id: string;
  userId: string;
  userName: string;
  userAvatar?: string;
- userRole:"  | " ;
+ userRole: "barbero" | "cliente" | "duenno";
  businessName?: string;
  content: string;
  imageUrls?: string[]; // Changed to array with max 3 images
@@ -63,7 +63,7 @@ export default function PostCard({
  const [showOptionsModal, setShowOptionsModal] = useState(false);
 
  const isOwnPost = user?.id === post.userId;
- const canFollow = user?.rol ==="  && post.userRole !==" ;
+ const canFollow = user?.rol === "cliente" && post.userRole !== "cliente";
 
  // Limit images to maximum 3
  const displayImages = post.imageUrls?.slice(0, 3) || [];

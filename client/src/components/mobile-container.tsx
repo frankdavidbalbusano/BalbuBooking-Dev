@@ -9,7 +9,7 @@ export default function MobileContainer({ children, showTopNav = false }: Mobile
  return (
  <div className="mobile-container min-h-screen bg-gray-50 ">
  {/* Main Content */}
- <div className=" >
+ <div className="flex-1 p-4">
  {children}
  </div>
  </div>

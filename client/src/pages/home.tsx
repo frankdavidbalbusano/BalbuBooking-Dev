@@ -5,8 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import PostCard from "@/components/post-card";
-import CommentsModal from "@/components/comments-modal";
+// import PostCard from "@/components/post-card"; // Temporarily disabled due to syntax errors
+// import CommentsModal from "@/components/comments-modal"; // Temporarily disabled due to syntax errors
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
 import { Plus, RefreshCw } from "lucide-react";

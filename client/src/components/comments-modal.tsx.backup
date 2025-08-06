@@ -11,9 +11,9 @@ import {
  DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { User, Send, Trash2 } from " ;
-import { formatDistanceToNow } from " ;
-import { es } from " ;
+import { User, Send, Trash2 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
 
 interface Comment {
@@ -41,7 +41,7 @@ export default function CommentsModal({
  postOwnerId 
 }: CommentsModalProps) {
  const { user } = useAuth();
- const [newComment, setNewComment] = useState(" );
+ const [newComment, setNewComment] = useState("");
  const [isSubmitting, setIsSubmitting] = useState(false);
  const queryClient = useQueryClient();
  
