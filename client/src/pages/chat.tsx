@@ -62,9 +62,11 @@ export default function Chat() {
 
   // Fetch real conversations
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/chat/conversations`],
+    queryKey: [`/api/chat/conversations`, Date.now()], // Force fresh call
     enabled: !!user?.id,
-    refetchInterval: 5000 // Refetch every 5 seconds to show new conversations
+    refetchInterval: 5000, // Refetch every 5 seconds to show new conversations
+    cacheTime: 0, // Disable cache
+    staleTime: 0 // Always consider stale
   });
   
   console.log('🔍 Conversations data:', { 

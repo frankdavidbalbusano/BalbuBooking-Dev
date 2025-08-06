@@ -1874,12 +1874,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader('Expires', '0');
     
     try {
-      console.log("📱 Fetching conversations for user:", req.user!.id);
-      console.log("📱 Session ID:", req.headers['x-session-id']);
+      console.log("📱 DEBUG: Fetching conversations for user:", req.user!.id);
+      console.log("📱 DEBUG: Session ID:", req.headers['x-session-id']);
+      console.log("📱 DEBUG: Timestamp:", new Date().toISOString());
       
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      console.log("💬 Found conversations:", conversations.length);
-      console.log("💬 Raw conversations:", JSON.stringify(conversations, null, 2));
+      console.log("💬 DEBUG: Found conversations count:", conversations.length);
+      console.log("💬 DEBUG: Raw conversations data:", JSON.stringify(conversations, null, 2));
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(
