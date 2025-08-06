@@ -2,6 +2,20 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage-simple";
+
+// Add calculate distance helper function
+function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371; // Radius of the Earth in kilometers
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = 
+    Math.sin(dLat/2) * Math.sin(dLat/2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+    Math.sin(dLng/2) * Math.sin(dLng/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const distance = R * c;
+  return distance;
+}
 import { 
   insertUserSchema, 
   insertBusinessSchema, 
@@ -62,7 +76,90 @@ function broadcastUpdate(type: string, data: any) {
   });
 }
 
+// Simple chat messages storage
+let chatMessages: any[] = [];
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Chat endpoints for direct messaging
+  app.post("/api/chat/send", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { recipientId, content } = req.body;
+      const senderId = req.user!.id;
+      
+      const message = {
+        id: Date.now().toString(),
+        senderId,
+        recipientId,
+        content,
+        timestamp: new Date().toISOString(),
+        read: false
+      };
+      
+      chatMessages.push(message);
+      
+      // Broadcast to WebSocket clients
+      broadcastUpdate("chat_message", message);
+      
+      res.json(message);
+    } catch (error) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/chat/:userId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const currentUserId = req.user!.id;
+      const otherUserId = req.params.userId;
+      
+      const conversation = chatMessages.filter(msg => 
+        (msg.senderId === currentUserId && msg.recipientId === otherUserId) ||
+        (msg.senderId === otherUserId && msg.recipientId === currentUserId)
+      );
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("Error fetching chat:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+  
+  // Appointments - Add here to have access to app
+  app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointmentData = {
+        ...req.body,
+        clienteId: req.user!.id,
+        estado: "pendiente",
+        createdAt: new Date().toISOString()
+      };
+      
+      const appointment = await storage.createAppointment(appointmentData);
+      
+      // Notify the barber via WebSocket
+      broadcastUpdate("appointment_created", {
+        appointment,
+        barberId: appointmentData.barberId,
+        clientId: req.user!.id
+      });
+      
+      res.status(201).json(appointment);
+    } catch (error) {
+      console.error("Error creating appointment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointments = await storage.getUserAppointments(req.user!.id);
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
   
   // Users
   // Get current authenticated user
@@ -187,25 +284,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/businesses/all", async (req, res) => {
-    try {
-      const { lat, lng, tipoServicio } = req.query;
-      
-      const latitude = lat ? parseFloat(lat as string) : undefined;
-      const longitude = lng ? parseFloat(lng as string) : undefined;
-      
-      const businesses = await storage.getAllBusinesses(
-        latitude, 
-        longitude, 
-        tipoServicio as 'fisico' | 'domicilio'
-      );
-      
-      res.json(businesses);
-    } catch (error) {
-      console.error("Error fetching all businesses:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // Duplicate endpoint - removed to avoid conflicts
 
   // User profile route
   app.get("/api/users/:userId", async (req, res) => {
@@ -522,18 +601,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all businesses endpoint for search page
+  // Get all businesses endpoint for search page - FIXED to show all community businesses
   app.get("/api/businesses/all", async (req, res) => {
     try {
-      const { lat, lng, tipoServicio } = req.query;
+      const { lat, lng, serviceType, tipoServicio } = req.query;
       
-      const businesses = await storage.getAllBusinesses(
-        lat ? parseFloat(lat as string) : undefined,
-        lng ? parseFloat(lng as string) : undefined,
-        tipoServicio as 'fisico' | 'domicilio'
-      );
+      console.log("Getting all businesses with params:", { lat, lng, serviceType, tipoServicio });
       
-      res.json(businesses);
+      // Get ALL businesses first
+      const allBusinesses = await storage.getAllBusinesses();
+      console.log("Total businesses from storage:", allBusinesses.length);
+      
+      // Filter by service type if specified
+      let filteredBusinesses = allBusinesses;
+      const filterType = serviceType || tipoServicio;
+      
+      if (filterType === 'domicilio') {
+        filteredBusinesses = allBusinesses.filter(b => b.ofreceServicioDomicilio);
+      } else if (filterType === 'fisico') {
+        filteredBusinesses = allBusinesses; // All businesses have physical location
+      }
+      
+      console.log("Filtered businesses count:", filteredBusinesses.length);
+      
+      // Calculate distance if coordinates provided
+      if (lat && lng) {
+        const userLat = parseFloat(lat as string);
+        const userLng = parseFloat(lng as string);
+        
+        filteredBusinesses = filteredBusinesses.map(business => ({
+          ...business,
+          distance: business.latitude && business.longitude ? 
+            calculateDistance(userLat, userLng, business.latitude, business.longitude) : 999
+        }));
+        
+        // Sort by distance
+        filteredBusinesses.sort((a, b) => (a.distance || 999) - (b.distance || 999));
+      }
+      
+      res.json(filteredBusinesses);
     } catch (error) {
       console.error("Error fetching all businesses:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -1113,17 +1219,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all businesses endpoint with optional filters
+  // Get all businesses endpoint with optional filters - FIXED to show community barbershops
   app.get("/api/businesses/all", async (req, res) => {
     try {
-      const { lat, lng, tipoServicio } = req.query;
+      const { lat, lng, serviceType } = req.query;
+      
+      console.log("Fetching all businesses with params:", { lat, lng, serviceType });
       
       const userLat = lat ? parseFloat(lat as string) : undefined;
       const userLng = lng ? parseFloat(lng as string) : undefined;
-      const serviceType = tipoServicio as 'fisico' | 'domicilio' | undefined;
-
-      const results = await storage.getAllBusinesses(userLat, userLng, serviceType);
-      res.json(results);
+      
+      // Get ALL businesses first
+      const allBusinesses = await storage.getAllBusinesses();
+      console.log("Total businesses found:", allBusinesses.length);
+      
+      // Filter by service type if specified
+      let filteredBusinesses = allBusinesses;
+      if (serviceType === 'domicilio') {
+        filteredBusinesses = allBusinesses.filter(b => b.ofreceServicioDomicilio);
+      } else if (serviceType === 'fisico') {
+        filteredBusinesses = allBusinesses; // All businesses have physical location
+      }
+      
+      console.log("Filtered businesses:", filteredBusinesses.length);
+      
+      // Calculate distance if coordinates provided
+      if (userLat && userLng) {
+        filteredBusinesses = filteredBusinesses.map(business => ({
+          ...business,
+          distance: business.latitude && business.longitude ? 
+            calculateDistance(userLat, userLng, business.latitude, business.longitude) : 999
+        }));
+        
+        // Sort by distance
+        filteredBusinesses.sort((a, b) => (a.distance || 999) - (b.distance || 999));
+      }
+      
+      res.json(filteredBusinesses);
     } catch (error) {
       console.error("Error fetching all businesses:", error);
       res.status(500).json({ message: "Internal server error" });

@@ -90,7 +90,7 @@ export default function UserProfile() {
   };
 
   const handleMessage = () => {
-    setLocation(`/chat?userId=${userId}`);
+    setLocation(`/chat/${userId}`);
   };
 
   const handleBookAppointment = () => {

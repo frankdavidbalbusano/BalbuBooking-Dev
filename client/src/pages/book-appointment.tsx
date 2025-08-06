@@ -1,162 +1,255 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
-import { ArrowLeft, Clock } from "lucide-react";
+import { useState, useEffect } from "wouter";
+import { useParams, useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Clock, Calendar, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthRequired } from "@/hooks/useAuthRequired";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Service {
   id: string;
-  name: string;
-  description: string;
-  duration: number;
-  price: number;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  duracionMin: number;
+  isActive: boolean;
 }
 
-interface TimeSlot {
-  time: string;
-  available: boolean;
+interface UserProfile {
+  id: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  rol: "barbero" | "duenno" | "cliente";
+  profileImageUrl?: string;
+  business?: {
+    id: string;
+    nombre: string;
+    direccion: string;
+    descripcion: string;
+    telefono: string;
+    imagen?: string;
+  };
+  services?: Service[];
 }
 
 export default function BookAppointment() {
+  useAuthRequired();
+  const { userId } = useParams<{ userId: string }>();
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Mock data - esto vendría del barbero seleccionado
-  const barberInfo = {
-    name: "Sarah Owner",
-    businessName: "Classic Cuts Barbershop"
-  };
+  const { data: barberProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ["/api/users", userId],
+    enabled: !!userId,
+  });
 
-  const services: Service[] = [
-    {
-      id: "1",
-      name: "Premium Haircut",
-      description: "Luxury haircut with consultation and styling",
-      duration: 60,
-      price: 60.00
+  const bookAppointmentMutation = useMutation({
+    mutationFn: async (appointmentData: any) => {
+      return await apiRequest("POST", "/api/appointments", appointmentData);
     },
-    {
-      id: "2", 
-      name: "Color & Cut",
-      description: "Professional hair coloring with precision cut",
-      duration: 120,
-      price: 120.00
+    onSuccess: () => {
+      toast({
+        title: "¡Cita reservada!",
+        description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
+        variant: "default",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      setLocation("/appointments");
     },
-    {
-      id: "3",
-      name: "Styling Package", 
-      description: "Complete styling package for special occasions",
-      duration: 90,
-      price: 80.00
-    }
-  ];
+    onError: (error) => {
+      console.error("Error booking appointment:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo reservar la cita. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
 
-  // Generar fechas para los próximos 5 días
-  const generateDates = () => {
+  // Generate available dates (next 7 days)
+  const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     
-    for (let i = 0; i < 5; i++) {
+    for (let i = 1; i <= 7; i++) {
       const date = new Date(today);
       date.setDate(today.getDate() + i);
+      
+      const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      
       dates.push({
-        dayName: days[date.getDay()],
-        dayNum: date.getDate(),
-        month: months[date.getMonth()],
-        fullDate: date.toISOString().split('T')[0]
+        date: date.toISOString().split('T')[0],
+        dayName: dayNames[date.getDay()],
+        dayNumber: date.getDate(),
+        month: monthNames[date.getMonth()]
       });
     }
+    
     return dates;
   };
 
-  // Horarios disponibles (horario estándar 9:00 AM - 6:00 PM)
-  const timeSlots: TimeSlot[] = [
-    { time: "9:00 AM", available: true },
-    { time: "9:30 AM", available: true },
-    { time: "10:00 AM", available: true },
-    { time: "10:30 AM", available: true },
-    { time: "11:00 AM", available: true },
-    { time: "11:30 AM", available: true },
-    { time: "12:00 PM", available: true },
-    { time: "12:30 PM", available: true },
-    { time: "1:00 PM", available: true },
-    { time: "1:30 PM", available: true },
-    { time: "2:00 PM", available: true },
-    { time: "2:30 PM", available: true },
-    { time: "3:00 PM", available: true },
-    { time: "3:30 PM", available: true },
-    { time: "4:00 PM", available: true },
-    { time: "4:30 PM", available: true },
-    { time: "5:00 PM", available: true },
-    { time: "5:30 PM", available: true }
-  ];
-
-  const dates = generateDates();
-
-  const handleContinue = () => {
-    if (selectedService && selectedDate && selectedTime) {
-      // Aquí se procesaría la reserva
-      console.log("Booking:", { selectedService, selectedDate, selectedTime });
-      setLocation("/appointments");
+  // Generate available times
+  const getAvailableTimes = () => {
+    const times = [];
+    const startHour = 9; // 9:00 AM
+    const endHour = 17; // 5:00 PM
+    
+    for (let hour = startHour; hour < endHour; hour++) {
+      // Full hours
+      times.push(`${hour.toString().padStart(2, '0')}:00`);
+      // Half hours
+      times.push(`${hour.toString().padStart(2, '0')}:30`);
     }
+    
+    return times;
   };
 
-  const canContinue = selectedService && selectedDate && selectedTime;
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+    return `${displayHour}:${minutes} ${ampm}`;
+  };
 
-  return (
-    <div className="pb-20">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center">
-          <button 
-            onClick={() => setLocation("/")}
-            className="mr-4 text-blue-500"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="font-semibold text-lg text-gray-900">Book Appointment</h1>
+  const handleContinue = async () => {
+    if (!selectedService || !selectedDate || !selectedTime) {
+      toast({
+        title: "Información incompleta",
+        description: "Por favor selecciona servicio, fecha y hora",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    const appointmentData = {
+      barberId: userId,
+      serviceId: selectedService.id,
+      fecha: selectedDate,
+      hora: selectedTime,
+      estado: "pendiente",
+      notas: `Cita para ${selectedService.nombre}`
+    };
+
+    bookAppointmentMutation.mutate(appointmentData);
+    setIsLoading(false);
+  };
+
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (!barberProfile || barberProfile.rol === "cliente") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">No disponible</h2>
+          <p className="text-gray-600 mb-4">Este usuario no ofrece servicios de barbería.</p>
+          <Button onClick={() => setLocation("/")} variant="outline">
+            Volver
+          </Button>
         </div>
       </div>
+    );
+  }
 
-      <div className="px-6 py-6 space-y-6">
+  const availableDates = getAvailableDates();
+  const availableTimes = getAvailableTimes();
+  const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation(`/user-profile/${userId}`)}
+          className="mr-3 p-0"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <h1 className="font-semibold text-lg text-gray-900">Book Appointment</h1>
+      </div>
+
+      <div className="p-4 space-y-6">
         {/* Barber Info */}
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900">Book with {barberInfo.name}</h2>
-          <p className="text-gray-600">{barberInfo.businessName}</p>
-        </div>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Avatar className="w-12 h-12">
+                <AvatarImage 
+                  src={barberProfile.business?.imagen || barberProfile.profileImageUrl} 
+                  alt={barberProfile.nombre} 
+                />
+                <AvatarFallback>
+                  {barberProfile.nombre.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h2 className="font-semibold text-lg text-gray-900">
+                  Book with {barberProfile.nombre}
+                </h2>
+                {barberProfile.business && (
+                  <p className="text-sm text-gray-600">{barberProfile.business.nombre}</p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Select Service */}
         <div>
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Service</h3>
           <div className="space-y-3">
-            {services.map((service) => (
+            {activeServices.map((service) => (
               <Card 
-                key={service.id}
-                className={`cursor-pointer transition-colors ${
+                key={service.id} 
+                className={`cursor-pointer transition-all ${
                   selectedService?.id === service.id 
-                    ? "border-blue-500 bg-blue-50" 
-                    : "border-gray-200 hover:border-gray-300"
+                    ? "ring-2 ring-blue-500 bg-blue-50" 
+                    : "hover:bg-gray-50"
                 }`}
                 onClick={() => setSelectedService(service)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h4 className="font-medium text-gray-900">{service.name}</h4>
-                      <p className="text-sm text-gray-600 mt-1">{service.description}</p>
-                      <div className="flex items-center text-sm text-gray-500 mt-2">
+                      <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
+                      <p className="text-sm text-gray-600 mb-2">{service.descripcion}</p>
+                      <div className="flex items-center text-sm text-gray-500">
                         <Clock className="w-4 h-4 mr-1" />
-                        {service.duration} min
+                        <span>{service.duracionMin} min</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-semibold text-blue-600">
-                        ${service.price.toFixed(2)}
-                      </p>
+                      <span className="text-xl font-bold text-blue-600">${service.precio}</span>
+                      {selectedService?.id === service.id && (
+                        <div className="mt-1">
+                          <Check className="w-5 h-5 text-blue-600 ml-auto" />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -169,20 +262,20 @@ export default function BookAppointment() {
         {selectedService && (
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Date</h3>
-            <div className="flex space-x-3 overflow-x-auto">
-              {dates.map((date) => (
+            <div className="flex space-x-3 overflow-x-auto pb-2">
+              {availableDates.map((dateInfo) => (
                 <button
-                  key={date.fullDate}
-                  onClick={() => setSelectedDate(date.fullDate)}
-                  className={`flex-shrink-0 px-4 py-3 rounded-lg border text-center min-w-[70px] ${
-                    selectedDate === date.fullDate
-                      ? "bg-blue-500 text-white border-blue-500"
-                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                  key={dateInfo.date}
+                  onClick={() => setSelectedDate(dateInfo.date)}
+                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] ${
+                    selectedDate === dateInfo.date
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                   }`}
                 >
-                  <div className="text-sm font-medium">{date.dayName}</div>
-                  <div className="text-xl font-bold">{date.dayNum}</div>
-                  <div className="text-sm">{date.month}</div>
+                  <span className="text-sm font-medium">{dateInfo.dayName}</span>
+                  <span className="text-2xl font-bold">{dateInfo.dayNumber}</span>
+                  <span className="text-sm">{dateInfo.month}</span>
                 </button>
               ))}
             </div>
@@ -190,24 +283,21 @@ export default function BookAppointment() {
         )}
 
         {/* Select Time */}
-        {selectedService && selectedDate && (
+        {selectedDate && (
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Time</h3>
             <div className="grid grid-cols-3 gap-3">
-              {timeSlots.map((slot) => (
+              {availableTimes.map((time) => (
                 <button
-                  key={slot.time}
-                  onClick={() => slot.available && setSelectedTime(slot.time)}
-                  disabled={!slot.available}
-                  className={`py-3 px-4 rounded-lg border text-sm font-medium ${
-                    selectedTime === slot.time
-                      ? "bg-blue-500 text-white border-blue-500"
-                      : slot.available
-                      ? "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                      : "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                  key={time}
+                  onClick={() => setSelectedTime(time)}
+                  className={`p-3 rounded-lg border text-sm font-medium ${
+                    selectedTime === time
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                   }`}
                 >
-                  {slot.time}
+                  {formatTime(time)}
                 </button>
               ))}
             </div>
@@ -215,13 +305,14 @@ export default function BookAppointment() {
         )}
 
         {/* Continue Button */}
-        {canContinue && (
+        {selectedService && selectedDate && selectedTime && (
           <div className="pt-4">
             <Button
               onClick={handleContinue}
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 text-lg font-medium"
+              disabled={isLoading}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-lg"
             >
-              Continue
+              {isLoading ? "Reservando..." : "Continue"}
             </Button>
           </div>
         )}

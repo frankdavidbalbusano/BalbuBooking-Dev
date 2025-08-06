@@ -18,8 +18,10 @@ import {
   Phone, 
   Building,
   Upload,
-  User
+  User,
+  Image as ImageIcon
 } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 
 interface BusinessData {
   id: string;
@@ -218,15 +220,46 @@ export default function BusinessProfileEdit() {
                     </AvatarFallback>
                   )}
                 </Avatar>
-                <label className="absolute -bottom-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 cursor-pointer shadow-lg transition-colors">
-                  <Camera className="w-4 h-4" />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                </label>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button className="absolute -bottom-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 cursor-pointer shadow-lg transition-colors">
+                      <Camera className="w-4 h-4" />
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="w-80 p-0 bg-white rounded-2xl">
+                    <DialogTitle className="sr-only">Upload Photo</DialogTitle>
+                    <div className="p-6">
+                      <div className="text-center mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900">Upload Photo</h3>
+                      </div>
+                      
+                      <div className="space-y-1">
+                        <label className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors cursor-pointer">
+                          <Camera className="w-5 h-5 text-blue-600" />
+                          <span className="text-blue-600 font-medium">Take Photo</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            onChange={handleImageUpload}
+                            className="hidden"
+                          />
+                        </label>
+                        
+                        <label className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors cursor-pointer">
+                          <ImageIcon className="w-5 h-5 text-green-600" />
+                          <span className="text-green-600 font-medium">Choose from Gallery</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
               <p className="text-sm text-gray-600 text-center">
                 Tap the camera icon to change your business photo

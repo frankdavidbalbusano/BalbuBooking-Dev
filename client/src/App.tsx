@@ -88,7 +88,7 @@ function AppRouter() {
               <Route path="/business-setup" component={BusinessSetup} />
               <Route path="/edit-profile" component={EditProfile} />
               <Route path="/change-password" component={ChangePassword} />
-              <Route path="/book-appointment/:barberId?" component={BookAppointment} />
+              <Route path="/book-appointment/:userId" component={BookAppointment} />
               <Route path="/availability" component={Availability} />
               <Route path="/appointments" component={Appointments} />
               <Route path="/notifications" component={Notifications} />

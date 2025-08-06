@@ -72,9 +72,9 @@ export default function Search() {
   // All businesses query (when no search term)
   const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery({
     queryKey: ["/api/businesses/all", { 
-      lat: userLocation?.lat, 
-      lng: userLocation?.lng, 
-      tipoServicio: serviceType
+      lat: userLocation?.lat,
+      lng: userLocation?.lng,
+      serviceType: serviceType
     }],
     enabled: !searchTerm,
   });
