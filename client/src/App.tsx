@@ -26,7 +26,7 @@ const Welcome = lazy(() => import("./pages/welcome"));
 const ProfileSetup = lazy(() => import("./pages/profile-setup"));
 const EditProfile = lazy(() => import("./pages/edit-profile"));
 const MyServices = lazy(() => import("./pages/my-services"));
-const MyFeed = lazy(() => import("./pages/my-feed"));
+const MyFeed = lazy(() => import("./pages/my-feed-grid"));
 const CreatePost = lazy(() => import("./pages/create-post"));
 const EditPost = lazy(() => import("./pages/edit-post"));
 const Search = lazy(() => import("./pages/search"));
