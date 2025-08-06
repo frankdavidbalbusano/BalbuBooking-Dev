@@ -61,12 +61,19 @@ export default function Chat() {
   }, [pageTitle]);
 
   // Fetch real conversations
-  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError } = useQuery({
+  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
     queryKey: [`/api/chat/conversations`],
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    refetchInterval: 5000 // Refetch every 5 seconds to show new conversations
   });
   
-  console.log('🔍 Conversations data:', { conversations, loading: conversationsLoading, error: conversationsError });
+  console.log('🔍 Conversations data:', { 
+    conversations, 
+    conversationsLength: conversations?.length,
+    loading: conversationsLoading, 
+    error: conversationsError,
+    userId: user?.id 
+  });
   
   // Debug the conversation fetching with authentication
   useEffect(() => {

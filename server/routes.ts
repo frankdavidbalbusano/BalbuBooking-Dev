@@ -1870,8 +1870,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       console.log("📱 Fetching conversations for user:", req.user!.id);
+      console.log("📱 Session ID:", req.headers['x-session-id']);
+      
       const conversations = await storage.getConversationsByUser(req.user!.id);
       console.log("💬 Found conversations:", conversations.length);
+      console.log("💬 Raw conversations:", JSON.stringify(conversations, null, 2));
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(
@@ -1879,6 +1882,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Get partner details (the user who is NOT the current user)
           const partnerId = conv.clienteId === req.user!.id ? conv.barberId : conv.clienteId;
           const partnerDetails = await storage.getUser(partnerId);
+          
+          console.log("🤝 Partner details for conversation", conv.id, ":", {
+            partnerId,
+            partnerDetails: partnerDetails ? {
+              id: partnerDetails.id,
+              nombre: partnerDetails.nombre,
+              rol: partnerDetails.rol
+            } : "not found"
+          });
           
           return {
             ...conv,
@@ -1889,7 +1901,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
       );
       
-      console.log("📋 Enhanced conversations:", enrichedConversations);
+      console.log("📋 Enhanced conversations:", JSON.stringify(enrichedConversations, null, 2));
       res.json(enrichedConversations);
     } catch (error) {
       console.error("Error fetching conversations:", error);

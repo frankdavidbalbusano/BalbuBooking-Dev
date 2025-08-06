@@ -105,6 +105,11 @@ export function useWebSocket() {
             queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
             break;
             
+          case 'conversations_updated':
+            queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
+            break;
+            
           case 'appointment_created':
           case 'appointment_confirmed':
           case 'appointment_cancelled':
