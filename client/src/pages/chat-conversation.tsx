@@ -3,7 +3,7 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Send, User } from "lucide-react";
+import { ArrowLeft, Send, User, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 
@@ -69,10 +69,10 @@ export default function ChatConversation() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <div className="flex flex-col h-screen bg-gray-50 max-w-md mx-auto">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-4 flex items-center">
+        <div className="px-4 py-4 flex items-center">
           <Button
             variant="ghost"
             size="sm"
@@ -98,57 +98,74 @@ export default function ChatConversation() {
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        {messages.map((msg) => {
-          const isOwn = msg.senderId === user?.id;
-          return (
-            <div
-              key={msg.id}
-              className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-            >
-              <div className={`flex max-w-xs lg:max-w-md ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
-                {!isOwn && (
-                  <Avatar className="w-8 h-8 mr-2">
-                    <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
-                    <AvatarFallback className="bg-gray-200">
-                      <User className="w-4 h-4" />
-                    </AvatarFallback>
-                  </Avatar>
-                )}
-                <div className={`px-4 py-2 rounded-lg ${
-                  isOwn 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-white border border-gray-200 text-gray-900'
-                }`}>
-                  <p className="text-sm">{msg.content}</p>
-                  <p className={`text-xs mt-1 ${
-                    isOwn ? 'text-blue-100' : 'text-gray-500'
+      {/* Messages Container */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 pb-20 space-y-4">
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+              <MessageCircle className="w-8 h-8 text-gray-400" />
+            </div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Inicia la conversación
+            </h3>
+            <p className="text-gray-500 text-sm">
+              Envía un mensaje para comenzar a chatear con {(chatPartner as any)?.nombre}
+            </p>
+          </div>
+        ) : (
+          messages.map((msg) => {
+            const isOwn = msg.senderId === user?.id;
+            return (
+              <div
+                key={msg.id}
+                className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+              >
+                <div className={`flex max-w-xs lg:max-w-md ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+                  {!isOwn && (
+                    <Avatar className="w-8 h-8 mr-2">
+                      <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
+                      <AvatarFallback className="bg-gray-200">
+                        <User className="w-4 h-4" />
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  <div className={`px-4 py-2 rounded-2xl ${
+                    isOwn 
+                      ? 'bg-blue-600 text-white rounded-br-md' 
+                      : 'bg-white border border-gray-200 text-gray-900 rounded-bl-md'
                   }`}>
-                    {formatTime(msg.timestamp)}
-                  </p>
+                    <p className="text-sm">{msg.content}</p>
+                    <p className={`text-xs mt-1 ${
+                      isOwn ? 'text-blue-100' : 'text-gray-500'
+                    }`}>
+                      {formatTime(msg.timestamp)}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Message Input */}
-      <div className="bg-white border-t border-gray-200 p-4">
-        <div className="max-w-md mx-auto flex space-x-2">
-          <Input
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Escribe un mensaje..."
-            className="flex-1"
-          />
+      {/* Message Input - Fixed at bottom */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-30">
+        <div className="max-w-md mx-auto flex space-x-3 items-end">
+          <div className="flex-1 bg-gray-100 rounded-full px-4 py-2 flex items-center">
+            <Input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Mensaje..."
+              className="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 focus:outline-none"
+            />
+          </div>
           <Button 
             onClick={sendMessage}
             disabled={!message.trim()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-3"
+            size="sm"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0"
           >
             <Send className="w-4 h-4" />
           </Button>

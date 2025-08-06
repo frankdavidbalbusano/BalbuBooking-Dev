@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Search,
   MessageCircle,
@@ -13,7 +14,8 @@ import {
   Users,
   User,
   Check,
-  X
+  X,
+  Plus
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -48,6 +50,8 @@ export default function Chat() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"messages" | "requests">("messages");
   const [searchQuery, setSearchQuery] = useState("");
+  const [showNewChatModal, setShowNewChatModal] = useState(false);
+  const [newChatSearch, setNewChatSearch] = useState("");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pageTitle = usePageTitle();
 
@@ -64,28 +68,61 @@ export default function Chat() {
 
   // Real chat data will be fetched from backend when implemented
   const mockChatRooms: ChatRoom[] = [];
-  const mockChatRequests: ChatRequest[] = [];
+  
+  // Mock requests for testing accept/reject functionality
+  const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([
+    {
+      id: "req1",
+      fromUserId: "user1",
+      fromUserName: "Ana Martinez", 
+      fromUserAvatar: undefined,
+      fromUserRole: "cliente",
+      message: "Hola! Me gustaría agendar una cita contigo",
+      timestamp: new Date(Date.now() - 1800000), // 30 min ago
+      status: 'pending'
+    },
+    {
+      id: "req2",
+      fromUserId: "user2",
+      fromUserName: "Pedro Silva",
+      fromUserAvatar: undefined,
+      fromUserRole: "cliente", 
+      message: "¿Tienes disponibilidad para el fin de semana?",
+      timestamp: new Date(Date.now() - 7200000), // 2 hours ago
+      status: 'pending'
+    }
+  ]);
 
   // Mutations for handling chat requests
   const acceptRequestMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      // In production, this would accept the chat request
+      // For now, simulate accepting the request locally
+      setMockChatRequests(prev => 
+        prev.map(req => req.id === requestId ? { ...req, status: 'accepted' as const } : req)
+      );
       return { success: true };
     },
-    onSuccess: () => {
-      // Refresh chat data
-      queryClient.invalidateQueries({ queryKey: ["/api/chats"] });
+    onSuccess: (_, requestId) => {
+      // Remove accepted request after a short delay
+      setTimeout(() => {
+        setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
+      }, 1000);
     }
   });
 
   const rejectRequestMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      // In production, this would reject the chat request
+      // For now, simulate rejecting the request locally
+      setMockChatRequests(prev => 
+        prev.map(req => req.id === requestId ? { ...req, status: 'rejected' as const } : req)
+      );
       return { success: true };
     },
-    onSuccess: () => {
-      // Refresh chat data
-      queryClient.invalidateQueries({ queryKey: ["/api/chats"] });
+    onSuccess: (_, requestId) => {
+      // Remove rejected request after a short delay
+      setTimeout(() => {
+        setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
+      }, 1000);
     }
   });
 
@@ -124,21 +161,87 @@ export default function Chat() {
     followed.nombre.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Filter followers for new chat search
+  const filteredNewChatFollowers = followers.filter(follower =>
+    follower.nombre.toLowerCase().includes(newChatSearch.toLowerCase())
+  );
+
   return (
     <>
       <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
       <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
         <div className="max-w-md mx-auto">
-          {/* Search Bar */}
+          {/* Search Bar with New Chat Button */}
           <div className="p-4 bg-white border-b border-gray-200">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder="Buscar conversaciones..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full"
-              />
+            <div className="flex space-x-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Buscar conversaciones..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 pr-4 py-2 w-full"
+                />
+              </div>
+              
+              {/* New Chat Button */}
+              <Dialog open={showNewChatModal} onOpenChange={setShowNewChatModal}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 px-3">
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Nuevo Chat</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {/* Search within modal */}
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Input
+                        placeholder="Buscar en tus seguidores..."
+                        value={newChatSearch}
+                        onChange={(e) => setNewChatSearch(e.target.value)}
+                        className="pl-10 pr-4 py-2 w-full"
+                      />
+                    </div>
+                    
+                    {/* Followers list for new chat */}
+                    <div className="max-h-60 overflow-y-auto space-y-2">
+                      {filteredNewChatFollowers.length === 0 ? (
+                        <p className="text-center text-gray-500 py-4">
+                          {newChatSearch ? "No se encontraron seguidores" : "No tienes seguidores"}
+                        </p>
+                      ) : (
+                        filteredNewChatFollowers.map((follower) => (
+                          <div
+                            key={follower.id}
+                            onClick={() => {
+                              handleStartChat(follower.id, follower.nombre);
+                              setShowNewChatModal(false);
+                              setNewChatSearch("");
+                            }}
+                            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                          >
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage src={follower.profileImageUrl} alt={follower.nombre} />
+                              <AvatarFallback className="bg-blue-100 text-blue-600">
+                                <User className="w-4 h-4" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <h4 className="font-medium text-gray-900">{follower.nombre}</h4>
+                              <p className="text-sm text-gray-500 capitalize">{follower.rol}</p>
+                            </div>
+                            <MessageCircle className="w-5 h-5 text-blue-600" />
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
 
