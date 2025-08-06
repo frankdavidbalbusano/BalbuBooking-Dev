@@ -2,7 +2,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Calendar, 
@@ -16,25 +15,22 @@ import {
   MoreHorizontal,
   Eye,
   MessageSquare,
-  UserPlus,
-  User,
-  UserX,
-  UserMinus
+  UserPlus
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
-import FollowersModal from "@/components/followers-modal";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const pageTitle = usePageTitle();
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
+
+  usePageTitle("Dashboard", "");
 
   // Redirect if not authenticated or not allowed
   if (!isAuthenticated || user?.rol === "cliente") {
@@ -44,411 +40,203 @@ export default function Dashboard() {
 
   // Fetch real appointments data
   const { data: appointments = [], isLoading: appointmentsLoading } = useQuery({
-    queryKey: ['/api/appointments/barber', user?.id],
-    enabled: !!user?.id && (user?.rol === 'barbero' || user?.rol === 'duenno'),
+    queryKey: ["/api/appointments/barber", user?.id],
+    enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno"),
   }) as { data: any[], isLoading: boolean };
 
   // Fetch real posts data
   const { data: posts = [], isLoading: postsLoading } = useQuery({
-    queryKey: ['/api/posts'],
+    queryKey: ["/api/posts"],
     enabled: !!user?.id,
   }) as { data: any[], isLoading: boolean };
 
-  // Fetch user profile data with followers/following counts
-  const { data: userProfile = {}, isLoading: profileLoading } = useQuery({
-    queryKey: ['/api/users', user?.id],
-    enabled: !!user?.id,
-  }) as { data: any, isLoading: boolean };
-
-  // Fetch followers and following for the modals
-  const { data: followers = [] } = useQuery({
+  // Fetch followers data
+  const { data: followers = [], isLoading: followersLoading } = useQuery({
     queryKey: ["/api/users", user?.id, "followers"],
-    enabled: !!user?.id
-  }) as { data: any[] };
+    enabled: !!user?.id,
+  }) as { data: any[], isLoading: boolean };
 
-  const { data: following = [] } = useQuery({
+  // Fetch following data
+  const { data: following = [], isLoading: followingLoading } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id
-  }) as { data: any[] };
+    enabled: !!user?.id,
+  }) as { data: any[], isLoading: boolean };
 
-  // Unfollow mutation
-  const unfollowMutation = useMutation({
-    mutationFn: async (targetUserId: string) => {
-      return apiRequest(`/api/users/${targetUserId}/follow`, {
-        method: "DELETE"
-      });
-    },
+  // Handle follow back
+  const followMutation = useMutation({
+    mutationFn: (userId: string) => 
+      apiRequest("/api/users/" + userId + "/follow", { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
-    }
+    },
   });
 
-  // Remove follower mutation
-  const removeFollowerMutation = useMutation({
-    mutationFn: async (followerId: string) => {
-      return apiRequest(`/api/users/${followerId}/remove-follower`, {
-        method: "POST"
-      });
-    },
+  // Handle unfollow
+  const unfollowMutation = useMutation({
+    mutationFn: (userId: string) =>
+      apiRequest("/api/users/" + userId + "/unfollow", { method: "POST" }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
-    }
+    },
   });
 
   const handleCreatePost = () => {
-    setLocation("/create-post");
+    setLocation("/post/create");
   };
 
-  const handleViewAppointments = () => {
-    setLocation("/appointments");
+  const handleViewPosts = () => {
+    setLocation("/posts");
   };
 
-  const handleManageServices = () => {
-    setLocation("/my-services");
+  const handleViewServices = () => {
+    setLocation("/services");
   };
 
-  // Calculate real dashboard stats from actual data
-  const today = new Date();
-  const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
-  
-  const todayAppointments = appointments.filter((apt: any) => {
-    const aptDate = new Date(apt.fecha);
-    return aptDate.toDateString() === today.toDateString();
-  }).length;
-
-  const pendingAppointments = appointments.filter((apt: any) => apt.estado === 'pendiente').length;
-  
-  const completedThisWeek = appointments.filter((apt: any) => {
-    const aptDate = new Date(apt.fecha);
-    return apt.estado === 'completada' && aptDate >= startOfWeek && aptDate <= today;
-  }).length;
-
-  const weekRevenue = appointments
-    .filter((apt: any) => {
-      const aptDate = new Date(apt.fecha);
-      return apt.estado === 'completada' && aptDate >= startOfWeek && aptDate <= today;
-    })
-    .reduce((total: number, apt: any) => total + parseFloat(apt.totalPrice || '0'), 0);
-
-  const uniqueClients = new Set(appointments.map((apt: any) => apt.clienteId)).size;
-
-  const userPosts = posts.filter((post: any) => post.autorId === user?.id);
-
-  const dashboardStats = {
-    todayAppointments,
-    weekRevenue,
-    totalClients: uniqueClients,
-    avgRating: 4.8, // This would need a reviews system to calculate
-    pendingAppointments,
-    completedThisWeek,
-    followersCount: followers.length,
-    followingCount: following.length,
-  };
-
-  // Get real recent appointments (today and upcoming)
-  const recentAppointments = appointments
-    .filter((apt: any) => new Date(apt.fecha) >= today)
-    .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
-    .slice(0, 3)
-    .map((apt: any) => ({
-      id: apt.id,
-      clientName: apt.clienteName || 'Cliente', 
-      service: apt.serviceName || 'Servicio',
-      time: new Date(apt.fecha).toLocaleTimeString('es-ES', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      }),
-      status: apt.estado,
-      price: parseFloat(apt.totalPrice || '0'),
-    }));
-
-  // Get real recent posts
-  const recentPosts = userPosts
-    .sort((a: any, b: any) => new Date(b.creadoEn).getTime() - new Date(a.creadoEn).getTime())
-    .slice(0, 2)
-    .map((post: any) => ({
-      id: post.id,
-      content: post.contenido,
-      likes: post.likesCount || 0,
-      comments: 0, // Would need comments system
-      views: 0, // Would need views tracking
-      timeAgo: formatTimeAgo(post.creadoEn),
-    }));
-
-  function formatTimeAgo(dateString: string) {
-    const now = new Date();
-    const postDate = new Date(dateString);
-    const diffInHours = Math.floor((now.getTime() - postDate.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Hace unos minutos';
-    if (diffInHours < 24) return `Hace ${diffInHours}h`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `Hace ${diffInDays}d`;
-  }
+  // Calculate stats
+  const totalAppointments = appointments.length;
+  const totalPosts = posts.filter(post => post.userId === user?.id).length;
+  const totalFollowers = followers.length;
+  const totalFollowing = following.length;
 
   return (
     <>
-      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
-      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
-        {/* Header Actions */}
-        <div className="max-w-md mx-auto px-4 pt-4">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-sm text-gray-600">
-                Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
-              </p>
-            </div>
-            <Button 
-              onClick={handleCreatePost}
-              className="bg-primary text-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Crear Post
-            </Button>
+      <DynamicHeader
+        title="Dashboard"
+        rightContent={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleCreatePost}
+          >
+            <Plus className="h-5 w-5" />
+          </Button>
+        }
+      />
+
+      <div 
+        ref={scrollContainerRef}
+        className="min-h-screen bg-gray-50 pb-20"
+      >
+        <div className="container mx-auto px-4 py-6 max-w-4xl">
+          {/* User Profile Section */}
+          <Card className="mb-6">
+            <CardContent className="pt-6">
+              <div className="flex items-center space-x-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarImage src={user?.avatar} />
+                  <AvatarFallback>
+                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h2 className="text-xl font-semibold text-gray-900">{user?.name}</h2>
+                  <p className="text-gray-600">{user?.email}</p>
+                  <Badge variant="secondary" className="mt-1">
+                    {user?.rol === "barbero" ? "Barber" : "Owner"}
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Stats Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Appointments</CardTitle>
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalAppointments}</div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Posts</CardTitle>
+                <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalPosts}</div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Followers</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalFollowers}</div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Following</CardTitle>
+                <UserPlus className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalFollowing}</div>
+              </CardContent>
+            </Card>
           </div>
-        </div>
 
-        <div className="max-w-md mx-auto px-4 py-6 space-y-6">
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-4">
+          {/* Quick Actions */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Button onClick={handleCreatePost} className="flex items-center space-x-2">
+                  <Plus className="h-4 w-4" />
+                  <span>Create Post</span>
+                </Button>
+                <Button variant="outline" onClick={handleViewPosts} className="flex items-center space-x-2">
+                  <Eye className="h-4 w-4" />
+                  <span>View Posts</span>
+                </Button>
+                <Button variant="outline" onClick={handleViewServices} className="flex items-center space-x-2">
+                  <MoreHorizontal className="h-4 w-4" />
+                  <span>Manage Services</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Recent Activity */}
           <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Hoy</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.todayAppointments}</p>
-                  <p className="text-xs text-gray-500">Citas</p>
-                </div>
-                <Calendar className="w-8 h-8 text-primary" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Esta semana</p>
-                  <p className="text-2xl font-bold text-gray-900">${dashboardStats.weekRevenue}</p>
-                  <p className="text-xs text-gray-500">Ingresos</p>
-                </div>
-                <DollarSign className="w-8 h-8 text-green-500" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Followers Card with Modal */}
-          <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
-            onClick={() => setShowFollowersModal(true)}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Seguidores</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followersCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
-                </div>
-                <Users className="w-8 h-8 text-blue-500" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Following Card with Modal */}
-          <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
-            onClick={() => setShowFollowingModal(true)}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Siguiendo</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followingCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
-                </div>
-                <UserPlus className="w-8 h-8 text-purple-500" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Total</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.totalClients}</p>
-                  <p className="text-xs text-gray-500">Clientes</p>
-                </div>
-                <Users className="w-8 h-8 text-green-500" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Calificación</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.avgRating}</p>
-                  <p className="text-xs text-gray-500">Promedio</p>
-                </div>
-                <Star className="w-8 h-8 text-yellow-500" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Acciones rápidas</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button 
-              onClick={handleViewAppointments}
-              variant="outline" 
-              className="w-full justify-start"
-            >
-              <Calendar className="w-4 h-4 mr-3" />
-              Ver todas las citas ({dashboardStats.pendingAppointments} pendientes)
-            </Button>
-            <Button 
-              onClick={handleManageServices}
-              variant="outline" 
-              className="w-full justify-start"
-            >
-              <TrendingUp className="w-4 h-4 mr-3" />
-              Gestionar servicios
-            </Button>
-            <Button 
-              onClick={() => setLocation("/analytics")}
-              variant="outline" 
-              className="w-full justify-start"
-            >
-              <TrendingUp className="w-4 h-4 mr-3" />
-              Ver estadísticas
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Recent Appointments */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Citas de hoy</CardTitle>
-              <Button 
-                onClick={handleViewAppointments}
-                variant="ghost" 
-                size="sm"
-              >
-                Ver todas
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {recentAppointments.map((appointment) => (
-                <div
-                  key={appointment.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                >
-                  <div className="flex-1">
-                    <p className="font-medium text-gray-900">{appointment.clientName}</p>
-                    <p className="text-sm text-gray-600">{appointment.service}</p>
-                    <div className="flex items-center text-xs text-gray-500 mt-1">
-                      <Clock className="w-3 h-3 mr-1" />
-                      {appointment.time}
+            <CardHeader>
+              <CardTitle>Recent Activity</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {appointmentsLoading ? (
+                <p className="text-gray-500">Loading appointments...</p>
+              ) : appointments.length > 0 ? (
+                <div className="space-y-3">
+                  {appointments.slice(0, 5).map((appointment: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="font-medium">{appointment.clientName || "Client"}</p>
+                        <p className="text-sm text-gray-600">{appointment.service || "Service"}</p>
+                        <p className="text-xs text-gray-500">{appointment.date || "Date"}</p>
+                      </div>
+                      <Badge variant="outline">
+                        {appointment.status || "pending"}
+                      </Badge>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-gray-900">${appointment.price}</p>
-                    <Badge 
-                      variant={appointment.status === "confirmed" ? "default" : "secondary"}
-                      className={appointment.status === "confirmed" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}
-                    >
-                      {appointment.status === "confirmed" ? "Confirmada" : "Pendiente"}
-                    </Badge>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Posts Performance */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Rendimiento de posts</CardTitle>
-              <Button 
-                onClick={handleCreatePost}
-                variant="ghost" 
-                size="sm"
-              >
-                <Plus className="w-4 h-4 mr-1" />
-                Crear
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {recentPosts.map((post) => (
-                <div
-                  key={post.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                >
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-900 mb-2">{post.content}</p>
-                    <div className="flex items-center space-x-4 text-xs text-gray-500">
-                      <div className="flex items-center">
-                        <Eye className="w-3 h-3 mr-1" />
-                        {post.views}
-                      </div>
-                      <div className="flex items-center">
-                        <Star className="w-3 h-3 mr-1" />
-                        {post.likes}
-                      </div>
-                      <div className="flex items-center">
-                        <MessageSquare className="w-3 h-3 mr-1" />
-                        {post.comments}
-                      </div>
-                      <span>{post.timeAgo}</span>
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="sm">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-        
-        {/* Extra bottom padding to ensure content is visible above navigation */}
-        <div className="h-32"></div>
+              ) : (
+                <p className="text-gray-500">No recent appointments</p>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
-
-      {/* Followers Modal */}
-      <FollowersModal
-        isOpen={showFollowersModal}
-        onClose={() => setShowFollowersModal(false)}
-        title="Seguidores"
-        users={followers}
-        type="followers"
-        currentUserId={user?.id}
-      />
-
-      {/* Following Modal */}
-      <FollowersModal
-        isOpen={showFollowingModal}
-        onClose={() => setShowFollowingModal(false)}
-        title="Siguiendo"
-        users={following}
-        type="following"
-        currentUserId={user?.id}
-      />
     </>
   );
 }

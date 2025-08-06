@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
@@ -95,7 +94,7 @@ function AppRouter() {
             </ProtectedRoute>
           </Route>
           <Route path="/schedule-config">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <ScheduleConfig />
             </ProtectedRoute>
           </Route>
@@ -170,47 +169,47 @@ function AppRouter() {
           
           {/* Dashboard and business management - only for barbers and shop owners */}
           <Route path="/dashboard">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <Dashboard />
             </ProtectedRoute>
           </Route>
           <Route path="/my-services">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <MyServices />
             </ProtectedRoute>
           </Route>
           <Route path="/my-feed">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <MyFeed />
             </ProtectedRoute>
           </Route>
           <Route path="/create-post">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <CreatePost />
             </ProtectedRoute>
           </Route>
           <Route path="/edit-post/:id">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <EditPost />
             </ProtectedRoute>
           </Route>
           <Route path="/business-management">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <BusinessManagement />
             </ProtectedRoute>
           </Route>
           <Route path="/business-locations">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <BusinessLocations />
             </ProtectedRoute>
           </Route>
           <Route path="/services-management">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <ServicesManagement />
             </ProtectedRoute>
           </Route>
           <Route path="/business-profile-edit">
-            <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
+            <ProtectedRoute requiredRoles={["barbero","duenno"]}>
               <BusinessProfileEdit />
             </ProtectedRoute>
           </Route>
@@ -226,16 +225,14 @@ function AppRouter() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <AppRouter />
-            </TooltipProvider>
-          </AuthProvider>
-        </LanguageProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <AppRouter />
+          </TooltipProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

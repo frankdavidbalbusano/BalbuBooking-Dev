@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation } from " ;
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,474 +7,474 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
-  Search,
-  MessageCircle,
-  Clock,
-  User,
-  Check,
-  X,
-  Plus
-} from "lucide-react";
+ Search,
+ MessageCircle,
+ Clock,
+ User,
+ Check,
+ X,
+ Plus
+} from " ;
 import { useAuth } from "@/hooks/useAuth";
 import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query ";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ChatRequest {
-  id: string;
-  fromUserId: string;
-  fromUserName: string;
-  fromUserAvatar?: string;
-  fromUserRole: string;
-  message: string;
-  timestamp: Date;
-  status: 'pending' | 'accepted' | 'rejected';
+ id: string;
+ fromUserId: string;
+ fromUserName: string;
+ fromUserAvatar?: string;
+ fromUserRole: string;
+ message: string;
+ timestamp: Date;
+ status: 'pending' | 'accepted' | 'rejected';
 }
 
 interface ChatRoom {
-  id: string;
-  partnerId: string;
-  partnerName: string;
-  partnerAvatar?: string;
-  partnerRole: string;
-  lastMessage: string;
-  lastMessageTime: Date;
-  unreadCount: number;
-  isActive: boolean;
+ id: string;
+ partnerId: string;
+ partnerName: string;
+ partnerAvatar?: string;
+ partnerRole: string;
+ lastMessage: string;
+ lastMessageTime: Date;
+ unreadCount: number;
+ isActive: boolean;
 }
 
 export default function Chat() {
-  const [, setLocation] = useLocation();
-  const { user } = useAuth();
-  const { t } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showNewChatModal, setShowNewChatModal] = useState(false);
-  const [newChatSearch, setNewChatSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<"messages" | "requests">("messages");
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+ const [, setLocation] = useLocation();
+ const { user } = useAuth();
+ const { t } = useLanguage();
+ const [searchQuery, setSearchQuery] = useState(" );
+ const [showNewChatModal, setShowNewChatModal] = useState(false);
+ const [newChatSearch, setNewChatSearch] = useState(" );
+ const [activeTab, setActiveTab] = useState<"  | " >( " );
+ const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const pageTitle = t("nav.chats") || "Chats";
-  // Set page title dynamically
-  useEffect(() => {
-    document.title = pageTitle;
-  }, [pageTitle]);
+ const pageTitle = t("nav.chats ") || " ;
+ // Set page title dynamically
+ useEffect(() => {
+ document.title = pageTitle;
+ }, [pageTitle]);
 
-  // Force fresh fetch
-  const [forceRefresh, setForceRefresh] = useState(0);
-  
-  // BACK TO WORKING ENDPOINT - ADD UNREAD LOGIC IN FRONTEND
-  const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
-    queryKey: [`/api/early-conversations-test`], // Back to working endpoint
-    enabled: !!user?.id,
-    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
-    staleTime: 10 * 1000, // 10 seconds cache 
-    retry: 2
-  });
-  
-  console.log('🔍 Conversations data:', { 
-    conversations, 
-    conversationsLength: Array.isArray(conversations) ? conversations.length : 0,
-    loading: conversationsLoading, 
-    error: conversationsError,
-    userId: user?.id,
-    errorMessage: conversationsError instanceof Error ? conversationsError.message : String(conversationsError)
-  });
-  
-  // Debug the conversation fetching with authentication
-  useEffect(() => {
-    if (conversationsError) {
-      console.error('❌ Error fetching conversations:', conversationsError);
-    }
-  }, [conversationsError]);
+ // Force fresh fetch
+ const [forceRefresh, setForceRefresh] = useState(0);
+ 
+ // BACK TO WORKING ENDPOINT - ADD UNREAD LOGIC IN FRONTEND
+ const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
+ queryKey: [`/api/early-conversations-test`], // Back to working endpoint
+ enabled: !!user?.id,
+ refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+ staleTime: 10 * 1000, // 10 seconds cache 
+ retry: 2
+ });
+ 
+ console.log('🔍 Conversations data:', { 
+ conversations, 
+ conversationsLength: Array.isArray(conversations) ? conversations.length : 0,
+ loading: conversationsLoading, 
+ error: conversationsError,
+ userId: user?.id,
+ errorMessage: conversationsError instanceof Error ? conversationsError.message : String(conversationsError)
+ });
+ 
+ // Debug the conversation fetching with authentication
+ useEffect(() => {
+ if (conversationsError) {
+ console.error('❌ Error fetching conversations:', conversationsError);
+ }
+ }, [conversationsError]);
 
-  // Mock chat requests (to be replaced with real data later)
-  const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([]);
+ // Mock chat requests (to be replaced with real data later)
+ const [mockChatRequests, setMockChatRequests] = useState<ChatRequest[]>([]);
 
-  const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
+ const pendingRequestsCount = mockChatRequests.filter(req => req.status === 'pending').length;
 
-  // Fetch followers for new chat (users who follow the current user can receive direct messages)
-  const { data: followers = [] } = useQuery({
-    queryKey: [`/api/users/${user?.id}/followers`],
-    enabled: !!user?.id
-  });
+ // Fetch followers for new chat (users who follow the current user can receive direct messages)
+ const { data: followers = [] } = useQuery({
+ queryKey: [`/api/users/${user?.id}/followers`],
+ enabled: !!user?.id
+ });
 
-  // Fetch all users to show with proper access indicators
-  const { data: allUsers = [] } = useQuery({
-    queryKey: [`/api/users`],
-    enabled: !!user?.id
-  });
+ // Fetch all users to show with proper access indicators
+ const { data: allUsers = [] } = useQuery({
+ queryKey: [`/api/users`],
+ enabled: !!user?.id
+ });
 
-  const handleChatRequestAction = (requestId: string, action: 'accept' | 'reject') => {
-    // Remove from requests
-    setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
-  };
+ const handleChatRequestAction = (requestId: string, action: 'accept' | 'reject') => {
+ // Remove from requests
+ setMockChatRequests(prev => prev.filter(req => req.id !== requestId));
+ };
 
-  const { markMessagesAsRead } = useChatUnreadCount();
+ const { markMessagesAsRead } = useChatUnreadCount();
 
-  const handleStartChat = (userId: string, userName: string, isFollower: boolean) => {
-    if (isFollower) {
-      // User follows you - go directly to chat
-      setLocation(`/chat/${userId}`);
-    } else {
-      // User doesn't follow you - create a chat request/solicitud
-      // For now, we'll still navigate to chat but this will be enhanced later for requests
-      setLocation(`/chat/${userId}`);
-    }
-    setShowNewChatModal(false);
-    setNewChatSearch("");
-  };
+ const handleStartChat = (userId: string, userName: string, isFollower: boolean) => {
+ if (isFollower) {
+ // User follows you - go directly to chat
+ setLocation(`/chat/${userId}`);
+ } else {
+ // User doesn't follow you - create a chat request/solicitud
+ // For now, we'll still navigate to chat but this will be enhanced later for requests
+ setLocation(`/chat/${userId}`);
+ }
+ setShowNewChatModal(false);
+ setNewChatSearch(" );
+ };
 
-  const handleConversationClick = (conversationId: string, partnerId: string) => {
-    // Mark messages as read when clicking on a conversation
-    markMessagesAsRead(conversationId);
-    // Navigate to chat
-    setLocation(`/chat/${partnerId}`);
-  };
+ const handleConversationClick = (conversationId: string, partnerId: string) => {
+ // Mark messages as read when clicking on a conversation
+ markMessagesAsRead(conversationId);
+ // Navigate to chat
+ setLocation(`/chat/${partnerId}`);
+ };
 
-  const formatTime = (date: Date) => {
-    const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Hace un momento';
-    if (diffInHours < 24) return `Hace ${diffInHours}h`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays === 1) return 'Ayer';
-    if (diffInDays < 7) return `Hace ${diffInDays}d`;
-    return date.toLocaleDateString();
-  };
+ const formatTime = (date: Date) => {
+ const now = new Date();
+ const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+ 
+ if (diffInHours < 1) return 'Hace un momento';
+ if (diffInHours < 24) return `Hace ${diffInHours}h`;
+ const diffInDays = Math.floor(diffInHours / 24);
+ if (diffInDays === 1) return 'Ayer';
+ if (diffInDays < 7) return `Hace ${diffInDays}d`;
+ return date.toLocaleDateString();
+ };
 
-  // Extract conversations array from debug response or use directly
-  const conversationArray = (conversations && typeof conversations === 'object' && 'conversations' in conversations) 
-    ? (conversations as any).conversations 
-    : Array.isArray(conversations) ? conversations : [];
-  
-  // Transform conversations to match ChatRoom interface with proper data mapping from backend
-  const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
-    const isUserClient = conv.clienteId === user?.id;
-    const partnerId = isUserClient ? conv.barberId : conv.clienteId;
-    
-    // Use enhanced data from backend or fallback to basic info
-    const partnerName = conv.partnerName || 
-                       (isUserClient ? (conv.barberNombre || conv.barberName || "Barbero") : (conv.clienteNombre || conv.clientName || "Cliente"));
-    const partnerAvatar = conv.partnerAvatar || (isUserClient ? conv.barberAvatar : conv.clienteAvatar);
-    const partnerRole = conv.partnerRole || (isUserClient ? 'barbero' : 'cliente');
-    
-    console.log('💬 Processing conversation:', {
-      convId: conv.id,
-      isUserClient,
-      partnerId,
-      partnerName,
-      userId: user?.id,
-      partnerData: { partnerName, partnerAvatar, partnerRole },
-      originalConv: conv
-    });
-    
-    return {
-      id: conv.id,
-      partnerId,
-      partnerName,
-      partnerAvatar,
-      partnerRole,
-      lastMessage: conv.lastMessage || "Nueva conversación",
-      lastMessageTime: conv.lastMessageTime ? new Date(conv.lastMessageTime) : 
-                      conv.lastMessageAt ? new Date(conv.lastMessageAt) : 
-                      new Date(conv.creadoEn || conv.createdAt || Date.now()),
-      unreadCount: conv.unreadCount || 0, // Real unread count from backend
-      isActive: conv.status === 'active'
-    };
-  }) : [];
+ // Extract conversations array from debug response or use directly
+ const conversationArray = (conversations && typeof conversations === 'object' && 'conversations' in conversations) 
+ ? (conversations as any).conversations 
+ : Array.isArray(conversations) ? conversations : [];
+ 
+ // Transform conversations to match ChatRoom interface with proper data mapping from backend
+ const chatRooms: ChatRoom[] = Array.isArray(conversationArray) ? conversationArray.map((conv: any) => {
+ const isUserClient = conv.clienteId === user?.id;
+ const partnerId = isUserClient ? conv.barberId : conv.clienteId;
+ 
+ // Use enhanced data from backend or fallback to basic info
+ const partnerName = conv.partnerName || 
+ (isUserClient ? (conv.barberNombre || conv.barberName ||" ) : (conv.clienteNombre || conv.clientName || " ));
+ const partnerAvatar = conv.partnerAvatar || (isUserClient ? conv.barberAvatar : conv.clienteAvatar);
+ const partnerRole = conv.partnerRole || (isUserClient ? 'barbero' : 'cliente');
+ 
+ console.log('💬 Processing conversation:', {
+ convId: conv.id,
+ isUserClient,
+ partnerId,
+ partnerName,
+ userId: user?.id,
+ partnerData: { partnerName, partnerAvatar, partnerRole },
+ originalConv: conv
+ });
+ 
+ return {
+ id: conv.id,
+ partnerId,
+ partnerName,
+ partnerAvatar,
+ partnerRole,
+ lastMessage: conv.lastMessage ||"Nueva conversación ",
+ lastMessageTime: conv.lastMessageTime ? new Date(conv.lastMessageTime) : 
+ conv.lastMessageAt ? new Date(conv.lastMessageAt) : 
+ new Date(conv.creadoEn || conv.createdAt || Date.now()),
+ unreadCount: conv.unreadCount || 0, // Real unread count from backend
+ isActive: conv.status === 'active'
+ };
+ }) : [];
 
-  const filteredChatRooms = chatRooms.filter(room =>
-    room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+ const filteredChatRooms = chatRooms.filter(room =>
+ room.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
+ );
 
-  // Create follower ID set for quick lookup (these are users who follow the current user)
-  const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
+ // Create follower ID set for quick lookup (these are users who follow the current user)
+ const followerIds = new Set((followers as any[]).map((follower: any) => follower.id));
 
-  // Filter users excluding current user and apply search
-  const baseFilteredUsers = (allUsers as any[])
-    .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
-    .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
+ // Filter users excluding current user and apply search
+ const baseFilteredUsers = (allUsers as any[])
+ .filter((targetUser: any) => targetUser.id !== user?.id) // Exclude current user
+ .filter((targetUser: any) => targetUser.nombre.toLowerCase().includes(newChatSearch.toLowerCase()));
 
-  // Separate followers and non-followers, then combine with followers first
-  const followersFiltered = baseFilteredUsers.filter((targetUser: any) => followerIds.has(targetUser.id));
-  const nonFollowersFiltered = baseFilteredUsers.filter((targetUser: any) => !followerIds.has(targetUser.id));
-  
-  // Combine: followers first, then non-followers
-  const filteredUsers = [...followersFiltered, ...nonFollowersFiltered];
+ // Separate followers and non-followers, then combine with followers first
+ const followersFiltered = baseFilteredUsers.filter((targetUser: any) => followerIds.has(targetUser.id));
+ const nonFollowersFiltered = baseFilteredUsers.filter((targetUser: any) => !followerIds.has(targetUser.id));
+ 
+ // Combine: followers first, then non-followers
+ const filteredUsers = [...followersFiltered, ...nonFollowersFiltered];
 
-  console.log('🔍 Chat Modal Debug:', {
-    currentUserId: user?.id,
-    followersCount: followers.length,
-    followersList: followers.map((f: any) => ({ id: f.id, name: f.nombre })),
-    allUsersCount: allUsers.length,
-    filteredUsersCount: filteredUsers.length,
-    followersFilteredCount: followersFiltered.length,
-    nonFollowersFilteredCount: nonFollowersFiltered.length
-  });
+ console.log('🔍 Chat Modal Debug:', {
+ currentUserId: user?.id,
+ followersCount: followers.length,
+ followersList: followers.map((f: any) => ({ id: f.id, name: f.nombre })),
+ allUsersCount: allUsers.length,
+ filteredUsersCount: filteredUsers.length,
+ followersFilteredCount: followersFiltered.length,
+ nonFollowersFilteredCount: nonFollowersFiltered.length
+ });
 
-  // Calculate total unread count for badge
-  const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
+ // Calculate total unread count for badge
+ const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
+ return (
+ <div className="min-h-screen bg-gray-50 ">
+ <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
 
-      <div ref={scrollContainerRef} className="pt-16 pb-20">
-        <div className="max-w-md mx-auto">
-          {/* Tabs */}
-          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex">
-              <button
-                onClick={() => setActiveTab("messages")}
-                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
-                  activeTab === "messages"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-              >
-                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
-                  <MessageCircle className="w-4 h-4" />
-                  <span className="text-sm sm:text-base">Mensajes</span>
-                </div>
-              </button>
-              <button
-                onClick={() => setActiveTab("requests")}
-                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
-                  activeTab === "requests"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-              >
-                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
-                  <Clock className="w-4 h-4" />
-                  <span className="text-sm sm:text-base">Solicitudes</span>
-                  {pendingRequestsCount > 0 && (
-                    <Badge variant="destructive" className="h-4 min-w-4 sm:h-5 sm:min-w-5 text-xs">
-                      {pendingRequestsCount}
-                    </Badge>
-                  )}
-                </div>
-              </button>
-            </div>
-          </div>
+ <div ref={scrollContainerRef} className="pt-16 pb-20 ">
+ <div className="max-w-md mx-auto ">
+ {/* Tabs */}
+ <div className="bg-white border-b border-gray-200 ">
+ <div className=" >
+ <button
+ onClick={() => setActiveTab(" )}
+ className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
+ activeTab ===" 
+ ?"border-blue-600 text-blue-600 "
+ :"border-transparent text-gray-500 hover:text-gray-700 "
+ }`}
+ >
+ <div className="flex items-center justify-center space-x-1 sm:space-x-2 ">
+ <MessageCircle className="w-4 h-4 " />
+ <span className="text-sm sm:text-base ">Mensajes</span>
+ </div>
+ </button>
+ <button
+ onClick={() => setActiveTab(" )}
+ className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
+ activeTab ===" 
+ ?"border-blue-600 text-blue-600 "
+ :"border-transparent text-gray-500 hover:text-gray-700 "
+ }`}
+ >
+ <div className="flex items-center justify-center space-x-1 sm:space-x-2 ">
+ <Clock className="w-4 h-4 " />
+ <span className="text-sm sm:text-base ">Solicitudes</span>
+ {pendingRequestsCount > 0 && (
+ <Badge variant="  className="h-4 min-w-4 sm:h-5 sm:min-w-5 text-xs ">
+ {pendingRequestsCount}
+ </Badge>
+ )}
+ </div>
+ </button>
+ </div>
+ </div>
 
-          {/* Search Bar */}
-          <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder={activeTab === "messages" ? "Buscar conversaciones..." : "Buscar solicitudes..."}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2.5 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-sm rounded-lg"
-              />
-            </div>
+ {/* Search Bar */}
+ <div className="p-3 sm:p-4 bg-white border-b border-gray-200 ">
+ <div className=" >
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 " />
+ <Input
+ placeholder={activeTab ==="  ? "Buscar conversaciones... " : "Buscar solicitudes... "}
+ value={searchQuery}
+ onChange={(e) => setSearchQuery(e.target.value)}
+ className="pl-10 pr-4 py-2.5 w-full bg-white border-gray-300 text-sm rounded-lg "
+ />
+ </div>
 
-          </div>
+ </div>
 
-          {/* Content based on active tab */}
-          {activeTab === "messages" ? (
-            /* Chat Messages List */
-            <div className="bg-white dark:bg-gray-800">
-              {conversationsLoading ? (
-                <div className="text-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500 dark:text-gray-400">Cargando conversaciones...</p>
-                </div>
-              ) : conversationsError ? (
-                <div className="text-center py-12">
-                  <MessageCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Error de conexión</h3>
-                  <p className="text-gray-500 dark:text-gray-400 mb-4">No se pudieron cargar las conversaciones</p>
-                  <p className="text-sm text-red-500">
-                    {conversationsError?.message || "Error desconocido"}
-                  </p>
-                </div>
-              ) : filteredChatRooms.length === 0 ? (
-                <div className="text-center py-12">
-                  <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay conversaciones</h3>
-                  <p className="text-gray-500 dark:text-gray-400">Inicia un chat nuevo para comenzar</p>
-                </div>
-              ) : (
-                filteredChatRooms.map((room) => (
-                  <div
-                    key={room.id}
-                    onClick={() => handleConversationClick(room.id, room.partnerId)}
-                    className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors active:bg-gray-100 dark:active:bg-gray-600"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="relative flex-shrink-0">
-                        <Avatar className="w-11 h-11 sm:w-12 sm:h-12">
-                          <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
-                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
-                            <User className="w-4 h-4 sm:w-5 sm:h-5" />
-                          </AvatarFallback>
-                        </Avatar>
-                        {room.isActive && (
-                          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0 pr-2">
-                        <div className="flex items-start justify-between mb-1">
-                          <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
-                            {room.partnerName}
-                          </h4>
-                          <div className="flex items-center space-x-1 flex-shrink-0">
-                            <span className="text-xs text-gray-500 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
-                            {room.unreadCount > 0 && (
-                              <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800 ml-1">
-                                {room.unreadCount > 9 ? "9+" : room.unreadCount}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
-                            {room.lastMessage}
-                          </p>
-                          {room.unreadCount > 0 && (
-                            <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
-                          )}
-                        </div>
-                        <p className="text-xs text-gray-500 capitalize mt-0.5 truncate">{room.partnerRole}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          ) : (
-            /* Chat Requests List */
-            <div className="bg-white dark:bg-gray-800">
-              {mockChatRequests.filter(req => req.status === 'pending').length === 0 ? (
-                <div className="text-center py-12">
-                  <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay solicitudes</h3>
-                  <p className="text-gray-500 dark:text-gray-400">Las nuevas solicitudes aparecerán aquí</p>
-                </div>
-              ) : (
-                mockChatRequests
-                  .filter(req => req.status === 'pending')
-                  .filter(req => req.fromUserName.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map((request) => (
-                    <Card key={request.id} className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
-                      <CardContent className="p-4">
-                        <div className="flex items-start space-x-3">
-                          <Avatar className="w-12 h-12">
-                            <AvatarImage src={request.fromUserAvatar} alt={request.fromUserName} />
-                            <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                              <User className="w-5 h-5" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between mb-1">
-                              <h4 className="font-medium text-gray-900 dark:text-gray-100">{request.fromUserName}</h4>
-                              <span className="text-xs text-gray-500">{formatTime(request.timestamp)}</span>
-                            </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{request.fromUserRole}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{request.message}</p>
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleChatRequestAction(request.id, 'accept')}
-                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2"
-                              >
-                                <Check className="w-4 h-4 mr-1" />
-                                Aceptar
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleChatRequestAction(request.id, 'reject')}
-                                className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
-                              >
-                                <X className="w-4 h-4 mr-1" />
-                                Rechazar
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+ {/* Content based on active tab */}
+ {activeTab ==="  ? (
+ /* Chat Messages List */
+ <div className=" >
+ {conversationsLoading ? (
+ <div className="text-center py-12 ">
+ <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4 "></div>
+ <p className=" >Cargando conversaciones...</p>
+ </div>
+ ) : conversationsError ? (
+ <div className="text-center py-12 ">
+ <MessageCircle className="w-12 h-12 text-red-400 mx-auto mb-4 " />
+ <h3 className="text-lg font-medium text-gray-900 mb-2 ">Error de conexión</h3>
+ <p className="text-gray-500 mb-4 ">No se pudieron cargar las conversaciones</p>
+ <p className="text-sm text-red-500 ">
+ {conversationsError?.message ||"Error desconocido "}
+ </p>
+ </div>
+ ) : filteredChatRooms.length === 0 ? (
+ <div className="text-center py-12 ">
+ <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4 " />
+ <h3 className="text-lg font-medium text-gray-900 mb-2 ">No hay conversaciones</h3>
+ <p className=" >Inicia un chat nuevo para comenzar</p>
+ </div>
+ ) : (
+ filteredChatRooms.map((room) => (
+ <div
+ key={room.id}
+ onClick={() => handleConversationClick(room.id, room.partnerId)}
+ className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors active:bg-gray-100 "
+ >
+ <div className="flex items-center space-x-3 ">
+ <div className="relative flex-shrink-0 ">
+ <Avatar className="w-11 h-11 sm:w-12 sm:h-12 ">
+ <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
+ <AvatarFallback className="bg-blue-100 text-blue-600 ">
+ <User className="w-4 h-4 sm:w-5 sm:h-5 " />
+ </AvatarFallback>
+ </Avatar>
+ {room.isActive && (
+ <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white rounded-full "></div>
+ )}
+ </div>
+ <div className="flex-1 min-w-0 pr-2 ">
+ <div className="flex items-start justify-between mb-1 ">
+ <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 font-bold' : 'text-gray-900 '}`}>
+ {room.partnerName}
+ </h4>
+ <div className="flex items-center space-x-1 flex-shrink-0 ">
+ <span className="text-xs text-gray-500 whitespace-nowrap ">{formatTime(room.lastMessageTime)}</span>
+ {room.unreadCount > 0 && (
+ <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white ml-1 ">
+ {room.unreadCount > 9 ?"9+ " : room.unreadCount}
+ </div>
+ )}
+ </div>
+ </div>
+ <div className="flex items-center justify-between ">
+ <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 font-semibold' : 'text-gray-600 '}`}>
+ {room.lastMessage}
+ </p>
+ {room.unreadCount > 0 && (
+ <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse "></div>
+ )}
+ </div>
+ <p className="text-xs text-gray-500 capitalize mt-0.5 truncate ">{room.partnerRole}</p>
+ </div>
+ </div>
+ </div>
+ ))
+ )}
+ </div>
+ ) : (
+ /* Chat Requests List */
+ <div className=" >
+ {mockChatRequests.filter(req => req.status === 'pending').length === 0 ? (
+ <div className="text-center py-12 ">
+ <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4 " />
+ <h3 className="text-lg font-medium text-gray-900 mb-2 ">No hay solicitudes</h3>
+ <p className=" >Las nuevas solicitudes aparecerán aquí</p>
+ </div>
+ ) : (
+ mockChatRequests
+ .filter(req => req.status === 'pending')
+ .filter(req => req.fromUserName.toLowerCase().includes(searchQuery.toLowerCase()))
+ .map((request) => (
+ <Card key={request.id} className="m-4 bg-white border border-gray-200 ">
+ <CardContent className=" >
+ <div className="flex items-start space-x-3 ">
+ <Avatar className="w-12 h-12 ">
+ <AvatarImage src={request.fromUserAvatar} alt={request.fromUserName} />
+ <AvatarFallback className=" >
+ <User className="w-5 h-5 " />
+ </AvatarFallback>
+ </Avatar>
+ <div className="flex-1 min-w-0 ">
+ <div className="flex items-center justify-between mb-1 ">
+ <h4 className="font-medium text-gray-900 ">{request.fromUserName}</h4>
+ <span className="text-xs text-gray-500 ">{formatTime(request.timestamp)}</span>
+ </div>
+ <p className="text-sm text-gray-500 capitalize mb-2 ">{request.fromUserRole}</p>
+ <p className="text-sm text-gray-700 mb-3 ">{request.message}</p>
+ <div className="flex space-x-2 ">
+ <Button
+ size=" 
+ onClick={() => handleChatRequestAction(request.id, 'accept')}
+ className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 "
+ >
+ <Check className="w-4 h-4 mr-1 " />
+ Aceptar
+ </Button>
+ <Button
+ size=" 
+ variant=" 
+ onClick={() => handleChatRequestAction(request.id, 'reject')}
+ className="border-red-200 text-red-600 hover:bg-red-50 /20 px-4 py-2 "
+ >
+ <X className="w-4 h-4 mr-1 " />
+ Rechazar
+ </Button>
+ </div>
+ </div>
+ </div>
+ </CardContent>
+ </Card>
+ ))
+ )}
+ </div>
+ )}
+ </div>
+ </div>
 
-      {/* Floating New Chat Button */}
-      <Dialog open={showNewChatModal} onOpenChange={setShowNewChatModal}>
-        <DialogTrigger asChild>
-          <Button
-            size="lg"
-            className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg z-40 p-0"
-          >
-            <Plus className="w-6 h-6 text-white" />
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="max-w-md bg-white dark:bg-gray-800 animate-in slide-in-from-top-4 duration-300">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2 text-gray-900 dark:text-gray-100">
-              <MessageCircle className="w-5 h-5" />
-              <span>Nuevo Chat</span>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder="Buscar usuarios..."
-                value={newChatSearch}
-                onChange={(e) => setNewChatSearch(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-            </div>
-            <div className="max-h-60 overflow-y-auto space-y-2">
-              {filteredUsers.length === 0 ? (
-                <p className="text-center text-gray-500 dark:text-gray-400 py-4">
-                  {newChatSearch ? "No se encontraron usuarios" : "No hay usuarios disponibles"}
-                </p>
-              ) : (
-                filteredUsers.map((targetUser) => {
-                  const isFollower = followerIds.has(targetUser.id);
-                  return (
-                    <div
-                      key={targetUser.id}
-                      onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isFollower)}
-                      className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
-                    >
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
-                        <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                          <User className="w-4 h-4" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-100">{targetUser.nombre}</h4>
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
-                          <span className={`text-xs px-2 py-1 rounded-full ${
-                            isFollower 
-                              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
-                              : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-                          }`}>
-                            {isFollower ? 'Directo' : 'Solicitud'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+ {/* Floating New Chat Button */}
+ <Dialog open={showNewChatModal} onOpenChange={setShowNewChatModal}>
+ <DialogTrigger asChild>
+ <Button
+ size=" 
+ className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg z-40 p-0 "
+ >
+ <Plus className="w-6 h-6 text-white " />
+ </Button>
+ </DialogTrigger>
+ <DialogContent className="max-w-md bg-white animate-in slide-in-from-top-4 duration-300 ">
+ <DialogHeader>
+ <DialogTitle className="flex items-center space-x-2 text-gray-900 ">
+ <MessageCircle className="w-5 h-5 " />
+ <span>Nuevo Chat</span>
+ </DialogTitle>
+ </DialogHeader>
+ <div className=" >
+ <div className=" >
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 " />
+ <Input
+ placeholder="Buscar usuarios... "
+ value={newChatSearch}
+ onChange={(e) => setNewChatSearch(e.target.value)}
+ className="pl-10 pr-4 py-2 w-full bg-white border-gray-300 "
+ />
+ </div>
+ <div className="max-h-60 overflow-y-auto space-y-2 ">
+ {filteredUsers.length === 0 ? (
+ <p className="text-center text-gray-500 py-4 ">
+ {newChatSearch ?"No se encontraron usuarios " : "No hay usuarios disponibles "}
+ </p>
+ ) : (
+ filteredUsers.map((targetUser) => {
+ const isFollower = followerIds.has(targetUser.id);
+ return (
+ <div
+ key={targetUser.id}
+ onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isFollower)}
+ className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors "
+ >
+ <Avatar className="w-10 h-10 ">
+ <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
+ <AvatarFallback className=" >
+ <User className="w-4 h-4 " />
+ </AvatarFallback>
+ </Avatar>
+ <div className=" >
+ <h4 className="font-medium text-gray-900 ">{targetUser.nombre}</h4>
+ <div className="flex items-center justify-between ">
+ <p className="text-sm text-gray-500 capitalize ">{targetUser.rol}</p>
+ <span className={`text-xs px-2 py-1 rounded-full ${
+ isFollower 
+ ? 'bg-green-100 text-green-700 ' 
+ : 'bg-yellow-100 text-yellow-700 '
+ }`}>
+ {isFollower ? 'Directo' : 'Solicitud'}
+ </span>
+ </div>
+ </div>
+ </div>
+ );
+ })
+ )}
+ </div>
+ </div>
+ </DialogContent>
+ </Dialog>
+ </div>
+ );
 }
