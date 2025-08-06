@@ -40,7 +40,7 @@ const ServicesManagement = lazy(() => import("./pages/services-management"));
 const BusinessSetupNew = lazy(() => import("./pages/business-setup-new"));
 const ChangePassword = lazy(() => import("./pages/change-password"));
 const Notifications = lazy(() => import("./pages/notifications"));
-const UserProfile = lazy(() => import("./pages/user-profile-new"));
+const UserProfile = lazy(() => import("./pages/user-profile"));
 const BusinessProfileEdit = lazy(() => import("./pages/business-profile-edit"));
 const SelectBarber = lazy(() => import("./pages/select-barber"));
 const AddReview = lazy(() => import("./pages/add-review"));
