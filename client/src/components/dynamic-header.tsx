@@ -65,7 +65,7 @@ export function usePageTitle(): string {
     if (path === "/my-services") return "Mis Servicios";
     if (path === "/business-management") return "Gestión";
     if (path.startsWith("/user/")) return "Perfil";
-    return "Balbu";
+    return "BALBU";
   };
   
   return getTitleForRoute(location);

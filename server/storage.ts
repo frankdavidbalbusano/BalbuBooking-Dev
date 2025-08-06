@@ -1343,28 +1343,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUnreadMessageCount(userId: string): Promise<number> {
-    // Count messages where user is recipient AND message is NOT read
-    const result = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(chatMessages)
-      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
-      .where(
-        and(
-          // User is participant in conversation
-          or(
-            eq(chatConversations.clienteId, userId),
-            eq(chatConversations.barberId, userId)
-          ),
-          // Message is NOT from the user (they are the recipient)
-          ne(chatMessages.senderId, userId),
-          // Message is NOT read yet
-          eq(chatMessages.isRead, false)
-        )
-      );
+    try {
+      console.log(`🔍 Getting unread count for user: ${userId}`);
+      
+      // Count messages where user is recipient AND message is NOT read
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(chatMessages)
+        .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+        .where(
+          and(
+            // User is participant in conversation
+            or(
+              eq(chatConversations.clienteId, userId),
+              eq(chatConversations.barberId, userId)
+            ),
+            // Message is NOT from the user (they are the recipient)
+            ne(chatMessages.senderId, userId),
+            // Message is NOT read yet
+            eq(chatMessages.isRead, false)
+          )
+        );
 
-    const count = result[0]?.count || 0;
-    console.log(`💬 Unread count for user ${userId}:`, count);
-    return count;
+      const count = Number(result[0]?.count) || 0;
+      console.log(`✅ Unread count for user ${userId}: ${count} (type: ${typeof count})`);
+      return count;
+    } catch (error) {
+      console.error(`❌ Error getting unread count for user ${userId}:`, error);
+      return 0;
+    }
   }
 
   async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {

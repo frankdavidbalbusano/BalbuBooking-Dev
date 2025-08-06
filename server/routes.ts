@@ -2220,17 +2220,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/chat/unread-count", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const userId = req.user!.id;
-      const unreadCount = await storage.getUnreadMessageCount(userId);
-      console.log(`📊 Unread count for user ${userId}: ${unreadCount}`);
+      console.log(`📊 API call: Getting unread count for user ${userId}`);
       
-      // CRITICAL: ALWAYS return object format, never array, disable caching for accuracy
+      const unreadCount = await storage.getUnreadMessageCount(userId);
+      console.log(`📊 Storage returned unread count: ${unreadCount} (type: ${typeof unreadCount})`);
+      
+      // CRITICAL: ALWAYS return object format, never array, disable caching completely
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Pragma', 'no-cache'); 
       res.setHeader('Expires', '0');
-      res.json({ unreadCount: Number(unreadCount) || 0 });
+      
+      const response = { unreadCount: Number(unreadCount) || 0 };
+      console.log(`📊 Sending response:`, response);
+      res.json(response);
     } catch (error) {
-      console.error("Error getting unread message count:", error);
-      res.status(500).json({ message: "Internal server error", unreadCount: 0 });
+      console.error("❌ Error getting unread message count:", error);
+      const errorResponse = { message: "Internal server error", unreadCount: 0 };
+      console.log(`📊 Sending error response:`, errorResponse);
+      res.status(500).json(errorResponse);
     }
   });
 

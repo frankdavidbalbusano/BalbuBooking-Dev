@@ -47,7 +47,7 @@ export function useChatUnreadCount() {
     enabled: isAuthenticated && !!user?.id,
     refetchInterval: false, // Disable automatic polling - rely on WebSocket updates
     staleTime: 0, // Always refetch for accuracy
-    cacheTime: 0, // Don't cache unread counts
+    gcTime: 0, // Don't cache unread counts
   });
 
   // Sync local state with server data
