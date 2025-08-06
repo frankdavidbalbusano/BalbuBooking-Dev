@@ -682,6 +682,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get barbers for a business
+  app.get("/api/businesses/:id/barbers", async (req, res) => {
+    try {
+      const businessId = req.params.id;
+      const business = await storage.getBusiness(businessId);
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      // Get the owner's details
+      const owner = await storage.getUser((business as any).duennoId);
+      
+      if (!owner) {
+        return res.status(404).json({ message: "Business owner not found" });
+      }
+
+      // If the owner is a barber (not a business owner), they are the only barber
+      if (owner.rol === 'barbero') {
+        // Return the owner as the only barber
+        const barberInfo = {
+          id: owner.id,
+          userId: owner.id,
+          businessId: businessId,
+          userName: owner.nombre,
+          userAvatar: owner.profileImageUrl || null,
+          rating: 4.9, // Default rating for now
+          totalReviews: 0,
+          isAvailable: true
+        };
+        return res.json([barberInfo]);
+      } else {
+        // If it's a business owner (duenno), get the list of barbers
+        const barbers = await storage.getBarbersByBusiness(businessId);
+        
+        // If no barbers are associated yet, return empty array
+        if (barbers.length === 0) {
+          return res.json([]);
+        }
+        
+        // Enhance barber data with user information
+        const enhancedBarbers = await Promise.all(
+          barbers.map(async (barber) => {
+            const user = await storage.getUser(barber.userId);
+            return {
+              ...barber,
+              userName: user?.nombre || 'Unknown',
+              userAvatar: user?.profileImageUrl || null,
+              rating: 4.9, // Default for now
+              totalReviews: 0
+            };
+          })
+        );
+        
+        res.json(enhancedBarbers);
+      }
+    } catch (error) {
+      console.error("Error fetching business barbers:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/businesses", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       // Create business data without schema validation for now
