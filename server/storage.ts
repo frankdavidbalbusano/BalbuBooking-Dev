@@ -504,6 +504,39 @@ export class DatabaseStorage implements IStorage {
     return barber;
   }
 
+  async getBarberByUserId(userId: string): Promise<any> {
+    return await db
+      .select({
+        id: barbers.id,
+        userId: barbers.userId,
+        bio: barbers.bio,
+        fotoUrl: barbers.fotoUrl,
+        disponibilidad: barbers.disponibilidad,
+        scheduleType: barbers.scheduleType,
+        workingHours: barbers.workingHours,
+        workingDays: barbers.workingDays,
+        rating: barbers.rating,
+        totalReviews: barbers.totalReviews,
+        specialties: barbers.specialties,
+        businessId: barbers.businessId,
+        creadoEn: barbers.creadoEn,
+        // User info
+        nombre: users.nombre,
+        email: users.email,
+        profileImageUrl: users.profileImageUrl,
+        phone: users.phone,
+        // Business info
+        businessName: businesses.nombre,
+        businessAddress: businesses.direccion,
+        businessLogoUrl: businesses.logoUrl,
+      })
+      .from(barbers)
+      .innerJoin(users, eq(barbers.userId, users.id))
+      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
+      .where(eq(barbers.userId, userId))
+      .then(results => results[0]);
+  }
+
   async getBarberByUserId(userId: string): Promise<Barber | undefined> {
     const [barber] = await db.select().from(barbers).where(eq(barbers.userId, userId));
     return barber;

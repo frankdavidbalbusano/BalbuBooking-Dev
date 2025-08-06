@@ -10,7 +10,7 @@ export default function BottomNav() {
   const { t } = useLanguage();
   
   // Get unread messages count for chat notification badge
-  const { data: unreadCount = 0 } = useQuery({
+  const { data: unreadCount = 0 } = useQuery<number>({
     queryKey: [`/api/chat/unread-count`],
     enabled: isAuthenticated,
   });
@@ -85,7 +85,7 @@ export default function BottomNav() {
                 <Icon className={`w-6 h-6 transition-all duration-300 ease-out ${
                   isActive ? "text-primary transform scale-110" : "text-gray-500 dark:text-gray-400 transform scale-100"
                 }`} />
-                {item.path === "/chat" && unreadCount > 0 && (
+                {item.path === "/chat" && typeof unreadCount === 'number' && unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold min-w-5">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>

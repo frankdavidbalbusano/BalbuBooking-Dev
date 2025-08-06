@@ -60,6 +60,28 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
 
+  // Get barber's detailed profile with working hours
+  const { data: barberDetails } = useQuery<any>({
+    queryKey: [`/api/barbers/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  // Get barber's working schedule for availability
+  const getBarberWorkingHours = () => {
+    if (!barberDetails?.workingHours) {
+      // Default fallback schedule if no working hours are set
+      return { start: "09:00", end: "18:00", break_duration: 30 };
+    }
+    return barberDetails.workingHours as { start: string; end: string; break_duration?: number };
+  };
+
+  const getBarberWorkingDays = () => {
+    if (!barberDetails?.workingDays) {
+      return ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+    }
+    return barberDetails.workingDays as string[];
+  };
+
   // Get existing appointments for this barber to check availability
   const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
     queryKey: ["/api/appointments/barber", userId],
@@ -112,17 +134,39 @@ export default function BookAppointment() {
     return dates;
   };
 
-  // Generate available times, filtering out booked slots
+  // Generate available times based on barber's working hours, filtering out booked slots
   const getAvailableTimes = () => {
     const times = [];
-    const startHour = 9; // 9:00 AM
-    const endHour = 17; // 5:00 PM
+    const workingHours = getBarberWorkingHours();
     
-    for (let hour = startHour; hour < endHour; hour++) {
-      // Full hours
-      times.push(`${hour.toString().padStart(2, '0')}:00`);
-      // Half hours
-      times.push(`${hour.toString().padStart(2, '0')}:30`);
+    // Parse start and end times from barber's working hours
+    const [startHour, startMinute] = workingHours.start.split(':').map(Number);
+    const [endHour, endMinute] = workingHours.end.split(':').map(Number);
+    
+    // Check if selected date is a working day for this barber
+    if (selectedDate) {
+      const selectedDateObj = new Date(selectedDate);
+      const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][selectedDateObj.getDay()];
+      const workingDays = getBarberWorkingDays();
+      
+      if (!workingDays.includes(dayOfWeek)) {
+        return []; // No available times on non-working days
+      }
+    }
+    
+    // Generate time slots based on barber's working hours
+    let currentHour = startHour;
+    let currentMinute = startMinute;
+    
+    while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+      times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      
+      // Increment by 30 minutes
+      currentMinute += 30;
+      if (currentMinute >= 60) {
+        currentMinute = 0;
+        currentHour += 1;
+      }
     }
     
     // Filter out booked times for the selected date

@@ -712,6 +712,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get barber details by user ID for appointment booking with working hours
+  app.get("/api/barbers/user/:userId", async (req, res) => {
+    try {
+      const barber = await storage.getBarberByUserId(req.params.userId);
+      if (!barber) {
+        return res.status(404).json({ message: "Barber not found" });
+      }
+      res.json(barber);
+    } catch (error) {
+      console.error("Error fetching barber by user ID:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/users/:id", async (req, res) => {
     try {
       const user = await storage.getUser(req.params.id);
