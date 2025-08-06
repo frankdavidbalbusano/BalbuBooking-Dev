@@ -2222,6 +2222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user!.id;
       const unreadCount = await storage.getUnreadMessageCount(userId);
       console.log(`📊 Unread count for user ${userId}: ${unreadCount}`);
+      // ALWAYS return object format, never array
       res.json({ unreadCount: unreadCount || 0 });
     } catch (error) {
       console.error("Error getting unread message count:", error);

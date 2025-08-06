@@ -137,7 +137,10 @@ export function useWebSocket() {
             break;
             
           case 'conversations_updated':
-            queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+            // Debounced conversation updates to prevent spam
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+            }, 200);
             break;
             
           case 'messages_read':
@@ -156,15 +159,17 @@ export function useWebSocket() {
                   return msg;
                 });
               });
+              
+              // IMMEDIATE counter reset via event
+              console.log("🔔 WebSocket: messages_read event - triggering counter reset");
+              window.dispatchEvent(new CustomEvent('chat-messages-read', {
+                detail: {
+                  userId: message.data.userId,
+                  conversationId: message.data.conversationId,
+                  source: 'websocket'
+                }
+              }));
             }
-            
-            // Trigger unread count update when messages are marked as read
-            window.dispatchEvent(new CustomEvent('chat-messages-read', {
-              detail: {
-                userId: message.data.userId,
-                conversationId: message.data.conversationId
-              }
-            }));
             break;
             
           case 'appointment_created':

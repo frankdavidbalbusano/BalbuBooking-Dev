@@ -220,17 +220,19 @@ export default function ChatConversation() {
     scrollToBottom();
   }, [messages]);
 
-  // Mark messages as read when entering conversation AND when new messages arrive
+  // Mark messages as read when entering conversation 
   useEffect(() => {
     if (conversation?.id && user) {
       console.log("🔴 Chat opened - marking messages as read for conversation:", conversation.id);
       markMessagesAsRead(conversation.id);
       
-      // Also trigger immediate unread count update
+      // IMMEDIATE unread count reset when user opens chat
+      console.log("🔄 Immediately resetting unread count to 0 - user opened chat");
       window.dispatchEvent(new CustomEvent('chat-messages-read', {
         detail: {
           userId: user.id,
-          conversationId: conversation.id
+          conversationId: conversation.id,
+          immediate: true // Flag for immediate reset
         }
       }));
     }

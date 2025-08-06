@@ -68,7 +68,10 @@ export function useChatUnreadCount() {
       return response.json();
     },
     onSuccess: () => {
-      // Refetch unread count after marking messages as read
+      // IMMEDIATE reset when marking messages as read
+      console.log("✅ Mark as read successful - resetting counter to 0");
+      setLocalUnreadCount(0);
+      // Also refetch to stay in sync
       refetch();
     }
   });
@@ -94,10 +97,22 @@ export function useChatUnreadCount() {
     };
 
     const handleMessagesRead = (event: CustomEvent) => {
-      const { userId } = event.detail;
-      // Reset unread count when current user reads messages
+      const { userId, immediate } = event.detail;
+      console.log("📖 Custom event: Messages marked as read", { 
+        userId, 
+        currentUserId: user?.id, 
+        immediate 
+      });
+      
+      // ALWAYS reset immediately when current user reads messages
       if (userId === user?.id) {
-        refetch(); // Get fresh count from server
+        console.log("🔄 IMMEDIATE reset: unread count → 0");
+        setLocalUnreadCount(0); // Immediate reset
+        
+        // Also refresh from server to stay in sync
+        setTimeout(() => {
+          refetch();
+        }, 100);
       }
     };
 
