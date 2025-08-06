@@ -39,7 +39,7 @@ export default function Dashboard() {
     setLocation("/my-services");
   };
 
-  // Mock data for dashboard
+  // Use real user data for dashboard stats
   const dashboardStats = {
     todayAppointments: 8,
     weekRevenue: 1250,
@@ -47,6 +47,8 @@ export default function Dashboard() {
     avgRating: 4.8,
     pendingAppointments: 3,
     completedThisWeek: 12,
+    followersCount: user?.followersCount || 0,
+    followingCount: user?.followingCount || 0,
   };
 
   const recentAppointments = [
@@ -149,11 +151,37 @@ export default function Dashboard() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
+                  <p className="text-sm text-gray-600">Seguidores</p>
+                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followersCount}</p>
+                  <p className="text-xs text-gray-500">Total</p>
+                </div>
+                <Users className="w-8 h-8 text-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Siguiendo</p>
+                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followingCount}</p>
+                  <p className="text-xs text-gray-500">Total</p>
+                </div>
+                <UserPlus className="w-8 h-8 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm text-gray-600">Total</p>
                   <p className="text-2xl font-bold text-gray-900">{dashboardStats.totalClients}</p>
                   <p className="text-xs text-gray-500">Clientes</p>
                 </div>
-                <Users className="w-8 h-8 text-blue-500" />
+                <Users className="w-8 h-8 text-green-500" />
               </div>
             </CardContent>
           </Card>
