@@ -114,7 +114,7 @@ export default function BusinessDetail() {
                   specialties={["Haircut", "Beard Trim"]}
                   imageUrl={barber.userAvatar}
                   isAvailable={barber.isAvailable !== false}
-                  onClick={() => setLocation(`/barber/${barber.userId || barber.id}`)}
+                  onClick={() => setLocation(`/user/${barber.userId || barber.id}`)}
                 />
               ))
             )}
