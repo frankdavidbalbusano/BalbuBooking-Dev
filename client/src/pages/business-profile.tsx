@@ -240,11 +240,11 @@ export default function BusinessProfile() {
             {(barbers as any[]).map((barber: any) => (
               <div 
                 key={barber.id || barber.userId}
-                onClick={() => handleViewBarber(barber.userId || barber.id)}
+                onClick={() => handleViewBarber(barber.userId)}
                 className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
               >
                 <Avatar className="w-12 h-12">
-                  <AvatarImage src={barber.userProfileImage || barber.userAvatar || barber.profileImageUrl} alt={barber.userName} />
+                  <AvatarImage src={barber.userProfileImage || barber.fotoUrl} alt={barber.userName} />
                   <AvatarFallback className="bg-gray-200">
                     {barber.userName?.charAt(0) || "B"}
                   </AvatarFallback>
@@ -260,7 +260,7 @@ export default function BusinessProfile() {
                     <span className="text-xs text-gray-500">({barber.totalReviews || 87})</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Haircut, Beard Trim, Hot Towel Shave
+                    {barber.specialties?.join(", ") || "Servicios profesionales"}
                   </p>
                 </div>
                 {barber.isAvailable === false && (
