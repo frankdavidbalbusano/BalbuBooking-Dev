@@ -1213,6 +1213,8 @@ export class DatabaseStorage implements IStorage {
         barberId: c.barberId,
         lastMessageAt: c.lastMessageAt
       })));
+    } else {
+      console.log("🔍 DB: No conversations found, will create new one");
     }
     
     return conversations;

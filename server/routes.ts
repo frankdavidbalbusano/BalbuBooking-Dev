@@ -2126,8 +2126,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if conversation already exists (look both ways)
       const existingConversations = await storage.getConversationsBetween(currentUserId, otherUserId);
       
+      console.log("🔍 Existing conversations found:", existingConversations.length);
+      
       if (existingConversations.length > 0) {
-        console.log("✅ Found existing conversation:", existingConversations[0]);
+        console.log("✅ Found existing conversation:", {
+          id: existingConversations[0].id,
+          clienteId: existingConversations[0].clienteId,
+          barberId: existingConversations[0].barberId
+        });
         return res.json(existingConversations[0]);
       }
 
