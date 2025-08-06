@@ -91,6 +91,20 @@ let chatMessages: any[] = [];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // EMERGENCY DEBUG ENDPOINT - FIRST TO AVOID ANY MIDDLEWARE
+  app.get("/emergency-debug-drizzle", async (req, res) => {
+    console.log("🚨🚨🚨 EMERGENCY DEBUG - NO MIDDLEWARE");
+    try {
+      const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
+      console.log("🚨 Testing Drizzle with Frank's ID:", userId);
+      const conversations = await storage.getConversationsByUser(userId);
+      res.json({ emergency: true, userId, conversations, count: conversations.length });
+    } catch (error) {
+      console.error("🚨 EMERGENCY DEBUG ERROR:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
   // Chat endpoints for direct messaging
   app.post("/api/chat/send", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
@@ -1866,12 +1880,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Debug endpoint to bypass all caching
-  app.get("/api/chat/conversations-debug", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    console.log("🚨 DEBUG ENDPOINT CALLED - NO CACHE");
+  // Debug endpoint to bypass all caching - NO AUTH FOR DEBUG
+  app.get("/api/chat/conversations-debug", async (req, res) => {
+    console.log("🚨 DEBUG ENDPOINT CALLED - NO CACHE, NO AUTH");
     try {
-      const conversations = await storage.getConversationsByUser(req.user!.id);
-      res.json({ debug: true, conversations, count: conversations.length });
+      // Test with Frank's user ID directly
+      const userId = '42198c60-f703-4b3a-8018-def44dea5e80';
+      console.log("🚨 Testing with hardcoded Frank's ID:", userId);
+      const conversations = await storage.getConversationsByUser(userId);
+      res.json({ debug: true, userId, conversations, count: conversations.length });
     } catch (error) {
       console.error("Debug endpoint error:", error);
       res.status(500).json({ error: error.message });

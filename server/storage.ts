@@ -1212,12 +1212,13 @@ export class DatabaseStorage implements IStorage {
     
     // Test direct SQL first to see if the issue is with Drizzle
     try {
-      const rawResult = await db.execute(`
+      const rawResult = await db.execute(sql`
         SELECT * FROM chat_conversations 
-        WHERE cliente_id = '${userId}' OR barber_id = '${userId}'
+        WHERE cliente_id = ${userId} OR barber_id = ${userId}
         ORDER BY last_message_at DESC
       `);
-      console.log('🔍 DRIZZLE DEBUG - Raw SQL result:', rawResult);
+      console.log('🔍 DRIZZLE DEBUG - Raw SQL result rows:', rawResult.rows.length);
+      console.log('🔍 DRIZZLE DEBUG - Raw SQL first row:', rawResult.rows[0]);
     } catch (error) {
       console.error('❌ DRIZZLE DEBUG - Raw SQL error:', error);
     }
