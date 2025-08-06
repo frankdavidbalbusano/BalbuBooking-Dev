@@ -1932,13 +1932,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader('X-Force-Fresh', timestamp.toString());
     
     try {
-      console.log("🚨 CHAT LIST: Starting for user:", req.user!.id);
-      console.log("🚨 CHAT LIST: About to call storage.getConversationsByUser");
-      
+      console.log("💬 Getting conversations for user:", req.user!.id);
       const conversations = await storage.getConversationsByUser(req.user!.id);
-      
-      console.log("🚨 CHAT LIST: After storage call - Found", conversations.length, "conversations");
-      console.log("🚨 CHAT LIST: Raw result:", JSON.stringify(conversations, null, 2));
+      console.log("💬 Found", conversations.length, "conversations");
       
       // Enhance conversations with user details for proper display
       const enrichedConversations = await Promise.all(
