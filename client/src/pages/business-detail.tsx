@@ -22,7 +22,7 @@ export default function BusinessDetail() {
   const { data: barbers = [] } = useQuery({
     queryKey: ["/api/businesses", id, "barbers"],
     enabled: !!id,
-  });
+  }) as { data: any[] };
 
   if (isLoading) {
     return (
