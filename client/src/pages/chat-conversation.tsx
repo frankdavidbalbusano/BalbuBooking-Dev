@@ -63,16 +63,21 @@ export default function ChatConversation() {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData: { message: string }) => {
+      // Check if conversation exists before sending
+      if (!conversation?.id) {
+        throw new Error("No conversation available");
+      }
+      
       const sessionId = localStorage.getItem("session_id");
       
       console.log("🚀 Attempting to send message:", {
-        conversationId: conversation?.id,
+        conversationId: conversation.id,
         message: messageData.message,
-        sessionId: sessionId ? "✅" : "❌",
-        url: `/api/chat/conversations/${conversation!.id}/messages`
+        sessionId: sessionId ? `Present (${sessionId.substring(0, 8)}...)` : "Missing",
+        url: `/api/chat/conversations/${conversation.id}/messages`
       });
 
-      const response = await fetch(`/api/chat/conversations/${conversation!.id}/messages`, {
+      const response = await fetch(`/api/chat/conversations/${conversation.id}/messages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,18 +128,34 @@ export default function ChatConversation() {
   });
 
   const sendMessage = () => {
-    if (!message.trim() || !conversation) {
-      console.log("❌ Cannot send message:", { 
-        message: message.trim(), 
-        conversation,
+    const sessionId = localStorage.getItem("session_id");
+    
+    if (!message.trim()) {
+      console.log("❌ Empty message");
+      return;
+    }
+    
+    if (!conversation) {
+      console.log("❌ No conversation:", { 
         conversationLoading,
         userId,
-        user: !!user
+        user: !!user,
+        sessionId: sessionId ? "Present" : "Missing"
       });
       return;
     }
+    
+    if (!sessionId) {
+      console.log("❌ No session ID found, redirecting to login");
+      setLocation("/login");
+      return;
+    }
 
-    console.log("📤 Sending message:", { message: message.trim(), conversationId: conversation.id });
+    console.log("📤 Sending message:", { 
+      message: message.trim(), 
+      conversationId: conversation.id,
+      sessionPresent: true
+    });
     
     sendMessageMutation.mutate({
       message: message.trim(),
