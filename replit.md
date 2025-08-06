@@ -97,6 +97,7 @@ The application uses a comprehensive relational schema with the following key en
 - Apple-compliant moderation system with hide/report/block functionality
 - Real-time updates for social interactions (likes, follows, comments)
 - **Enhanced Like System**: Instagram-style instant like system with optimistic updates, filled red heart with scale animation for liked posts, immediate counter updates, and real-time state synchronization
+- **Pull-to-Refresh Feed**: Instagram-style pull-to-refresh functionality with visual indicators, manual refresh button, and connection status display
 
 #### Business Management
 - **Complete business management suite** with three dedicated pages:

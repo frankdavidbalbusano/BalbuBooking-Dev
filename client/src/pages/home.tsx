@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,7 +9,7 @@ import PostCard from "@/components/post-card";
 import CommentsModal from "@/components/comments-modal";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 
 interface Post {
@@ -43,6 +43,11 @@ export default function Home() {
   const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [, setLocation] = useLocation();
   const { isConnected } = useWebSocket(); // Initialize WebSocket connection
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number>(0);
+  const isPulling = useRef<boolean>(false);
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
 
@@ -191,9 +196,102 @@ export default function Home() {
     setLocation("/signup");
   };
 
+  // Pull-to-refresh functionality
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+    } catch (error) {
+      console.error("Error refreshing feed:", error);
+    } finally {
+      setIsRefreshing(false);
+      setPullDistance(0);
+      isPulling.current = false;
+    }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (scrollContainerRef.current && scrollContainerRef.current.scrollTop === 0) {
+      touchStartY.current = e.touches[0].clientY;
+      isPulling.current = true;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isPulling.current || isRefreshing) return;
+    
+    const currentY = e.touches[0].clientY;
+    const deltaY = currentY - touchStartY.current;
+    
+    if (deltaY > 0 && scrollContainerRef.current && scrollContainerRef.current.scrollTop === 0) {
+      e.preventDefault();
+      const maxPull = 120;
+      const resistance = 0.5;
+      const distance = Math.min(deltaY * resistance, maxPull);
+      setPullDistance(distance);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!isPulling.current) return;
+    
+    const refreshThreshold = 60;
+    if (pullDistance > refreshThreshold) {
+      handleRefresh();
+    } else {
+      setPullDistance(0);
+      isPulling.current = false;
+    }
+  };
+
+  // Reset pull distance when scrolling
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      if (container.scrollTop > 0) {
+        setPullDistance(0);
+        isPulling.current = false;
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll);
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <div className="px-6 py-6">
-      <div className="text-center mb-6">
+    <div 
+      ref={scrollContainerRef}
+      className="px-6 py-6 overflow-y-auto h-screen"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Pull-to-refresh indicator */}
+      {pullDistance > 0 && (
+        <div 
+          className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 flex items-center justify-center transition-all duration-300"
+          style={{ 
+            height: `${Math.min(pullDistance, 80)}px`,
+            transform: `translateY(${Math.max(0, pullDistance - 80)}px)`
+          }}
+        >
+          <div className="flex items-center space-x-2 text-gray-600">
+            <RefreshCw 
+              className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''} ${
+                pullDistance > 60 ? 'text-blue-600' : 'text-gray-400'
+              }`} 
+            />
+            <span className="text-sm font-medium">
+              {isRefreshing ? 'Actualizando...' : pullDistance > 60 ? 'Suelta para actualizar' : 'Desliza para actualizar'}
+            </span>
+          </div>
+        </div>
+      )}
+      
+      <div className="text-center mb-6" style={{ paddingTop: pullDistance > 0 ? `${pullDistance}px` : '0' }}>
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Barber Community</h2>
         
         {/* Feed/Nearby Toggle */}
@@ -218,6 +316,30 @@ export default function Home() {
           >
             Nearby
           </button>
+        </div>
+
+        {/* Manual refresh button */}
+        <div className="flex justify-between items-center mb-4">
+          <Button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            variant="outline"
+            size="sm"
+            className="flex items-center space-x-2"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Actualizando...' : 'Actualizar'}</span>
+          </Button>
+          
+          {/* Connection status */}
+          <div className={`flex items-center space-x-1 text-xs ${
+            isConnected ? 'text-green-600' : 'text-red-600'
+          }`}>
+            <div className={`w-2 h-2 rounded-full ${
+              isConnected ? 'bg-green-500' : 'bg-red-500'
+            }`}></div>
+            <span>{isConnected ? 'En línea' : 'Desconectado'}</span>
+          </div>
         </div>
 
         {/* Share Work Button for authenticated barbers/owners */}
