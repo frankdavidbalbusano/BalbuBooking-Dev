@@ -46,7 +46,7 @@ export default function CommentsModal({
   const queryClient = useQueryClient();
   
   // Fetch comments from API
-  const { data: comments = [], isLoading } = useQuery({
+  const { data: comments = [], isLoading } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],
     enabled: isOpen && !!postId,
   });

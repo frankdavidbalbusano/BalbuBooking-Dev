@@ -126,9 +126,6 @@ export default function MyServices() {
       precio: service.precio.toString(),
       duracion: service.duracionMin.toString(),
       activo: service.isActive
-      precio: service.precio.toString(),
-      duracion: service.duracion.toString(),
-      activo: service.activo,
     });
     setShowCreateForm(true);
   };

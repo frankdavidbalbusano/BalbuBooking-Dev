@@ -276,69 +276,9 @@ export default function Home() {
           isOpen={!!selectedPost}
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}
-          comments={mockComments}
           onAddComment={handleAddComment}
         />
       )}
-    </div>
-  );
-}
-                  hashtags={["fade", "fresh", "barber"]}
-                  imageUrl="https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400"
-                  likes={24}
-                  comments={5}
-                  shares={2}
-                  showInteractions={isAuthenticated}
-                />
-                <PostCard
-                  authorName="Carlos Rodriguez"
-                  authorRole="barber"
-                  timeAgo="2d ago"
-                  location="Fade Masters"
-                  content="New haircut styles for 2024! Check out these fresh cuts ✂️"
-                  hashtags={["haircut", "2024", "style"]}
-                  imageUrl="https://images.unsplash.com/photo-1621905252472-e52b725cb620?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400"
-                  likes={42}
-                  comments={8}
-                  shares={3}
-                  showInteractions={isAuthenticated}
-                />
-                <PostCard
-                  authorName="Sarah Owner"
-                  authorRole="shop_owner"
-                  timeAgo="81w ago"
-                  location="Elite Hair Studio"
-                  content="New equipment just arrived! Come experience the latest in hair styling technology 🔥"
-                  hashtags={["newequipment", "technology", "hairstyling"]}
-                  imageUrl="https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
-                  likes={18}
-                  comments={3}
-                  shares={1}
-                  showInteractions={isAuthenticated}
-                />
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Nearby Content */}
-        {activeTab === "nearby" && (
-          <div className="text-center py-12">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Nearby Barbers
-            </h3>
-            <p className="text-gray-600 mb-4">
-              Find barbers and barbershops in your area
-            </p>
-            <Button 
-              onClick={() => setLocation("/search")}
-              className="bg-primary text-white"
-            >
-              Search Nearby
-            </Button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
