@@ -71,10 +71,12 @@ export default function ChatConversation() {
     originalConv: conversation
   });
 
-  // Get messages for the conversation
-  const { data: messages = [] } = useQuery<ChatMessage[]>({
+  // Get messages for the conversation - ALWAYS fetch full history
+  const { data: messages = [], refetch: refetchMessages } = useQuery<ChatMessage[]>({
     queryKey: [`/api/chat/conversations/${conversation?.id}/messages`],
     enabled: !!conversation?.id,
+    refetchOnWindowFocus: false, // Don't refetch on focus to avoid spam
+    staleTime: 30 * 1000, // Cache for 30 seconds to prevent API spam
   });
 
   // Send message mutation
@@ -143,13 +145,10 @@ export default function ChatConversation() {
       // Scroll to bottom
       setTimeout(scrollToBottom, 100);
       
-      // Invalidate other related queries in background
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/chat/conversations`] 
-      });
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/chat/unread-count`] 
-      });
+      // Minimal invalidation to prevent API spam
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: [`/api/chat/conversations`] });
+      }, 500);
     },
     onError: (error) => {
       console.error("💥 Error sending message:", error);

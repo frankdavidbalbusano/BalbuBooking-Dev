@@ -73,16 +73,23 @@ export function useChatUnreadCount() {
     }
   });
 
-  // Listen for real-time updates via custom events
+  // Listen for real-time updates via custom events (simplified)
   useEffect(() => {
     const handleMessageReceived = (event: CustomEvent) => {
-      const { senderId, autoMarkedAsRead } = event.detail;
-      // Only increment if the message is from someone else AND not auto-marked as read
-      if (senderId !== user?.id && !autoMarkedAsRead) {
-        console.log("📊 Incrementing unread count - new message from other user");
-        setLocalUnreadCount(prev => prev + 1);
-      } else if (autoMarkedAsRead) {
-        console.log("📖 Message auto-marked as read - not incrementing count");
+      const { senderId, messageId } = event.detail;
+      console.log("📨 Custom event: New message received", { 
+        senderId, 
+        messageId,
+        currentUserId: user?.id 
+      });
+      
+      // Only increment if the message is from another user
+      if (senderId !== user?.id) {
+        setLocalUnreadCount(prev => {
+          const newCount = prev + 1;
+          console.log("📊 Incrementing unread count:", prev, "→", newCount);
+          return newCount;
+        });
       }
     };
 

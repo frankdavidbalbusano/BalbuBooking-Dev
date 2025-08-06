@@ -95,15 +95,6 @@ export function useWebSocket() {
                 return [...oldData, message.data];
               });
               
-              // Update conversation last message time
-              queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
-              
-              // Check if this conversation is currently open and auto-mark as read
-              // ONLY if the message is from ANOTHER user (not the current user)
-              const currentPath = window.location.pathname;
-              const isInChatConversation = currentPath.includes('/chat/');
-              const openConversationUserId = currentPath.split('/chat/')[1];
-              
               // Get current user from localStorage
               const userDataString = localStorage.getItem('user');
               let currentUserId = null;
@@ -116,67 +107,28 @@ export function useWebSocket() {
                 }
               }
               
-              // Only auto-mark as read if:
-              // 1. User is in a chat conversation
-              // 2. The message is from someone else (not current user)
-              // 3. The conversation is the one currently open
-              if (isInChatConversation && 
-                  message.data.conversationId && 
-                  message.data.senderId !== currentUserId) {
-                
-                console.log("📖 Auto-marking message as read - recipient has chat open:", {
-                  conversationId: message.data.conversationId,
+              // Only trigger updates for messages from OTHER users (not own messages)
+              if (message.data.senderId !== currentUserId) {
+                console.log("📨 New message received from other user:", {
+                  messageId: message.data.id,
                   senderId: message.data.senderId,
                   currentUserId
                 });
                 
-                // Auto-mark messages as read for real-time experience
-                fetch(`/api/chat/conversations/${message.data.conversationId}/mark-read`, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'x-session-id': localStorage.getItem('sessionId') || ''
-                  }
-                }).then(() => {
-                  console.log("✅ Messages auto-marked as read by recipient");
-                  
-                  // Update the message in cache to show as read immediately
-                  queryClient.setQueryData(messagesQueryKey, (oldData: any[] | undefined) => {
-                    if (!oldData) return oldData;
-                    
-                    return oldData.map(msg => {
-                      if (msg.id === message.data.id) {
-                        return { ...msg, isRead: true };
-                      }
-                      return msg;
-                    });
-                  });
-                  
-                  // Invalidate unread count to refresh notifications
-                  queryClient.invalidateQueries({ queryKey: ['/api/chat/unread-count'] });
-                }).catch(err => {
-                  console.error("❌ Failed to auto-mark messages as read:", err);
-                });
-              } else {
-                console.log("🔕 Not auto-marking - either sender's own message or chat not open:", {
-                  isInChat: isInChatConversation,
-                  senderId: message.data.senderId,
-                  currentUserId,
-                  isSenderMessage: message.data.senderId === currentUserId
-                });
-              }
-              
-              // Trigger unread count update via custom event for instant notification
-              // Only dispatch if this is a NEW message from someone else
-              if (message.data.senderId !== currentUserId) {
+                // Single custom event for new messages (no auto-mark logic here)
                 window.dispatchEvent(new CustomEvent('chat-message-received', {
                   detail: {
                     senderId: message.data.senderId,
                     conversationId: message.data.conversationId,
-                    autoMarkedAsRead: isInChatConversation && message.data.senderId !== currentUserId
+                    messageId: message.data.id
                   }
                 }));
               }
+              
+              // Single conversation update (debounced)
+              setTimeout(() => {
+                queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
+              }, 100);
             }
             break;
             
