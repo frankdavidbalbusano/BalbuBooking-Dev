@@ -1240,6 +1240,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Improved placeholder image endpoint for development
+  app.get('/api/placeholder/:width/:height', (req, res) => {
+    const { width, height } = req.params;
+    
+    // Create a more realistic placeholder image
+    const svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="#f9fafb"/>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+      <circle cx="50%" cy="40%" r="20" fill="#d1d5db"/>
+      <path d="M ${parseInt(width)/2 - 15} ${parseInt(height)*0.4 + 8} L ${parseInt(width)/2 + 15} ${parseInt(height)*0.4 + 8} L ${parseInt(width)/2} ${parseInt(height)*0.4 + 20} Z" fill="#9ca3af"/>
+      <text x="50%" y="70%" font-family="Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">
+        Photo ${width}×${height}
+      </text>
+    </svg>`;
+    
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.setHeader('Cache-Control', 'public, max-age=60'); // Cache for 1 minute only in development
+    res.send(svg);
+  });
+
   // Chat system
   app.get("/api/chat/conversations", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {

@@ -63,7 +63,7 @@ export default function PostCard({
   const [showOptionsModal, setShowOptionsModal] = useState(false);
 
   const isOwnPost = user?.id === post.userId;
-  const canFollow = user?.rol === "cliente" || (user?.rol !== "cliente" && post.userRole !== "cliente");
+  const canFollow = user?.rol === "cliente" && post.userRole !== "cliente";
 
   // Limit images to maximum 3
   const displayImages = post.imageUrls?.slice(0, 3) || [];
@@ -214,7 +214,9 @@ export default function PostCard({
         <div className="flex items-center justify-between p-4 pb-3">
           <div className="flex items-center space-x-3">
             <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity" onClick={handleProfileClick}>
-              <AvatarImage src={post.userAvatar} alt={post.userName} />
+              {post.userAvatar ? (
+                <AvatarImage src={post.userAvatar} alt={post.userName} className="object-cover" />
+              ) : null}
               <AvatarFallback className="bg-gray-200">
                 <User className="w-5 h-5 text-gray-500" />
               </AvatarFallback>

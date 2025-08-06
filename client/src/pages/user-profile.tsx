@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Clock, Star, Share } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Star, Share, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -126,14 +126,28 @@ export default function UserProfile() {
             {userProfile.business?.nombre || `${userProfile.nombre}'s Profile`}
           </h1>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleShare}
-          className="p-2 text-white hover:bg-blue-700"
-        >
-          <Share className="w-5 h-5" />
-        </Button>
+        <div className="flex items-center space-x-2">
+          {/* Edit Profile Button - only show for own profile and business owners/barbers */}
+          {user && userProfile && user.id === userProfile.id && 
+           (user.rol === "barbero" || user.rol === "duenno") && userProfile.business && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/business-profile-edit")}
+              className="p-2 text-white hover:bg-blue-700"
+            >
+              <Edit className="w-5 h-5" />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleShare}
+            className="p-2 text-white hover:bg-blue-700"
+          >
+            <Share className="w-5 h-5" />
+          </Button>
+        </div>
       </div>
 
       <div className="pb-24">
@@ -191,11 +205,19 @@ export default function UserProfile() {
             <CardContent className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Business</h3>
               <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                  <span className="font-bold text-gray-700 text-lg">
-                    {userProfile.business.nombre.charAt(0).toUpperCase()}
-                    {userProfile.business.nombre.split(' ')[1]?.charAt(0).toUpperCase()}
-                  </span>
+                <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
+                  {userProfile.business.imagen ? (
+                    <img 
+                      src={userProfile.business.imagen} 
+                      alt={userProfile.business.nombre} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-bold text-gray-700 text-lg">
+                      {userProfile.business.nombre.charAt(0).toUpperCase()}
+                      {userProfile.business.nombre.split(' ')[1]?.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900">{userProfile.business.nombre}</h4>
