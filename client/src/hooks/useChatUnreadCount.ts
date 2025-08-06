@@ -28,6 +28,13 @@ export function useChatUnreadCount() {
       }
       const data = await response.json();
       console.log('📊 Unread count response:', data);
+      
+      // Handle case where server returns array instead of object (cache issue)
+      if (Array.isArray(data)) {
+        console.log('⚠️ Server returned array instead of object, using 0');
+        return 0;
+      }
+      
       return typeof data.unreadCount === 'number' ? data.unreadCount : 0;
     },
     enabled: isAuthenticated && !!user?.id,

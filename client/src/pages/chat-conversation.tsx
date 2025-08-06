@@ -157,6 +157,12 @@ export default function ChatConversation() {
   });
 
   const sendMessage = () => {
+    // Prevent sending if already sending
+    if (sendMessageMutation.isPending) {
+      console.log("⏳ Message already being sent, skipping...");
+      return;
+    }
+    
     // Try both possible session key names
     const sessionId = localStorage.getItem("sessionId") || localStorage.getItem("session_id");
     
@@ -165,6 +171,7 @@ export default function ChatConversation() {
       conversationExists: !!conversation,
       sessionId: sessionId ? `Present (${sessionId.substring(0, 8)}...)` : "Missing",
       userAuthenticated: !!user,
+      isPending: sendMessageMutation.isPending,
       localStorage: {
         sessionId: localStorage.getItem("sessionId") ? "✅" : "❌",
         session_id: localStorage.getItem("session_id") ? "✅" : "❌",
