@@ -258,7 +258,7 @@ export default function PostCard({
             </DialogTrigger>
             <DialogContent className="w-80 p-0 premium-post-card border-border">
               <DialogTitle className="sr-only">Opciones del Post</DialogTitle>
-              <div className="p-6 pt-[12px] pb-[12px] pl-[24px] pr-[24px]">
+              <div className="p-6 pt-[21px] pb-[21px]">
                 <div className="text-center mb-6">
                   <h3 className="text-[20px] text-[#ffffff] font-medium">Opciones del Post</h3>
                 </div>
@@ -320,7 +320,7 @@ export default function PostCard({
                 </div>
                 
                 {/* Cancel Button */}
-                <div className="border-t border-border mt-[0px] mb-[0px] pt-[5px] pb-[5px]">
+                <div className="mt-6 border-t border-border pt-[7px] pb-[7px]">
                   <button
                     onClick={() => setShowOptionsModal(false)}
                     className="w-full py-3 text-center text-muted-foreground font-medium hover:bg-muted rounded-xl transition-colors premium-button pt-[3px] pb-[3px]"
