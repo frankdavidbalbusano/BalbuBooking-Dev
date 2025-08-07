@@ -529,7 +529,7 @@ export default function Appointments() {
                 No hay citas programadas para este día
               </p>
             ) : (
-              <div className="max-h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
+              <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
                 {/* Current Time Dial - only show on today's date */}
                 {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
@@ -572,20 +572,21 @@ export default function Appointments() {
                     return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
                   };
                   
-                  // Show empty time slots with a subtle indicator
+                  // Always show all time slots - whether they have appointments or not
                   if (!appointmentAtTime) {
                     return (
                       <div
                         key={timeSlot}
                         data-time-slot={timeSlot}
-                        className={`p-2 rounded-lg border border-dashed transition-all relative ${
+                        className={`p-3 rounded-lg border border-dashed transition-all relative min-h-[60px] ${
                           isCurrentTimeSlot()
                             ? 'border-red-400/50 bg-red-600/10'
-                            : 'border-gray-600/30 bg-gray-600/5'
+                            : 'border-gray-600/30 bg-gray-600/5 hover:bg-gray-600/10'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
+                          <span className="text-xs text-gray-500">Disponible</span>
                         </div>
                       </div>
                     );
