@@ -119,7 +119,7 @@ export default function Login() {
                         />
                         <button
                           type="button"
-                          className="absolute right-0 top-3 text-gray-400 text-sm hover:text-white"
+                          className="absolute right-0 top-3 text-gray-400 text-sm hover:text-white pl-[5px] pr-[5px] ml-[0px] mr-[0px]"
                         >
                           Forgot?
                         </button>

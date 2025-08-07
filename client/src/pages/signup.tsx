@@ -70,11 +70,11 @@ export default function Signup() {
 
   return (
     <div className="mobile-container">
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen premium-gradient">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <button onClick={() => setLocation("/")} className="p-2">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+        <div className="flex items-center justify-between p-6 glass-card-premium border-b border-white/10">
+          <button onClick={() => setLocation("/")} className="p-2 hover:bg-white/10 rounded-full">
+            <ArrowLeft className="w-6 h-6 text-white/80" />
           </button>
           <h1 className="text-lg font-semibold text-gray-900">Crear Cuenta</h1>
           <div className="w-10" />
