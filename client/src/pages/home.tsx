@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -63,22 +63,17 @@ export default function Home() {
     enabled: !!user?.id,
   });
 
-  // Sync followingUsers Set with server data
-  const syncFollowingUsers = useCallback(() => {
+  // Sync followingUsers Set with server data - only when data actually changes
+  useEffect(() => {
     if (followingData && Array.isArray(followingData)) {
       const followingIds = new Set(followingData.map((follow: any) => follow.followingId));
       setFollowingUsers(prev => {
-        // Only update if the Set has actually changed
-        const currentIds = Array.from(prev).sort().join(',');
+        const prevIds = Array.from(prev).sort().join(',');
         const newIds = Array.from(followingIds).sort().join(',');
-        return currentIds !== newIds ? followingIds : prev;
+        return prevIds !== newIds ? followingIds : prev;
       });
     }
   }, [followingData]);
-
-  useEffect(() => {
-    syncFollowingUsers();
-  }, [syncFollowingUsers]);
 
   // No more mock posts - using only real data from API
 
