@@ -258,7 +258,7 @@ export default function PostCard({
             </DialogTrigger>
             <DialogContent className="w-80 p-0 premium-post-card border-border">
               <DialogTitle className="sr-only">Opciones del Post</DialogTitle>
-              <div className="p-6">
+              <div className="p-6 pt-[12px] pb-[12px] pl-[24px] pr-[24px]">
                 <div className="text-center mb-6">
                   <h3 className="text-lg font-semibold text-foreground">Opciones del Post</h3>
                 </div>
