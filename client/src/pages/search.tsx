@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User, Phone } from "lucide-react";
+import { Search as SearchIcon, MapPin, Star, Filter, Calendar, Home, Building2, User, Phone, Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { apiRequest } from "@/lib/queryClient";
@@ -63,9 +63,18 @@ export default function Search() {
   const [searchType, setSearchType] = useState<'all' | 'businesses' | 'barbers'>('all');
   const [serviceType, setServiceType] = useState<'fisico' | 'domicilio'>('fisico');
   const queryClient = useQueryClient();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Search query for businesses and barbers
-  const { data: searchResults = [], isLoading: isSearching } = useQuery<SearchResult[]>({
+  // Search query for businesses and barbers with infinite scroll
+  const {
+    data: searchData,
+    fetchNextPage: fetchNextSearchPage,
+    hasNextPage: hasNextSearchPage,
+    isFetchingNextPage: isFetchingNextSearchPage,
+    isLoading: isSearching,
+    isError: isSearchError,
+    refetch: refetchSearch
+  } = useInfiniteQuery({
     queryKey: ["/api/search", { 
       q: searchTerm, 
       lat: userLocation?.lat, 
@@ -74,40 +83,64 @@ export default function Search() {
       serviceType: serviceType,
       tipoServicio: serviceType
     }],
-    enabled: !!searchTerm && searchTerm.length > 2,
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const params = new URLSearchParams();
       if (searchTerm) params.append('q', searchTerm);
       if (userLocation?.lat) params.append('lat', userLocation.lat.toString());
       if (userLocation?.lng) params.append('lng', userLocation.lng.toString());
       if (searchType) params.append('type', searchType);
       if (serviceType) params.append('tipoServicio', serviceType);
+      params.append('page', pageParam.toString());
+      params.append('limit', '10');
       
       const response = await fetch(`/api/search?${params.toString()}`);
       if (!response.ok) throw new Error('Failed to search');
       return response.json();
-    }
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      return lastPage.hasMore ? allPages.length : undefined;
+    },
+    initialPageParam: 0,
+    enabled: !!searchTerm && searchTerm.length > 2
   });
 
-  // All businesses query (when no search term)
-  const { data: allBusinesses = [], isLoading: isLoadingAll } = useQuery<SearchResult[]>({
+  // All businesses query (when no search term) with infinite scroll
+  const {
+    data: businessesData,
+    fetchNextPage: fetchNextBusinessPage,
+    hasNextPage: hasNextBusinessPage,
+    isFetchingNextPage: isFetchingNextBusinessPage,
+    isLoading: isLoadingAll,
+    isError: isBusinessError,
+    refetch: refetchBusinesses
+  } = useInfiniteQuery({
     queryKey: ["/api/businesses/all", { 
       lat: userLocation?.lat,
       lng: userLocation?.lng,
       serviceType: serviceType
     }],
-    enabled: !searchTerm,
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const params = new URLSearchParams();
       if (userLocation?.lat) params.append('lat', userLocation.lat.toString());
       if (userLocation?.lng) params.append('lng', userLocation.lng.toString());
       if (serviceType) params.append('tipoServicio', serviceType);
+      params.append('page', pageParam.toString());
+      params.append('limit', '10');
       
       const response = await fetch(`/api/businesses/all?${params.toString()}`);
       if (!response.ok) throw new Error('Failed to fetch businesses');
       return response.json();
-    }
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      return lastPage.hasMore ? allPages.length : undefined;
+    },
+    initialPageParam: 0,
+    enabled: !searchTerm
   });
+
+  // Flatten the infinite query data
+  const searchResults = searchData?.pages.flatMap(page => page.results || page) || [];
+  const allBusinesses = businessesData?.pages.flatMap(page => page.results || page) || [];
 
   useEffect(() => {
     // Request location permission
@@ -170,6 +203,38 @@ export default function Search() {
       socket.close();
     };
   }, [queryClient]);
+
+  // Infinite scroll effect
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScrollEvent = (e: Event) => {
+      const target = e.target as HTMLDivElement;
+      const scrollPosition = target.scrollTop + target.clientHeight;
+      const scrollHeight = target.scrollHeight;
+      
+      // Trigger next page when 90% scrolled and not already fetching
+      if (scrollPosition >= scrollHeight * 0.9) {
+        if (searchTerm && hasNextSearchPage && !isFetchingNextSearchPage) {
+          fetchNextSearchPage();
+        } else if (!searchTerm && hasNextBusinessPage && !isFetchingNextBusinessPage) {
+          fetchNextBusinessPage();
+        }
+      }
+    };
+
+    container.addEventListener('scroll', handleScrollEvent);
+    return () => container.removeEventListener('scroll', handleScrollEvent);
+  }, [
+    searchTerm, 
+    hasNextSearchPage, 
+    isFetchingNextSearchPage, 
+    fetchNextSearchPage,
+    hasNextBusinessPage,
+    isFetchingNextBusinessPage,
+    fetchNextBusinessPage
+  ]);
 
   // Get the results to display based on search state
   const displayResults: SearchResult[] = searchTerm ? searchResults : allBusinesses;
@@ -281,7 +346,10 @@ export default function Search() {
   };
 
   return (
-    <div className="min-h-screen premium-gradient px-6 py-6 pb-24">
+    <div 
+      ref={scrollContainerRef}
+      className="min-h-screen premium-gradient px-6 py-6 pb-24 overflow-y-auto"
+    >
       {/* Search Bar */}
       <div className="relative mb-4">
         <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
@@ -398,9 +466,38 @@ export default function Search() {
 
         {/* Results List */}
         {!isLoading && displayResults.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 mb-6">
-            {displayResults.map((result) => renderResultCard(result))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 gap-4 mb-6">
+              {displayResults.map((result) => renderResultCard(result))}
+            </div>
+            
+            {/* Loading indicator for next page */}
+            {(isFetchingNextSearchPage || isFetchingNextBusinessPage) && (
+              <div className="text-center py-6">
+                <div className="glass-card-premium p-4">
+                  <div className="flex items-center justify-center space-x-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+                    <span className="text-sm text-gray-300">Cargando más resultados...</span>
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            {/* End of results message */}
+            {((searchTerm && !hasNextSearchPage) || (!searchTerm && !hasNextBusinessPage)) && 
+             !isFetchingNextSearchPage && !isFetchingNextBusinessPage && (
+              <div className="text-center py-8">
+                <div className="text-gray-400 mb-2">
+                  <div className="w-12 h-12 bg-gray-500/20 rounded-full mx-auto flex items-center justify-center">
+                    <span className="text-lg">✨</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-400 font-medium">
+                  ¡Has visto todos los resultados disponibles!
+                </p>
+              </div>
+            )}
+          </>
         )}
 
         {/* No Results */}

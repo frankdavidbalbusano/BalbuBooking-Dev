@@ -1362,9 +1362,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all businesses endpoint for search page - FIXED to show all community businesses
   app.get("/api/businesses/all", async (req, res) => {
     try {
-      const { lat, lng, serviceType, tipoServicio } = req.query;
+      const { lat, lng, serviceType, tipoServicio, page = '0', limit = '10' } = req.query;
       
-      console.log("Getting all businesses with params:", { lat, lng, serviceType, tipoServicio });
+      console.log("Getting all businesses with params:", { lat, lng, serviceType, tipoServicio, page, limit });
+      
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = pageNum * limitNum;
       
       // Get ALL businesses first
       const allBusinesses = await storage.getAllBusinesses();
@@ -1397,7 +1401,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredBusinesses.sort((a, b) => (a.distance || 999) - (b.distance || 999));
       }
       
-      res.json(filteredBusinesses);
+      // Apply pagination
+      const paginatedBusinesses = filteredBusinesses.slice(offset, offset + limitNum);
+      const hasMore = filteredBusinesses.length > offset + limitNum;
+      
+      console.log(`Returning page ${pageNum} with ${paginatedBusinesses.length} businesses, hasMore: ${hasMore}`);
+      
+      res.json({
+        results: paginatedBusinesses,
+        hasMore,
+        total: filteredBusinesses.length,
+        page: pageNum,
+        limit: limitNum
+      });
     } catch (error) {
       console.error("Error fetching all businesses:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -1407,15 +1423,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Search endpoint
   app.get("/api/search", async (req, res) => {
     try {
-      const { q, lat, lng, type, tipoServicio } = req.query;
+      const { q, lat, lng, type, tipoServicio, page = '0', limit = '10' } = req.query;
       
-      const results = await storage.searchBusinessesAndBarbers(
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = pageNum * limitNum;
+      
+      const allResults = await storage.searchBusinessesAndBarbers(
         q as string, 
         lat ? parseFloat(lat as string) : undefined,
         lng ? parseFloat(lng as string) : undefined
       );
       
-      res.json(results);
+      // Apply pagination to results
+      const paginatedResults = allResults.slice(offset, offset + limitNum);
+      const hasMore = allResults.length > offset + limitNum;
+      
+      res.json({
+        results: paginatedResults,
+        hasMore,
+        total: allResults.length,
+        page: pageNum,
+        limit: limitNum
+      });
     } catch (error) {
       console.error("Error searching:", error);
       res.status(500).json({ message: "Internal server error" });
