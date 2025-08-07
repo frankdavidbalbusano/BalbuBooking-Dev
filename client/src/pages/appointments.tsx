@@ -12,10 +12,13 @@ import {
   Phone, 
   Check,
   X,
-  MessageCircle
+  MessageCircle,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { format } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, isBefore, isAfter } from "date-fns";
+import { es } from "date-fns/locale";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
 interface Appointment {
@@ -52,6 +55,11 @@ export default function Appointments() {
   const [loading, setLoading] = useState(true);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pageTitle = usePageTitle();
+  
+  // Calendar state
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [showCalendarView, setShowCalendarView] = useState(false);
 
   // Fetch appointments data based on user role
   useEffect(() => {
@@ -115,6 +123,44 @@ export default function Appointments() {
       default:
         return allAppointments;
     }
+  };
+
+  // Get appointments for selected date
+  const getAppointmentsForDate = (date: Date) => {
+    return appointments.filter(appointment => 
+      isSameDay(new Date(appointment.fecha), date)
+    );
+  };
+
+  // Get days in current month with appointment indicators
+  const getDaysInMonth = () => {
+    const start = startOfMonth(currentMonth);
+    const end = endOfMonth(currentMonth);
+    const days = eachDayOfInterval({ start, end });
+    
+    return days.map(day => {
+      const dayAppointments = getAppointmentsForDate(day);
+      const hasAppointments = dayAppointments.length > 0;
+      const hasPending = dayAppointments.some(apt => apt.estado === "pendiente");
+      const hasConfirmed = dayAppointments.some(apt => apt.estado === "confirmada" || apt.estado === "próxima");
+      
+      return {
+        date: day,
+        appointments: dayAppointments,
+        hasAppointments,
+        hasPending,
+        hasConfirmed
+      };
+    });
+  };
+
+  // Generate time slots for selected date
+  const generateTimeSlots = () => {
+    const slots = [];
+    for (let hour = 8; hour <= 20; hour++) {
+      slots.push(`${hour.toString().padStart(2, '0')}:00`);
+    }
+    return slots;
   };
 
   const handleConfirmAppointment = async (appointmentId: string) => {
@@ -228,15 +274,186 @@ export default function Appointments() {
     );
   }
 
+  // Calendar view for barbers
+  const renderCalendarView = () => {
+    const today = new Date();
+    const daysInMonth = getDaysInMonth();
+    const timeSlots = generateTimeSlots();
+    const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
+    
+    return (
+      <div className="premium-gradient min-h-screen">
+        {/* Calendar Header */}
+        <div className="glass-card-premium mx-4 mb-6">
+          <div className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+                className="text-white hover:bg-white/10"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <h2 className="text-xl font-semibold text-white">
+                {format(currentMonth, 'MMMM yyyy', { locale: es })}
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+                className="text-white hover:bg-white/10"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Days of week header */}
+            <div className="grid grid-cols-7 gap-1 mb-2">
+              {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(day => (
+                <div key={day} className="p-2 text-center text-sm font-medium text-gray-300">
+                  {day}
+                </div>
+              ))}
+            </div>
+
+            {/* Calendar days */}
+            <div className="grid grid-cols-7 gap-1">
+              {daysInMonth.map(({ date, hasAppointments, hasPending, hasConfirmed }) => {
+                const isSelected = isSameDay(date, selectedDate);
+                const isToday = isSameDay(date, today);
+                const isPast = isBefore(date, today);
+                
+                return (
+                  <button
+                    key={date.toISOString()}
+                    onClick={() => setSelectedDate(date)}
+                    className={`p-2 text-center text-sm rounded-lg relative transition-all ${
+                      isSelected
+                        ? 'bg-white/30 text-white ring-2 ring-white/50'
+                        : isToday
+                        ? 'bg-red-600/30 text-white'
+                        : isPast
+                        ? 'text-gray-400 hover:bg-white/5'
+                        : 'text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {format(date, 'd')}
+                    {hasAppointments && (
+                      <div className="flex justify-center mt-1 space-x-1">
+                        {hasPending && (
+                          <div className="w-1.5 h-1.5 rounded-full bg-yellow-400"></div>
+                        )}
+                        {hasConfirmed && (
+                          <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+                        )}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Selected Date Timeline */}
+        <div className="mx-4">
+          <div className="glass-card-premium p-4 mb-4">
+            <h3 className="text-lg font-semibold text-white mb-2">
+              {format(selectedDate, 'EEEE, d MMMM yyyy', { locale: es })}
+            </h3>
+            {appointmentsForSelectedDate.length === 0 ? (
+              <p className="text-gray-300 text-center py-8">
+                No hay citas programadas para este día
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {timeSlots.map(timeSlot => {
+                  const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
+                    format(new Date(apt.fecha), 'HH:mm') === timeSlot
+                  );
+                  
+                  if (!appointmentAtTime) return null;
+                  
+                  const appointmentTime = new Date(appointmentAtTime.fecha);
+                  const isPast = isBefore(appointmentTime, today);
+                  const isPending = appointmentAtTime.estado === 'pendiente';
+                  const isConfirmed = appointmentAtTime.estado === 'confirmada' || appointmentAtTime.estado === 'próxima';
+                  
+                  return (
+                    <div
+                      key={timeSlot}
+                      className={`p-4 rounded-lg transition-all ${
+                        isPast
+                          ? 'bg-gray-500/20 opacity-50'
+                          : isPending
+                          ? 'bg-yellow-500/30 border border-yellow-400/50'
+                          : isConfirmed
+                          ? 'bg-red-600/30 border border-red-400/50'
+                          : 'bg-white/10'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="text-white font-semibold">
+                            {timeSlot}
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <User className="w-4 h-4 text-gray-300" />
+                            <div>
+                              <p className="text-white font-medium">
+                                {appointmentAtTime.clientName}
+                              </p>
+                              <p className="text-gray-300 text-sm">
+                                {appointmentAtTime.serviceName}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {isPending && !isPast && (
+                          <Button
+                            onClick={() => handleConfirmAppointment(appointmentAtTime.id)}
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            Confirmar
+                          </Button>
+                        )}
+                        
+                        {isConfirmed && (
+                          <Badge className="bg-red-600 text-white">
+                            Confirmada
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
-      <div ref={scrollContainerRef} className="min-h-screen app-background pb-20 pt-8">
-        {/* Action Button */}
+      <DynamicHeader 
+        title={pageTitle}
+        showSearch={false}
+        showBackButton={false}
+        showProfile={true}
+      />
+      
+      <div ref={scrollContainerRef} className="min-h-screen premium-gradient pb-20 pt-8">
+        {/* Action Button for clients */}
         {user?.rol === "cliente" && (
           <div className="max-w-md mx-auto px-4 pt-4">
             <Button 
               onClick={() => setLocation("/search")}
-              className="w-full bg-primary text-white"
+              className="w-full bg-red-600 hover:bg-red-700 text-white"
             >
               Nueva Cita
             </Button>
@@ -244,15 +461,24 @@ export default function Appointments() {
         )}
 
         <div className="max-w-md mx-auto px-4 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="upcoming">Próximas</TabsTrigger>
-            <TabsTrigger value="pending">Pendientes</TabsTrigger>
-            <TabsTrigger value="completed">Completadas</TabsTrigger>
-            <TabsTrigger value="cancelled">Canceladas</TabsTrigger>
+        <Tabs 
+          value={activeTab} 
+          onValueChange={(value) => {
+            setActiveTab(value);
+            setShowCalendarView(value === "upcoming" && (user?.rol === 'barbero' || user?.rol === 'duenno'));
+          }}
+        >
+          <TabsList className="grid w-full grid-cols-4 glass-card-premium">
+            <TabsTrigger value="upcoming" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Próximas</TabsTrigger>
+            <TabsTrigger value="pending" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Pendientes</TabsTrigger>
+            <TabsTrigger value="completed" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Completadas</TabsTrigger>
+            <TabsTrigger value="cancelled" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Canceladas</TabsTrigger>
           </TabsList>
 
           <TabsContent value={activeTab} className="mt-6">
+            {showCalendarView ? (
+              renderCalendarView()
+            ) : (
             <div className="space-y-4">
               {getFilteredAppointments(activeTab).length === 0 ? (
                 <Card className="app-card">
@@ -374,6 +600,7 @@ export default function Appointments() {
                 ))
               )}
             </div>
+            )}
           </TabsContent>
         </Tabs>
         </div>

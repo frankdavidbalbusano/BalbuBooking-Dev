@@ -417,6 +417,45 @@
     border-color: var(--glass-border-hover);
     transform: translateY(-2px);
   }
+
+  /* Calendar specific styles */
+  .calendar-day {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .calendar-day:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .calendar-day.selected {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+  }
+
+  .timeline-slot {
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  .timeline-slot:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .appointment-indicator {
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
 }
 
 /* Instagram-style Post Cards - Transparent Background */
