@@ -57,6 +57,8 @@ export default function UserProfile() {
   const { user } = useAuth();
   const { requireAuth } = useAuthRequired();
 
+  console.log('🔍 UserProfile component rendered:', { userId, currentUser: user?.id });
+
   const { data: userProfile, isLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
