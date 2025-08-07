@@ -338,20 +338,20 @@ export default function PostCard({
           <p className="text-foreground text-base leading-relaxed">{post.content}</p>
         </div>
 
-        {/* Images - Maximum 3 */}
+        {/* Images - Full Width */}
         {displayImages.length > 0 && (
-          <div className="px-4 pb-3">
-            <div className={`grid gap-2 ${
+          <div className="mb-3">
+            <div className={`${
               displayImages.length === 1 
-                ? 'grid-cols-1' 
+                ? 'grid grid-cols-1' 
                 : displayImages.length === 2 
-                ? 'grid-cols-2' 
-                : 'grid-cols-2'
+                ? 'grid grid-cols-2' 
+                : 'grid grid-cols-2'
             }`}>
               {displayImages.map((imageUrl, index) => (
                 <div 
                   key={index} 
-                  className={`relative aspect-square rounded-2xl overflow-hidden bg-muted ${
+                  className={`relative aspect-square overflow-hidden bg-muted ${
                     displayImages.length === 3 && index === 0 ? 'row-span-2' : ''
                   }`}
                 >
