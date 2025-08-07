@@ -183,14 +183,25 @@ export default function Profile() {
       <div className="premium-post-card border-b border-border px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="font-semibold text-lg text-foreground">Mi Perfil</h1>
-          <Button 
-            onClick={handleEditProfile}
-            variant="ghost" 
-            size="sm"
-          >
-            <Edit className="w-4 h-4 mr-2" />
-            Editar
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button 
+              onClick={() => setShowModerationModal(true)}
+              variant="ghost" 
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Shield className="w-4 h-4 mr-2" />
+              Moderación
+            </Button>
+            <Button 
+              onClick={handleEditProfile}
+              variant="ghost" 
+              size="sm"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Editar
+            </Button>
+          </div>
         </div>
       </div>
 

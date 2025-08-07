@@ -155,8 +155,12 @@ export default function PostCard({
         variant: "default",
       });
       
-      // Invalidate posts query to refresh the feed
+      // Invalidate ALL posts-related queries to refresh the feed immediately
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      
+      // Also invalidate any user-specific queries
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       
     } catch (error) {
       console.error("Error blocking user:", error);
