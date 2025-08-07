@@ -267,7 +267,7 @@ export default function ChatConversation() {
           <Button
             variant="ghost" 
             className="flex-1 p-0 h-auto justify-start hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"
-            onClick={() => setLocation(`/user-profile/${userId}`)}
+            onClick={() => setLocation(`/user/${userId}`)}
           >
             <Avatar className="w-9 h-9 sm:w-10 sm:h-10 mr-3">
               <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
