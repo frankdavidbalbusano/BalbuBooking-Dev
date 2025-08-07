@@ -437,7 +437,7 @@ export default function Home() {
         {!isAuthenticated && (
           <div className="premium-post-card p-8 mb-6 text-center bg-[#0a0d12]">
             <h3 className="text-2xl font-bold text-foreground mb-4">
-              ¡Bienvenido a BarberConnect!
+              ¡Bienvenido a BalbuConnect!
             </h3>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Descubre barberos increíbles y sus últimos trabajos. Únete a nuestra comunidad para reservar citas y conectar con profesionales.
