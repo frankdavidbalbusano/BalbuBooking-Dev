@@ -66,7 +66,6 @@ export default function Appointments() {
   useEffect(() => {
     const interval = setInterval(() => {
       const newTime = new Date();
-      console.log(`⏰ Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
       setCurrentTime(newTime);
     }, 10000); // Update every 10 seconds for testing
 
@@ -121,10 +120,7 @@ export default function Appointments() {
         
         if (response.ok) {
           const data = await response.json();
-          console.log(`🔥 APPOINTMENTS FETCH: Received ${data.length} appointments from server`);
-          console.log(`🔥 APPOINTMENTS FETCH: Data:`, data);
           setAppointments(data);
-          console.log(`🔥 APPOINTMENTS FETCH: State updated with appointments`);
         } else {
           console.error(`🔥 APPOINTMENTS FETCH: Response not OK: ${response.status}`);
         }
@@ -166,35 +162,19 @@ export default function Appointments() {
 
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
-    console.log(`🔍 FILTER DEBUG: Looking for appointments on ${format(date, 'yyyy-MM-dd')}`);
-    console.log(`🔍 FILTER DEBUG: Available appointments (${appointments.length}):`, appointments.map(apt => ({
-      id: apt.id,
-      fecha: apt.fecha,
-      formatted: format(new Date(apt.fecha), 'yyyy-MM-dd HH:mm'),
-      estado: apt.estado
-    })));
-    
     if (appointments.length === 0) {
-      console.log(`🚨 FILTER DEBUG: NO APPOINTMENTS IN STATE! The appointments array is empty.`);
       return [];
     }
     
     const filteredAppointments = appointments.filter(appointment => {
       const appointmentDate = new Date(appointment.fecha);
-      const isSame = isSameDay(appointmentDate, date);
-      console.log(`🔍 FILTER DEBUG: ${format(appointmentDate, 'yyyy-MM-dd HH:mm')} vs ${format(date, 'yyyy-MM-dd')} = ${isSame}`);
-      return isSame;
+      return isSameDay(appointmentDate, date);
     });
     
-    console.log(`🔍 FILTER DEBUG: Filtered appointments: ${filteredAppointments.length}`, filteredAppointments);
-    
     // Sort appointments by time (earliest first)
-    const sorted = filteredAppointments.sort((a, b) => 
+    return filteredAppointments.sort((a, b) => 
       new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
     );
-    
-    console.log(`🔍 FILTER DEBUG: Final sorted appointments:`, sorted);
-    return sorted;
   };
 
   // Get days in current month with appointment indicators
@@ -385,8 +365,6 @@ export default function Appointments() {
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
     
-    console.log(`🕐 Current LOCAL time: ${currentHour}:${currentMinute.toString().padStart(2, '0')}`);
-    
     // If before 6 AM, don't show the dial
     if (currentHour < 6) return -100;
     // If after 11 PM, position at the end
@@ -398,9 +376,6 @@ export default function Appointments() {
     // Each 30-minute slot has approximately 72px height (60px + 12px spacing)
     const slotHeight = 72;
     const position = (totalMinutesFromStart / 30) * slotHeight;
-    
-    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
-    console.log(`🧮 Total slots from 6AM: ${Math.floor(totalMinutesFromStart / 30)} slots`);
     
     return Math.max(0, position);
   };
@@ -473,14 +448,7 @@ export default function Appointments() {
     const timeSlots = generateTimeSlots();
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
     
-    console.log(`🎯 CALENDAR RENDER: === CALENDAR VIEW RENDER START ===`);
-    console.log(`📅 CALENDAR DEBUG: Selected date: ${format(selectedDate, 'yyyy-MM-dd')}`);
-    console.log(`📅 CALENDAR DEBUG: Total appointments loaded: ${appointments.length}`);
-    console.log(`📅 CALENDAR DEBUG: Appointments for selected date: ${appointmentsForSelectedDate.length}`);
-    console.log(`📅 CALENDAR DEBUG: Appointments data:`, appointmentsForSelectedDate);
-    console.log(`📅 CALENDAR DEBUG: Raw appointments array:`, appointments);
-    console.log(`🎯 CALENDAR RENDER: === CALENDAR VIEW RENDER END ===`);
-    
+
     return (
       <div className="space-y-4">
         {/* Calendar Header */}

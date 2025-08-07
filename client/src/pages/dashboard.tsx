@@ -37,8 +37,7 @@ export default function Dashboard() {
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
 
-  // Debug auth status
-  console.log("Dashboard auth status:", { isAuthenticated, userRole: user?.rol, userId: user?.id });
+
   
   // Show loading while auth is being determined
   if (isAuthenticated === undefined || !user) {

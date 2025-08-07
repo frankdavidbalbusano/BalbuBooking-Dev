@@ -88,7 +88,7 @@ export default function BookAppointment() {
     enabled: !!userId,
     refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
     onSuccess: (data) => {
-      // Appointments loaded successfully - data is fresh for availability checks
+      // Data loaded successfully
     }
   });
 

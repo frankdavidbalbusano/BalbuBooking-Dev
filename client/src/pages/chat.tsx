@@ -227,27 +227,16 @@ export default function Chat() {
 
   // Function to check chat relationships when modal opens
   useEffect(() => {
-    console.log('🔗 useEffect triggered:', { 
-      showNewChatModal, 
-      allUsersLength: Array.isArray(allUsers) ? allUsers.length : 0,
-      userIdExists: !!user?.id 
-    });
     
     if (showNewChatModal && Array.isArray(allUsers) && allUsers.length > 0) {
-      console.log('🔗 Starting chat relationships check for', allUsers.length, 'users');
-      console.log('🔗 Current user ID:', user?.id);
-      
       const checkRelationships = async () => {
         const relationships = new Set<string>();
         
         // Check relationships for all users concurrently
         const usersToCheck = (allUsers as any[]).filter((u: any) => u.id !== user?.id);
-        console.log('🔗 Users to check relationships with:', usersToCheck.map(u => ({ id: u.id, nombre: u.nombre })));
         
         const promises = usersToCheck.map(async (targetUser: any) => {
           try {
-            console.log('🔗 Checking relationship with user:', targetUser.id, targetUser.nombre);
-            
             const sessionId = localStorage.getItem('sessionId') || 'default-session';
             const response = await fetch(`/api/chat/relationships/${targetUser.id}`, {
               method: 'GET',
@@ -262,27 +251,20 @@ export default function Chat() {
             }
             
             const data = await response.json();
-            console.log('🔗 Response for user', targetUser.nombre, ':', data);
             
             if (data.hasRelationship) {
               relationships.add(targetUser.id);
-              console.log('✅ Found chat relationship with user:', targetUser.nombre, targetUser.id);
-            } else {
-              console.log('❌ No relationship with user:', targetUser.nombre, targetUser.id);
             }
           } catch (error) {
-            console.error('❌ Error checking relationship for user:', targetUser.nombre, targetUser.id, error);
+            // Silently handle errors for production
           }
         });
         
         await Promise.all(promises);
-        console.log('🔗 Final chat relationships loaded:', Array.from(relationships));
         setChatRelationships(relationships);
       };
       
       checkRelationships();
-    } else {
-      console.log('🔗 Conditions not met for relationship check');
     }
   }, [showNewChatModal, allUsers, user?.id]);
 
@@ -417,15 +399,7 @@ export default function Chat() {
     const partnerAvatar = conv.otherUserAvatar || null;
     const partnerRole = conv.otherUserRole || 'usuario';
     
-    console.log('💬 Processing conversation:', {
-      convId: conv.id,
-      isUserSender,
-      partnerId,
-      partnerName,
-      userId: user?.id,
-      partnerData: { partnerName, partnerAvatar, partnerRole },
-      originalConv: conv
-    });
+
     
     return {
       id: conv.id,
@@ -463,15 +437,7 @@ export default function Chat() {
   // Combine: followers first, then non-followers
   const filteredUsers = [...followersFiltered, ...nonFollowersFiltered];
 
-  console.log('🔍 Chat Modal Debug:', {
-    currentUserId: user?.id,
-    followersCount: followersArray.length,
-    followersList: followersArray,
-    allUsersCount: allUsersArray.length,
-    filteredUsersCount: filteredUsers.length,
-    followersFilteredCount: followersFiltered.length,
-    nonFollowersFilteredCount: nonFollowersFiltered.length
-  });
+
 
   // Calculate total unread count for badge
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
