@@ -58,20 +58,23 @@ export default function Home() {
     queryKey: ["/api/posts"],
   });
 
-  // Query to get users the current user is following - only for initial load, then disabled
+  // Query to get users the current user is following - with infinite cache to avoid overwrites
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id && !followingInitialized.current, // Disable after first load
+    enabled: !!user?.id, // Keep enabled to ensure proper initial load
+    staleTime: Infinity, // Cache forever to avoid re-fetches
+    gcTime: Infinity, // Keep in cache indefinitely (v5 syntax)
   });
 
-  // Initialize followingUsers Set with server data ONCE on initial load
+  // Initialize followingUsers Set with server data ONCE, then preserve optimistic updates
   useEffect(() => {
     if (followingData && Array.isArray(followingData) && !followingInitialized.current) {
       const followingIds = new Set(followingData.map((follow: any) => follow.followingId));
+      console.log("🔄 Initializing following users:", Array.from(followingIds));
       setFollowingUsers(followingIds);
       followingInitialized.current = true;
     }
-  }, [followingData]); // Depend on followingData but with ref guard
+  }, [followingData]); // Only sync once on initial load
 
   // No more mock posts - using only real data from API
 
