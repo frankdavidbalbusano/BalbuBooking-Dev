@@ -195,6 +195,28 @@ export const follows = pgTable("follows", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+// Favorites system
+export const favoriteBarbers = pgTable("favorite_barbers", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  barberId: uuid("barber_id").references(() => barbers.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+export const favoriteServices = pgTable("favorite_services", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  serviceId: uuid("service_id").references(() => services.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+export const favoriteBusinesses = pgTable("favorite_businesses", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  businessId: uuid("business_id").references(() => businesses.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
 // Notifications system
 export const notifications = pgTable("notifications", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -552,6 +574,21 @@ export const insertNotificationPreferencesSchema = createInsertSchema(notificati
   actualizadoEn: true,
 });
 
+export const insertFavoriteBarberSchema = createInsertSchema(favoriteBarbers).omit({
+  id: true,
+  creadoEn: true,
+});
+
+export const insertFavoriteServiceSchema = createInsertSchema(favoriteServices).omit({
+  id: true,
+  creadoEn: true,
+});
+
+export const insertFavoriteBusinessSchema = createInsertSchema(favoriteBusinesses).omit({
+  id: true,
+  creadoEn: true,
+});
+
 export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({
   id: true,
   creadoEn: true,
@@ -605,3 +642,9 @@ export type Achievement = typeof achievements.$inferSelect;
 export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 export type UserAchievement = typeof userAchievements.$inferSelect;
 export type InsertUserAchievement = z.infer<typeof insertUserAchievementSchema>;
+export type FavoriteBarber = typeof favoriteBarbers.$inferSelect;
+export type InsertFavoriteBarber = z.infer<typeof insertFavoriteBarberSchema>;
+export type FavoriteService = typeof favoriteServices.$inferSelect;
+export type InsertFavoriteService = z.infer<typeof insertFavoriteServiceSchema>;
+export type FavoriteBusiness = typeof favoriteBusinesses.$inferSelect;
+export type InsertFavoriteBusiness = z.infer<typeof insertFavoriteBusinessSchema>;

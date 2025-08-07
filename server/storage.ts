@@ -18,6 +18,9 @@ import {
   notifications,
   notificationPreferences,
   pushSubscriptions,
+  favoriteBarbers,
+  favoriteServices,
+  favoriteBusinesses,
   type User,
   type InsertUser,
   type Business,
@@ -44,6 +47,12 @@ import {
   type InsertUserAchievement,
   type Notification,
   type InsertNotification,
+  type FavoriteBarber,
+  type InsertFavoriteBarber,
+  type FavoriteService,
+  type InsertFavoriteService,
+  type FavoriteBusiness,
+  type InsertFavoriteBusiness,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull, ne } from "drizzle-orm";
@@ -199,6 +208,22 @@ export interface IStorage {
   unlockAchievement(userId: string, achievementId: string, progress?: number): Promise<UserAchievement>;
   createAchievement(data: InsertAchievement): Promise<Achievement>;
   checkAndUnlockAchievements(userId: string): Promise<UserAchievement[]>;
+
+  // Favorites
+  addFavoriteBarber(userId: string, barberId: string): Promise<FavoriteBarber>;
+  removeFavoriteBarber(userId: string, barberId: string): Promise<void>;
+  getFavoriteBarbers(userId: string): Promise<any[]>;
+  isFavoriteBarber(userId: string, barberId: string): Promise<boolean>;
+  
+  addFavoriteService(userId: string, serviceId: string): Promise<FavoriteService>;
+  removeFavoriteService(userId: string, serviceId: string): Promise<void>;
+  getFavoriteServices(userId: string): Promise<any[]>;
+  isFavoriteService(userId: string, serviceId: string): Promise<boolean>;
+  
+  addFavoriteBusiness(userId: string, businessId: string): Promise<FavoriteBusiness>;
+  removeFavoriteBusiness(userId: string, businessId: string): Promise<void>;
+  getFavoriteBusinesses(userId: string): Promise<any[]>;
+  isFavoriteBusiness(userId: string, businessId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2804,6 +2829,180 @@ export class DatabaseStorage implements IStorage {
         eq(reportedPosts.userId, userId),
         eq(reportedPosts.postId, postId)
       ));
+  }
+
+  // Favorites - Barbers
+  async addFavoriteBarber(userId: string, barberId: string): Promise<FavoriteBarber> {
+    const [favorite] = await db.insert(favoriteBarbers)
+      .values({ userId, barberId })
+      .returning();
+    return favorite;
+  }
+
+  async removeFavoriteBarber(userId: string, barberId: string): Promise<void> {
+    await db.delete(favoriteBarbers)
+      .where(and(
+        eq(favoriteBarbers.userId, userId),
+        eq(favoriteBarbers.barberId, barberId)
+      ));
+  }
+
+  async getFavoriteBarbers(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: favoriteBarbers.id,
+      barberId: favoriteBarbers.barberId,
+      creadoEn: favoriteBarbers.creadoEn,
+      barber: {
+        id: barbers.id,
+        bio: barbers.bio,
+        fotoUrl: barbers.fotoUrl,
+        rating: barbers.rating,
+        totalReviews: barbers.totalReviews,
+        specialties: barbers.specialties,
+        user: {
+          id: users.id,
+          nombre: users.nombre,
+          profileImageUrl: users.profileImageUrl,
+        },
+        business: {
+          id: businesses.id,
+          nombre: businesses.nombre,
+          direccion: businesses.direccion,
+          logoUrl: businesses.logoUrl,
+        }
+      }
+    })
+    .from(favoriteBarbers)
+    .innerJoin(barbers, eq(favoriteBarbers.barberId, barbers.id))
+    .innerJoin(users, eq(barbers.userId, users.id))
+    .innerJoin(businesses, eq(barbers.businessId, businesses.id))
+    .where(eq(favoriteBarbers.userId, userId))
+    .orderBy(desc(favoriteBarbers.creadoEn));
+
+    return result;
+  }
+
+  async isFavoriteBarber(userId: string, barberId: string): Promise<boolean> {
+    const result = await db.select()
+      .from(favoriteBarbers)
+      .where(and(
+        eq(favoriteBarbers.userId, userId),
+        eq(favoriteBarbers.barberId, barberId)
+      ))
+      .limit(1);
+    
+    return result.length > 0;
+  }
+
+  // Favorites - Services
+  async addFavoriteService(userId: string, serviceId: string): Promise<FavoriteService> {
+    const [favorite] = await db.insert(favoriteServices)
+      .values({ userId, serviceId })
+      .returning();
+    return favorite;
+  }
+
+  async removeFavoriteService(userId: string, serviceId: string): Promise<void> {
+    await db.delete(favoriteServices)
+      .where(and(
+        eq(favoriteServices.userId, userId),
+        eq(favoriteServices.serviceId, serviceId)
+      ));
+  }
+
+  async getFavoriteServices(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: favoriteServices.id,
+      serviceId: favoriteServices.serviceId,
+      creadoEn: favoriteServices.creadoEn,
+      service: {
+        id: services.id,
+        nombre: services.nombre,
+        descripcion: services.descripcion,
+        precio: services.precio,
+        duracionMin: services.duracionMin,
+        business: {
+          id: businesses.id,
+          nombre: businesses.nombre,
+          direccion: businesses.direccion,
+          logoUrl: businesses.logoUrl,
+        }
+      }
+    })
+    .from(favoriteServices)
+    .innerJoin(services, eq(favoriteServices.serviceId, services.id))
+    .innerJoin(businesses, eq(services.businessId, businesses.id))
+    .where(eq(favoriteServices.userId, userId))
+    .orderBy(desc(favoriteServices.creadoEn));
+
+    return result;
+  }
+
+  async isFavoriteService(userId: string, serviceId: string): Promise<boolean> {
+    const result = await db.select()
+      .from(favoriteServices)
+      .where(and(
+        eq(favoriteServices.userId, userId),
+        eq(favoriteServices.serviceId, serviceId)
+      ))
+      .limit(1);
+    
+    return result.length > 0;
+  }
+
+  // Favorites - Businesses
+  async addFavoriteBusiness(userId: string, businessId: string): Promise<FavoriteBusiness> {
+    const [favorite] = await db.insert(favoriteBusinesses)
+      .values({ userId, businessId })
+      .returning();
+    return favorite;
+  }
+
+  async removeFavoriteBusiness(userId: string, businessId: string): Promise<void> {
+    await db.delete(favoriteBusinesses)
+      .where(and(
+        eq(favoriteBusinesses.userId, userId),
+        eq(favoriteBusinesses.businessId, businessId)
+      ));
+  }
+
+  async getFavoriteBusinesses(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: favoriteBusinesses.id,
+      businessId: favoriteBusinesses.businessId,
+      creadoEn: favoriteBusinesses.creadoEn,
+      business: {
+        id: businesses.id,
+        nombre: businesses.nombre,
+        direccion: businesses.direccion,
+        logoUrl: businesses.logoUrl,
+        description: businesses.description,
+        phone: businesses.phone,
+        email: businesses.email,
+        rating: businesses.rating,
+        totalReviews: businesses.totalReviews,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+      }
+    })
+    .from(favoriteBusinesses)
+    .innerJoin(businesses, eq(favoriteBusinesses.businessId, businesses.id))
+    .where(eq(favoriteBusinesses.userId, userId))
+    .orderBy(desc(favoriteBusinesses.creadoEn));
+
+    return result;
+  }
+
+  async isFavoriteBusiness(userId: string, businessId: string): Promise<boolean> {
+    const result = await db.select()
+      .from(favoriteBusinesses)
+      .where(and(
+        eq(favoriteBusinesses.userId, userId),
+        eq(favoriteBusinesses.businessId, businessId)
+      ))
+      .limit(1);
+    
+    return result.length > 0;
   }
 }
 
