@@ -1,0 +1,55 @@
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:14 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 17ms :: []
+👥 Unfollowing user: {
+  followerId: '403badf7-8a17-43ef-8893-c51dcf2f982e',
+  followingId: 'f7841275-5cea-4b2e-8615-3a306aaa8605'
+}
+👥 Follow relationship deleted
+👥 Unfollow counts updated successfully
+1:19:16 AM [express] DELETE /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/follow 200 in 80ms :: {"…
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 200 in 16ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 17ms :: []
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 17ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 17ms :: []
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 16ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:16 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 16ms :: []
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 16ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 17ms :: []
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 16ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 15ms :: []
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 17ms :: []
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 16ms :: []
+1:19:17 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 16ms :: []
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+1:19:22 AM [express] GET /api/posts 304 in 1309ms :: [{"id":"a750bb77-2cb7-4397-a55f-88b324c58cbd","…
+👥 Following user: {
+  followerId: '403badf7-8a17-43ef-8893-c51dcf2f982e',
+  followingId: 'f7841275-5cea-4b2e-8615-3a306aaa8605'
+}
+👥 Follow relationship created
+👥 Follow counts updated successfully
+1:19:22 AM [express] POST /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/follow 200 in 94ms :: {"su…
+1:19:23 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 200 in 26ms :: [{…
+1:19:24 AM [express] GET /api/posts 304 in 1082ms :: [{"id":"a750bb77-2cb7-4397-a55f-88b324c58cbd","…
+1:19:24 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 545ms :: […
+1:19:24 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 432ms :: […
+1:19:25 AM [express] GET /api/posts 304 in 933ms :: [{"id":"a750bb77-2cb7-4397-a55f-88b324c58cbd","u…
+1:19:25 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 70ms :: [{…
+1:19:25 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 420ms :: […
+1:19:26 AM [express] GET /api/posts 304 in 930ms :: [{"id":"a750bb77-2cb7-4397-a55f-88b324c58cbd","u…
+1:19:26 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 408ms :: […
+1:19:26 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 24ms :: [{…
+1:19:26 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 23ms :: [{…
+1:19:26 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/following 304 in 23ms :: [{…
+WebSocket client disconnected
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+👥 Getting followers for user 403badf7-8a17-43ef-8893-c51dcf2f982e: 0 followers found
+1:19:33 AM [express] GET /api/users/403badf7-8a17-43ef-8893-c51dcf2f982e/followers 304 in 17ms :: []

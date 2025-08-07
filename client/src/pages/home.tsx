@@ -58,10 +58,10 @@ export default function Home() {
     queryKey: ["/api/posts"],
   });
 
-  // Query to get users the current user is following - only for initial load
+  // Query to get users the current user is following - only for initial load, then disabled
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !followingInitialized.current, // Disable after first load
   });
 
   // Initialize followingUsers Set with server data ONCE on initial load
@@ -216,8 +216,8 @@ export default function Home() {
         throw new Error("Failed to toggle follow");
       }
 
-      // Only invalidate minimal queries to avoid triggering re-fetches that overwrite optimistic state
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
+      // Don't invalidate any queries to preserve optimistic state completely
+      // Let the server changes persist only on page refresh or navigation
       
     } catch (error) {
       console.error("Error toggling follow:", error);
