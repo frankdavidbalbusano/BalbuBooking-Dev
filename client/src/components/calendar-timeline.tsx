@@ -84,11 +84,14 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
     const currentTimeMinutes = now.getHours() * 60 + now.getMinutes();
     
     // Separate past and future appointments
-    const pastAppointments = dayAppointments.filter(apt => {
+    const allPastAppointments = dayAppointments.filter(apt => {
       const aptTime = new Date(apt.fecha);
       const aptTimeMinutes = aptTime.getHours() * 60 + aptTime.getMinutes();
       return aptTimeMinutes < currentTimeMinutes;
-    }).reverse(); // Most recent past appointments first
+    });
+    
+    // Get only the most recent past appointment (for cleaner view)
+    const pastAppointments = allPastAppointments.length > 0 ? [allPastAppointments[allPastAppointments.length - 1]] : [];
 
     const futureAppointments = dayAppointments.filter(apt => {
       const aptTime = new Date(apt.fecha);
@@ -218,7 +221,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         <div className="max-h-96 overflow-y-auto">
           {timelineData.hasAppointments ? (
             <div className="space-y-4">
-              {/* Past Appointments (reversed order - most recent first) */}
+              {/* Last Past Appointment Only (for cleaner timeline view) */}
               {timelineData.pastAppointments.map((appointment) => {
                 const startTime = new Date(appointment.fecha);
                 const endTime = calculateEndTime(startTime, appointment.serviceDuration);
@@ -288,19 +291,17 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                 );
               })}
 
-              {/* Current Time Dial */}
-              <div className="relative sticky top-0 z-10 bg-white/10 backdrop-blur-lg rounded-xl p-4 border-2 border-blue-500">
-                <div className="flex items-center justify-center">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full animate-pulse"></div>
-                    <div className="text-lg font-bold text-blue-600">
-                      AHORA: {timelineData.currentTime}
-                    </div>
-                    <div className="w-4 h-4 bg-blue-500 rounded-full animate-pulse"></div>
+              {/* Current Time Line - Elegant Red Line */}
+              <div className="relative my-6">
+                <div className="flex items-center">
+                  <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
+                  <div className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-full shadow-lg mx-3">
+                    AHORA
                   </div>
+                  <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
                 </div>
-                <div className="mt-2 text-center text-sm text-gray-500">
-                  {format(selectedDate, 'EEEE, d MMMM', { locale: es })}
+                <div className="text-center text-xs text-gray-400 mt-2">
+                  {timelineData.currentTime}
                 </div>
               </div>
 

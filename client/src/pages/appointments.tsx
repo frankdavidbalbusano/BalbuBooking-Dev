@@ -486,13 +486,6 @@ export default function Appointments() {
 
   return (
     <>
-      <DynamicHeader 
-        title={pageTitle}
-        showSearch={false}
-        showBackButton={false}
-        showProfile={true}
-      />
-      
       <div ref={scrollContainerRef} className="min-h-screen premium-gradient pb-20 pt-8">
         {/* Action Button for clients */}
         {user?.rol === "cliente" && (
