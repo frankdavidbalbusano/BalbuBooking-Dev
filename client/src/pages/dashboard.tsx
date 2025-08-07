@@ -219,7 +219,7 @@ export default function Dashboard() {
             </div>
             <Button 
               onClick={handleCreatePost}
-              className="bg-primary text-white"
+              className="glass-card-premium border-white/20 text-white hover:bg-white/10"
             >
               <Plus className="w-4 h-4 mr-2" />
               Crear Post
