@@ -301,7 +301,7 @@ export default function UserProfile() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto pb-24">
+      <div className="max-w-md mx-auto pt-[12px] pb-[12px]">
         {/* Hero Section with Background Image */}
         <div className="relative h-80 overflow-hidden">
           {/* Background Image */}
@@ -501,125 +501,116 @@ export default function UserProfile() {
                 <span className="font-medium text-white">10:00 AM - 4:00 PM</span>
               </div>
             </div>
-              {availabilityStatus && (
-                <div className={`mt-4 p-3 rounded-lg ${
-                  availabilityStatus.color === 'green' ? 'bg-green-50' :
-                  availabilityStatus.color === 'yellow' ? 'bg-yellow-50' :
-                  availabilityStatus.color === 'red' ? 'bg-red-50' :
-                  'bg-gray-50'
-                }`}>
-                  <div className="flex items-center">
-                    <div className={`w-3 h-3 rounded-full mr-2 ${
-                      availabilityStatus.color === 'green' ? 'bg-green-500' :
-                      availabilityStatus.color === 'yellow' ? 'bg-yellow-500' :
-                      availabilityStatus.color === 'red' ? 'bg-red-500' :
-                      'bg-gray-500'
-                    }`}></div>
-                    <span className={`text-sm font-medium ${
-                      availabilityStatus.color === 'green' ? 'text-green-700' :
-                      availabilityStatus.color === 'yellow' ? 'text-yellow-700' :
-                      availabilityStatus.color === 'red' ? 'text-red-700' :
-                      'text-gray-700'
-                    }`}>
-                      {availabilityStatus.message}
-                    </span>
-                  </div>
+            {availabilityStatus && (
+              <div className={`mt-4 p-3 rounded-lg ${
+                availabilityStatus.color === 'green' ? 'bg-green-500/20' :
+                availabilityStatus.color === 'yellow' ? 'bg-yellow-500/20' :
+                availabilityStatus.color === 'red' ? 'bg-red-500/20' :
+                'bg-gray-500/20'
+              }`}>
+                <div className="flex items-center">
+                  <div className={`w-3 h-3 rounded-full mr-2 ${
+                    availabilityStatus.color === 'green' ? 'bg-green-500' :
+                    availabilityStatus.color === 'yellow' ? 'bg-yellow-500' :
+                    availabilityStatus.color === 'red' ? 'bg-red-500' :
+                    'bg-gray-500'
+                  }`}></div>
+                  <span className="text-sm font-medium text-white">
+                    {availabilityStatus.message}
+                  </span>
                 </div>
-              )}
-              {/* Only show configure button if user is viewing their own profile */}
-              {user && user.id === userId && (
-                <Button 
-                  variant="outline" 
-                  className="w-full mt-4"
-                  onClick={() => setLocation("/schedule-config")}
-                >
-                  Configurar Horario
-                </Button>
-              )}
-            </CardContent>
-          </Card>
+              </div>
+            )}
+            {/* Only show configure button if user is viewing their own profile */}
+            {user && user.id === userId && (
+              <Button 
+                variant="outline" 
+                className="w-full mt-4 border-white/20 text-white hover:bg-white/10"
+                onClick={() => setLocation("/schedule-config")}
+              >
+                Configurar Horario
+              </Button>
+            )}
+          </div>
         )}
 
         {/* Action Buttons */}
         {user && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              {user.rol === "cliente" && userProfile.rol === "barbero" ? (
-                // Client viewing barber profile - show booking and messaging
-                <div className="grid grid-cols-2 gap-3">
-                  <Button 
-                    className="bg-blue-600 hover:bg-blue-700 text-white py-3"
-                    onClick={() => setLocation(`/book-appointment/${userId}`)}
-                  >
-                    <Calendar className="w-5 h-5 mr-2" />
-                    Reservar Cita
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    className="py-3"
-                    onClick={() => setLocation(`/messages?userId=${userId}`)}
-                  >
-                    <MessageCircle className="w-5 h-5 mr-2" />
-                    Mensaje
-                  </Button>
-                </div>
-              ) : (
-                // Any user viewing any other user - show follow button and message
-                <div className="grid grid-cols-2 gap-3">
-                  <FollowButton
-                    userId={userProfile.id}
-                    isFollowing={isFollowingData || false}
-                    onFollow={() => followMutation.mutate(userProfile.id)}
-                    disabled={followMutation.isPending}
-                    size="default"
-                    className="py-3 col-span-1"
-                  />
-                  <Button 
-                    variant="outline"
-                    className="py-3"
-                    onClick={() => setLocation(`/messages?userId=${userId}`)}
-                  >
-                    <MessageCircle className="w-5 h-5 mr-2" />
-                    Mensaje
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <div className="mx-6 mb-6 premium-post-card p-6">
+            {user.rol === "cliente" && userProfile.rol === "barbero" ? (
+              // Client viewing barber profile - show booking and messaging
+              <div className="grid grid-cols-2 gap-3">
+                <Button 
+                  className="bg-blue-600 hover:bg-blue-700 text-white py-3"
+                  onClick={() => setLocation(`/book-appointment/${userId}`)}
+                >
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Reservar Cita
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="py-3 border-white/20 text-white hover:bg-white/10"
+                  onClick={() => setLocation(`/messages?userId=${userId}`)}
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Mensaje
+                </Button>
+              </div>
+            ) : (
+              // Any user viewing any other user - show follow button and message
+              <div className="grid grid-cols-2 gap-3">
+                <FollowButton
+                  userId={userProfile.id}
+                  isFollowing={isFollowingData || false}
+                  onFollow={() => followMutation.mutate(userProfile.id)}
+                  disabled={followMutation.isPending}
+                  size="default"
+                  className="py-3 col-span-1"
+                />
+                <Button 
+                  variant="outline"
+                  className="py-3 border-white/20 text-white hover:bg-white/10"
+                  onClick={() => setLocation(`/messages?userId=${userId}`)}
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Mensaje
+                </Button>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Contact Information */}
-        <Card className="mx-6 mb-6">
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Contacto</h3>
-            <div className="space-y-3">
-              {userProfile.telefono && (
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Teléfono</span>
-                  <span className="font-medium text-gray-900">{userProfile.telefono}</span>
-                </div>
-              )}
-              {userProfile.business?.direccion && (
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Ubicación</span>
-                  <span className="font-medium text-gray-900">{userProfile.business.direccion}</span>
-                </div>
-              )}
-              {userProfile.business?.ofreceServicioDomicilio && (
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Home Service</span>
-                  <span className="font-medium text-green-600">Available</span>
-                </div>
-              )}
-              {userProfile.business?.radioDomicilio && (
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Service Radius</span>
-                  <span className="font-medium text-gray-900">{userProfile.business.radioDomicilio} km</span>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="mx-6 mb-6 premium-post-card">
+          <CardContent className="p-6 pt-[4px] pb-[4px]">
+            <h3 className="text-lg font-semibold text-white mb-4">Contacto</h3>
+          <div className="space-y-3">
+            {userProfile.telefono && (
+              <div className="flex items-center justify-between">
+                <span className="text-white/70">Teléfono</span>
+                <span className="font-medium text-white">{userProfile.telefono}</span>
+              </div>
+            )}
+            {userProfile.business?.direccion && (
+              <div className="flex items-center justify-between">
+                <span className="text-white/70">Ubicación</span>
+                <span className="font-medium text-white">{userProfile.business.direccion}</span>
+              </div>
+            )}
+            {userProfile.business?.ofreceServicioDomicilio && (
+              <div className="flex items-center justify-between">
+                <span className="text-white/70">Home Service</span>
+                <span className="font-medium text-green-400">Available</span>
+              </div>
+            )}
+            {userProfile.business?.radioDomicilio && (
+              <div className="flex items-center justify-between">
+                <span className="text-white/70">Service Radius</span>
+                <span className="font-medium text-white">{userProfile.business.radioDomicilio} km</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Fixed Bottom Button */}
@@ -627,7 +618,7 @@ export default function UserProfile() {
         <div className="fixed bottom-20 left-4 right-4 z-10">
           <Button
             onClick={handleBookAppointment}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg pt-[12px] pb-[12px] mt-[-10px] mb-[-10px]"
           >
             Book Appointment
           </Button>
