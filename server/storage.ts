@@ -977,6 +977,9 @@ export class DatabaseStorage implements IStorage {
         isLiked: currentUserId ? 
           sql<boolean>`EXISTS(SELECT 1 FROM post_likes WHERE post_likes.post_id = posts.id AND post_likes.user_id = ${currentUserId})` : 
           sql<boolean>`false`,
+        isFollowing: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM follows WHERE follows.follower_id = ${currentUserId} AND follows.following_id = posts.user_id)` : 
+          sql<boolean>`false`,
         createdAt: posts.creadoEn,
       })
       .from(posts)
@@ -1002,6 +1005,9 @@ export class DatabaseStorage implements IStorage {
         sharesCount: posts.sharesCount,
         isLiked: currentUserId ? 
           sql<boolean>`EXISTS(SELECT 1 FROM post_likes WHERE post_likes.post_id = posts.id AND post_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
+        isFollowing: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM follows WHERE follows.follower_id = ${currentUserId} AND follows.following_id = posts.user_id)` : 
           sql<boolean>`false`,
         createdAt: posts.creadoEn,
       })
