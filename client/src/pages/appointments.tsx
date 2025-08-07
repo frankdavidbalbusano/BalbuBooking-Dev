@@ -64,11 +64,12 @@ export default function Appointments() {
 
   // Update current time every 10 seconds for better testing and every minute for production
   useEffect(() => {
+    console.log('⚡ Setting up time update interval');
     const interval = setInterval(() => {
       const newTime = new Date();
       console.log(`⏰ Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
       setCurrentTime(newTime);
-    }, 10000); // Update every 10 seconds for testing
+    }, 5000); // Update every 5 seconds for faster testing
 
     return () => clearInterval(interval);
   }, []);
@@ -528,7 +529,12 @@ export default function Appointments() {
               style={{ scrollBehavior: 'smooth' }}
               data-timeline-container>
                 {/* Current Time Dial - only show on today's date */}
-                {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
+                {(() => {
+                  const isToday = isSameDay(selectedDate, new Date());
+                  const position = getCurrentTimePosition();
+                  console.log(`🎯 Dial check: isToday=${isToday}, position=${position}`);
+                  return isToday && position >= 0;
+                })() && (
                   <div 
                     className="absolute left-0 right-0 z-30 pointer-events-none"
                     style={{
