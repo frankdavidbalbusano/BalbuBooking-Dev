@@ -71,7 +71,7 @@ export default function Home() {
       setFollowingUsers(followingIds);
       followingInitialized.current = true;
     }
-  }, [followingData?.length]); // Only depend on length to avoid constant re-runs
+  }, [followingData]); // Depend on followingData but with ref guard
 
   // No more mock posts - using only real data from API
 
@@ -216,12 +216,8 @@ export default function Home() {
         throw new Error("Failed to toggle follow");
       }
 
-      // Invalidate related queries in background for consistency, but DON'T invalidate following to preserve optimistic state
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
+      // Only invalidate minimal queries to avoid triggering re-fetches that overwrite optimistic state
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
-      
-      // Don't invalidate following query to preserve optimistic updates - let it stay until page refresh
       
     } catch (error) {
       console.error("Error toggling follow:", error);
