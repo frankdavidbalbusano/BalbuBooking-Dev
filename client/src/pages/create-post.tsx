@@ -103,18 +103,18 @@ export default function CreatePost() {
   };
 
   return (
-    <div>
+    <div className="app-background min-h-screen">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center relative">
+      <div className="bg-black border-b border-gray-600 px-6 py-4 flex items-center relative">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setLocation("/")}
-          className="mr-3 p-0"
+          className="mr-3 p-0 text-white hover:bg-gray-800"
         >
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <h1 className="font-semibold text-lg text-gray-900">Create Post</h1>
+        <h1 className="font-semibold text-lg text-white">Create Post</h1>
         
         {/* Instagram-style Progress Bar */}
         {isSubmitting && (
@@ -128,18 +128,18 @@ export default function CreatePost() {
       </div>
 
       <div className="px-6 py-6 pb-32">
-        <Card>
+        <Card className="app-card">
           <CardHeader>
             <CardTitle className="flex items-center space-x-3">
               <Avatar className="w-10 h-10">
                 <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
-                <AvatarFallback className="bg-gray-200">
-                  <User className="w-5 h-5 text-gray-500" />
+                <AvatarFallback className="bg-muted">
+                  <User className="w-5 h-5 app-text-muted" />
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h3 className="font-semibold text-gray-900">{user.nombre}</h3>
-                <p className="text-sm text-gray-500 capitalize">{user.rol}</p>
+                <h3 className="font-semibold app-text-primary">{user.nombre}</h3>
+                <p className="text-sm app-text-secondary capitalize">{user.rol}</p>
               </div>
             </CardTitle>
           </CardHeader>
@@ -152,11 +152,11 @@ export default function CreatePost() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="¿Qué quieres compartir con tu comunidad?"
-                  className="min-h-[120px] resize-none border-gray-200 focus:border-blue-500"
+                  className="min-h-[120px] resize-none app-card app-text-primary placeholder:app-text-muted border-gray-600 focus:border-blue-500"
                   maxLength={500}
                 />
                 <div className="flex justify-between items-center mt-2">
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs app-text-muted">
                     {content.length}/500 caracteres
                   </span>
                 </div>
@@ -173,14 +173,14 @@ export default function CreatePost() {
                 />
                 <label
                   htmlFor="image-upload"
-                  className="flex items-center justify-center w-full p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                  className="flex items-center justify-center w-full p-4 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-900/30 transition-colors"
                 >
                   <div className="text-center">
-                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600">
+                    <Camera className="w-8 h-8 app-text-muted mx-auto mb-2" />
+                    <p className="text-sm app-text-secondary">
                       Agregar imagen
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs app-text-muted">
                       PNG, JPG hasta 10MB
                     </p>
                   </div>
@@ -228,16 +228,16 @@ export default function CreatePost() {
       {/* Success Overlay - Instagram style */}
       {showSuccess && (
         <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-8 max-w-sm mx-4 text-center">
+          <div className="app-card rounded-lg p-8 max-w-sm mx-4 text-center">
             <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold app-text-primary mb-2">
               ¡Post Publicado!
             </h3>
-            <p className="text-gray-600">
+            <p className="app-text-secondary">
               Tu post ya está visible en el feed
             </p>
           </div>
