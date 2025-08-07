@@ -426,7 +426,7 @@ export default function UserProfile() {
         {(userProfile?.rol === "barbero" || userProfile?.rol === "duenno") && (
           <div className="mx-6 mb-6 premium-post-card p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Reviews</h3>
+              <h3 className="text-lg font-semibold text-[#ebe6e6]">Reviews</h3>
               {user?.rol === "cliente" && (
                 <Button 
                   size="sm" 
