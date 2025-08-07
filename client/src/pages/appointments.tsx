@@ -161,9 +161,22 @@ export default function Appointments() {
 
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
-    const filteredAppointments = appointments.filter(appointment => 
-      isSameDay(new Date(appointment.fecha), date)
-    );
+    console.log(`🔍 FILTER DEBUG: Looking for appointments on ${format(date, 'yyyy-MM-dd')}`);
+    console.log(`🔍 FILTER DEBUG: Available appointments:`, appointments.map(apt => ({
+      id: apt.id,
+      fecha: apt.fecha,
+      formatted: format(new Date(apt.fecha), 'yyyy-MM-dd HH:mm'),
+      estado: apt.estado
+    })));
+    
+    const filteredAppointments = appointments.filter(appointment => {
+      const appointmentDate = new Date(appointment.fecha);
+      const isSame = isSameDay(appointmentDate, date);
+      console.log(`🔍 FILTER DEBUG: ${format(appointmentDate, 'yyyy-MM-dd HH:mm')} vs ${format(date, 'yyyy-MM-dd')} = ${isSame}`);
+      return isSame;
+    });
+    
+    console.log(`🔍 FILTER DEBUG: Filtered appointments: ${filteredAppointments.length}`, filteredAppointments);
     
     // Sort appointments by time (earliest first)
     return filteredAppointments.sort((a, b) => 
@@ -455,6 +468,11 @@ export default function Appointments() {
     const daysInMonth = getDaysInMonth();
     const timeSlots = generateTimeSlots();
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
+    
+    console.log(`📅 CALENDAR DEBUG: Selected date: ${format(selectedDate, 'yyyy-MM-dd')}`);
+    console.log(`📅 CALENDAR DEBUG: Total appointments loaded: ${appointments.length}`);
+    console.log(`📅 CALENDAR DEBUG: Appointments for selected date: ${appointmentsForSelectedDate.length}`);
+    console.log(`📅 CALENDAR DEBUG: Appointments data:`, appointmentsForSelectedDate);
     
     return (
       <div className="space-y-4">
