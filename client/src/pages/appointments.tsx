@@ -361,17 +361,26 @@ export default function Appointments() {
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Simple calculation based on hour and minute
-    const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
+    // Find the position based on the appointment index that matches current time
+    const currentTimeStr = `${currentHour.toString().padStart(2, '0')}:${currentMinute < 30 ? '00' : '30'}`;
     
-    // Each 30-minute slot has approximately 72px height (60px + 12px spacing)
-    const slotHeight = 72;
-    const position = (totalMinutesFromStart / 30) * slotHeight;
+    // Find the appointment slot that contains current time
+    let position = 0;
+    for (let i = 0; i < appointmentsForSelectedDate.length; i++) {
+      const appointment = appointmentsForSelectedDate[i];
+      const appointmentTime = format(new Date(appointment.fecha), 'HH:mm');
+      
+      if (appointmentTime <= currentTimeStr) {
+        position = i * 120; // Each appointment card is approximately 120px tall
+      } else {
+        break;
+      }
+    }
     
     console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
-    console.log(`🧮 Total slots from 6AM: ${Math.floor(totalMinutesFromStart / 30)} slots`);
+    console.log(`🎯 Looking for time: ${currentTimeStr}, found position: ${position}`);
     
-    return Math.max(0, position);
+    return position;
   };
 
   // Function to check if an appointment is currently active (during its time slot)
@@ -523,7 +532,12 @@ export default function Appointments() {
             <h3 className="text-lg font-semibold text-white mb-2">
               {format(selectedDate, 'EEEE, d MMMM yyyy', { locale: es })}
             </h3>
-            <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
+            {appointmentsForSelectedDate.length === 0 ? (
+              <p className="text-gray-300 text-center py-8">
+                No hay citas programadas para este día
+              </p>
+            ) : (
+              <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
                 {/* Current Time Dial - only show on today's date */}
                 {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
@@ -545,56 +559,18 @@ export default function Appointments() {
                   </div>
                 )}
                 
-                {timeSlots.map((timeSlot, index) => {
-                  const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
-                    format(new Date(apt.fecha), 'HH:mm') === timeSlot
-                  );
+                {appointmentsForSelectedDate.map((appointment, index) => {
                   
-                  const isCurrentTimeSlot = () => {
-                    if (!isSameDay(selectedDate, new Date())) return false;
-                    const now = new Date();
-                    const currentHour = now.getHours();
-                    const currentMinute = now.getMinutes();
-                    
-                    const [slotHour, slotMinute] = timeSlot.split(':').map(Number);
-                    
-                    // Check if current time falls within this 30-minute slot
-                    const slotStart = slotHour * 60 + slotMinute;
-                    const slotEnd = slotStart + 30;
-                    const currentTotalMinutes = currentHour * 60 + currentMinute;
-                    
-                    return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
-                  };
-                  
-                  // Show empty time slot
-                  if (!appointmentAtTime) {
-                    return (
-                      <div
-                        key={timeSlot}
-                        data-time-slot={timeSlot}
-                        className={`p-3 rounded-lg border border-dashed transition-all relative min-h-[60px] ${
-                          isCurrentTimeSlot()
-                            ? 'border-red-400/50 bg-red-600/10'
-                            : 'border-gray-600/30 bg-gray-600/5 hover:bg-gray-600/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
-                          <span className="text-xs text-gray-500">Disponible</span>
-                        </div>
-                      </div>
-                    );
-                  }
-                  
-                  const appointmentTime = new Date(appointmentAtTime.fecha);
+                  const appointmentTime = new Date(appointment.fecha);
+                  const timeSlot = format(appointmentTime, 'HH:mm');
                   const isPast = isBefore(appointmentTime, today);
-                  const isPending = appointmentAtTime.estado === 'pendiente';
-                  const isConfirmed = appointmentAtTime.estado === 'confirmada' || appointmentAtTime.estado === 'próxima';
-                  const isActive = isAppointmentActive(appointmentAtTime);
+                  const isPending = appointment.estado === 'pendiente';
+                  const isConfirmed = appointment.estado === 'confirmada' || appointment.estado === 'próxima';
+                  const isActive = isAppointmentActive(appointment);
                   
                   return (
                     <div
-                      key={timeSlot}
+                      key={appointment.id}
                       data-time-slot={timeSlot}
                       className={`p-4 rounded-lg transition-all ${
                         isActive
@@ -617,10 +593,10 @@ export default function Appointments() {
                             <User className="w-4 h-4 text-gray-300" />
                             <div>
                               <p className="text-white font-medium">
-                                {appointmentAtTime.clientName}
+                                {appointment.clientName}
                               </p>
                               <p className="text-gray-300 text-sm">
-                                {appointmentAtTime.serviceName}
+                                {appointment.serviceName}
                               </p>
                             </div>
                           </div>
@@ -629,14 +605,14 @@ export default function Appointments() {
                         {isPending && !isPast && (
                           <div className="flex space-x-2">
                             <Button
-                              onClick={() => handleConfirmAppointment(appointmentAtTime.id)}
+                              onClick={() => handleConfirmAppointment(appointment.id)}
                               size="sm"
                               className="bg-green-600 hover:bg-green-700 text-white"
                             >
                               Confirmar
                             </Button>
                             <Button
-                              onClick={() => handleRejectAppointment(appointmentAtTime.id)}
+                              onClick={() => handleRejectAppointment(appointment.id)}
                               size="sm"
                               variant="destructive"
                               className="bg-red-600 hover:bg-red-700 text-white"
@@ -659,7 +635,8 @@ export default function Appointments() {
                     </div>
                   );
                 })}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
