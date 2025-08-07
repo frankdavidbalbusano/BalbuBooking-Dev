@@ -1,0 +1,125 @@
+1) Bloquear usuario (solo impacto en feed/posts)
+2) Restringir usuario (solo impacto en feed/posts)
+3) Reportar post/comentario/usuario (solo impacto en feed/posts)
+
+⚠️ Requisitos globales
+- No rompas flujos actuales. Cambios en rama “feature/safety-feed”.
+- Toda operación debe ser idempotente, transaccional cuando aplique.
+- Precedencia: BLOCK > RESTRICT > normal.
+- Alcance: feed, explore/búsqueda, perfiles, likes, comments, shares, menciones y notificaciones relacionadas con posts. (❌ No tocar DMs).
+
+────────────────────────────────────────
+A) BLOQUEAR USUARIO (Posts/Feed)
+Comportamiento:
+- A bloquea a B ⇒ A y B no se ven mutuamente en feed/explore/perfil; no pueden interactuar (like/comment/share) en posts.
+- Ocultar comentarios históricos de B en posts de A (soft-hide).
+- No generar notificaciones A↔B por acciones en posts.
+
+Datos (crear si falta):
+- Tabla `blocks(blocker_id UUID, blocked_id UUID, created_at TIMESTAMPTZ, PK(blocker_id,blocked_id))`
+- Índice inverso `(blocked_id, blocker_id)`.
+
+Enforcement:
+- En TODAS las queries de listing (feed, explore, perfil):
+  - Excluir posts cuyo `author_id` esté bloqueado por `currentUser` o que hayan bloqueado a `currentUser`.
+- En endpoints de interacción (`like`, `comment`, `share`):
+  - Si `isBlocked(currentUser, post.author)` ⇒ `403`.
+- Al bloquear:
+  - Soft-hide de comentarios previos: `comments.visibility='hidden_by_block'` para `author=B` en posts de `A`.
+- Notificaciones:
+  - No encolar notifs para interacciones A↔B.
+
+Auditoría:
+- Verifica filtros anti-block en TODAS las queries del feed/search/perfil.
+- Verifica 403 en interacciones.
+- Verifica ocultamiento de comentarios históricos.
+
+Tests (añadir/ejecutar):
+- Block ⇒ `GET /feed` no retorna posts del bloqueado.
+- Block ⇒ `POST /likes` a post del bloqueado ⇒ 403.
+- Comentarios previos del bloqueado en mis posts ⇒ no públicos.
+
+────────────────────────────────────────
+B) RESTRINGIR USUARIO (Posts/Feed)
+Comportamiento:
+- Comentarios de B en posts de A ⇒ se crean `owner_only` (solo A y B los ven) hasta **aprobación** de A.
+- Likes de B en posts de A ⇒ no generan notificación a A (pueden contar o trackearse aparte).
+- (Opcional) Menciones de B a A ⇒ quedan “pendientes” sin notificar a A hasta aprobar.
+- (Opcional) Compartir: respetar `allow_sharing` del autor.
+
+Datos (crear si falta):
+- Tabla `restrictions(restrictor_id UUID, restricted_id UUID, created_at TIMESTAMPTZ, PK(restrictor_id,restricted_id))`.
+- Columna en `comments.visibility TEXT` con valores: `public | owner_only | hidden_by_block | hidden_by_owner`.
+- (Opcional) `pending_mentions(id, mentioned_id, by_user_id, target_type, target_id, created_at)`.
+
+Enforcement:
+- Al crear comentario `B→post(A)` y `isRestricted(A,B)` ⇒ `visibility='owner_only'`.
+- Endpoints para A:
+  - `POST /comments/{id}/approve` ⇒ `visibility='public'`
+  - `POST /comments/{id}/remove`  ⇒ `visibility='hidden_by_owner'`
+- Likes `B→post(A)`:
+  - Registrar like; **no** notificar a A si `isRestricted(A,B)`.
+- (Opcional) Menciones `B→A`:
+  - Guardar en `pending_mentions`; no notificar hasta aprobar.
+
+Auditoría:
+- Comentarios B→A llegan `owner_only` y cambian a `public` al aprobar.
+- Likes B→A no disparan notificación.
+- (Opcional) Menciones pendientes.
+
+Tests:
+- Comentario B en post de A ⇒ `owner_only`; tras aprobar ⇒ `public`.
+- Like B→post de A ⇒ sin notificación a A.
+- (Opcional) Mención pendiente hasta aprobar.
+
+────────────────────────────────────────
+C) REPORTAR (Posts/Feed)
+Comportamiento:
+- Cualquier usuario puede reportar `post|comment|user` con motivo/categoría.
+- Crea ticket para moderación con estados. Moderación puede: `REMOVE_CONTENT`, `LIMIT_REACH`, `WARN`, `NO_ACTION` (y opcional sanciones al user).
+- Rate-limit para evitar abuso.
+
+Datos (crear si falta):
+- ENUM `report_target('post','comment','user')`.
+- Tabla `reports(id UUID, reporter_id, target_type, target_id, reason_code, details, created_at, status TEXT DEFAULT 'OPEN', under_review BOOLEAN DEFAULT TRUE)`.
+- Tabla `moderation_actions(id, report_id FK, actor_admin_id, action TEXT, payload JSONB, created_at)`.
+
+Enforcement:
+- `POST /reports`: validar target existe; aplicar rate-limit (p.ej. 5/h/usuario; anti-duplicado corto).
+- Moderación:
+  - `GET /admin/reports?status=OPEN` ⇒ mover `IN_REVIEW`.
+  - Acciones:
+    - `REMOVE_CONTENT`: ocultar/eliminar del feed/explore/perfil.
+    - `LIMIT_REACH`: fuera de feed/explore; visible en perfil (si política lo permite).
+    - `WARN`: notificar autor; registrar.
+- Mientras `under_review=TRUE` (según severidad): no incluir en explore/recomendados.
+
+Auditoría:
+- Reportes aparecen en panel admin con trazabilidad en `moderation_actions`.
+- Estados actualizados (`OPEN/IN_REVIEW/ACTION_TAKEN/CLOSED`).
+- Acciones afectan visibilidad como definido.
+
+Tests:
+- Crear reporte válido ⇒ `OPEN + under_review=TRUE`.
+- `REMOVE_CONTENT` saca el post del feed/búsqueda/perfil.
+- `LIMIT_REACH` lo saca de feed/explore pero permanece en perfil.
+- Rate-limit: excedente ⇒ 429.
+
+────────────────────────────────────────
+D) Implementación técnica mínima (guías)
+- Migrations (Drizzle/SQL) para tablas/columnas nuevas; usar transacciones.
+- Helpers:
+  - `isBlocked(a,b)`, `isRestricted(a,b)`.
+- Middleware/guards en listados e interacciones (likes/comments/shares) para aplicar reglas.
+- Notificaciones: chequear `block`/`restrict` antes de encolar.
+- Backfill seguro (soft migrations) si hay datos existentes.
+- Logs: registrar decisiones de moderación.
+
+────────────────────────────────────────
+E) Entregables
+- Diff de migraciones + código (guards, queries actualizadas, endpoints).
+- Informe: qué existía, qué faltaba, qué se implementó.
+- Suite de tests añadidos (unit/integration) y resultados.
+- Plan de rollback (si algo falla).
+
+Ejecuta esto y devuélveme el informe final.
