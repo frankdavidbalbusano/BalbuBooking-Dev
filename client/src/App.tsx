@@ -126,7 +126,12 @@ function AppRouter() {
             </ProtectedRoute>
           </Route>
           <Route path="/business-setup">
-            <ProtectedRoute>
+            <ProtectedRoute allowBusinessSetup={true}>
+              <BusinessSetupNew />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/business-setup-new">
+            <ProtectedRoute allowBusinessSetup={true}>
               <BusinessSetupNew />
             </ProtectedRoute>
           </Route>

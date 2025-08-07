@@ -332,28 +332,21 @@ export default function BusinessSetupNew() {
 
 
 
-            <div className="mt-8 space-y-4">
+            <div className="mt-8">
               <Button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg"
+                variant="outline"
+                className="w-full py-4 bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm rounded-xl font-medium text-lg transition-all"
                 disabled={businessSetupMutation.isPending}
               >
                 {businessSetupMutation.isPending ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                    Configurando Negocio...
+                    Setting Up Business...
                   </>
                 ) : (
-                  "✅ Configurar Mi Negocio"
+                  "✅ Set Up My Business"
                 )}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full py-3"
-                onClick={() => setLocation("/")}
-              >
-                Saltar por ahora
               </Button>
             </div>
           </form>
