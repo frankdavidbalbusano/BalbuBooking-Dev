@@ -3,58 +3,58 @@
 @tailwind utilities;
 
 :root {
-  /* Premium Light Theme */
-  --background: hsl(240, 10%, 98%);
-  --foreground: hsl(240, 10%, 3.9%);
-  --muted: hsl(240, 4.8%, 95.9%);
-  --muted-foreground: hsl(240, 3.8%, 46.1%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(240, 10%, 3.9%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(240, 10%, 3.9%);
-  --border: hsl(240, 5.9%, 90%);
-  --input: hsl(240, 5.9%, 90%);
-  --primary: hsl(240, 5.9%, 10%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(240, 4.8%, 95.9%);
-  --secondary-foreground: hsl(240, 5.9%, 10%);
-  --accent: hsl(240, 4.8%, 95.9%);
-  --accent-foreground: hsl(240, 5.9%, 10%);
+  /* Luna Light Theme - Based on provided palette */
+  --background: hsl(199, 54%, 85%); /* #A7EBF2 - lightest blue */
+  --foreground: hsl(207, 50%, 7%); /* #011C40 - darkest blue */
+  --muted: hsl(202, 48%, 67%); /* #54ACBF - medium blue */
+  --muted-foreground: hsl(207, 42%, 16%); /* #023859 - dark blue */
+  --popover: hsl(199, 54%, 85%);
+  --popover-foreground: hsl(207, 50%, 7%);
+  --card: hsl(199, 54%, 90%); /* Slightly lighter than background */
+  --card-foreground: hsl(207, 50%, 7%);
+  --border: hsl(202, 48%, 67%);
+  --input: hsl(202, 48%, 67%);
+  --primary: hsl(207, 42%, 16%); /* #023859 */
+  --primary-foreground: hsl(199, 54%, 85%);
+  --secondary: hsl(202, 48%, 67%);
+  --secondary-foreground: hsl(207, 50%, 7%);
+  --accent: hsl(202, 25%, 40%); /* #26658C - medium dark */
+  --accent-foreground: hsl(199, 54%, 85%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --success: hsl(142, 76%, 36%);
   --success-foreground: hsl(355, 7%, 97%);
   --warning: hsl(32, 95%, 44%);
   --warning-foreground: hsl(210, 40%, 98%);
-  --ring: hsl(240, 5.9%, 10%);
+  --ring: hsl(207, 42%, 16%);
   --radius: 1.5rem;
 }
 
 .dark {
-  /* Premium Dark Theme - Inspired by design images */
-  --background: hsl(240, 10%, 3.9%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 7%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 7%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(0, 0%, 98%);
-  --primary-foreground: hsl(240, 5.9%, 10%);
-  --secondary: hsl(240, 3.7%, 15.9%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(240, 3.7%, 15.9%);
-  --accent-foreground: hsl(0, 0%, 98%);
+  /* Luna Dark Theme - Deep ocean blues */
+  --background: hsl(207, 50%, 7%); /* #011C40 - darkest */
+  --foreground: hsl(199, 54%, 85%); /* #A7EBF2 - lightest for text */
+  --muted: hsl(207, 42%, 16%); /* #023859 - dark blue */
+  --muted-foreground: hsl(202, 48%, 67%); /* #54ACBF - medium blue for secondary text */
+  --popover: hsl(207, 42%, 16%);
+  --popover-foreground: hsl(199, 54%, 85%);
+  --card: hsl(207, 42%, 12%); /* Slightly lighter than background */
+  --card-foreground: hsl(199, 54%, 85%);
+  --border: hsl(202, 25%, 40%); /* #26658C - medium border */
+  --input: hsl(207, 42%, 16%);
+  --primary: hsl(199, 54%, 85%); /* Light blue for primary actions */
+  --primary-foreground: hsl(207, 50%, 7%);
+  --secondary: hsl(207, 42%, 16%);
+  --secondary-foreground: hsl(199, 54%, 85%);
+  --accent: hsl(202, 48%, 67%);
+  --accent-foreground: hsl(207, 50%, 7%);
   --destructive: hsl(0, 62%, 50%);
-  --destructive-foreground: hsl(0, 0%, 98%);
+  --destructive-foreground: hsl(199, 54%, 85%);
   --success: hsl(142, 76%, 36%);
-  --success-foreground: hsl(355, 7%, 97%);
+  --success-foreground: hsl(199, 54%, 85%);
   --warning: hsl(32, 95%, 44%);
-  --warning-foreground: hsl(210, 40%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
+  --warning-foreground: hsl(199, 54%, 85%);
+  --ring: hsl(199, 54%, 85%);
 }
 
 @layer base {
@@ -81,24 +81,26 @@
     @apply bg-card rounded-3xl p-6 shadow-lg border border-border;
   }
 
-  /* Premium Glass Card Effect */
+  /* Premium Glass Card Effect - Luna Theme */
   .glass-card {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(167, 235, 242, 0.15); /* Light Luna blue with transparency */
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(84, 172, 191, 0.3);
     @apply rounded-3xl;
   }
 
   .dark .glass-card {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(1, 28, 64, 0.8); /* Dark Luna blue with transparency */
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(38, 101, 140, 0.5);
   }
 
-  /* Premium Post Card */
+  /* Premium Post Card - Luna Theme with better contrast */
   .premium-post-card {
     @apply bg-card rounded-3xl p-6 shadow-lg border border-border backdrop-blur-sm;
     transition: all 0.3s ease-in-out;
+    /* Enhanced text contrast */
+    color: hsl(var(--card-foreground));
   }
 
   .premium-post-card:hover {
@@ -107,9 +109,11 @@
   }
 
   .dark .premium-post-card {
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(2, 56, 89, 0.4); /* Luna dark blue with more opacity */
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(84, 172, 191, 0.2);
+    /* Ensure high contrast text in dark mode */
+    color: hsl(var(--card-foreground));
   }
 
   /* Premium Button Styles */
@@ -127,14 +131,25 @@
 
   .premium-button-primary {
     @apply bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-medium shadow-lg;
-    background: linear-gradient(135deg, hsl(240, 5.9%, 10%) 0%, hsl(240, 5.9%, 15%) 100%);
+    background: linear-gradient(135deg, hsl(207, 42%, 16%) 0%, hsl(202, 25%, 40%) 100%);
     transition: all 0.3s ease;
+    /* Ensure text contrast */
+    color: hsl(var(--primary-foreground));
   }
 
   .premium-button-primary:hover {
     @apply shadow-xl;
     transform: translateY(-2px);
-    background: linear-gradient(135deg, hsl(240, 5.9%, 8%) 0%, hsl(240, 5.9%, 12%) 100%);
+    background: linear-gradient(135deg, hsl(207, 42%, 12%) 0%, hsl(202, 25%, 35%) 100%);
+  }
+
+  .dark .premium-button-primary {
+    background: linear-gradient(135deg, hsl(199, 54%, 85%) 0%, hsl(202, 48%, 67%) 100%);
+    color: hsl(var(--primary-foreground));
+  }
+
+  .dark .premium-button-primary:hover {
+    background: linear-gradient(135deg, hsl(199, 54%, 80%) 0%, hsl(202, 48%, 62%) 100%);
   }
 
   .status-badge {
