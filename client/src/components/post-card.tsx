@@ -214,7 +214,7 @@ export default function PostCard({
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
           <div className="flex items-center space-x-3">
-            <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity" onClick={handleProfileClick}>
+            <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity border-2 border-blue-400 hover:border-blue-600" onClick={handleProfileClick}>
               {post.userAvatar ? (
                 <AvatarImage src={post.userAvatar} alt={post.userName} className="object-cover" />
               ) : null}
@@ -225,7 +225,7 @@ export default function PostCard({
             <div>
               <div className="flex items-center space-x-2">
                 <h3 
-                  className="font-semibold text-gray-900 text-sm cursor-pointer hover:text-blue-600 transition-colors" 
+                  className="font-semibold text-blue-600 text-sm cursor-pointer hover:text-blue-800 transition-colors underline" 
                   onClick={handleProfileClick}
                 >
                   {post.userName}
