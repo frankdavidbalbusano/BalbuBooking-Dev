@@ -491,11 +491,11 @@ export default function Chat() {
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen premium-gradient">
       <div ref={scrollContainerRef} className="pt-4 pb-24">
         <div className="max-w-md mx-auto">
           {/* Tabs */}
-          <div className="bg-[#1a1a1a] border-b border-white/10 px-4">
+          <div className="bg-white/10 backdrop-blur-xl border-b border-white/20 px-4">
             <div className="flex">
               <button
                 onClick={() => setActiveTab("messages")}
@@ -532,7 +532,7 @@ export default function Chat() {
           </div>
 
           {/* Search Bar */}
-          <div className="p-4 bg-[#1a1a1a] border-b border-white/10">
+          <div className="p-4 bg-white/10 backdrop-blur-xl border-b border-white/20">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
               <Input

@@ -252,9 +252,9 @@ export default function ChatConversation() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 max-w-md mx-auto">
+    <div className="flex flex-col h-screen premium-gradient max-w-md mx-auto">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 safe-area-top">
+      <div className="bg-white/10 backdrop-blur-xl border-b border-white/20 sticky top-0 z-10 safe-area-top">
         <div className="px-3 py-3 sm:px-4 sm:py-4 flex items-center">
           <Button
             variant="ghost"
