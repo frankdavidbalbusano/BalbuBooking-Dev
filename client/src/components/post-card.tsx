@@ -439,7 +439,7 @@ export default function PostCard({
                     : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
                 }`}
               >
-                {isFollowing ? "Followed" : "Follow"}
+                {isFollowing ? "Siguiendo" : "Seguir"}
               </Button>
             )}
           </div>
