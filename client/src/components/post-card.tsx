@@ -431,12 +431,12 @@ export default function PostCard({
             {!isOwnPost && canFollow && (
               <Button
                 onClick={handleFollow}
-                variant={isFollowing ? "secondary" : "outline"}
+                variant={isFollowing ? "secondary" : "default"}
                 size="sm"
-                className={`premium-button h-8 px-4 text-sm rounded-xl font-medium ${
+                className={`h-8 px-4 text-sm rounded-xl font-medium transition-all ${
                   isFollowing 
-                    ? "bg-secondary text-secondary-foreground" 
-                    : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    ? "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300" 
+                    : "bg-blue-600 text-white hover:bg-blue-700 border-0"
                 }`}
               >
                 {isFollowing ? "Siguiendo" : "Seguir"}
