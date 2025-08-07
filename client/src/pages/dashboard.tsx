@@ -168,7 +168,7 @@ export default function Dashboard() {
 
   const uniqueClients = new Set(appointments.map((apt: any) => apt.clienteId)).size;
 
-  const userPosts = posts.filter((post: any) => post.autorId === user?.id);
+  const userPosts = Array.isArray(posts) ? posts.filter((post: any) => post.autorId === user?.id) : [];
 
   const dashboardStats = {
     todayAppointments,
