@@ -556,9 +556,11 @@ export default function Appointments() {
                 
                 {/* Timeline with all slots from 6:00 AM to 11:00 PM */}
                 {timeSlots.map((timeSlot, index) => {
+                  console.log(`🕐 Processing time slot: ${timeSlot}`);
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
                   );
+                  console.log(`📋 Slot ${timeSlot} has appointment:`, !!appointmentAtTime);
                   
                   const isCurrentTimeSlot = () => {
                     if (!isSameDay(selectedDate, new Date())) return false;
