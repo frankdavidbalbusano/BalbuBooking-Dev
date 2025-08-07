@@ -547,7 +547,7 @@ export default function Chat() {
           {/* Content based on active tab */}
           {activeTab === "messages" ? (
             /* Chat Messages List */
-            <div className="bg-transparent">
+            (<div className="bg-transparent mt-[10px] mb-[10px]">
               {conversationsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -618,10 +618,10 @@ export default function Chat() {
                   </div>
                 ))
               )}
-            </div>
+            </div>)
           ) : (
             /* Chat Requests List */
-            <div className="bg-transparent">
+            (<div className="bg-transparent">
               {requestsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -681,16 +681,16 @@ export default function Chat() {
                               {/* Show different UI based on whether user sent or received the request */}
                               {isUserSender ? (
                                 /* User sent this request - show pending status and make clickable */
-                                <div className="flex items-center justify-between">
+                                (<div className="flex items-center justify-between">
                                   <div className="flex items-center">
                                     <Clock className="w-4 h-4 text-yellow-500 mr-2" />
                                     <span className="text-sm text-yellow-400 font-medium">Pendiente</span>
                                   </div>
                                   <span className="text-xs text-gray-400">Toca para ver chat</span>
-                                </div>
+                                </div>)
                               ) : (
                                 /* User received this request - show accept/reject buttons */
-                                <div className="flex space-x-2" onClick={(e) => e.stopPropagation()}>
+                                (<div className="flex space-x-2" onClick={(e) => e.stopPropagation()}>
                                   <Button
                                     size="sm"
                                     onClick={() => handleChatRequestAction(request.id, 'accept')}
@@ -710,7 +710,7 @@ export default function Chat() {
                                     <X className="w-4 h-4 mr-1" />
                                     {rejectRequestMutation.isPending ? "Rechazando..." : "Rechazar"}
                                   </Button>
-                                </div>
+                                </div>)
                               )}
                             </div>
                           </div>
@@ -719,11 +719,10 @@ export default function Chat() {
                     );
                   })
               )}
-            </div>
+            </div>)
           )}
         </div>
       </div>
-
       {/* Floating New Chat Button */}
       <Dialog open={showNewChatModal} onOpenChange={setShowNewChatModal}>
         <DialogTrigger asChild>
