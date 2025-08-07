@@ -335,7 +335,7 @@ export default function PostCard({
 
         {/* Content */}
         <div className="px-4 pb-3">
-          <p className="text-foreground text-base leading-relaxed">{post.content}</p>
+          <p className="text-base leading-relaxed text-[#ffffff]">{post.content}</p>
         </div>
 
         {/* Images - Full Width to Card Edges */}
