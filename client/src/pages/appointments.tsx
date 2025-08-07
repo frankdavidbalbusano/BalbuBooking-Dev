@@ -696,7 +696,7 @@ export default function Appointments() {
           value={activeTab} 
           onValueChange={setActiveTab}
         >
-          <TabsList className="grid w-full grid-cols-3 glass-card-premium">
+          <TabsList className="grid w-full grid-cols-3 glass-card-premium sticky top-0 z-50 backdrop-blur-xl bg-white/10 shadow-lg">
             <TabsTrigger value="calendar" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Calendario</TabsTrigger>
             <TabsTrigger value="upcoming" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Próximas</TabsTrigger>
             <TabsTrigger value="pending" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Pendientes</TabsTrigger>
@@ -712,7 +712,7 @@ export default function Appointments() {
             />
           </TabsContent>
 
-          <TabsContent value={activeTab} className="mt-6">
+          <TabsContent value={activeTab} className="mt-6 pt-4">
             {activeTab !== "calendar" && (
             <div className="space-y-4">
               {getFilteredAppointments(activeTab).length === 0 ? (
@@ -732,30 +732,41 @@ export default function Appointments() {
                 </Card>
               ) : (
                 getFilteredAppointments(activeTab).map((appointment) => (
-                  <Card key={appointment.id} className="app-card">
+                  <Card 
+                    key={appointment.id} 
+                    className={`
+                      relative overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl backdrop-blur-md border-0
+                      ${appointment.estado === "pendiente" 
+                        ? "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white" 
+                        : appointment.estado === "confirmada" || appointment.estado === "próxima"
+                          ? "bg-gradient-to-br from-red-600/90 to-red-700/90 text-white"
+                          : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white"
+                      }
+                    `}
+                  >
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 app-card-muted rounded-full flex items-center justify-center">
-                            <User className="w-6 h-6 app-text-muted" />
+                          <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                            <User className="w-6 h-6 text-white" />
                           </div>
                           <div>
-                            <h3 className="font-semibold app-text-primary">
+                            <h3 className="font-semibold text-white">
                               {user?.rol === "cliente" ? appointment.barberName : appointment.clientName}
                             </h3>
-                            <p className="text-sm app-text-secondary">{appointment.serviceName}</p>
+                            <p className="text-sm text-white/90">{appointment.serviceName}</p>
                             {user?.rol === "cliente" && (
-                              <p className="text-xs app-text-muted">{appointment.businessName}</p>
+                              <p className="text-xs text-white/75">{appointment.businessName}</p>
                             )}
                           </div>
                         </div>
-                        <Badge className={getStatusColor(appointment.estado)}>
+                        <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
                           {getStatusText(appointment.estado)}
                         </Badge>
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div className="flex items-center text-sm app-text-secondary">
+                        <div className="flex items-center text-sm text-white/90">
                           <Calendar className="w-4 h-4 mr-2" />
                           {new Date(appointment.fecha).toLocaleDateString('es-ES', {
                             weekday: 'long',
@@ -764,18 +775,18 @@ export default function Appointments() {
                             day: 'numeric'
                           })}
                         </div>
-                        <div className="flex items-center text-sm app-text-secondary">
+                        <div className="flex items-center text-sm text-white/90">
                           <Clock className="w-4 h-4 mr-2" />
                           {format(new Date(appointment.fecha), 'HH:mm')} ({appointment.serviceDuration} min)
                         </div>
                         {user?.rol === "cliente" && appointment.businessAddress && (
-                          <div className="flex items-center text-sm app-text-secondary col-span-2">
+                          <div className="flex items-center text-sm text-white/90 col-span-2">
                             <MapPin className="w-4 h-4 mr-2" />
                             {appointment.businessAddress}
                           </div>
                         )}
                         {user?.rol !== "cliente" && appointment.clientPhone && (
-                          <div className="flex items-center text-sm app-text-secondary">
+                          <div className="flex items-center text-sm text-white/90">
                             <Phone className="w-4 h-4 mr-2" />
                             {appointment.clientPhone}
                           </div>
@@ -783,7 +794,7 @@ export default function Appointments() {
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div className="text-lg font-semibold app-text-primary">
+                        <div className="text-lg font-semibold text-white">
                           S/ {appointment.totalPrice}
                         </div>
                         
@@ -825,8 +836,8 @@ export default function Appointments() {
                       </div>
 
                       {appointment.notes && (
-                        <div className="mt-4 p-3 app-card-muted rounded-lg">
-                          <p className="text-sm app-text-secondary">
+                        <div className="mt-4 p-3 bg-white/10 rounded-lg backdrop-blur-sm">
+                          <p className="text-sm text-white/90">
                             <strong>Notas:</strong> {appointment.notes}
                           </p>
                         </div>
