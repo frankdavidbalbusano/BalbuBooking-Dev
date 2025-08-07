@@ -62,13 +62,23 @@ export default function UserProfile() {
   });
 
   // Check if current user is following this user
-  const { data: isFollowingData } = useQuery<boolean>({
+  const { data: isFollowingData, isLoading: isFollowingLoading, refetch: refetchFollowing } = useQuery<boolean>({
     queryKey: ["/api/users", userId, "is-following"],
     enabled: !!userId && !!user && user.id !== userId,
     staleTime: 0, // Always consider data stale to force refresh
-    cacheTime: 5 * 60 * 1000, // Keep in cache for 5 minutes
-    refetchOnMount: true, // Always refetch when component mounts
+    gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes (v5 syntax)
+    refetchOnMount: "always", // Always refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window gains focus
+    retry: 1, // Retry once on failure
+  });
+
+  // Debug logging for follow state
+  console.log('👥 Follow state debug:', { 
+    userId, 
+    currentUserId: user?.id, 
+    isFollowingData, 
+    isFollowingLoading,
+    enabled: !!userId && !!user && user.id !== userId 
   });
 
   // Get barber details to get barberId for availability status
@@ -120,6 +130,7 @@ export default function UserProfile() {
       
       // Set the new follow state immediately in cache
       queryClient.setQueryData(["/api/users", targetUserId, "is-following"], newFollowState);
+      console.log('👥 Cache updated with new state:', newFollowState);
       
       // Invalidate ALL relevant queries to ensure consistency
       queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "followers"] });
@@ -128,13 +139,11 @@ export default function UserProfile() {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update posts feed
       
-      // Force background refetch to sync with server
+      // Force immediate refetch of follow state
       setTimeout(() => {
-        queryClient.refetchQueries({ 
-          queryKey: ["/api/users", targetUserId, "is-following"],
-          type: 'active' 
-        });
-      }, 500);
+        console.log('👥 Forcing refetch of is-following query');
+        refetchFollowing();
+      }, 100);
     },
     onError: (error, targetUserId) => {
       console.error("👥 Error in follow mutation:", error);
