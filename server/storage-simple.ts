@@ -297,20 +297,7 @@ export class MemStorage implements IStorage {
       this.likes.add(key);
       post.likesCount++;
       
-      // Create notification for the post owner (only if it's not self-like)
-      if (post.userId !== userId) {
-        const liker = this.users.find(u => u.id === userId);
-        if (liker) {
-          await this.createNotification({
-            userId: post.userId,
-            type: 'like',
-            title: 'Nuevo me gusta',
-            message: `A ${liker.nombre} le gustó tu publicación`,
-            relatedId: postId,
-            fromUserId: userId
-          });
-        }
-      }
+      // Like notifications are disabled per user request
       
       return { isLiked: true };
     }
