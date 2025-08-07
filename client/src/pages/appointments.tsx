@@ -345,6 +345,27 @@ export default function Appointments() {
     }
   };
 
+  // Function to calculate current time position in the timeline
+  const getCurrentTimePosition = () => {
+    const now = currentTime; // Use currentTime state that updates every minute
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    
+    // If before 6 AM, don't show the dial
+    if (currentHour < 6) return -100;
+    // If after 11 PM, position at the end
+    if (currentHour >= 23) return 2000;
+    
+    // Calculate position based on 30-minute slots starting at 6:00 AM
+    const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
+    const slotHeight = 68; // Height of each slot + gap (p-4 + space-y-2)
+    
+    // Calculate exact position within the slot
+    const position = (totalMinutesFromStart / 30) * slotHeight;
+    
+    return Math.max(0, position);
+  };
+
   // Function to check if an appointment is currently active (during its time slot)
   const isAppointmentActive = (appointment: any) => {
     const now = currentTime;
@@ -499,8 +520,29 @@ export default function Appointments() {
                 No hay citas programadas para este día
               </p>
             ) : (
-              <div className="max-h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-                {timeSlots.map(timeSlot => {
+              <div className="max-h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
+                {/* Current Time Dial - only show on today's date */}
+                {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
+                  <div 
+                    className="absolute left-0 right-0 z-20 pointer-events-none transition-all duration-1000 ease-linear"
+                    style={{
+                      top: `${getCurrentTimePosition()}px`
+                    }}
+                  >
+                    <div className="flex items-center px-2">
+                      <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse mr-2 shadow-lg"></div>
+                      <div className="flex-1 h-0.5 bg-red-500 relative shadow-md">
+                        <div className="absolute right-0 top-1/2 transform -translate-y-1/2 -translate-x-2">
+                          <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold animate-pulse shadow-lg">
+                            {format(currentTime, 'HH:mm')}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {timeSlots.map((timeSlot, index) => {
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
                   );
@@ -508,10 +550,17 @@ export default function Appointments() {
                   const isCurrentTimeSlot = () => {
                     if (!isSameDay(selectedDate, new Date())) return false;
                     const now = new Date();
-                    const currentTimeString = format(now, 'HH:mm');
-                    return timeSlot === currentTimeString || 
-                           (timeSlot.endsWith(':00') && currentTimeString >= timeSlot && currentTimeString < `${parseInt(timeSlot.split(':')[0]) + 1}:00`) ||
-                           (timeSlot.endsWith(':30') && currentTimeString >= timeSlot && currentTimeString < `${timeSlot.split(':')[0]}:59`);
+                    const currentHour = now.getHours();
+                    const currentMinute = now.getMinutes();
+                    
+                    const [slotHour, slotMinute] = timeSlot.split(':').map(Number);
+                    
+                    // Check if current time falls within this 30-minute slot
+                    const slotStart = slotHour * 60 + slotMinute;
+                    const slotEnd = slotStart + 30;
+                    const currentTotalMinutes = currentHour * 60 + currentMinute;
+                    
+                    return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
                   };
                   
                   // Show empty time slots with a subtle indicator
@@ -520,17 +569,14 @@ export default function Appointments() {
                       <div
                         key={timeSlot}
                         data-time-slot={timeSlot}
-                        className={`p-2 rounded-lg border border-dashed transition-all ${
+                        className={`p-2 rounded-lg border border-dashed transition-all relative ${
                           isCurrentTimeSlot()
-                            ? 'border-red-400/50 bg-red-600/10 relative'
+                            ? 'border-red-400/50 bg-red-600/10'
                             : 'border-gray-600/30 bg-gray-600/5'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
-                          {isCurrentTimeSlot() && (
-                            <span className="text-xs text-red-400 font-semibold animate-pulse">AHORA</span>
-                          )}
                         </div>
                       </div>
                     );

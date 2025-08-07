@@ -70,6 +70,7 @@ Comprehensive relational schema including:
 - **Enhancements**: Optional notes field (200 char), confirmation dialogs.
 - **Notifications**: Automatic notification creation with SMS integration.
 - **Timeline UI**: Active appointments (during service time) show green background with animated "EN CURSO" badge, automatically updating every minute.
+- **Real-Time Dial**: Moving red dial indicator shows current time position on timeline, updating live every minute with precise positioning.
 
 #### Social Features
 - **Content**: Post creation/sharing by barbers/owners.
