@@ -292,12 +292,16 @@ export default function ChatConversation() {
               variant="ghost"
               className="p-2 ml-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
               onClick={() => {
+                console.log("🗓️ Booking button clicked!");
+                console.log("Chat partner rol:", (chatPartner as any)?.rol);
+                console.log("User ID:", userId);
+                
                 if ((chatPartner as any)?.rol === "barbero") {
-                  // Navigate to book appointment with this barber
-                  setLocation(`/select-barber?barberId=${userId}`);
+                  console.log("Navigating to user profile for barbero:", userId);
+                  setLocation(`/user/${userId}`);
                 } else if ((chatPartner as any)?.rol === "duenno") {
-                  // Navigate to business profile for business owner
-                  setLocation(`/business-detail/${userId}`);
+                  console.log("Navigating to business profile with userId:", userId);
+                  setLocation(`/business/${userId}`);
                 }
               }}
             >
