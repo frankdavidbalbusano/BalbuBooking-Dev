@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import FollowButton from "@/components/follow-button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useMemo } from "react";
 
 interface Service {
   id: string;
@@ -61,24 +62,29 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
-  // Check if current user is following this user
-  const { data: isFollowingData, isLoading: isFollowingLoading, refetch: refetchFollowing } = useQuery<boolean>({
-    queryKey: ["/api/users", userId, "is-following"],
-    enabled: !!userId && !!user && user.id !== userId,
+  // Get followers to determine if current user is following
+  const { data: followers } = useQuery<any[]>({
+    queryKey: ["/api/users", userId, "followers"],
+    enabled: !!userId,
     staleTime: 0, // Always consider data stale to force refresh
     gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes (v5 syntax)
     refetchOnMount: "always", // Always refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window gains focus
-    retry: 1, // Retry once on failure
   });
+
+  // Determine if current user is following based on followers list
+  const isFollowingData = useMemo(() => {
+    if (!followers || !user?.id || user.id === userId) return false;
+    return followers.some(follower => follower.id === user.id);
+  }, [followers, user?.id, userId]);
 
   // Debug logging for follow state
   console.log('👥 Follow state debug:', { 
     userId, 
     currentUserId: user?.id, 
     isFollowingData, 
-    isFollowingLoading,
-    enabled: !!userId && !!user && user.id !== userId 
+    followersCount: followers?.length || 0,
+    followers: followers?.map(f => f.id) || []
   });
 
   // Get barber details to get barberId for availability status
@@ -139,10 +145,10 @@ export default function UserProfile() {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update posts feed
       
-      // Force immediate refetch of follow state
+      // Force immediate refetch of followers to update follow state
       setTimeout(() => {
-        console.log('👥 Forcing refetch of is-following query');
-        refetchFollowing();
+        console.log('👥 Forcing refetch of followers query');
+        queryClient.refetchQueries({ queryKey: ["/api/users", targetUserId, "followers"] });
       }, 100);
     },
     onError: (error, targetUserId) => {
