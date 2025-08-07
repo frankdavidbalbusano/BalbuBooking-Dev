@@ -261,8 +261,8 @@ export default function Appointments() {
 
       if (response.ok) {
         const data = await response.json();
-        // Navigate to chat page
-        setLocation(`/chat/${data.conversationId}`);
+        // Navigate to chat with the user ID (not conversation ID)
+        setLocation(`/chat/${targetUserId}`);
       } else {
         console.error("Failed to create conversation");
         alert("Error al iniciar conversación");
