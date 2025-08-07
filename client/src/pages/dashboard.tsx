@@ -208,7 +208,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <div ref={scrollContainerRef} className="min-h-screen app-background pb-20 pt-8">
+      <div ref={scrollContainerRef} className="min-h-screen premium-gradient pb-20 pt-8">
         {/* Header Actions */}
         <div className="max-w-md mx-auto px-4 pt-4">
           <div className="flex items-center justify-between mb-4">
@@ -230,99 +230,98 @@ export default function Dashboard() {
         <div className="max-w-md mx-auto px-4 py-6 space-y-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-4">
-          <Card className="app-card">
-            <CardContent className="p-4">
+          <div className="premium-dashboard-card">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Hoy</p>
-                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.todayAppointments}</p>
-                  <p className="text-xs app-text-muted">Citas</p>
+                  <p className="text-sm text-gray-300">Today</p>
+                  <p className="text-2xl font-bold text-white">{dashboardStats.todayAppointments}</p>
+                  <p className="text-xs text-gray-400">Appointments</p>
                 </div>
-                <Calendar className="w-8 h-8 text-primary" />
+                <Calendar className="w-8 h-8 text-blue-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          <Card className="app-card">
-            <CardContent className="p-4">
+          <div className="premium-dashboard-card">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Esta semana</p>
-                  <p className="text-2xl font-bold app-text-primary">${dashboardStats.weekRevenue}</p>
-                  <p className="text-xs app-text-muted">Ingresos</p>
+                  <p className="text-sm text-gray-300">This week</p>
+                  <p className="text-2xl font-bold text-white">${dashboardStats.weekRevenue}</p>
+                  <p className="text-xs text-gray-400">Revenue</p>
                 </div>
-                <DollarSign className="w-8 h-8 text-green-500" />
+                <DollarSign className="w-8 h-8 text-green-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Followers Card with Modal */}
-          <Card 
-            className="app-card cursor-pointer hover:opacity-80 transition-colors"
+          <div 
+            className="premium-dashboard-card cursor-pointer hover:opacity-80 transition-colors"
             onClick={() => setShowFollowersModal(true)}
           >
-            <CardContent className="p-4">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Seguidores</p>
-                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.followersCount}</p>
-                  <p className="text-xs app-text-muted">Total</p>
+                  <p className="text-sm text-gray-300">Followers</p>
+                  <p className="text-2xl font-bold text-white">{dashboardStats.followersCount}</p>
+                  <p className="text-xs text-gray-400">Total</p>
                 </div>
-                <Users className="w-8 h-8 text-blue-500" />
+                <Users className="w-8 h-8 text-blue-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Following Card with Modal */}
-          <Card 
-            className="app-card cursor-pointer hover:opacity-80 transition-colors"
+          <div 
+            className="premium-dashboard-card cursor-pointer hover:opacity-80 transition-colors"
             onClick={() => setShowFollowingModal(true)}
           >
-            <CardContent className="p-4">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Siguiendo</p>
-                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.followingCount}</p>
-                  <p className="text-xs app-text-muted">Total</p>
+                  <p className="text-sm text-gray-300">Following</p>
+                  <p className="text-2xl font-bold text-white">{dashboardStats.followingCount}</p>
+                  <p className="text-xs text-gray-400">Total</p>
                 </div>
-                <UserPlus className="w-8 h-8 text-purple-500" />
+                <UserPlus className="w-8 h-8 text-purple-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          <Card className="app-card">
-            <CardContent className="p-4">
+          <div className="premium-dashboard-card">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Total</p>
-                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.totalClients}</p>
-                  <p className="text-xs app-text-muted">Clientes</p>
+                  <p className="text-sm text-gray-300">Total</p>
+                  <p className="text-2xl font-bold text-white">{dashboardStats.totalClients}</p>
+                  <p className="text-xs text-gray-400">Clients</p>
                 </div>
-                <Users className="w-8 h-8 text-green-500" />
+                <Users className="w-8 h-8 text-green-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          <Card className="app-card">
-            <CardContent className="p-4">
+          <div className="premium-dashboard-card">
+            <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm app-text-secondary">Calificación</p>
-                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.avgRating}</p>
-                  <p className="text-xs app-text-muted">Promedio</p>
+                  <p className="text-sm text-gray-300">Rating</p>
+                  <p className="text-2xl font-bold text-white">{dashboardStats.avgRating}</p>
+                  <p className="text-xs text-gray-400">Average</p>
                 </div>
-                <Star className="w-8 h-8 text-yellow-500" />
+                <Star className="w-8 h-8 text-yellow-400" />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Quick Actions */}
-        <Card className="app-card">
-          <CardHeader>
-            <CardTitle className="text-lg app-text-primary">Acciones rápidas</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <div className="glass-card-premium">
+          <div className="p-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+            <div className="space-y-3">
             <Button 
               onClick={handleViewAppointments}
               variant="outline" 
@@ -347,78 +346,77 @@ export default function Dashboard() {
               <TrendingUp className="w-4 h-4 mr-3" />
               Ver estadísticas
             </Button>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
 
         {/* Recent Appointments */}
-        <Card className="app-card">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg app-text-primary">Citas de hoy</CardTitle>
+        <div className="glass-card-premium">
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">Today's Appointments</h3>
               <Button 
                 onClick={handleViewAppointments}
                 variant="ghost" 
                 size="sm"
+                className="text-blue-400 hover:text-blue-300"
               >
-                Ver todas
+                View all
               </Button>
             </div>
-          </CardHeader>
-          <CardContent>
             <div className="space-y-3">
               {recentAppointments.map((appointment) => (
                 <div
                   key={appointment.id}
-                  className="flex items-center justify-between p-3 app-card-muted rounded-lg"
+                  className="flex items-center justify-between p-3 premium-appointment-card rounded-lg"
                 >
                   <div className="flex-1">
-                    <p className="font-medium app-text-primary">{appointment.clientName}</p>
-                    <p className="text-sm app-text-secondary">{appointment.service}</p>
-                    <div className="flex items-center text-xs app-text-muted mt-1">
+                    <p className="font-medium text-white">{appointment.clientName}</p>
+                    <p className="text-sm text-gray-300">{appointment.service}</p>
+                    <div className="flex items-center text-xs text-gray-400 mt-1">
                       <Clock className="w-3 h-3 mr-1" />
                       {appointment.time}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold app-text-primary">${appointment.price}</p>
+                    <p className="font-semibold text-white">${appointment.price}</p>
                     <Badge 
                       variant={appointment.status === "confirmed" ? "default" : "secondary"}
-                      className={appointment.status === "confirmed" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}
+                      className={appointment.status === "confirmed" ? "bg-green-600 text-white" : "bg-yellow-600 text-white"}
                     >
-                      {appointment.status === "confirmed" ? "Confirmada" : "Pendiente"}
+                      {appointment.status === "confirmed" ? "Confirmed" : "Pending"}
                     </Badge>
                   </div>
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Recent Posts Performance */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Rendimiento de posts</CardTitle>
+        <div className="glass-card-premium">
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">Posts Performance</h3>
               <Button 
                 onClick={handleCreatePost}
                 variant="ghost" 
                 size="sm"
+                className="text-blue-400 hover:text-blue-300"
               >
                 <Plus className="w-4 h-4 mr-1" />
-                Crear
+                Create
               </Button>
             </div>
-          </CardHeader>
-          <CardContent>
             <div className="space-y-3">
               {recentPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 glass-card rounded-lg"
                 >
                   <div className="flex-1">
-                    <p className="text-sm text-gray-900 mb-2">{post.content}</p>
-                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                    <p className="text-sm text-white mb-2">{post.content}</p>
+                    <div className="flex items-center space-x-4 text-xs text-gray-300">
                       <div className="flex items-center">
                         <Eye className="w-3 h-3 mr-1" />
                         {post.views}
@@ -434,14 +432,14 @@ export default function Dashboard() {
                       <span>{post.timeAgo}</span>
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white">
                     <MoreHorizontal className="w-4 h-4" />
                   </Button>
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
         
         {/* Extra bottom padding to ensure content is visible above navigation */}
         <div className="h-32"></div>
