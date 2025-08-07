@@ -10,15 +10,15 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Default to light theme with Luna color palette
-  const [theme, setTheme] = useState<Theme>("light");
+  // Default to dark theme for premium design
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const root = document.documentElement;
-    // Apply light theme by default with Luna colors
-    root.classList.remove("dark");
+    // Apply dark theme by default
+    root.classList.add("dark");
     // Save theme preference
-    localStorage.setItem("theme", "light");
+    localStorage.setItem("theme", "dark");
   }, []);
 
   // Enable theme toggle
