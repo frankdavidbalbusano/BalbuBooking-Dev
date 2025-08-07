@@ -62,7 +62,7 @@ Comprehensive relational schema including:
 - **Performance Optimization**: Complete optimization with verbose logging removed from all components and service worker, search debouncing (300ms), WebSocket queries optimized, component memoization enhanced, production console logs cleaned, polling intervals reduced (60s), and auto-reconnection WebSocket logic implemented for better resilience and performance
 - **Instagram-Style Posts Grid**: Integrated PostsGrid component in Dashboard (6 posts max) and Profile pages (9 posts max) with thumbnail view, create button functionality, and direct editing access for barbers/owners
 - **Moderation System**: Complete implementation with modal tabs (Bloqueados, Ocultos, Reportados), red moderation button in profile, undo functionality, and cache invalidation after user actions
-- **Chat Logic Confirmed**: Chat creation occurs ONLY after appointment confirmation (automatic if autoConfirmBookings: true, or manual confirmation by barber)
+- **Chat Logic Confirmed**: Chat creation occurs ONLY after appointment confirmation (automatic if autoConfirmBookings: true, or manual confirmation by barber) - USER REPEATEDLY CONFIRMED THIS UNDERSTANDING
 
 #### Multi-Role User System
 - **Cliente**: Search, book services, leave reviews, follow barbers.
