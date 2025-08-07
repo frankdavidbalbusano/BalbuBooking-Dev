@@ -60,27 +60,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-scroll to current time when component loads or date changes
-  useEffect(() => {
-    if (timelineRef.current && isToday(selectedDate) && timelineData?.hasAppointments) {
-      const scrollToCurrentTime = () => {
-        const currentTimeElement = timelineRef.current?.querySelector('[data-current-time="true"]');
-        if (currentTimeElement) {
-          console.log(`🎯 AUTO-SCROLL: Scrolling to current time element`);
-          currentTimeElement.scrollIntoView({ 
-            behavior: 'smooth',
-            block: 'center' // Centra el elemento en la pantalla
-          });
-        } else {
-          console.log(`🎯 AUTO-SCROLL: Current time element not found`);
-        }
-      };
 
-      // Small delay to ensure DOM has rendered
-      const timeoutId = setTimeout(scrollToCurrentTime, 100);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [selectedDate, timelineData?.hasAppointments]);
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -147,6 +127,28 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       hasAppointments: true
     };
   }, [dayAppointments, currentTime]);
+
+  // Auto-scroll to current time when component loads or date changes
+  useEffect(() => {
+    if (timelineRef.current && isToday(selectedDate) && timelineData?.hasAppointments) {
+      const scrollToCurrentTime = () => {
+        const currentTimeElement = timelineRef.current?.querySelector('[data-current-time="true"]');
+        if (currentTimeElement) {
+          console.log(`🎯 AUTO-SCROLL: Scrolling to current time element`);
+          currentTimeElement.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'center' // Centra el elemento en la pantalla
+          });
+        } else {
+          console.log(`🎯 AUTO-SCROLL: Current time element not found`);
+        }
+      };
+
+      // Small delay to ensure DOM has rendered
+      const timeoutId = setTimeout(scrollToCurrentTime, 100);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [selectedDate, timelineData?.hasAppointments]);
 
   const handleDayClick = (date: Date) => {
     setSelectedDate(date);

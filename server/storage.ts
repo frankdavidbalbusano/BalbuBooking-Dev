@@ -1064,7 +1064,9 @@ export class DatabaseStorage implements IStorage {
     // Delete related data first to avoid foreign key constraint violations
     // 1. Delete comment likes first (they reference comments)
     await db.delete(commentLikes).where(
-      sql`comment_id IN (SELECT id FROM post_comments WHERE post_id = ${id})`
+      commentLikes.commentId.in(
+        db.select({ id: postComments.id }).from(postComments).where(eq(postComments.postId, id))
+      )
     );
     
     // 2. Delete post comments
