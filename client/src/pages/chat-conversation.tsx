@@ -264,20 +264,26 @@ export default function ChatConversation() {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <Avatar className="w-9 h-9 sm:w-10 sm:h-10 mr-3">
-            <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
-            <AvatarFallback className="bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400">
-              <User className="w-4 h-4 sm:w-5 sm:h-5" />
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate">
-              {(chatPartner as any)?.nombre || "Usuario"}
-            </h3>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 capitalize truncate">
-              {(chatPartner as any)?.rol || "usuario"}
-            </p>
-          </div>
+          <Button
+            variant="ghost" 
+            className="flex-1 p-0 h-auto justify-start hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"
+            onClick={() => setLocation(`/user-profile/${userId}`)}
+          >
+            <Avatar className="w-9 h-9 sm:w-10 sm:h-10 mr-3">
+              <AvatarImage src={(chatPartner as any)?.profileImageUrl} />
+              <AvatarFallback className="bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400">
+                <User className="w-4 h-4 sm:w-5 sm:h-5" />
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0 text-left">
+              <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate">
+                {(chatPartner as any)?.nombre || "Usuario"}
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 capitalize truncate">
+                {(chatPartner as any)?.rol || "usuario"}
+              </p>
+            </div>
+          </Button>
         </div>
       </div>
 
