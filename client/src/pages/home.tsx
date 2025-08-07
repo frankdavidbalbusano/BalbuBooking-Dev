@@ -372,7 +372,7 @@ export default function Home() {
       <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
       <div 
         ref={scrollContainerRef}
-        className="overflow-y-auto h-screen bg-gray-50 pt-16"
+        className="overflow-y-auto h-screen bg-background pt-16"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -381,13 +381,13 @@ export default function Home() {
       {/* Pull-to-refresh indicator */}
       {pullDistance > 0 && (
         <div 
-          className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 flex items-center justify-center transition-all duration-300"
+          className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border flex items-center justify-center transition-all duration-300"
           style={{ 
             height: `${Math.min(pullDistance, 80)}px`,
             transform: `translateY(${Math.max(0, pullDistance - 80)}px)`
           }}
         >
-          <div className="flex items-center space-x-2 text-gray-600">
+          <div className="flex items-center space-x-2 text-muted-foreground">
             <RefreshCw 
               className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''} ${
                 pullDistance > 60 ? 'text-blue-600' : 'text-gray-400'
@@ -403,20 +403,20 @@ export default function Home() {
       <div className="text-center mb-6" style={{ paddingTop: pullDistance > 0 ? `${pullDistance}px` : '0' }}>
         
         {/* Feed/Nearby Toggle */}
-        <div className="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">
+        <div className="glass-card flex p-1 mb-6 max-w-xs mx-auto">
           <button 
             onClick={() => setActiveTab("feed")}
-            className={`flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors ${
+            className={`premium-button flex-1 py-3 px-4 rounded-xl font-medium text-sm ${
               activeTab === "feed" 
-                ? "bg-primary text-white" 
-                : "text-gray-600"
+                ? "premium-button-primary" 
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Feed
           </button>
           <button 
             onClick={() => setLocation("/search")}
-            className="flex-1 py-2 px-4 rounded-md font-medium text-sm transition-colors text-gray-600 hover:bg-gray-200"
+            className="premium-button flex-1 py-3 px-4 rounded-xl font-medium text-sm text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             Buscar
           </button>
@@ -430,25 +430,25 @@ export default function Home() {
         {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") && (
           <Button 
             onClick={handleShareWork}
-            className="w-full bg-primary text-white mb-6 py-3"
+            className="w-full premium-button-primary mb-6 py-4 text-base font-medium"
           >
-            <Plus className="w-5 h-5 mr-2" />
+            <Plus className="w-6 h-6 mr-2" />
             Share your work
           </Button>
         )}
 
         {/* Welcome Message for guests */}
         {!isAuthenticated && (
-          <div className="bg-gray-50 rounded-xl p-6 mb-6 text-center">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">
+          <div className="premium-post-card p-8 mb-6 text-center">
+            <h3 className="text-2xl font-bold text-foreground mb-4">
               Welcome to BarberConnect!
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-6 leading-relaxed">
               Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.
             </p>
             <Button 
               onClick={handleJoinNow}
-              className="bg-primary text-white font-semibold py-3 px-6 rounded-xl"
+              className="premium-button-primary font-semibold py-4 px-8"
             >
               Join Now
             </Button>
@@ -457,19 +457,19 @@ export default function Home() {
 
         {/* Guest notice */}
         {!isAuthenticated && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-            <p className="text-sm text-blue-800">
+          <div className="glass-card p-5 mb-6 border border-primary/20">
+            <p className="text-sm text-foreground">
               Navegando como invitado. Para interactuar con posts y reservar servicios, 
               <button 
                 onClick={() => setLocation("/login")}
-                className="text-blue-600 font-medium ml-1 underline"
+                className="text-primary font-medium ml-1 hover:underline transition-colors"
               >
                 inicia sesión
               </button>
               {" o "}
               <button 
                 onClick={() => setLocation("/signup")}
-                className="text-blue-600 font-medium underline"
+                className="text-primary font-medium hover:underline transition-colors"
               >
                 crea una cuenta
               </button>
@@ -495,16 +495,16 @@ export default function Home() {
                 />
               ))}
               {/* End of feed message */}
-              <div className="text-center py-8 border-t border-gray-100 mt-8">
-                <div className="text-gray-400 mb-2">
-                  <div className="w-8 h-8 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
-                    <span className="text-sm">✨</span>
+              <div className="text-center py-8 border-t border-border mt-8">
+                <div className="text-muted-foreground mb-2">
+                  <div className="w-12 h-12 bg-muted rounded-full mx-auto flex items-center justify-center">
+                    <span className="text-lg">✨</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-500 font-medium">
+                <p className="text-sm text-muted-foreground font-medium">
                   ¡Estás al día con todas las publicaciones!
                 </p>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground/70 mt-1">
                   Nuevas publicaciones aparecerán aquí
                 </p>
               </div>
@@ -512,16 +512,16 @@ export default function Home() {
               <div className="h-24"></div>
             </>
           ) : (
-            <div className="text-center py-12">
-              <div className="text-gray-400 mb-4">
-                <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto flex items-center justify-center">
-                  <span className="text-gray-500">📱</span>
+            <div className="text-center py-16 premium-post-card">
+              <div className="text-muted-foreground mb-6">
+                <div className="w-16 h-16 bg-muted rounded-full mx-auto flex items-center justify-center">
+                  <span className="text-2xl">📱</span>
                 </div>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-foreground mb-3">
                 No hay publicaciones aún
               </h3>
-              <p className="text-gray-600 mb-4">
+              <p className="text-muted-foreground mb-6 leading-relaxed">
                 {isAuthenticated && (user?.rol === "barbero" || user?.rol === "duenno") ? (
                   "Sé el primero en compartir tu trabajo"
                 ) : (
@@ -529,7 +529,7 @@ export default function Home() {
                 )}
               </p>
               {!isAuthenticated && (
-                <Button onClick={() => setLocation("/signup")} variant="outline">
+                <Button onClick={() => setLocation("/signup")} className="premium-button-primary">
                   Únete ahora
                 </Button>
               )}
@@ -540,11 +540,16 @@ export default function Home() {
 
       {/* Nearby Content */}
       {activeTab === "nearby" && (
-        <div className="text-center py-8">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
+        <div className="text-center py-12 premium-post-card">
+          <div className="text-muted-foreground mb-4">
+            <div className="w-12 h-12 bg-muted rounded-full mx-auto flex items-center justify-center">
+              <span className="text-xl">📍</span>
+            </div>
+          </div>
+          <h3 className="text-lg font-medium text-foreground mb-2">
             No hay barberos cerca
           </h3>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             No encontramos barberos en tu área
           </p>
         </div>

@@ -208,12 +208,12 @@ export default function PostCard({
   };
 
   return (
-    <Card className="border-gray-200 bg-white cursor-pointer" onClick={handlePostClick}>
+    <Card className="premium-post-card cursor-pointer" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
           <div className="flex items-center space-x-3">
-            <Avatar className="w-10 h-10 cursor-pointer hover:opacity-80 transition-opacity border-2 border-blue-400 hover:border-blue-600" onClick={handleProfileClick}>
+            <Avatar className="w-12 h-12 premium-avatar cursor-pointer" onClick={handleProfileClick}>
               {post.userAvatar ? (
                 <AvatarImage src={post.userAvatar} alt={post.userName} className="object-cover" />
               ) : null}
@@ -224,16 +224,16 @@ export default function PostCard({
             <div>
               <div className="flex items-center space-x-2">
                 <h3 
-                  className="font-semibold text-blue-600 text-sm cursor-pointer hover:text-blue-800 transition-colors underline" 
+                  className="font-semibold text-foreground text-base cursor-pointer hover:text-primary transition-colors" 
                   onClick={handleProfileClick}
                 >
                   {post.userName}
                 </h3>
               </div>
               {post.businessName && (
-                <p className="text-xs text-gray-500">{post.businessName}</p>
+                <p className="text-sm text-muted-foreground">{post.businessName}</p>
               )}
-              <p className="text-xs text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 {post.createdAt && !isNaN(new Date(post.createdAt).getTime()) 
                   ? formatDistanceToNow(new Date(post.createdAt), { 
                       addSuffix: true, 
@@ -335,7 +335,7 @@ export default function PostCard({
 
         {/* Content */}
         <div className="px-4 pb-3">
-          <p className="text-gray-900 text-sm leading-relaxed">{post.content}</p>
+          <p className="text-foreground text-base leading-relaxed">{post.content}</p>
         </div>
 
         {/* Images - Maximum 3 */}
@@ -351,7 +351,7 @@ export default function PostCard({
               {displayImages.map((imageUrl, index) => (
                 <div 
                   key={index} 
-                  className={`relative aspect-square rounded-lg overflow-hidden bg-gray-100 ${
+                  className={`relative aspect-square rounded-2xl overflow-hidden bg-muted ${
                     displayImages.length === 3 && index === 0 ? 'row-span-2' : ''
                   }`}
                 >
@@ -389,22 +389,22 @@ export default function PostCard({
         )}
 
         {/* Actions */}
-        <div className="px-4 py-3 border-t border-gray-100">
+        <div className="px-4 py-4 border-t border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-6">
               <button
                 onClick={handleLike}
-                className="flex items-center space-x-2 transition-colors active:scale-95"
+                className="flex items-center space-x-2 premium-button text-muted-foreground hover:text-red-500"
               >
                 <Heart
-                  className={`w-5 h-5 transition-all duration-200 ${
+                  className={`w-6 h-6 transition-all duration-300 ${
                     post.isLiked 
-                      ? "fill-red-500 text-red-500 scale-110" 
-                      : "text-gray-600 hover:text-red-500 hover:scale-105"
+                      ? "fill-red-500 text-red-500" 
+                      : "hover:scale-110"
                   }`}
                 />
                 <span className={`text-sm font-medium transition-colors ${
-                  post.isLiked ? "text-red-500" : "text-gray-600"
+                  post.isLiked ? "text-red-500" : "text-muted-foreground"
                 }`}>
                   {post.likesCount}
                 </span>
@@ -412,17 +412,17 @@ export default function PostCard({
               
               <button
                 onClick={handleComment}
-                className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors"
+                className="flex items-center space-x-2 premium-button text-muted-foreground hover:text-blue-500"
               >
-                <MessageCircle className="w-5 h-5" />
+                <MessageCircle className="w-6 h-6 hover:scale-110 transition-all duration-300" />
                 <span className="text-sm font-medium">{post.commentsCount}</span>
               </button>
               
               <button
                 onClick={handleShare}
-                className="flex items-center space-x-2 text-gray-600 hover:text-green-500 transition-colors"
+                className="flex items-center space-x-2 premium-button text-muted-foreground hover:text-green-500"
               >
-                <Share className="w-5 h-5" />
+                <Share className="w-6 h-6 hover:scale-110 transition-all duration-300" />
                 <span className="text-sm font-medium">{post.sharesCount}</span>
               </button>
             </div>
@@ -431,12 +431,12 @@ export default function PostCard({
             {!isOwnPost && canFollow && (
               <Button
                 onClick={handleFollow}
-                variant="outline"
+                variant={isFollowing ? "secondary" : "outline"}
                 size="sm"
-                className={`h-6 px-3 text-xs border rounded-full ${
+                className={`premium-button h-8 px-4 text-sm rounded-xl font-medium ${
                   isFollowing 
-                    ? "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100" 
-                    : "bg-transparent text-blue-600 border-blue-600 hover:bg-blue-50"
+                    ? "bg-secondary text-secondary-foreground" 
+                    : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
                 }`}
               >
                 {isFollowing ? "Siguiendo" : "Seguir"}
