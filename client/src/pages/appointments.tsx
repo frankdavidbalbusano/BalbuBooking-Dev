@@ -70,6 +70,28 @@ export default function Appointments() {
     return () => clearInterval(interval);
   }, []);
 
+  // Auto-scroll to current time when viewing today's appointments
+  useEffect(() => {
+    const scrollToCurrentTime = () => {
+      const today = new Date();
+      if (!isSameDay(selectedDate, today)) return;
+      
+      const currentHour = today.getHours();
+      const currentMinute = today.getMinutes();
+      const currentTimeSlot = `${currentHour.toString().padStart(2, '0')}:${currentMinute < 30 ? '00' : '30'}`;
+      
+      // Find the time slot element and scroll to it
+      setTimeout(() => {
+        const timeSlotElement = document.querySelector(`[data-time-slot="${currentTimeSlot}"]`);
+        if (timeSlotElement) {
+          timeSlotElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+    };
+
+    scrollToCurrentTime();
+  }, [selectedDate]);
+
   // Fetch appointments data based on user role
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -163,11 +185,15 @@ export default function Appointments() {
     });
   };
 
-  // Generate time slots for selected date
+  // Generate all time slots for the full day (6 AM to 11 PM, every 30 minutes)
   const generateTimeSlots = () => {
     const slots = [];
-    for (let hour = 8; hour <= 20; hour++) {
+    for (let hour = 6; hour <= 23; hour++) {
+      // Add :00 and :30 for each hour
       slots.push(`${hour.toString().padStart(2, '0')}:00`);
+      if (hour < 23) { // Don't add :30 for 23:00 (11 PM)
+        slots.push(`${hour.toString().padStart(2, '0')}:30`);
+      }
     }
     return slots;
   };
@@ -473,13 +499,42 @@ export default function Appointments() {
                 No hay citas programadas para este día
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="max-h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
                 {timeSlots.map(timeSlot => {
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
                   );
                   
-                  if (!appointmentAtTime) return null;
+                  const isCurrentTimeSlot = () => {
+                    if (!isSameDay(selectedDate, new Date())) return false;
+                    const now = new Date();
+                    const currentTimeString = format(now, 'HH:mm');
+                    return timeSlot === currentTimeString || 
+                           (timeSlot.endsWith(':00') && currentTimeString >= timeSlot && currentTimeString < `${parseInt(timeSlot.split(':')[0]) + 1}:00`) ||
+                           (timeSlot.endsWith(':30') && currentTimeString >= timeSlot && currentTimeString < `${timeSlot.split(':')[0]}:59`);
+                  };
+                  
+                  // Show empty time slots with a subtle indicator
+                  if (!appointmentAtTime) {
+                    return (
+                      <div
+                        key={timeSlot}
+                        data-time-slot={timeSlot}
+                        className={`p-2 rounded-lg border border-dashed transition-all ${
+                          isCurrentTimeSlot()
+                            ? 'border-red-400/50 bg-red-600/10 relative'
+                            : 'border-gray-600/30 bg-gray-600/5'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
+                          {isCurrentTimeSlot() && (
+                            <span className="text-xs text-red-400 font-semibold animate-pulse">AHORA</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
                   
                   const appointmentTime = new Date(appointmentAtTime.fecha);
                   const isPast = isBefore(appointmentTime, today);
@@ -490,6 +545,7 @@ export default function Appointments() {
                   return (
                     <div
                       key={timeSlot}
+                      data-time-slot={timeSlot}
                       className={`p-4 rounded-lg transition-all ${
                         isActive
                           ? 'bg-green-600/40 border-2 border-green-400/70 shadow-lg ring-2 ring-green-400/30'
