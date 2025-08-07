@@ -20,6 +20,7 @@ import { useLocation } from "wouter";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, isBefore, isAfter } from "date-fns";
 import { es } from "date-fns/locale";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
+import CalendarTimeline from "@/components/calendar-timeline";
 
 interface Appointment {
   id: string;
@@ -50,7 +51,7 @@ interface Appointment {
 export default function Appointments() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState("upcoming");
+  const [activeTab, setActiveTab] = useState("calendar");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -58,8 +59,6 @@ export default function Appointments() {
   
   // Calendar state
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [showCalendarView, setShowCalendarView] = useState(false);
 
   // Fetch appointments data based on user role
   useEffect(() => {
@@ -510,22 +509,23 @@ export default function Appointments() {
         <div className="max-w-md mx-auto px-4 py-6">
         <Tabs 
           value={activeTab} 
-          onValueChange={(value) => {
-            setActiveTab(value);
-            setShowCalendarView(value === "upcoming" && (user?.rol === 'barbero' || user?.rol === 'duenno'));
-          }}
+          onValueChange={setActiveTab}
         >
-          <TabsList className="grid w-full grid-cols-4 glass-card-premium">
+          <TabsList className="grid w-full grid-cols-3 glass-card-premium">
+            <TabsTrigger value="calendar" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Calendario</TabsTrigger>
             <TabsTrigger value="upcoming" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Próximas</TabsTrigger>
             <TabsTrigger value="pending" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Pendientes</TabsTrigger>
-            <TabsTrigger value="completed" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Completadas</TabsTrigger>
-            <TabsTrigger value="cancelled" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Canceladas</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="calendar" className="mt-6">
+            <CalendarTimeline 
+              appointments={appointments}
+              onSelectDay={setSelectedDate}
+            />
+          </TabsContent>
+
           <TabsContent value={activeTab} className="mt-6">
-            {showCalendarView ? (
-              renderCalendarView()
-            ) : (
+            {activeTab !== "calendar" && (
             <div className="space-y-4">
               {getFilteredAppointments(activeTab).length === 0 ? (
                 <Card className="app-card">
