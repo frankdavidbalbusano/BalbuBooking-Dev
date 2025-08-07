@@ -9,11 +9,11 @@ const urlsToCache = [
 
 // Install service worker
 self.addEventListener('install', (event) => {
-  console.log('Service Worker installing...');
+
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        console.log('Opened cache');
+
         return cache.addAll(urlsToCache);
       })
   );
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
 
 // Push event - handle incoming push notifications
 self.addEventListener('push', (event) => {
-  console.log('Push event received:', event);
+
   
   let notificationData = {
     title: 'Nueva Notificación',
@@ -69,7 +69,7 @@ self.addEventListener('push', (event) => {
 
 // Notification click event
 self.addEventListener('notificationclick', (event) => {
-  console.log('Notification clicked:', event);
+
   
   event.notification.close();
   
@@ -138,7 +138,7 @@ self.addEventListener('notificationclick', (event) => {
 
 // Background sync for offline actions
 self.addEventListener('sync', (event) => {
-  console.log('Background sync event:', event.tag);
+
   
   if (event.tag === 'background-sync') {
     event.waitUntil(doBackgroundSync());
@@ -147,18 +147,18 @@ self.addEventListener('sync', (event) => {
 
 async function doBackgroundSync() {
   // Handle any offline actions here
-  console.log('Performing background sync...');
+
 }
 
 // Activate service worker
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker activating...');
+
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('Deleting old cache:', cacheName);
+
             return caches.delete(cacheName);
           }
         })

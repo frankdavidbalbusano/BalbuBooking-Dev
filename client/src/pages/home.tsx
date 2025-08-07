@@ -104,9 +104,6 @@ export default function Home() {
     const validFollows = followingData.filter(follow => follow && follow.id);
     const followingIds = new Set(validFollows.map((follow: any) => follow.id));
     
-    console.log("🔄 Raw following data:", followingData.length, "items");
-    console.log("🔄 Following IDs extracted:", Array.from(followingIds));
-    
     // Only update if data actually changed or not initialized
     setFollowingUsers(prev => {
       // Convert to arrays for comparison
@@ -115,25 +112,21 @@ export default function Home() {
       
       // If arrays are identical, don't update to prevent loops
       if (JSON.stringify(prevArray) === JSON.stringify(newArray)) {
-        console.log("🔄 No change in following data, skipping update");
         return prev;
       }
       
       // If initialization flag was reset (after unfollow), always use server data
       if (!followingInitialized.current) {
-        console.log("🔄 Using fresh server data after unfollow");
         followingInitialized.current = true;
         return followingIds;
       }
       
       // If we have optimistic changes (prev has more than server data), keep them
       if (prev.size > followingIds.size) {
-        console.log("🔄 Preserving optimistic updates");
         return prev;
       }
       
       // Otherwise use fresh server data
-      console.log("🔄 Using fresh server data");
       return followingIds;
     });
     
