@@ -199,6 +199,7 @@ export default function Appointments() {
         slots.push(`${hour.toString().padStart(2, '0')}:30`);
       }
     }
+    console.log(`📋 Generated ${slots.length} time slots from generateTimeSlots:`, slots.slice(0, 8));
     return slots;
   };
 
@@ -555,8 +556,8 @@ export default function Appointments() {
                 )}
                 
                 {/* Timeline with all slots from 6:00 AM to 11:00 PM */}
-                {timeSlots.map((timeSlot, index) => {
-                  console.log(`🕐 Processing time slot: ${timeSlot}`);
+                {generateTimeSlots().map((timeSlot, index) => {
+                  console.log(`🕐 Processing time slot: ${timeSlot} (index: ${index})`);
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
                   );
