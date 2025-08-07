@@ -54,14 +54,17 @@ export default function PostsGrid({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   // Fetch posts
-  const { data: allPosts = [], isLoading } = useQuery({
+  const { data: postsResponse, isLoading } = useQuery({
     queryKey: ["/api/posts"],
     enabled: true
-  }) as { data: Post[], isLoading: boolean };
+  });
+
+  // Extract posts array from response - handle both array and object response formats
+  const allPosts: Post[] = Array.isArray(postsResponse) ? postsResponse : (postsResponse?.posts || []);
 
   // Filter posts by user if userId provided, otherwise show current user's posts
   const targetUserId = userId || user?.id;
-  const userPosts = allPosts.filter(post => post.userId === targetUserId).slice(0, maxPosts);
+  const userPosts = allPosts.filter((post: Post) => post.userId === targetUserId).slice(0, maxPosts);
 
   // Delete post mutation
   const deletePostMutation = useMutation({
@@ -145,7 +148,7 @@ export default function PostsGrid({
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-1">
-            {userPosts.map((post) => (
+            {userPosts.map((post: Post) => (
               <div
                 key={post.id}
                 onClick={() => handlePostClick(post)}

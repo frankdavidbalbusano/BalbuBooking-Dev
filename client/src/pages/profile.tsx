@@ -22,7 +22,9 @@ import {
   Home,
   Users,
   UserPlus,
-  Save
+  Save,
+  UserX,
+  Shield
 } from "lucide-react";
 import { US_STATES, getCountiesByState } from "@/data/locations";
 import { useLocation } from "wouter";
@@ -42,6 +44,7 @@ export default function Profile() {
   const [selectedCounties, setSelectedCounties] = useState<string[]>(['miami-dade']);
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [showBlockedUsersModal, setShowBlockedUsersModal] = useState(false);
   
   // Business profile editing states
   const [isEditingBusiness, setIsEditingBusiness] = useState(false);
@@ -69,6 +72,12 @@ export default function Profile() {
     queryKey: ["/api/my-business"],
     enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno")
   });
+
+  // Fetch blocked users
+  const { data: blockedUsers = [] } = useQuery({
+    queryKey: ["/api/users/blocked"],
+    enabled: !!user?.id
+  }) as { data: any[] };
 
   if (!isAuthenticated) {
     setLocation("/login");
@@ -432,6 +441,20 @@ export default function Profile() {
           </Button>
           
           <Button 
+            onClick={() => setShowBlockedUsersModal(true)}
+            variant="outline" 
+            className="w-full justify-start"
+          >
+            <Shield className="w-4 h-4 mr-3" />
+            Usuarios Restringidos
+            {blockedUsers.length > 0 && (
+              <Badge variant="destructive" className="ml-auto">
+                {blockedUsers.length}
+              </Badge>
+            )}
+          </Button>
+          
+          <Button 
             onClick={handleLogout}
             variant="outline" 
             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -491,6 +514,77 @@ export default function Profile() {
         type="following"
         currentUserId={user?.id}
       />
+
+      {/* Blocked Users Modal */}
+      <Dialog open={showBlockedUsersModal} onOpenChange={setShowBlockedUsersModal}>
+        <DialogContent className="max-w-md premium-post-card">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Shield className="w-5 h-5 text-red-500" />
+              <span>Usuarios Restringidos</span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="max-h-80 overflow-y-auto">
+            {blockedUsers.length === 0 ? (
+              <div className="text-center py-8">
+                <UserX className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                <p className="text-gray-500">No tienes usuarios bloqueados</p>
+                <p className="text-sm text-gray-400 mt-1">
+                  Los usuarios que bloquees aparecerán aquí
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {blockedUsers.map((blockedUser: any) => (
+                  <div key={blockedUser.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="w-10 h-10">
+                        {blockedUser.profileImageUrl ? (
+                          <AvatarImage src={blockedUser.profileImageUrl} alt={blockedUser.nombre} />
+                        ) : null}
+                        <AvatarFallback>
+                          <User className="w-5 h-5" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <h4 className="font-medium text-gray-900">{blockedUser.nombre}</h4>
+                        <p className="text-sm text-gray-500">@{blockedUser.nombre.toLowerCase().replace(/\s+/g, '')}</p>
+                      </div>
+                    </div>
+                    
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await apiRequest("DELETE", `/api/users/${blockedUser.id}/block`);
+                          queryClient.invalidateQueries({ queryKey: ["/api/users/blocked"] });
+                          queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+                          toast({
+                            title: "Usuario desbloqueado",
+                            description: `${blockedUser.nombre} ha sido desbloqueado`,
+                          });
+                        } catch (error) {
+                          toast({
+                            title: "Error",
+                            description: "No se pudo desbloquear el usuario",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"
+                    >
+                      <UserPlus className="w-4 h-4 mr-1" />
+                      Desbloquear
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

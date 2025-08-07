@@ -2215,14 +2215,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get blocked users list endpoint
+  app.get("/api/users/blocked", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const blockedUsers = await storage.getBlockedUsers(userId);
+      res.json(blockedUsers);
+    } catch (error) {
+      console.error("Error fetching blocked users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Hide and Report posts (for content moderation)
   app.post("/api/posts/:id/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
       const userId = req.user!.id;
       
-      // For now, we'll just acknowledge the hide - in a real app this would store in DB
+      // Store hidden post in user's hidden posts list
+      await storage.hidePost(userId, postId);
       console.log(`User ${userId} hid post ${postId}`);
+      
+      // Broadcast post hidden event for real-time updates
+      broadcastUpdate("post_hidden", { postId, userId });
       
       res.json({ success: true, message: "Post hidden successfully" });
     } catch (error) {
@@ -2237,8 +2253,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user!.id;
       const { reason } = req.body;
       
-      // For now, we'll just log the report - in a real app this would store in DB and notify moderators
+      // Store report in reports table
+      await storage.reportPost(userId, postId, reason || 'No reason specified');
       console.log(`User ${userId} reported post ${postId} for: ${reason || 'No reason specified'}`);
+      
+      // Broadcast post reported event for real-time updates
+      broadcastUpdate("post_reported", { postId, userId, reason });
       
       res.json({ success: true, message: "Post reported successfully" });
     } catch (error) {

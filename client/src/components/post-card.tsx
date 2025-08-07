@@ -66,7 +66,7 @@ export default function PostCard({
   const [showOptionsModal, setShowOptionsModal] = useState(false);
 
   const isOwnPost = user?.id === post.userId;
-  const canFollow = user?.rol === "cliente" && post.userRole !== "cliente";
+  const canFollow = user?.rol === "cliente" && (post.userRole === "barbero" || post.userRole === "duenno");
 
   // Limit images to maximum 3
   const displayImages = post.imageUrls?.slice(0, 3) || [];

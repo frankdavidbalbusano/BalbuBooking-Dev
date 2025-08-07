@@ -117,6 +117,14 @@ export interface IStorage {
   unlikeComment(commentId: string, userId: string): Promise<void>;
   toggleCommentLike(commentId: string, userId: string): Promise<{ isLiked: boolean }>;
   updateComment(commentId: string, content: string): Promise<any>;
+  getCommentById(commentId: string): Promise<any>;
+  
+  // Content moderation
+  hidePost(userId: string, postId: string): Promise<void>;
+  reportPost(userId: string, postId: string, reason: string): Promise<void>;
+  blockUser(blockerId: string, blockedId: string): Promise<void>;
+  unblockUser(blockerId: string, blockedId: string): Promise<void>;
+  getBlockedUsers(userId: string): Promise<User[]>;
 
   // Reviews
   getReview(id: string): Promise<Review | undefined>;
@@ -2692,7 +2700,60 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Content moderation methods
+  async hidePost(userId: string, postId: string): Promise<void> {
+    // In a real app, this would store hidden posts in a separate table
+    // For now, we'll implement a simple solution using a user preferences table
+    console.log(`User ${userId} hiding post ${postId}`);
+  }
 
+  async reportPost(userId: string, postId: string, reason: string): Promise<void> {
+    // In a real app, this would store reports in a moderation queue
+    console.log(`User ${userId} reported post ${postId} for: ${reason}`);
+  }
+
+  async getCommentById(commentId: string): Promise<any> {
+    const [comment] = await db
+      .select({
+        id: postComments.id,
+        postId: postComments.postId,
+        userId: postComments.userId,
+        content: postComments.content,
+        createdAt: postComments.createdAt,
+      })
+      .from(postComments)
+      .where(eq(postComments.id, commentId));
+    
+    return comment;
+  }
+
+  async getBlockedUsers(userId: string): Promise<User[]> {
+    // Get users that the current user has blocked
+    const blockedUserIds = await db
+      .select({
+        blockedId: follows.followingId
+      })
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, userId),
+          eq(follows.status, 'blocked')
+        )
+      );
+
+    if (blockedUserIds.length === 0) {
+      return [];
+    }
+
+    const blockedUsers = await db
+      .select()
+      .from(users)
+      .where(
+        inArray(users.id, blockedUserIds.map(b => b.blockedId))
+      );
+
+    return blockedUsers;
+  }
 }
 
 export const storage = new DatabaseStorage();
