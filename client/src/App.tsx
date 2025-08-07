@@ -122,11 +122,6 @@ function AppRouter() {
               <Restrictions />
             </ProtectedRoute>
           </Route>
-          <Route path="/profile-new">
-            <ProtectedRoute>
-              <ProfileNew />
-            </ProtectedRoute>
-          </Route>
           <Route path="/profile-setup">
             <ProtectedRoute>
               <ProfileSetup />

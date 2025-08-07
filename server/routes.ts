@@ -931,6 +931,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Duplicate endpoint - removed to avoid conflicts
 
+  // Get restricted users endpoints - MUST be before /api/users/:userId
+  app.get("/api/users/blocked", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const blockedUsers = await storage.getBlockedUsers(userId);
+      res.json(blockedUsers);
+    } catch (error) {
+      console.error("Error fetching blocked users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/users/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const hiddenUsers = await storage.getHiddenUsers(userId);
+      res.json(hiddenUsers);
+    } catch (error) {
+      console.error("Error fetching hidden users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/users/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const reportedUsers = await storage.getReportedUsers(userId);
+      res.json(reportedUsers);
+    } catch (error) {
+      console.error("Error fetching reported users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // User profile route
   app.get("/api/users/:userId", async (req, res) => {
     try {
@@ -1228,40 +1262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/users/:id", async (req, res) => {
-    try {
-      const user = await storage.getUser(req.params.id);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      
-      // If user is a barber or business owner, get their business info
-      let businessInfo = null;
-      if (user.rol === "barbero" || user.rol === "duenno") {
-        if (user.rol === "barbero") {
-          // Get the business this barber works for
-          const barber = await storage.getBarberByUserId(user.id);
-          if (barber && barber.businessId) {
-            businessInfo = await storage.getBusiness(barber.businessId);
-          }
-        } else if (user.rol === "duenno") {
-          // Get the business owned by this user
-          const businesses = await storage.getBusinessesByOwner(user.id);
-          if (businesses.length > 0) {
-            businessInfo = businesses[0]; // Get first business for simplicity
-          }
-        }
-      }
-      
-      res.json({
-        ...user,
-        business: businessInfo
-      });
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // Removed duplicate /api/users/:id route - using /api/users/:userId instead
 
   // Get reviews for a specific user (if they are a barber/owner)
   app.get("/api/users/:id/reviews", async (req, res) => {
@@ -2168,39 +2169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get restricted users endpoints
-  app.get("/api/users/blocked", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const userId = req.user!.id;
-      const blockedUsers = await storage.getBlockedUsers(userId);
-      res.json(blockedUsers);
-    } catch (error) {
-      console.error("Error fetching blocked users:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
 
-  app.get("/api/users/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const userId = req.user!.id;
-      const hiddenUsers = await storage.getHiddenUsers(userId);
-      res.json(hiddenUsers);
-    } catch (error) {
-      console.error("Error fetching hidden users:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.get("/api/users/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const userId = req.user!.id;
-      const reportedUsers = await storage.getReportedUsers(userId);
-      res.json(reportedUsers);
-    } catch (error) {
-      console.error("Error fetching reported users:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
 
   // Undo restrictions endpoints
   app.delete("/api/users/:id/unblock", isAuthenticated, async (req: AuthenticatedRequest, res) => {
