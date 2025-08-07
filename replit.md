@@ -69,6 +69,7 @@ Comprehensive relational schema including:
 - **Booking**: Service-specific with duration/pricing, barber availability via JSON scheduling.
 - **Enhancements**: Optional notes field (200 char), confirmation dialogs.
 - **Notifications**: Automatic notification creation with SMS integration.
+- **Timeline UI**: Active appointments (during service time) show green background with animated "EN CURSO" badge, automatically updating every minute.
 
 #### Social Features
 - **Content**: Post creation/sharing by barbers/owners.

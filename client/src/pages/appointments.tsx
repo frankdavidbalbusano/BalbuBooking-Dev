@@ -59,6 +59,16 @@ export default function Appointments() {
   
   // Calendar state
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Update current time every minute to refresh active appointment status
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Fetch appointments data based on user role
   useEffect(() => {
@@ -309,6 +319,20 @@ export default function Appointments() {
     }
   };
 
+  // Function to check if an appointment is currently active (during its time slot)
+  const isAppointmentActive = (appointment: any) => {
+    const now = currentTime;
+    const appointmentStart = new Date(appointment.fecha);
+    
+    // Get service duration from appointment or use default 60 minutes
+    const serviceDuration = appointment.serviceDuration || 60; // minutes
+    const appointmentEnd = new Date(appointmentStart.getTime() + (serviceDuration * 60 * 1000));
+    
+    // Check if current time is between appointment start and end
+    return now >= appointmentStart && now <= appointmentEnd && 
+           (appointment.estado === 'confirmada' || appointment.estado === 'próxima');
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "confirmada":
@@ -461,12 +485,15 @@ export default function Appointments() {
                   const isPast = isBefore(appointmentTime, today);
                   const isPending = appointmentAtTime.estado === 'pendiente';
                   const isConfirmed = appointmentAtTime.estado === 'confirmada' || appointmentAtTime.estado === 'próxima';
+                  const isActive = isAppointmentActive(appointmentAtTime);
                   
                   return (
                     <div
                       key={timeSlot}
                       className={`p-4 rounded-lg transition-all ${
-                        isPast
+                        isActive
+                          ? 'bg-green-600/40 border-2 border-green-400/70 shadow-lg ring-2 ring-green-400/30'
+                          : isPast
                           ? 'bg-gray-500/20 opacity-50'
                           : isPending
                           ? 'bg-yellow-500/30 border border-yellow-400/50'
@@ -513,11 +540,15 @@ export default function Appointments() {
                           </div>
                         )}
                         
-                        {isConfirmed && (
+                        {isActive ? (
+                          <Badge className="bg-green-600 text-white animate-pulse">
+                            🟢 EN CURSO
+                          </Badge>
+                        ) : isConfirmed ? (
                           <Badge className="bg-red-600 text-white">
                             Confirmada
                           </Badge>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   );
