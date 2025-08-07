@@ -113,6 +113,7 @@ export interface IStorage {
   deleteComment(commentId: string): Promise<void>;
   likeComment(commentId: string, userId: string): Promise<void>;
   unlikeComment(commentId: string, userId: string): Promise<void>;
+  toggleCommentLike(commentId: string, userId: string): Promise<{ isLiked: boolean }>;
   updateComment(commentId: string, content: string): Promise<any>;
 
   // Reviews
@@ -1080,22 +1081,77 @@ export class DatabaseStorage implements IStorage {
     return commentWithUser;
   }
 
-  async getPostComments(postId: string): Promise<any[]> {
-    const results = await db
+  async getPostComments(postId: string, currentUserId?: string): Promise<any[]> {
+    // Get all parent comments (comments without parentCommentId)
+    const parentComments = await db
       .select({
         id: postComments.id,
+        content: postComments.content,
+        createdAt: postComments.creadoEn,
         userId: postComments.userId,
         userName: users.nombre,
         userAvatar: users.profileImageUrl,
-        content: postComments.content,
-        createdAt: postComments.creadoEn,
+        parentCommentId: postComments.parentCommentId,
+        likesCount: postComments.likesCount,
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM comment_likes WHERE comment_likes.comment_id = post_comments.id AND comment_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
       })
       .from(postComments)
       .leftJoin(users, eq(postComments.userId, users.id))
-      .where(eq(postComments.postId, postId))
+      .where(and(
+        eq(postComments.postId, postId),
+        sql`parent_comment_id IS NULL` // Only parent comments
+      ))
       .orderBy(desc(postComments.creadoEn));
-    
-    return results;
+
+    // Get all replies for these comments
+    const allReplies = await db
+      .select({
+        id: postComments.id,
+        content: postComments.content,
+        createdAt: postComments.creadoEn,
+        userId: postComments.userId,
+        userName: users.nombre,
+        userAvatar: users.profileImageUrl,
+        parentCommentId: postComments.parentCommentId,
+        likesCount: postComments.likesCount,
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM comment_likes WHERE comment_likes.comment_id = post_comments.id AND comment_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
+      })
+      .from(postComments)
+      .leftJoin(users, eq(postComments.userId, users.id))
+      .where(and(
+        eq(postComments.postId, postId),
+        sql`parent_comment_id IS NOT NULL` // Only replies
+      ))
+      .orderBy(asc(postComments.creadoEn)); // Replies ordered oldest first
+
+    // Group replies by parent comment
+    const repliesByParent: { [key: string]: any[] } = {};
+    allReplies.forEach(reply => {
+      if (reply.parentCommentId) {
+        if (!repliesByParent[reply.parentCommentId]) {
+          repliesByParent[reply.parentCommentId] = [];
+        }
+        repliesByParent[reply.parentCommentId].push(reply);
+      }
+    });
+
+    // Calculate total likes (parent comment likes + sum of replies likes) for each parent comment
+    return parentComments.map(comment => {
+      const replies = repliesByParent[comment.id] || [];
+      const replyLikesSum = replies.reduce((sum, reply) => sum + (reply.likesCount || 0), 0);
+      
+      return {
+        ...comment,
+        repliesCount: replies.length,
+        replies,
+        // Total likes count includes both parent comment likes and all reply likes
+        totalLikesCount: (comment.likesCount || 0) + replyLikesSum
+      };
+    });
   }
 
   async followUser(followerId: string, followingId: string): Promise<void> {
@@ -2220,6 +2276,24 @@ export class DatabaseStorage implements IStorage {
         likesCount: sql`GREATEST(${postComments.likesCount} - 1, 0)`
       })
       .where(eq(postComments.id, commentId));
+  }
+
+  async toggleCommentLike(commentId: string, userId: string): Promise<{ isLiked: boolean }> {
+    // Check if user already liked the comment
+    const [existingLike] = await db
+      .select()
+      .from(commentLikes)
+      .where(and(eq(commentLikes.commentId, commentId), eq(commentLikes.userId, userId)));
+
+    if (existingLike) {
+      // Unlike the comment
+      await this.unlikeComment(commentId, userId);
+      return { isLiked: false };
+    } else {
+      // Like the comment
+      await this.likeComment(commentId, userId);
+      return { isLiked: true };
+    }
   }
 
   async updateComment(commentId: string, content: string): Promise<any> {

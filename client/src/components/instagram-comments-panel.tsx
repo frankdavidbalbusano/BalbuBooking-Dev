@@ -245,12 +245,8 @@ export default function InstagramCommentsPanel({
         });
       });
 
-      // Make API call (like or unlike based on current state)
-      if (isCurrentlyLiked) {
-        await apiRequest("DELETE", `/api/comments/${commentId}/like`);
-      } else {
-        await apiRequest("POST", `/api/comments/${commentId}/like`);
-      }
+      // Make API call - toggle like/unlike with single POST
+      await apiRequest("POST", `/api/comments/${commentId}/like`);
       
       // Note: Real-time updates will come via WebSocket, no need to manually invalidate
     } catch (error) {
@@ -578,12 +574,6 @@ export default function InstagramCommentsPanel({
                                     </div>
                                   )}
                                 </div>
-                              )}
-                              
-                              {(comment.likesCount || 0) > 0 && (
-                                <span className="text-xs text-gray-600 dark:text-gray-400 ml-2">
-                                  {comment.likesCount}
-                                </span>
                               )}
                             </div>
                           )}

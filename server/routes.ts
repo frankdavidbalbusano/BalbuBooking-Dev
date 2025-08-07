@@ -1594,45 +1594,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Like/Unlike comment
+  // Toggle Like/Unlike comment (unified endpoint)
   app.post("/api/comments/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const commentId = req.params.id;
       const userId = req.user!.id;
       
-      await storage.likeComment(commentId, userId);
+      const result = await storage.toggleCommentLike(commentId, userId);
       
       // Get the post ID for this comment to broadcast with context
       const commentInfo = await storage.getCommentById(commentId);
       const postId = commentInfo?.postId;
       
-      // Broadcast like event with postId context for real-time updates
-      broadcastUpdate("comment_liked", { commentId, userId, postId });
+      // Broadcast appropriate event based on the action
+      const eventType = result.isLiked ? "comment_liked" : "comment_unliked";
+      broadcastUpdate(eventType, { commentId, userId, postId, isLiked: result.isLiked });
       
-      res.json({ success: true });
+      res.json({ success: true, isLiked: result.isLiked });
     } catch (error) {
-      console.error("Error liking comment:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.delete("/api/comments/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const commentId = req.params.id;
-      const userId = req.user!.id;
-      
-      await storage.unlikeComment(commentId, userId);
-      
-      // Get the post ID for this comment to broadcast with context
-      const commentInfo = await storage.getCommentById(commentId);
-      const postId = commentInfo?.postId;
-      
-      // Broadcast unlike event with postId context for real-time updates
-      broadcastUpdate("comment_unliked", { commentId, userId, postId });
-      
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error unliking comment:", error);
+      console.error("Error toggling comment like:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1988,10 +1968,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get comments for a post
-  app.get("/api/posts/:id/comments", async (req, res) => {
+  app.get("/api/posts/:id/comments", async (req: any, res) => {
     try {
       const postId = req.params.id;
-      const comments = await storage.getPostComments(postId);
+      const currentUserId = req.user?.id; // Optional for like status
+      const comments = await storage.getPostComments(postId, currentUserId);
       res.json(comments);
     } catch (error) {
       console.error("Error fetching comments:", error);
