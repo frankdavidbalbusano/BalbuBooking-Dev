@@ -98,24 +98,33 @@ export default function UserProfile() {
       const isCurrentlyFollowing = isFollowingData;
       const method = isCurrentlyFollowing ? "DELETE" : "POST";
       
-      // Optimistic update - update the is-following state immediately
-      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], !isCurrentlyFollowing);
+      console.log('👥 Follow mutation starting:', { 
+        targetUserId, 
+        isCurrentlyFollowing, 
+        method,
+        currentUserId: user?.id 
+      });
       
       return apiRequest(method, `/api/users/${targetUserId}/follow`);
     },
-    onSuccess: () => {
-      // Invalidate relevant queries for consistency
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
+    onSuccess: (data, targetUserId) => {
+      console.log('👥 Follow mutation successful, invalidating queries');
+      
+      // Invalidate ALL relevant queries to ensure consistency
+      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "is-following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "followers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update posts feed
+      
+      // Force refresh of current data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/users", targetUserId, "is-following"] });
+      }, 100);
     },
     onError: (error, targetUserId) => {
-      // Revert optimistic update on error
-      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], isFollowingData);
-      console.error("Error toggling follow:", error);
+      console.error("👥 Error in follow mutation:", error);
     },
   });
 

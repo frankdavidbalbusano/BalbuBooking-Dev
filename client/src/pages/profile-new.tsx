@@ -59,28 +59,47 @@ export default function ProfileNew() {
     enabled: !!user?.id
   }) as { data: any[] };
 
-  // Unfollow mutation
+  // Unfollow mutation  
   const unfollowMutation = useMutation({
     mutationFn: async (targetUserId: string) => {
-      return apiRequest(`/api/users/${targetUserId}/follow`, {
-        method: "DELETE"
-      });
+      console.log('👥 Profile unfollow mutation:', { targetUserId, currentUserId: user?.id });
+      return apiRequest("DELETE", `/api/users/${targetUserId}/follow`);
     },
-    onSuccess: () => {
+    onSuccess: (data, targetUserId) => {
+      console.log('👥 Profile unfollow successful, invalidating queries');
+      
+      // Invalidate ALL relevant queries to ensure consistency
+      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "is-following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error) => {
+      console.error('👥 Profile unfollow error:', error);
     }
   });
 
   // Remove follower mutation
   const removeFollowerMutation = useMutation({
     mutationFn: async (followerId: string) => {
-      return apiRequest(`/api/users/${followerId}/remove-follower`, {
-        method: "POST"
-      });
+      console.log('👥 Profile remove follower mutation:', { followerId, currentUserId: user?.id });
+      return apiRequest("POST", `/api/users/${followerId}/remove-follower`);
     },
-    onSuccess: () => {
+    onSuccess: (data, followerId) => {
+      console.log('👥 Profile remove follower successful, invalidating queries');
+      
+      // Invalidate ALL relevant queries to ensure consistency  
+      queryClient.invalidateQueries({ queryKey: ["/api/users", followerId, "is-following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", followerId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error) => {
+      console.error('👥 Profile remove follower error:', error);
     }
   });
 

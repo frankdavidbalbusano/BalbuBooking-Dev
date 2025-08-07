@@ -1085,8 +1085,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async followUser(followerId: string, followingId: string): Promise<void> {
+    console.log('👥 Following user:', { followerId, followingId });
+    
+    // Check if already following to prevent duplicates
+    const isAlreadyFollowing = await this.isFollowing(followerId, followingId);
+    if (isAlreadyFollowing) {
+      console.log('👥 Already following, skipping');
+      return;
+    }
+    
     try {
       await db.insert(follows).values({ followerId, followingId });
+      console.log('👥 Follow relationship created');
       
       // Increment following count for follower
       await db
@@ -1099,27 +1109,51 @@ export class DatabaseStorage implements IStorage {
         .update(users)
         .set({ followersCount: sql`${users.followersCount} + 1` })
         .where(eq(users.id, followingId));
+        
+      console.log('👥 Follow counts updated successfully');
     } catch (error) {
-      // Ignore duplicate follows
+      console.error('👥 Error in followUser:', error);
+      throw error;
     }
   }
 
   async unfollowUser(followerId: string, followingId: string): Promise<void> {
-    await db
-      .delete(follows)
-      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
-      
-    // Decrement following count for follower
-    await db
-      .update(users)
-      .set({ followingCount: sql`${users.followingCount} - 1` })
-      .where(eq(users.id, followerId));
-      
-    // Decrement followers count for followed user
-    await db
-      .update(users)
-      .set({ followersCount: sql`${users.followersCount} - 1` })
-      .where(eq(users.id, followingId));
+    console.log('👥 Unfollowing user:', { followerId, followingId });
+    
+    // Check if actually following to prevent unnecessary decrements
+    const isCurrentlyFollowing = await this.isFollowing(followerId, followingId);
+    if (!isCurrentlyFollowing) {
+      console.log('👥 Not following, skipping unfollow');
+      return;
+    }
+    
+    try {
+      const result = await db
+        .delete(follows)
+        .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)))
+        .returning();
+        
+      if (result.length > 0) {
+        console.log('👥 Follow relationship deleted');
+        
+        // Decrement following count for follower (with minimum check)
+        await db
+          .update(users)
+          .set({ followingCount: sql`GREATEST(0, ${users.followingCount} - 1)` })
+          .where(eq(users.id, followerId));
+          
+        // Decrement followers count for followed user (with minimum check)
+        await db
+          .update(users)
+          .set({ followersCount: sql`GREATEST(0, ${users.followersCount} - 1)` })
+          .where(eq(users.id, followingId));
+          
+        console.log('👥 Unfollow counts updated successfully');
+      }
+    } catch (error) {
+      console.error('👥 Error in unfollowUser:', error);
+      throw error;
+    }
   }
 
   async isFollowing(followerId: string, followingId: string): Promise<boolean> {
