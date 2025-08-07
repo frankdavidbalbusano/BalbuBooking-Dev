@@ -51,38 +51,27 @@ export default function Home() {
   const isPulling = useRef<boolean>(false);
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
+  const followingInitialized = useRef(false);
   const pageTitle = usePageTitle();
 
   const { data: apiPosts = [], isLoading } = useQuery({
     queryKey: ["/api/posts"],
   });
 
-  // Query to get users the current user is following
+  // Query to get users the current user is following - only for initial load
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
     enabled: !!user?.id,
   });
 
-  // Sync followingUsers Set with server data - only when data actually changes
+  // Initialize followingUsers Set with server data ONCE on initial load
   useEffect(() => {
-    if (followingData && Array.isArray(followingData)) {
+    if (followingData && Array.isArray(followingData) && !followingInitialized.current) {
       const followingIds = new Set(followingData.map((follow: any) => follow.followingId));
-      
-      // Only update if this is the initial load or if the server data differs significantly from our current state
-      setFollowingUsers(prev => {
-        const prevIds = Array.from(prev).sort().join(',');
-        const newIds = Array.from(followingIds).sort().join(',');
-        
-        // If we have no previous data, always update
-        if (prev.size === 0 && followingIds.size > 0) {
-          return followingIds;
-        }
-        
-        // Only update if there's a significant difference (not just optimistic updates)
-        return prevIds !== newIds ? followingIds : prev;
-      });
+      setFollowingUsers(followingIds);
+      followingInitialized.current = true;
     }
-  }, [followingData]);
+  }, [followingData?.length]); // Only depend on length to avoid constant re-runs
 
   // No more mock posts - using only real data from API
 
@@ -227,15 +216,12 @@ export default function Home() {
         throw new Error("Failed to toggle follow");
       }
 
-      // Invalidate related queries in background for consistency, but skip following to avoid overriding optimistic update
+      // Invalidate related queries in background for consistency, but DON'T invalidate following to preserve optimistic state
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
       
-      // Only invalidate following after a short delay to ensure server has processed the change
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
-      }, 500);
+      // Don't invalidate following query to preserve optimistic updates - let it stay until page refresh
       
     } catch (error) {
       console.error("Error toggling follow:", error);
