@@ -208,8 +208,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
-      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-8">
         {/* Header Actions */}
         <div className="max-w-md mx-auto px-4 pt-4">
           <div className="flex items-center justify-between mb-4">

@@ -218,8 +218,7 @@ export default function Appointments() {
   if (loading) {
     return (
       <>
-        <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
-        <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+        <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-8">
           <div className="max-w-md mx-auto px-4 py-8 text-center">
             <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
             <p className="text-gray-500 mt-2">Cargando citas...</p>
@@ -231,8 +230,7 @@ export default function Appointments() {
 
   return (
     <>
-      <DynamicHeader title={pageTitle} scrollContainerRef={scrollContainerRef} />
-      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-16">
+      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-8">
         {/* Action Button */}
         {user?.rol === "cliente" && (
           <div className="max-w-md mx-auto px-4 pt-4">
