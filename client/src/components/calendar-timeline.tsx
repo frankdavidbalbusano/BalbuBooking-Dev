@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Clock, User, Check, AlertCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, User, Check, AlertCircle, MessageCircle } from "lucide-react";
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, isBefore, addHours, isAfter } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -34,6 +34,7 @@ interface Appointment {
 interface CalendarTimelineProps {
   appointments: Appointment[];
   onSelectDay: (date: Date) => void;
+  onContactUser?: (appointment: Appointment) => void;
 }
 
 const timeSlots = [
@@ -41,7 +42,7 @@ const timeSlots = [
   '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
 ];
 
-export default function CalendarTimeline({ appointments, onSelectDay }: CalendarTimelineProps) {
+export default function CalendarTimeline({ appointments, onSelectDay, onContactUser }: CalendarTimelineProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -82,16 +83,16 @@ export default function CalendarTimeline({ appointments, onSelectDay }: Calendar
     
     switch (appointment.estado) {
       case "pendiente":
-        return "bg-yellow-500 text-white border-yellow-600 shadow-lg";
+        return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-white border-yellow-600 shadow-xl backdrop-blur-md";
       case "confirmada":
       case "próxima":
-        return "bg-red-500 text-white border-red-600 shadow-lg";
+        return "bg-gradient-to-br from-red-700 to-red-800 text-white border-red-800 shadow-xl backdrop-blur-md";
       case "completada":
-        return "bg-gray-100 text-gray-600 border-gray-300";
+        return "bg-gray-100/80 text-gray-600 border-gray-300 backdrop-blur-sm";
       case "cancelada":
-        return "bg-gray-200 text-gray-500 border-gray-300";
+        return "bg-gray-200/80 text-gray-500 border-gray-300 backdrop-blur-sm";
       default:
-        return "bg-gray-100 text-gray-600 border-gray-300";
+        return "bg-gray-100/80 text-gray-600 border-gray-300 backdrop-blur-sm";
     }
   };
 
@@ -150,7 +151,7 @@ export default function CalendarTimeline({ appointments, onSelectDay }: Calendar
       </div>
 
       {/* Mini Calendar */}
-      <Card className="app-card">
+      <Card className="glass-card backdrop-blur-xl bg-white/10 border-white/20">
         <CardContent className="p-4">
           <div className="grid grid-cols-7 gap-1 text-center">
             {['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'].map((day) => (
@@ -193,7 +194,7 @@ export default function CalendarTimeline({ appointments, onSelectDay }: Calendar
           {format(selectedDate, 'EEEE, d MMMM', { locale: es })}
         </h3>
         
-        <Card className="app-card">
+        <Card className="glass-card backdrop-blur-xl bg-white/10 border-white/20 shadow-2xl">
           <CardContent className="p-0">
             <div className="relative">
               {/* Time slots */}
@@ -224,7 +225,7 @@ export default function CalendarTimeline({ appointments, onSelectDay }: Calendar
                               <div
                                 key={appointment.id}
                                 className={`
-                                  p-3 rounded-lg border-l-4 transition-all duration-300
+                                  p-3 rounded-lg border-l-4 transition-all duration-300 relative
                                   ${getAppointmentStyle(appointment)}
                                 `}
                               >
@@ -250,13 +251,22 @@ export default function CalendarTimeline({ appointments, onSelectDay }: Calendar
                                       </div>
                                     </div>
                                   </div>
-                                  <div className="text-right">
+                                  <div className="text-right flex flex-col items-end space-y-1">
                                     <div className="font-bold text-sm">
                                       S/ {appointment.totalPrice}
                                     </div>
                                     <div className="text-xs opacity-75">
                                       {appointment.serviceDuration}min
                                     </div>
+                                    {/* Chat icon for confirmed appointments */}
+                                    {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
+                                      <button
+                                        onClick={() => onContactUser(appointment)}
+                                        className="p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
+                                      >
+                                        <MessageCircle className="w-3 h-3" />
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                                 {appointment.notes && (

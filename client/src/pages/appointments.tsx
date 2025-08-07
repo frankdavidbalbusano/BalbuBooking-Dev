@@ -521,6 +521,7 @@ export default function Appointments() {
             <CalendarTimeline 
               appointments={appointments}
               onSelectDay={setSelectedDate}
+              onContactUser={handleContactUser}
             />
           </TabsContent>
 
