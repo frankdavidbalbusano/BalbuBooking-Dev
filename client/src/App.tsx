@@ -87,7 +87,6 @@ function AppRouter() {
           <Route path="/business/:id" component={BusinessDetail} />
           <Route path="/barber-profile/:id" component={BarberProfile} />
           <Route path="/business-profile/:id" component={BusinessProfile} />
-          <Route path="/user/:userId" component={UserProfile} />
           <Route path="/select-barber" component={SelectBarber} />
           <Route path="/add-review/:userId">
             <ProtectedRoute>
@@ -101,6 +100,11 @@ function AppRouter() {
           </Route>
           
           {/* Protected routes - require authentication */}
+          <Route path="/user/:userId">
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          </Route>
           <Route path="/profile">
             <ProtectedRoute>
               <ProfileNew />
