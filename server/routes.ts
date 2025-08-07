@@ -55,16 +55,23 @@ const activeSessions = new Map<string, { id: string; rol: string }>();
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
   const sessionId = req.headers['x-session-id'] as string;
   
+  console.log('🔍 Auth middleware - sessionId:', sessionId);
+  console.log('🔍 Auth middleware - active sessions count:', activeSessions.size);
+  console.log('🔍 Auth middleware - session exists:', activeSessions.has(sessionId));
+  
   if (!sessionId) {
+    console.log('🔍 Auth middleware - No sessionId provided');
     return res.status(401).json({ message: "Session ID required" });
   }
   
   // Check if user has an active session
   const session = activeSessions.get(sessionId);
   if (session) {
+    console.log('🔍 Auth middleware - Session found:', session);
     req.user = session;
     next();
   } else {
+    console.log('🔍 Auth middleware - Session not found or expired');
     return res.status(401).json({ message: "Session expired or invalid" });
   }
 };
