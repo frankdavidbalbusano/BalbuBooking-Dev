@@ -3440,6 +3440,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // ============= FAVORITES API =============
+  
+  // Barber favorites
+  app.post('/api/favorites/barbers/:barberId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { barberId } = req.params;
+      const userId = req.user!.id;
+      
+      const favorite = await storage.addFavoriteBarber(userId, barberId);
+      res.json(favorite);
+    } catch (error) {
+      console.error('Error adding favorite barber:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/favorites/barbers/:barberId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { barberId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.removeFavoriteBarber(userId, barberId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing favorite barber:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/favorites/barbers', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const favorites = await storage.getFavoriteBarbers(userId);
+      res.json(favorites);
+    } catch (error) {
+      console.error('Error getting favorite barbers:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/favorites/barbers/:barberId/check', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { barberId } = req.params;
+      const userId = req.user!.id;
+      
+      const isFavorite = await storage.isFavoriteBarber(userId, barberId);
+      res.json({ isFavorite });
+    } catch (error) {
+      console.error('Error checking favorite barber:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Service favorites
+  app.post('/api/favorites/services/:serviceId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { serviceId } = req.params;
+      const userId = req.user!.id;
+      
+      const favorite = await storage.addFavoriteService(userId, serviceId);
+      res.json(favorite);
+    } catch (error) {
+      console.error('Error adding favorite service:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/favorites/services/:serviceId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { serviceId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.removeFavoriteService(userId, serviceId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing favorite service:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/favorites/services', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const favorites = await storage.getFavoriteServices(userId);
+      res.json(favorites);
+    } catch (error) {
+      console.error('Error getting favorite services:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Business favorites
+  app.post('/api/favorites/businesses/:businessId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { businessId } = req.params;
+      const userId = req.user!.id;
+      
+      const favorite = await storage.addFavoriteBusiness(userId, businessId);
+      res.json(favorite);
+    } catch (error) {
+      console.error('Error adding favorite business:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/favorites/businesses/:businessId', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { businessId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.removeFavoriteBusiness(userId, businessId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing favorite business:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/favorites/businesses', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const favorites = await storage.getFavoriteBusinesses(userId);
+      res.json(favorites);
+    } catch (error) {
+      console.error('Error getting favorite businesses:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   // Endpoint to manually trigger appointment status updates (for testing)
   app.post('/api/appointments/update-statuses', async (req, res) => {
     try {
