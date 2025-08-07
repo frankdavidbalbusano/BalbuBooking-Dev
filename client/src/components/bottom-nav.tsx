@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
+import { useState, useEffect } from "react";
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
@@ -11,6 +12,34 @@ export default function BottomNav() {
   
   // Get unread messages count for chat notification badge
   const { unreadCount } = useChatUnreadCount();
+  
+  // State for hiding/showing nav on scroll
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      // Only hide/show if scrolled more than 10px to avoid jitter
+      if (Math.abs(currentScrollY - lastScrollY) > 10) {
+        if (currentScrollY > lastScrollY && currentScrollY > 100) {
+          // Scrolling down & scrolled past 100px - hide nav
+          setIsVisible(false);
+        } else if (currentScrollY < lastScrollY) {
+          // Scrolling up - show nav
+          setIsVisible(true);
+        }
+        setLastScrollY(currentScrollY);
+      }
+    };
+
+    // Add scroll event listener
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // Cleanup
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
 
   const navItems = [
     {
@@ -62,7 +91,9 @@ export default function BottomNav() {
   });
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">
+    <div className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85 transition-all duration-300 ease-in-out ${
+      isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+    }`}>
       <div className={`mx-auto ${visibleNavItems.length <= 3 ? 'max-w-48' : visibleNavItems.length === 4 ? 'max-w-64' : 'max-w-80'}`}>
         <div className="premium-nav-container">
           <div className="flex items-center justify-around px-3 py-3 pt-[0px] pb-[0px]">
