@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Premium Glassmorphism Variables */
+:root {
+  /* Premium gradient backgrounds */
+  --premium-gradient: linear-gradient(135deg, rgb(17, 24, 39) 0%, rgb(31, 41, 55) 50%, rgb(0, 0, 0) 100%);
+  --premium-gradient-soft: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(31, 41, 55, 0.95) 50%, rgba(0, 0, 0, 0.95) 100%);
+  
+  /* Glassmorphism card backgrounds */
+  --glass-card: rgba(255, 255, 255, 0.1);
+  --glass-card-hover: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-border-hover: rgba(255, 255, 255, 0.3);
+  
+  /* Premium text colors */
+  --premium-text-primary: rgba(255, 255, 255, 1);
+  --premium-text-secondary: rgba(255, 255, 255, 0.8);
+  --premium-text-muted: rgba(255, 255, 255, 0.6);
+}
+
 /* Global Dark Theme Variables - Modern Design System */
 :root {
   /* Dark background colors - Rich, deep tones */
@@ -314,5 +332,75 @@
 
   .dark .premium-nav-active {
     background: rgba(0, 0, 0, 0.12);
+  }
+
+  /* Premium Glassmorphism Classes */
+  .premium-gradient {
+    background: var(--premium-gradient);
+  }
+
+  .premium-gradient-soft {
+    background: var(--premium-gradient-soft);
+  }
+
+  .glass-card-premium {
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .glass-card-premium:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
+  }
+
+  .glass-input-premium {
+    background: var(--glass-card);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+    color: var(--premium-text-primary);
+    border-radius: 0.75rem;
+  }
+
+  .glass-input-premium:focus {
+    border-color: var(--glass-border-hover);
+    background: var(--glass-card-hover);
+  }
+
+  .glass-input-premium::placeholder {
+    color: var(--premium-text-muted);
+  }
+
+  /* Premium appointment card */
+  .premium-appointment-card {
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .premium-appointment-card:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
+  }
+
+  /* Premium dashboard card */
+  .premium-dashboard-card {
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .premium-dashboard-card:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
   }
 }

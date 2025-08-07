@@ -104,7 +104,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
+    <div className="min-h-screen flex items-center justify-center premium-gradient p-4">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -128,7 +128,7 @@ export default function Register() {
                     <FormControl>
                       <Input
                         placeholder="Full name"
-                        className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                        className="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-300 focus:border-white/40 focus:ring-0 rounded-xl"
                         {...field}
                       />
                     </FormControl>
@@ -146,7 +146,7 @@ export default function Register() {
                       <Input
                         type="email"
                         placeholder="Email"
-                        className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                        className="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-300 focus:border-white/40 focus:ring-0 rounded-xl"
                         {...field}
                       />
                     </FormControl>
@@ -164,7 +164,7 @@ export default function Register() {
                       <Input
                         type="password"
                         placeholder="Password"
-                        className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                        className="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-300 focus:border-white/40 focus:ring-0 rounded-xl"
                         {...field}
                       />
                     </FormControl>
@@ -181,7 +181,7 @@ export default function Register() {
                     <FormControl>
                       <Input
                         placeholder="Phone"
-                        className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                        className="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-300 focus:border-white/40 focus:ring-0 rounded-xl"
                         {...field}
                       />
                     </FormControl>
@@ -197,7 +197,7 @@ export default function Register() {
                   <FormItem>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white focus:border-white focus:ring-0 rounded-none">
+                        <SelectTrigger className="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 text-white focus:border-white/40 focus:ring-0 rounded-xl">
                           <SelectValue placeholder="Account type" className="text-gray-300" />
                         </SelectTrigger>
                       </FormControl>

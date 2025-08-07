@@ -27,7 +27,10 @@ import {
   Settings,
   Moon,
   Sun,
-  Globe
+  Globe,
+  Lock,
+  CreditCard,
+  Bell
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -124,7 +127,7 @@ export default function ProfileNew() {
   const isBarberOrOwner = user.rol === "barbero" || user.rol === "duenno";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
+    <div className="min-h-screen premium-gradient">
       {/* Header */}
       <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 sticky top-0 z-10">
         <div className="max-w-md mx-auto px-6 py-4 flex items-center justify-between">
