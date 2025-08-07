@@ -44,7 +44,7 @@ export default function Restrictions() {
   // Unblock/unhide/unreport mutation
   const undoRestrictionMutation = useMutation({
     mutationFn: async ({ userId, action }: { userId: string; action: string }) => {
-      return apiRequest("DELETE", `/api/users/${userId}/${action}`);
+      return apiRequest(`/api/users/${userId}/${action}`, "DELETE");
     },
     onSuccess: (data, variables) => {
       toast({

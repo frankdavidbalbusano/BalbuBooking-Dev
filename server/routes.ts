@@ -2168,6 +2168,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get restricted users endpoints
+  app.get("/api/users/blocked", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const blockedUsers = await storage.getBlockedUsers(userId);
+      res.json(blockedUsers);
+    } catch (error) {
+      console.error("Error fetching blocked users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/users/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const hiddenUsers = await storage.getHiddenUsers(userId);
+      res.json(hiddenUsers);
+    } catch (error) {
+      console.error("Error fetching hidden users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/users/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const reportedUsers = await storage.getReportedUsers(userId);
+      res.json(reportedUsers);
+    } catch (error) {
+      console.error("Error fetching reported users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Undo restrictions endpoints
+  app.delete("/api/users/:id/unblock", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      await storage.unblockUser(currentUserId, targetUserId);
+      
+      // Broadcast unblock event
+      broadcastUpdate("user_unblocked", { blockerId: currentUserId, blockedId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/users/:id/unhide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      await storage.unhideUser(currentUserId, targetUserId);
+      
+      // Broadcast unhide event
+      broadcastUpdate("user_unhidden", { userId: currentUserId, unhiddenUserId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unhiding user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/users/:id/unreport", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      await storage.unreportUser(currentUserId, targetUserId);
+      
+      // Broadcast unreport event
+      broadcastUpdate("user_unreported", { userId: currentUserId, unreportedUserId: targetUserId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unreporting user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Get user followers/following
   app.get("/api/users/:id/followers", async (req, res) => {
     try {

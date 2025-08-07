@@ -50,6 +50,7 @@ const AddReview = lazy(() => import("./pages/add-review"));
 const ScheduleConfig = lazy(() => import("./pages/schedule-config"));
 const Achievements = lazy(() => import("./pages/achievements"));
 const NotificationSettings = lazy(() => import("./pages/notification-settings"));
+const Restrictions = lazy(() => import("./pages/restrictions"));
 
 
 function AppRouter() {
@@ -114,6 +115,11 @@ function AppRouter() {
           <Route path="/achievements">
             <ProtectedRoute>
               <Achievements />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/restrictions">
+            <ProtectedRoute>
+              <Restrictions />
             </ProtectedRoute>
           </Route>
           <Route path="/profile-new">

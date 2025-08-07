@@ -30,7 +30,8 @@ import {
   Globe,
   Lock,
   CreditCard,
-  Bell
+  Bell,
+  Shield
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -305,6 +306,18 @@ export default function ProfileNew() {
                 <div className="flex items-center space-x-3">
                   <Bell className="w-5 h-5 text-white/80" />
                   <span className="text-white">Notifications</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+            </div>
+            <div className="border-t border-white/10">
+              <button 
+                onClick={() => setLocation("/restrictions")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <Shield className="w-5 h-5 text-red-400" />
+                  <span className="text-white">Restricciones</span>
                 </div>
                 <ChevronRight className="w-5 h-5 text-white/60" />
               </button>

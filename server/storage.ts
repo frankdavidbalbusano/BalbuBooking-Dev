@@ -21,6 +21,9 @@ import {
   favoriteBarbers,
   favoriteServices,
   favoriteBusinesses,
+  blockedUsers,
+  hiddenPosts,
+  reports,
   type User,
   type InsertUser,
   type Business,
@@ -138,6 +141,12 @@ export interface IStorage {
   getReportedPosts(userId: string): Promise<any[]>;
   unhidePost(userId: string, postId: string): Promise<void>;
   undoReportPost(userId: string, postId: string): Promise<void>;
+  
+  // User restrictions management
+  getHiddenUsers(userId: string): Promise<any[]>;
+  getReportedUsers(userId: string): Promise<any[]>;
+  unhideUser(userId: string, targetUserId: string): Promise<void>;
+  unreportUser(userId: string, targetUserId: string): Promise<void>;
 
   // Reviews
   getReview(id: string): Promise<Review | undefined>;
@@ -2762,11 +2771,11 @@ export class DatabaseStorage implements IStorage {
       nombre: users.nombre,
       email: users.email,
       profileImageUrl: users.profileImageUrl,
-      blockedAt: blockedUsers.creadoEn,
+      blockedAt: blockedUsers.blockedAt,
     })
     .from(blockedUsers)
-    .innerJoin(users, eq(blockedUsers.blockedUserId, users.id))
-    .where(eq(blockedUsers.userId, userId));
+    .innerJoin(users, eq(blockedUsers.blockedId, users.id))
+    .where(eq(blockedUsers.blockerId, userId));
     
     return result;
   }
@@ -2799,20 +2808,102 @@ export class DatabaseStorage implements IStorage {
       contenido: posts.contenido,
       imageUrl: posts.imageUrl,
       creadoEn: posts.creadoEn,
-      reportedAt: reportedPosts.creadoEn,
+      reportedAt: reports.reportedAt,
+      reportType: reports.reportType,
+      description: reports.description,
       autor: {
         id: users.id,
         nombre: users.nombre,
         profileImageUrl: users.profileImageUrl,
       }
     })
-    .from(reportedPosts)
-    .innerJoin(posts, eq(reportedPosts.postId, posts.id))
-    .innerJoin(users, eq(posts.autorId, users.id))
-    .where(eq(reportedPosts.userId, userId))
-    .orderBy(desc(reportedPosts.creadoEn));
+    .from(reports)
+    .innerJoin(posts, eq(reports.reportedPostId, posts.id))
+    .innerJoin(users, eq(posts.userId, users.id))
+    .where(
+      and(
+        eq(reports.reporterId, userId),
+        isNotNull(reports.reportedPostId)
+      )
+    )
+    .orderBy(desc(reports.reportedAt));
     
     return result;
+  }
+
+  // User restrictions management
+  async getHiddenUsers(userId: string): Promise<any[]> {
+    // Get users whose posts have been hidden by the current user
+    const result = await db.select({
+      id: users.id,
+      nombre: users.nombre,
+      email: users.email,
+      profileImageUrl: users.profileImageUrl,
+      hiddenAt: hiddenPosts.hiddenAt,
+    })
+    .from(hiddenPosts)
+    .innerJoin(posts, eq(hiddenPosts.postId, posts.id))
+    .innerJoin(users, eq(posts.userId, users.id))
+    .where(eq(hiddenPosts.userId, userId))
+    .groupBy(users.id, users.nombre, users.email, users.profileImageUrl, hiddenPosts.hiddenAt)
+    .orderBy(desc(hiddenPosts.hiddenAt));
+    
+    return result;
+  }
+
+  async getReportedUsers(userId: string): Promise<any[]> {
+    // Get users who have been reported by the current user
+    const result = await db.select({
+      id: users.id,
+      nombre: users.nombre,
+      email: users.email,
+      profileImageUrl: users.profileImageUrl,
+      reportedAt: reports.reportedAt,
+      reportType: reports.reportType,
+      description: reports.description,
+    })
+    .from(reports)
+    .innerJoin(users, eq(reports.reportedUserId, users.id))
+    .where(
+      and(
+        eq(reports.reporterId, userId),
+        isNotNull(reports.reportedUserId)
+      )
+    )
+    .orderBy(desc(reports.reportedAt));
+    
+    return result;
+  }
+
+  async unhideUser(userId: string, targetUserId: string): Promise<void> {
+    // Get all post IDs from the target user
+    const targetUserPosts = await db.select({ id: posts.id })
+      .from(posts)
+      .where(eq(posts.userId, targetUserId));
+    
+    const postIds = targetUserPosts.map(post => post.id);
+    
+    if (postIds.length > 0) {
+      // Remove all hidden posts from the target user
+      await db.delete(hiddenPosts)
+        .where(
+          and(
+            eq(hiddenPosts.userId, userId),
+            inArray(hiddenPosts.postId, postIds)
+          )
+        );
+    }
+  }
+
+  async unreportUser(userId: string, targetUserId: string): Promise<void> {
+    // Remove all reports made by userId against targetUserId
+    await db.delete(reports)
+      .where(
+        and(
+          eq(reports.reporterId, userId),
+          eq(reports.reportedUserId, targetUserId)
+        )
+      );
   }
 
   async unhidePost(userId: string, postId: string): Promise<void> {
