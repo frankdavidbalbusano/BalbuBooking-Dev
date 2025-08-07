@@ -456,12 +456,12 @@ export default function InstagramCommentsPanel({
                                   {isOwner && <span className="ml-1 text-xs text-red-500">• by author</span>}
                                   <span className="ml-2 text-gray-700 dark:text-gray-300">{comment.content}</span>
                                 </p>
-                                <div className="flex items-center space-x-4 mt-2">
+                                <div className="flex items-center space-x-3 mt-2">
                                   <span className="text-xs text-gray-500 dark:text-gray-400">
                                     {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { 
-                                      addSuffix: true, 
+                                      addSuffix: false, 
                                       locale: es 
-                                    }) : 'hace un momento'}
+                                    }).replace('aproximadamente ', '').replace(' minutos', 'min').replace(' horas', 'h').replace(' días', 'd').replace(' semanas', 'sem') : 'ahora'}
                                   </span>
                                   <button 
                                     onClick={() => handleReply(comment.id, comment.userName)}
@@ -469,19 +469,21 @@ export default function InstagramCommentsPanel({
                                   >
                                     Responder
                                   </button>
-                                  <button 
-                                    onClick={() => handleLikeComment(comment.id)}
-                                    className={`text-xs font-semibold hover:text-red-500 transition-colors ${
-                                      comment.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
-                                    }`}
-                                  >
-                                    Me gusta
-                                  </button>
-                                  {(comment.likesCount || 0) > 0 && (
-                                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                                      {comment.likesCount} {comment.likesCount === 1 ? 'me gusta' : 'me gusta'}
-                                    </span>
-                                  )}
+                                  <div className="flex items-center space-x-1">
+                                    <button 
+                                      onClick={() => handleLikeComment(comment.id)}
+                                      className={`hover:scale-110 transition-all duration-200 ${
+                                        comment.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                      }`}
+                                    >
+                                      <Heart className={`w-4 h-4 ${comment.isLiked ? 'fill-current' : ''}`} />
+                                    </button>
+                                    {(comment.likesCount || 0) > 0 && (
+                                      <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                                        {comment.likesCount}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                                 
                                 {/* Show/Hide Replies Button */}
@@ -514,36 +516,38 @@ export default function InstagramCommentsPanel({
                                             <span className="font-semibold text-gray-900 dark:text-gray-100">{reply.userName}</span>
                                             <span className="ml-2 text-gray-700 dark:text-gray-300">{reply.content}</span>
                                           </p>
-                                          <div className="flex items-center space-x-3 mt-1">
+                                          <div className="flex items-center space-x-2 mt-1">
                                             <span className="text-xs text-gray-500 dark:text-gray-400">
                                               {reply.createdAt ? formatDistanceToNow(new Date(reply.createdAt), { 
-                                                addSuffix: true, 
+                                                addSuffix: false, 
                                                 locale: es 
-                                              }) : 'hace un momento'}
+                                              }).replace('aproximadamente ', '').replace(' minutos', 'min').replace(' horas', 'h').replace(' días', 'd').replace(' semanas', 'sem') : 'ahora'}
                                             </span>
-                                            <button 
-                                              onClick={() => handleLikeComment(reply.id)}
-                                              className={`text-xs font-semibold hover:text-red-500 transition-colors ${
-                                                reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
-                                              }`}
-                                            >
-                                              Me gusta
-                                            </button>
-                                            {(reply.likesCount || 0) > 0 && (
-                                              <span className="text-xs text-gray-500 dark:text-gray-400">
-                                                {reply.likesCount} {reply.likesCount === 1 ? 'me gusta' : 'me gusta'}
-                                              </span>
-                                            )}
+                                            <div className="flex items-center space-x-1">
+                                              <button 
+                                                onClick={() => handleLikeComment(reply.id)}
+                                                className={`hover:scale-110 transition-all duration-200 ${
+                                                  reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                                }`}
+                                              >
+                                                <Heart className={`w-3 h-3 ${reply.isLiked ? 'fill-current' : ''}`} />
+                                              </button>
+                                              {(reply.likesCount || 0) > 0 && (
+                                                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                                                  {reply.likesCount}
+                                                </span>
+                                              )}
+                                            </div>
                                           </div>
                                         </div>
                                         
                                         <button 
                                           onClick={() => handleLikeComment(reply.id)}
-                                          className={`p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition-all ${
+                                          className={`p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-all ${
                                             reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
                                           }`}
                                         >
-                                          <Heart className={`w-3 h-3 ${reply.isLiked ? 'fill-current' : ''}`} />
+                                          <MoreHorizontal className="w-3 h-3" />
                                         </button>
                                       </div>
                                     ))}
