@@ -457,13 +457,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const barberUserId = req.params.barberId; // This is actually the user ID
+      console.log('🔍 Getting appointments for barber user ID:', barberUserId);
+      
       const barber = await storage.getBarberByUserId(barberUserId);
       
       if (!barber) {
+        console.log('❌ No barber found for user ID:', barberUserId);
         return res.json([]); // Return empty array if no barber found
       }
       
+      console.log('✅ Found barber:', barber.id, 'for user:', barberUserId);
+      
       const appointments = await storage.getAppointmentsByBarber(barber.id);
+      console.log('📋 Found appointments for barber:', appointments.length);
+      appointments.forEach(apt => {
+        console.log('📅 Appointment:', {
+          id: apt.id,
+          fecha: apt.fecha,
+          estado: apt.estado,
+          formatted: new Date(apt.fecha).toLocaleString()
+        });
+      });
+      
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching barber appointments:", error);
