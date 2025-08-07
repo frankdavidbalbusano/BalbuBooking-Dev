@@ -214,7 +214,8 @@ export default function Search() {
             </div>
           )}
         </div>
-        <div className="p-4 bg-[#00000096]">
+        
+        <div className="p-4">
           <div className="flex items-start justify-between mb-2">
             <div>
               <h3 className="font-semibold text-lg text-gray-900 mb-1">{name}</h3>
