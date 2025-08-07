@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { User, Send, Trash2, Heart, MoreHorizontal, X } from "lucide-react";
+import { User, Send, Trash2, Heart, MoreHorizontal, X, Reply } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
@@ -43,7 +44,10 @@ export default function InstagramCommentsPanel({
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
   const [showOptionsFor, setShowOptionsFor] = useState<string | null>(null);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyContent, setReplyContent] = useState("");
   const queryClient = useQueryClient();
+  const { socket } = useWebSocket();
   const panelRef = useRef<HTMLDivElement>(null);
   const [startY, setStartY] = useState(0);
   const [currentY, setCurrentY] = useState(0);
@@ -56,14 +60,18 @@ export default function InstagramCommentsPanel({
     enabled: isOpen && !!postId,
   });
 
-  // Sort comments: most liked first, then newest first
+  // Sort comments: newest first, then most liked within same timeframe
   const comments = rawComments.sort((a, b) => {
-    // First sort by likes (descending)
-    const likeDiff = (b.likesCount || 0) - (a.likesCount || 0);
-    if (likeDiff !== 0) return likeDiff;
+    // First sort by creation time (newest first)
+    const timeDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     
-    // Then by creation time (newest first)
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    // If created within same hour, then sort by likes (most liked first)
+    const hourDiff = Math.abs(timeDiff) / (1000 * 60 * 60);
+    if (hourDiff < 1) {
+      return (b.likesCount || 0) - (a.likesCount || 0);
+    }
+    
+    return timeDiff;
   });
 
   useEffect(() => {
@@ -91,6 +99,30 @@ export default function InstagramCommentsPanel({
       }
     };
   }, [isOpen]);
+
+  // WebSocket listener for real-time comment updates
+  useEffect(() => {
+    if (!socket || !isOpen) return;
+
+    const handleCommentUpdate = (data: any) => {
+      if (data.postId === postId) {
+        // Refresh comments when a new comment is added/updated
+        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      }
+    };
+
+    socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      if (message.type === 'post_commented' || message.type === 'comment_liked' || message.type === 'comment_updated') {
+        handleCommentUpdate(message.data);
+      }
+    });
+
+    return () => {
+      // Cleanup is handled by the socket itself
+    };
+  }, [socket, isOpen, postId, queryClient]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     // Don't handle touch events on input/form elements
@@ -187,6 +219,29 @@ export default function InstagramCommentsPanel({
   const handleCancelEdit = () => {
     setEditingCommentId(null);
     setEditContent("");
+  };
+
+  const handleReply = (commentId: string, userName: string) => {
+    setReplyingTo(commentId);
+    setReplyContent(`@${userName} `);
+  };
+
+  const handleCancelReply = () => {
+    setReplyingTo(null);
+    setReplyContent("");
+  };
+
+  const handleSubmitReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!replyContent.trim() || !replyingTo) return;
+
+    try {
+      await onAddComment(postId, replyContent);
+      setReplyingTo(null);
+      setReplyContent("");
+    } catch (error) {
+      console.error("Error adding reply:", error);
+    }
   };
 
   const handleDeleteComment = async (commentId: string) => {
@@ -319,7 +374,10 @@ export default function InstagramCommentsPanel({
                                       locale: es 
                                     }) : 'hace un momento'}
                                   </span>
-                                  <button className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                                  <button 
+                                    onClick={() => handleReply(comment.id, comment.userName)}
+                                    className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                                  >
                                     Responder
                                   </button>
                                   <button 
@@ -387,6 +445,40 @@ export default function InstagramCommentsPanel({
                             </div>
                           )}
                         </div>
+                        
+                        {/* Reply Form */}
+                        {replyingTo === comment.id && (
+                          <div className="mt-3 ml-11">
+                            <form onSubmit={handleSubmitReply} className="flex space-x-2">
+                              <Input
+                                value={replyContent}
+                                onChange={(e) => setReplyContent(e.target.value)}
+                                placeholder={`Responder a ${comment.userName}...`}
+                                className="flex-1 text-sm"
+                                onTouchStart={(e) => e.stopPropagation()}
+                                onTouchMove={(e) => e.stopPropagation()}
+                                onTouchEnd={(e) => e.stopPropagation()}
+                                autoFocus
+                              />
+                              <Button 
+                                type="submit" 
+                                size="sm"
+                                className="bg-red-600 hover:bg-red-700 text-white"
+                                disabled={!replyContent.trim()}
+                              >
+                                <Reply className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                type="button" 
+                                size="sm" 
+                                variant="outline"
+                                onClick={handleCancelReply}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </form>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
