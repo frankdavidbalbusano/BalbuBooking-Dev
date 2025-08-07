@@ -135,17 +135,33 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         const currentTimeElement = timelineRef.current?.querySelector('[data-current-time="true"]');
         if (currentTimeElement) {
           console.log(`🎯 AUTO-SCROLL: Scrolling to current time element`);
+          
+          // Force smooth scroll with animation
           currentTimeElement.scrollIntoView({ 
             behavior: 'smooth',
-            block: 'center' // Centra el elemento en la pantalla
+            block: 'center', // Centra el elemento en la pantalla
+            inline: 'nearest'
           });
+          
+          // Alternative scroll method for better compatibility
+          const container = timelineRef.current;
+          if (container) {
+            const elementTop = currentTimeElement.offsetTop;
+            const containerHeight = container.clientHeight;
+            const scrollPosition = elementTop - (containerHeight / 2);
+            
+            container.scrollTo({
+              top: Math.max(0, scrollPosition),
+              behavior: 'smooth'
+            });
+          }
         } else {
           console.log(`🎯 AUTO-SCROLL: Current time element not found`);
         }
       };
 
-      // Small delay to ensure DOM has rendered
-      const timeoutId = setTimeout(scrollToCurrentTime, 100);
+      // Longer delay to ensure everything is rendered
+      const timeoutId = setTimeout(scrollToCurrentTime, 500);
       return () => clearTimeout(timeoutId);
     }
   }, [selectedDate, timelineData?.hasAppointments]);
@@ -261,7 +277,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         </h3>
         
         {/* Timeline with Current Time Dial */}
-        <div ref={timelineRef} className="max-h-96 overflow-y-auto">
+        <div ref={timelineRef} className="max-h-96 overflow-y-auto scroll-smooth">
           {timelineData.hasAppointments ? (
             <div className="space-y-4">
               {/* Last Past Appointment Only (for cleaner timeline view) */}
