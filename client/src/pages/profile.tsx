@@ -188,10 +188,13 @@ export default function Profile() {
           <h1 className="font-semibold text-lg text-foreground">Mi Perfil</h1>
           <div className="flex items-center space-x-2">
             <Button 
-              onClick={() => setShowModerationModal(true)}
-              variant="ghost" 
+              onClick={() => {
+                console.log("Moderación button clicked");
+                setShowModerationModal(true);
+              }}
+              variant="outline" 
               size="sm"
-              className="text-muted-foreground hover:text-foreground"
+              className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
             >
               <Shield className="w-4 h-4 mr-2" />
               Moderación

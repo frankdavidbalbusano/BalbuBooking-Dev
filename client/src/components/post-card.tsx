@@ -155,15 +155,20 @@ export default function PostCard({
         variant: "default",
       });
       
-      // Force complete feed refresh after blocking
-      queryClient.clear(); // Clear all cache
-      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      // Immediate UI update - remove posts from this user
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData?.posts) return oldData;
+        return {
+          ...oldData,
+          posts: oldData.posts.filter((p: any) => p.userId !== post.userId)
+        };
+      });
       
-      // Wait a moment then reload to ensure backend has processed the block
+      // Force complete refresh
+      queryClient.clear();
       setTimeout(() => {
         window.location.reload();
-      }, 500);
+      }, 100);
       
     } catch (error) {
       console.error("Error blocking user:", error);
