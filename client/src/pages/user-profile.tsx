@@ -66,11 +66,25 @@ export default function UserProfile() {
   const { data: isFollowingData, refetch: refetchFollowing } = useQuery<boolean>({
     queryKey: ["/api/users", userId, "is-following"],
     queryFn: async () => {
+      console.log('🔍 Making is-following request for userId:', userId);
       if (!user?.id || user.id === userId) return false;
-      const response = await fetch(`/api/users/${userId}/is-following`);
-      if (!response.ok) return false;
-      const data = await response.json();
-      return data.isFollowing || false;
+      
+      try {
+        const response = await fetch(`/api/users/${userId}/is-following`);
+        console.log('🔍 is-following response status:', response.status);
+        
+        if (!response.ok) {
+          console.log('🔍 is-following response not ok');
+          return false;
+        }
+        
+        const data = await response.json();
+        console.log('🔍 is-following response data:', data);
+        return data.isFollowing || false;
+      } catch (error) {
+        console.error('🔍 Error fetching is-following:', error);
+        return false;
+      }
     },
     enabled: !!userId && !!user?.id && user.id !== userId,
     staleTime: 0, // Always consider data stale to force refresh
@@ -84,7 +98,9 @@ export default function UserProfile() {
     userId, 
     currentUserId: user?.id, 
     isFollowingData,
-    enabled: !!userId && !!user?.id && user.id !== userId
+    queryEnabled: !!userId && !!user?.id && user.id !== userId,
+    shouldQuery: !!userId && !!user?.id,
+    differentUsers: user?.id !== userId
   });
 
   // Get barber details to get barberId for availability status
