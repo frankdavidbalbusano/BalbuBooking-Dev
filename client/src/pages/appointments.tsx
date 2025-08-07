@@ -167,12 +167,17 @@ export default function Appointments() {
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
     console.log(`🔍 FILTER DEBUG: Looking for appointments on ${format(date, 'yyyy-MM-dd')}`);
-    console.log(`🔍 FILTER DEBUG: Available appointments:`, appointments.map(apt => ({
+    console.log(`🔍 FILTER DEBUG: Available appointments (${appointments.length}):`, appointments.map(apt => ({
       id: apt.id,
       fecha: apt.fecha,
       formatted: format(new Date(apt.fecha), 'yyyy-MM-dd HH:mm'),
       estado: apt.estado
     })));
+    
+    if (appointments.length === 0) {
+      console.log(`🚨 FILTER DEBUG: NO APPOINTMENTS IN STATE! The appointments array is empty.`);
+      return [];
+    }
     
     const filteredAppointments = appointments.filter(appointment => {
       const appointmentDate = new Date(appointment.fecha);
@@ -184,9 +189,12 @@ export default function Appointments() {
     console.log(`🔍 FILTER DEBUG: Filtered appointments: ${filteredAppointments.length}`, filteredAppointments);
     
     // Sort appointments by time (earliest first)
-    return filteredAppointments.sort((a, b) => 
+    const sorted = filteredAppointments.sort((a, b) => 
       new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
     );
+    
+    console.log(`🔍 FILTER DEBUG: Final sorted appointments:`, sorted);
+    return sorted;
   };
 
   // Get days in current month with appointment indicators
@@ -474,11 +482,13 @@ export default function Appointments() {
     const timeSlots = generateTimeSlots();
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
     
+    console.log(`🎯 CALENDAR RENDER: === CALENDAR VIEW RENDER START ===`);
     console.log(`📅 CALENDAR DEBUG: Selected date: ${format(selectedDate, 'yyyy-MM-dd')}`);
     console.log(`📅 CALENDAR DEBUG: Total appointments loaded: ${appointments.length}`);
     console.log(`📅 CALENDAR DEBUG: Appointments for selected date: ${appointmentsForSelectedDate.length}`);
     console.log(`📅 CALENDAR DEBUG: Appointments data:`, appointmentsForSelectedDate);
     console.log(`📅 CALENDAR DEBUG: Raw appointments array:`, appointments);
+    console.log(`🎯 CALENDAR RENDER: === CALENDAR VIEW RENDER END ===`);
     
     return (
       <div className="space-y-4">
