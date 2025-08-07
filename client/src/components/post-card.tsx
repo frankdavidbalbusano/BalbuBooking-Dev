@@ -198,6 +198,7 @@ export default function PostCard({
   const handleProfileClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     // Navigate to user profile when clicking on avatar or name
+    console.log('🔄 Navigating to user profile:', post.userId);
     setLocation(`/user/${post.userId}`);
   };
 
