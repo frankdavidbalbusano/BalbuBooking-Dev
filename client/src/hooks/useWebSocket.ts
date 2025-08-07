@@ -9,9 +9,10 @@ interface WebSocketMessage {
 export function useWebSocket() {
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
+  const reconnectAttemptsRef = useRef(0);
   const queryClient = useQueryClient();
 
-  useEffect(() => {
+  const connectWebSocket = () => {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const host = window.location.hostname;
     const port = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
@@ -22,6 +23,7 @@ export function useWebSocket() {
 
     ws.onopen = () => {
       setIsConnected(true);
+      reconnectAttemptsRef.current = 0; // Reset reconnection attempts on successful connection
       
       // Send ping to maintain connection
       ws.send(JSON.stringify({ type: 'ping' }));
@@ -225,17 +227,37 @@ export function useWebSocket() {
 
     ws.onclose = () => {
       setIsConnected(false);
+      // Auto-reconnect after 5 seconds
+      setTimeout(() => {
+        if (reconnectAttemptsRef.current < 5) {
+          reconnectAttemptsRef.current++;
+          connectWebSocket();
+        }
+      }, 5000);
     };
 
     ws.onerror = (error) => {
       setIsConnected(false);
+      // Auto-reconnect on error after 3 seconds
+      setTimeout(() => {
+        if (reconnectAttemptsRef.current < 5) {
+          reconnectAttemptsRef.current++;
+          connectWebSocket();
+        }
+      }, 3000);
     };
 
-    // Cleanup on unmount
+  };
+
+  useEffect(() => {
+    connectWebSocket();
+    
     return () => {
-      ws.close();
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
     };
-  }, [queryClient]);
+  }, []);
 
   // Send message through WebSocket
   const sendMessage = (message: WebSocketMessage) => {

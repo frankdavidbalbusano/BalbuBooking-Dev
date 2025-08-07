@@ -117,11 +117,23 @@ export default function BookAppointment() {
       
       setLocation("/appointments");
     },
-    onError: (error) => {
-      console.error("Error booking appointment:", error);
+    onError: (error: any) => {
+      let errorMessage = "No se pudo reservar la cita. Inténtalo de nuevo.";
+      
+      // Enhanced error handling
+      if (error?.message?.includes('409')) {
+        errorMessage = "El horario seleccionado ya no está disponible. Elige otro horario.";
+      } else if (error?.message?.includes('400')) {
+        errorMessage = "Los datos de la cita no son válidos. Revisa tu selección.";
+      } else if (error?.message?.includes('401')) {
+        errorMessage = "Debes iniciar sesión para reservar una cita.";
+      } else if (error?.message?.includes('500')) {
+        errorMessage = "Error del servidor. Inténtalo más tarde.";
+      }
+      
       toast({
-        title: "Error",
-        description: "No se pudo reservar la cita. Inténtalo de nuevo.",
+        title: "Error al reservar",
+        description: errorMessage,
         variant: "destructive",
       });
     },

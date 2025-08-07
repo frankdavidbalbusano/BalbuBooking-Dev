@@ -192,32 +192,18 @@ export default function Chat() {
   const { data: conversations = [], isLoading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useQuery({
     queryKey: [`/api/chat/conversations`], // Production endpoint with enhanced data
     enabled: !!user?.id,
-    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+    refetchInterval: 60000, // Reduced to 60 seconds since WebSocket handles real-time updates
     staleTime: 10 * 1000, // 10 seconds cache 
     retry: 2
   });
   
-  console.log('🔍 Conversations data:', { 
-    conversations, 
-    conversationsLength: Array.isArray(conversations) ? conversations.length : 0,
-    loading: conversationsLoading, 
-    error: conversationsError,
-    userId: user?.id,
-    errorMessage: conversationsError instanceof Error ? conversationsError.message : String(conversationsError)
-  });
-  
-  // Debug the conversation fetching with authentication
-  useEffect(() => {
-    if (conversationsError) {
-      console.error('❌ Error fetching conversations:', conversationsError);
-    }
-  }, [conversationsError]);
+
 
   // Fetch real chat requests using PRODUCTION endpoint (avoiding "chat" routing conflicts)
   const { data: chatRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
     queryKey: [`/api/messages/pending-requests`],
     enabled: !!user?.id,
-    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+    refetchInterval: 60000, // Reduced to 60 seconds since WebSocket handles real-time updates
     staleTime: 10 * 1000, // 10 seconds cache 
     retry: 2
   });
