@@ -1704,16 +1704,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-
-
-  // Get user following
-  app.get("/api/users/:id/following", async (req, res) => {
+  // Check if current user is following target user
+  app.get("/api/users/:id/is-following", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.params.id;
-      const following = await storage.getFollowing(userId);
-      res.json(following);
+      const targetUserId = req.params.id;
+      const currentUserId = req.user!.id;
+      
+      console.log('👥 Checking if following:', { currentUserId, targetUserId });
+      
+      const isFollowing = await storage.isFollowing(currentUserId, targetUserId);
+      
+      console.log('👥 Following result:', { isFollowing });
+      
+      res.json(isFollowing);
     } catch (error) {
-      console.error("Error fetching following:", error);
+      console.error("Error checking following status:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

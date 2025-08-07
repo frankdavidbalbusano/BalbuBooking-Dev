@@ -65,6 +65,10 @@ export default function UserProfile() {
   const { data: isFollowingData } = useQuery<boolean>({
     queryKey: ["/api/users", userId, "is-following"],
     enabled: !!userId && !!user && user.id !== userId,
+    staleTime: 0, // Always consider data stale to force refresh
+    cacheTime: 5 * 60 * 1000, // Keep in cache for 5 minutes
+    refetchOnMount: true, // Always refetch when component mounts
+    refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
   // Get barber details to get barberId for availability status
@@ -110,18 +114,27 @@ export default function UserProfile() {
     onSuccess: (data, targetUserId) => {
       console.log('👥 Follow mutation successful, invalidating queries');
       
+      // Update the cache directly with the new follow state
+      const isCurrentlyFollowing = isFollowingData;
+      const newFollowState = !isCurrentlyFollowing;
+      
+      // Set the new follow state immediately in cache
+      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], newFollowState);
+      
       // Invalidate ALL relevant queries to ensure consistency
-      queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "is-following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId, "followers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", targetUserId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update posts feed
       
-      // Force refresh of current data
+      // Force background refetch to sync with server
       setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: ["/api/users", targetUserId, "is-following"] });
-      }, 100);
+        queryClient.refetchQueries({ 
+          queryKey: ["/api/users", targetUserId, "is-following"],
+          type: 'active' 
+        });
+      }, 500);
     },
     onError: (error, targetUserId) => {
       console.error("👥 Error in follow mutation:", error);
