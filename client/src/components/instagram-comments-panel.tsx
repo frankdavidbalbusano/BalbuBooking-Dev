@@ -193,67 +193,79 @@ export default function InstagramCommentsPanel({
   };
 
   const handleLikeComment = async (commentId: string) => {
-    try {
-      // Get current state to determine action
-      const currentData = queryClient.getQueryData([`/api/posts/${postId}/comments`]) as Comment[] | undefined;
-      if (!currentData) return;
+    if (!user) {
+      console.log("User not authenticated");
+      return;
+    }
 
-      let isCurrentlyLiked = false;
-      
-      // Find if this comment/reply is currently liked
-      for (const comment of currentData) {
-        if (comment.id === commentId) {
-          isCurrentlyLiked = comment.isLiked || false;
+    // Get current state to determine action for the loading message
+    const currentData = queryClient.getQueryData([`/api/posts/${postId}/comments`]) as Comment[] | undefined;
+    if (!currentData) return;
+
+    let isCurrentlyLiked = false;
+    
+    // Find if this comment/reply is currently liked
+    for (const comment of currentData) {
+      if (comment.id === commentId) {
+        isCurrentlyLiked = comment.isLiked || false;
+        break;
+      }
+      if (comment.replies) {
+        const reply = comment.replies.find(r => r.id === commentId);
+        if (reply) {
+          isCurrentlyLiked = reply.isLiked || false;
           break;
         }
-        if (comment.replies) {
-          const reply = comment.replies.find(r => r.id === commentId);
-          if (reply) {
-            isCurrentlyLiked = reply.isLiked || false;
-            break;
-          }
-        }
       }
+    }
 
-      // Optimistic update for nested structure (comments and replies)
-      queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
-        if (!oldData) return oldData;
-        return oldData.map((comment: Comment) => {
-          // Check if it's a main comment
-          if (comment.id === commentId) {
-            return {
-              ...comment,
-              isLiked: !isCurrentlyLiked,
-              likesCount: isCurrentlyLiked ? Math.max(0, (comment.likesCount || 0) - 1) : (comment.likesCount || 0) + 1
-            };
-          }
-          // Check if it's a reply within this comment
-          if (comment.replies) {
-            const updatedReplies = comment.replies.map((reply: Reply) => {
-              if (reply.id === commentId) {
-                return {
-                  ...reply,
-                  isLiked: !isCurrentlyLiked,
-                  likesCount: isCurrentlyLiked ? Math.max(0, (reply.likesCount || 0) - 1) : (reply.likesCount || 0) + 1
-                };
-              }
-              return reply;
-            });
-            return {
-              ...comment,
-              replies: updatedReplies
-            };
-          }
-          return comment;
+    const result = await actionLoader.executeAction(
+      async () => {
+        // Optimistic update for nested structure (comments and replies)
+        queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+          if (!oldData) return oldData;
+          return oldData.map((comment: Comment) => {
+            // Check if it's a main comment
+            if (comment.id === commentId) {
+              return {
+                ...comment,
+                isLiked: !isCurrentlyLiked,
+                likesCount: isCurrentlyLiked ? Math.max(0, (comment.likesCount || 0) - 1) : (comment.likesCount || 0) + 1
+              };
+            }
+            // Check if it's a reply within this comment
+            if (comment.replies) {
+              const updatedReplies = comment.replies.map((reply: Reply) => {
+                if (reply.id === commentId) {
+                  return {
+                    ...reply,
+                    isLiked: !isCurrentlyLiked,
+                    likesCount: isCurrentlyLiked ? Math.max(0, (reply.likesCount || 0) - 1) : (reply.likesCount || 0) + 1
+                  };
+                }
+                return reply;
+              });
+              return {
+                ...comment,
+                replies: updatedReplies
+              };
+            }
+            return comment;
+          });
         });
-      });
 
-      // Make API call - toggle like/unlike with single POST
-      await apiRequest("POST", `/api/comments/${commentId}/like`);
-      
-      // Note: Real-time updates will come via WebSocket, no need to manually invalidate
-    } catch (error) {
-      console.error("Error toggling comment like:", error);
+        // Make API call - toggle like/unlike with single POST
+        const response = await apiRequest("POST", `/api/comments/${commentId}/like`);
+        return response.json();
+      },
+      {
+        loading: isCurrentlyLiked ? "Quitando like..." : "Dando like...",
+        success: isCurrentlyLiked ? "Like eliminado" : "¡Like agregado!",
+        error: "Error al procesar like"
+      }
+    );
+
+    if (result === null) {
       // Revert optimistic update on error
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
     }
