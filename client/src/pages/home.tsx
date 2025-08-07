@@ -58,44 +58,61 @@ export default function Home() {
     queryKey: ["/api/posts"],
   });
 
-  // Query to get users the current user is following - force fresh data on mount
+  // Query to get users the current user is following - controlled refresh
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
     enabled: !!user?.id, // Keep enabled to ensure proper initial load
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache to avoid stale data issues
+    staleTime: 5 * 60 * 1000, // 5 minutes stale time to avoid constant refetching
     refetchOnMount: 'always', // Force fresh fetch on mount
   });
 
-  // Initialize followingUsers Set with server data - sync fresh data every time
+  // Initialize followingUsers Set with server data - prevent infinite loops
   useEffect(() => {
-    if (followingData && Array.isArray(followingData)) {
-      // Filter out null/undefined values and properly map user ID 
-      // Server returns user objects directly, not follow relations with followingId
-      const validFollows = followingData.filter(follow => follow && follow.id);
-      const followingIds = new Set(validFollows.map((follow: any) => follow.id));
+    if (!followingData || !Array.isArray(followingData)) return;
+    
+    // Filter out null/undefined values and properly map user ID 
+    // Server returns user objects directly, not follow relations with followingId
+    const validFollows = followingData.filter(follow => follow && follow.id);
+    const followingIds = new Set(validFollows.map((follow: any) => follow.id));
+    
+    console.log("🔄 Raw following data:", followingData.length, "items");
+    console.log("🔄 Following IDs extracted:", Array.from(followingIds));
+    
+    // Only update if data actually changed or not initialized
+    setFollowingUsers(prev => {
+      // Convert to arrays for comparison
+      const prevArray = Array.from(prev).sort();
+      const newArray = Array.from(followingIds).sort();
       
-      console.log("🔄 Raw following data:", followingData);
-      console.log("🔄 Valid follows:", validFollows);
-      console.log("🔄 Following IDs extracted:", Array.from(followingIds));
-      
-      // Always update with fresh server data, but preserve optimistic updates if they exist
-      setFollowingUsers(prev => {
-        // If we have optimistic changes (prev has more than server data), keep them
-        if (prev.size > followingIds.size) {
-          console.log("🔄 Preserving optimistic updates");
-          return prev;
-        }
-        // Otherwise use fresh server data
-        console.log("🔄 Using fresh server data");
-        return followingIds;
-      });
-      
-      if (!followingInitialized.current) {
-        followingInitialized.current = true;
+      // If arrays are identical, don't update to prevent loops
+      if (JSON.stringify(prevArray) === JSON.stringify(newArray)) {
+        console.log("🔄 No change in following data, skipping update");
+        return prev;
       }
+      
+      // If initialization flag was reset (after unfollow), always use server data
+      if (!followingInitialized.current) {
+        console.log("🔄 Using fresh server data after unfollow");
+        followingInitialized.current = true;
+        return followingIds;
+      }
+      
+      // If we have optimistic changes (prev has more than server data), keep them
+      if (prev.size > followingIds.size) {
+        console.log("🔄 Preserving optimistic updates");
+        return prev;
+      }
+      
+      // Otherwise use fresh server data
+      console.log("🔄 Using fresh server data");
+      return followingIds;
+    });
+    
+    // Set initialized flag if not set
+    if (!followingInitialized.current) {
+      followingInitialized.current = true;
     }
-  }, [followingData]); // Sync with fresh server data
+  }, [followingData]); // Sync with server data changes only
 
   // No more mock posts - using only real data from API
 
@@ -240,8 +257,18 @@ export default function Home() {
         throw new Error("Failed to toggle follow");
       }
 
-      // Don't invalidate any queries to preserve optimistic state completely
-      // Let the server changes persist only on page refresh or navigation
+      // After successful API call, handle post-action data refresh
+      if (isCurrentlyFollowing) {
+        // If we unfollowed, force refresh following data to sync with server
+        console.log("👥 Forcing refetch of following state");
+        queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+        queryClient.refetchQueries({ queryKey: ["/api/users", user?.id, "following"] });
+        
+        // Reset initialization flag to allow fresh data to overwrite local state
+        followingInitialized.current = false;
+      }
+      
+      console.log("👥 Cache updated with new state:", !isCurrentlyFollowing);
       
     } catch (error) {
       console.error("Error toggling follow:", error);
