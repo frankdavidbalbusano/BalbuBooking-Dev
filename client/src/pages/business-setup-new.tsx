@@ -148,7 +148,6 @@ export default function BusinessSetupNew() {
           </p>
         </div>
       </div>
-
       <div className="max-w-2xl mx-auto p-4">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -248,7 +247,7 @@ export default function BusinessSetupNew() {
                   )}
                 />
 
-                <div className="flex items-center justify-between p-4 bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-lg">
+                <div className="flex items-center justify-between p-4 backdrop-blur-sm border border-blue-400/30 rounded-lg bg-[#3b82f60a]">
                   <div>
                     <p className="font-medium text-blue-200">Get automatic location</p>
                     <p className="text-sm text-blue-300">Use your current location for better accuracy</p>
