@@ -85,6 +85,9 @@ export default function Profile() {
     setLocation("/login");
     return null;
   }
+  
+  // Debug: Log user and render state
+  console.log("Profile render - User:", user, "ShowModerationModal:", showModerationModal);
 
   if (!user) {
     return (

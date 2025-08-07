@@ -156,11 +156,14 @@ export default function PostCard({
       });
       
       // Force complete feed refresh after blocking
+      queryClient.clear(); // Clear all cache
       await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
       
-      // Force page reload to ensure feed updates
-      window.location.reload();
+      // Wait a moment then reload to ensure backend has processed the block
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
       
     } catch (error) {
       console.error("Error blocking user:", error);
