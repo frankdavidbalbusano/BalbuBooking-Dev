@@ -29,7 +29,7 @@ import { useState, useEffect, useRef } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 import FollowersModal from "@/components/followers-modal";
-import PostsGrid from "@/components/posts-grid";
+import MyFeedGrid from "@/components/my-feed-grid";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -468,12 +468,13 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* My Posts Grid */}
+        {/* My Feed Grid */}
         <div className="glass-card-premium">
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <span>Mis Publicaciones</span>
+                <Grid3X3 className="w-5 h-5" />
+                <span>My Feed</span>
               </h3>
               <Button
                 onClick={handleCreatePost}
@@ -484,11 +485,7 @@ export default function Dashboard() {
                 Crear
               </Button>
             </div>
-            <PostsGrid 
-              maxPosts={6}
-              showCreateButton={false}
-              gridCols={3}
-            />
+            <MyFeedGrid userId={user?.id} />
           </div>
         </div>
         

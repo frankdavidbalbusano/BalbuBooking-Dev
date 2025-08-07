@@ -393,7 +393,7 @@ export default function ProfileNew() {
               </div>
               <div className="border-t border-white/10">
                 <button 
-                  onClick={() => setLocation("/")}
+                  onClick={() => setLocation("/my-feed")}
                   className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
                 >
                   <div className="flex items-center space-x-3">
