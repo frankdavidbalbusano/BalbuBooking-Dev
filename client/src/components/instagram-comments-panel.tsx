@@ -143,9 +143,9 @@ export default function InstagramCommentsPanel({
 
   return (
     <div className="fixed inset-0 z-[9999] flex flex-col">
-      {/* Backdrop */}
+      {/* Backdrop - Semi-transparent so photo is visible */}
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/30"
         onClick={onClose}
       />
       
@@ -157,22 +157,22 @@ export default function InstagramCommentsPanel({
         {/* Comments Panel */}
         <div
           ref={panelRef}
-          className="premium-glassmorphism-panel rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-white/20"
+          className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 rounded-t-3xl max-h-[70vh] flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-gray-700 shadow-xl"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
           {/* Handle bar */}
-          <div className="w-12 h-1 bg-white/40 rounded-full mx-auto mt-3 mb-4" />
+          <div className="w-12 h-1 bg-gray-400 dark:bg-gray-500 rounded-full mx-auto mt-3 mb-4" />
           
           {/* Header */}
           <div className="flex items-center justify-between px-4 pb-4">
-            <h2 className="text-lg font-semibold text-white">Comments</h2>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Comentarios</h2>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition-colors"
             >
-              <X className="w-5 h-5 text-white" />
+              <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             </button>
           </div>
 
@@ -181,12 +181,12 @@ export default function InstagramCommentsPanel({
             <div className="space-y-4 pb-4">
               {isLoading ? (
                 <div className="flex justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600 dark:border-gray-300"></div>
                 </div>
               ) : comments.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-white/70">No hay comentarios aún.</p>
-                  <p className="text-white/60 text-sm">¡Sé el primero en comentar!</p>
+                  <p className="text-gray-600 dark:text-gray-300">No hay comentarios aún.</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm">¡Sé el primero en comentar!</p>
                 </div>
               ) : (
                 comments.map((comment) => {
@@ -196,8 +196,8 @@ export default function InstagramCommentsPanel({
                     <div key={comment.id} className="flex space-x-3 group">
                       <Avatar className="w-8 h-8 flex-shrink-0">
                         <AvatarImage src={comment.userAvatar} alt={comment.userName} />
-                        <AvatarFallback className="bg-white/20 backdrop-blur-sm">
-                          <User className="w-4 h-4 text-white/70" />
+                        <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
+                          <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                         </AvatarFallback>
                       </Avatar>
                       
@@ -205,39 +205,36 @@ export default function InstagramCommentsPanel({
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <p className="text-sm">
-                              <span className="font-semibold text-white">{comment.userName}</span>
-                              <span className="ml-2 text-white/90">{comment.content}</span>
+                              <span className="font-semibold text-gray-900 dark:text-gray-100">{comment.userName}</span>
+                              <span className="ml-2 text-gray-700 dark:text-gray-300">{comment.content}</span>
                             </p>
                             <div className="flex items-center space-x-4 mt-1">
-                              <span className="text-xs text-white/60">
-                                {formatDistanceToNow(new Date(comment.createdAt), { 
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                                {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { 
                                   addSuffix: true, 
                                   locale: es 
-                                })}
+                                }) : 'hace un momento'}
                               </span>
-                              <button className="text-xs font-semibold text-white/60 hover:text-white/80">
-                                Reply
-                              </button>
-                              <button className="text-xs font-semibold text-white/60 hover:text-white/80">
-                                See translation
+                              <button className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                                Responder
                               </button>
                             </div>
                           </div>
                           
                           <div className="flex items-center space-x-1 ml-2">
-                            <button className="p-1 hover:bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Heart className="w-3 h-3 text-white/60" />
+                            <button className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Heart className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                             </button>
                             {canDelete && (
                               <button
                                 onClick={() => handleDeleteComment(comment.id)}
-                                className="p-1 hover:bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                               >
-                                <Trash2 className="w-3 h-3 text-red-400" />
+                                <Trash2 className="w-3 h-3 text-red-500" />
                               </button>
                             )}
-                            <button className="p-1 hover:bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                              <MoreHorizontal className="w-3 h-3 text-white/60" />
+                            <button className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                              <MoreHorizontal className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                             </button>
                           </div>
                         </div>
@@ -250,13 +247,13 @@ export default function InstagramCommentsPanel({
           </ScrollArea>
 
           {/* Emoji Bar */}
-          <div className="px-4 py-2 border-t border-white/20">
+          <div className="px-4 py-2 border-t border-gray-200 dark:border-gray-600">
             <div className="flex space-x-3 overflow-x-auto">
               {["❤️", "🙌", "🔥", "👏", "😮", "😍", "😢", "😂"].map((emoji) => (
                 <button
                   key={emoji}
                   onClick={() => setNewComment(prev => prev + emoji)}
-                  className="text-2xl hover:scale-110 transition-transform flex-shrink-0 hover:bg-white/10 rounded-full p-1"
+                  className="text-2xl hover:scale-110 transition-transform flex-shrink-0 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full p-1"
                 >
                   {emoji}
                 </button>
@@ -266,12 +263,12 @@ export default function InstagramCommentsPanel({
 
           {/* Comment Input */}
           {user && (
-            <div className="p-4 border-t border-white/20">
+            <div className="p-4 border-t border-gray-200 dark:border-gray-600">
               <form onSubmit={handleSubmit} className="flex space-x-3 items-center">
                 <Avatar className="w-8 h-8 flex-shrink-0">
                   <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
-                  <AvatarFallback className="bg-white/20 backdrop-blur-sm">
-                    <User className="w-4 h-4 text-white/70" />
+                  <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
+                    <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                   </AvatarFallback>
                 </Avatar>
                 
@@ -280,7 +277,7 @@ export default function InstagramCommentsPanel({
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Agregar un comentario..."
-                    className="flex-1 border-none bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 text-sm focus:ring-0 focus:outline-none text-white placeholder-white/60"
+                    className="flex-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
                     disabled={isSubmitting}
                   />
                   
@@ -301,7 +298,7 @@ export default function InstagramCommentsPanel({
                   
                   <button
                     type="button"
-                    className="p-2 text-white/60 hover:text-white/80"
+                    className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                   >
                     <span className="text-sm">GIF</span>
                   </button>
