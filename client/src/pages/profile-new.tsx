@@ -222,20 +222,20 @@ export default function ProfileNew() {
         <div className="grid grid-cols-2 gap-4">
           {/* Followers */}
           <div 
-            className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
+            className="glass-card-premium p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
             onClick={() => setShowFollowersModal(true)}
           >
             <p className="text-3xl font-bold text-white">{followers.length}</p>
-            <p className="text-gray-300 text-sm mt-1">Followers</p>
+            <p className="text-white/70 text-sm mt-1">Followers</p>
           </div>
 
           {/* Following */}
           <div 
-            className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
+            className="glass-card-premium p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
             onClick={() => setShowFollowingModal(true)}
           >
             <p className="text-3xl font-bold text-white">{following.length}</p>
-            <p className="text-gray-300 text-sm mt-1">Following</p>
+            <p className="text-white/70 text-sm mt-1">Following</p>
           </div>
         </div>
 
@@ -262,7 +262,7 @@ export default function ProfileNew() {
         {/* Account Section */}
         <div>
           <h3 className="text-xl font-bold text-white mb-4">Account</h3>
-          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+          <div className="glass-card-premium overflow-hidden">
             <button 
               onClick={() => setLocation("/personal-info")}
               className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
@@ -328,7 +328,7 @@ export default function ProfileNew() {
         {isBarberOrOwner && (
           <div>
             <h3 className="text-xl font-bold text-white mb-4">Business</h3>
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+            <div className="glass-card-premium overflow-hidden">
               <button 
                 onClick={() => setLocation('/business-management')}
                 className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
@@ -339,7 +339,7 @@ export default function ProfileNew() {
                   </div>
                   <div className="text-left">
                     <span className="text-white font-medium">My Business</span>
-                    <p className="text-sm text-gray-300">{userBusiness?.nombre || "Manage business"}</p>
+                    <p className="text-sm text-white/70">{userBusiness?.nombre || "Manage business"}</p>
                   </div>
                 </div>
                 <ChevronRight className="w-5 h-5 text-white/60" />
@@ -352,7 +352,7 @@ export default function ProfileNew() {
         {isBarberOrOwner && (
           <div>
             <h3 className="text-xl font-bold text-white mb-4">Provider Panel</h3>
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+            <div className="glass-card-premium overflow-hidden">
               <button 
                 onClick={() => setLocation("/subscription")}
                 className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
@@ -362,7 +362,7 @@ export default function ProfileNew() {
                   <span className="text-white">Subscription</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm text-gray-300">Free</span>
+                  <span className="text-sm text-white/70">Free</span>
                   <ChevronRight className="w-5 h-5 text-white/60" />
                 </div>
               </button>
@@ -398,7 +398,7 @@ export default function ProfileNew() {
         {isBarberOrOwner && (
           <div>
             <h3 className="text-xl font-bold text-white mb-4">Barber Settings</h3>
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+            <div className="glass-card-premium overflow-hidden">
               <button 
                 onClick={() => setLocation("/my-services")}
                 className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
@@ -440,10 +440,10 @@ export default function ProfileNew() {
         {/* Footer Links */}
         <div className="text-center space-y-4 pt-6">
           <div className="space-y-2">
-            <p className="text-sm text-gray-400">Terms of Service</p>
-            <p className="text-sm text-gray-400">Help Center</p>
-            <p className="text-sm text-gray-400">Privacy Policy</p>
-            <p className="text-sm text-gray-400">Contact Us</p>
+            <p className="text-sm text-white/60">Terms of Service</p>
+            <p className="text-sm text-white/60">Help Center</p>
+            <p className="text-sm text-white/60">Privacy Policy</p>
+            <p className="text-sm text-white/60">Contact Us</p>
           </div>
           <Button
             variant="destructive"
