@@ -282,19 +282,37 @@ export default function Home() {
   };
 
   const performAddComment = async (postId: string, content: string) => {
-
     try {
+      // Optimistic update: immediately update the post's comment count
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        return oldData.map((post: any) => {
+          if (post.id === postId) {
+            return {
+              ...post,
+              commentsCount: post.commentsCount + 1
+            };
+          }
+          return post;
+        });
+      });
+
       await apiRequest("POST", `/api/posts/${postId}/comments`, {
         content: content.trim()
       });
       
-      // Invalidate both comments and posts queries to refresh UI
+      // Invalidate both comments and posts queries to refresh UI with server data
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
-      setSelectedPost(null); // Close comments modal
+      // Don't close the modal immediately - let user see their comment was added
+      // The comment panel will handle closing after successful submission
+      
     } catch (error) {
       console.error("Error adding comment:", error);
+      // Revert optimistic update on error
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     }
   };
 

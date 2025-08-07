@@ -77,12 +77,23 @@ export default function InstagramCommentsPanel({
   }, [isOpen]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    // Don't handle touch events on input/form elements
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.closest('input, textarea, form')) {
+      return;
+    }
     setStartY(e.touches[0].clientY);
     setIsDragging(true);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging) return;
+    
+    // Don't handle touch events on input/form elements
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.closest('input, textarea, form')) {
+      return;
+    }
     
     const deltaY = e.touches[0].clientY - startY;
     setCurrentY(deltaY);
@@ -132,6 +143,10 @@ export default function InstagramCommentsPanel({
     try {
       await onAddComment(postId, newComment);
       setNewComment("");
+      
+      // The onAddComment function already handles query invalidation
+      // and optimistic updates, so we don't need to do it again here
+      
     } catch (error) {
       console.error("Error adding comment:", error);
     } finally {
