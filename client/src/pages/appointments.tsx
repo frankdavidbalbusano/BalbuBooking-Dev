@@ -744,7 +744,7 @@ export default function Appointments() {
                       }
                     `}
                   >
-                    <CardContent className="p-6">
+                    <CardContent className="p-6 pt-[9px] pb-[9px]">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-3">
                           <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
@@ -822,15 +822,12 @@ export default function Appointments() {
                           )}
                           
                           {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && (
-                            <Button
+                            <button
                               onClick={() => handleContactUser(appointment)}
-                              size="sm"
-                              variant="outline"
-                              className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                              className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
                             >
-                              <MessageCircle className="w-4 h-4 mr-1" />
-                              Contactar
-                            </Button>
+                              <MessageCircle className="w-4 h-4 text-white" />
+                            </button>
                           )}
                         </div>
                       </div>
