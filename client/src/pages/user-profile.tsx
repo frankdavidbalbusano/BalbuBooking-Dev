@@ -57,7 +57,7 @@ export default function UserProfile() {
   const { user } = useAuth();
   const { requireAuth } = useAuthRequired();
 
-  console.log('🔍 UserProfile component rendered:', { userId, currentUser: user?.id });
+
 
   const { data: userProfile, isLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
@@ -68,8 +68,6 @@ export default function UserProfile() {
   const { data: isFollowingData, refetch: refetchFollowing } = useQuery<boolean>({
     queryKey: ["/api/users", userId, "is-following"],
     queryFn: async () => {
-      console.log('🔍 Making is-following request for userId:', userId, 'currentUser:', user?.id);
-      
       try {
         const sessionId = localStorage.getItem('sessionId') || 'default-session';
         const response = await fetch(`/api/users/${userId}/is-following`, {
@@ -78,18 +76,15 @@ export default function UserProfile() {
             'x-session-id': sessionId,
           },
         });
-        console.log('🔍 is-following response status:', response.status);
         
         if (!response.ok) {
-          console.log('🔍 is-following response not ok');
           return false;
         }
         
         const data = await response.json();
-        console.log('🔍 is-following response data:', data);
         return data.isFollowing || false;
       } catch (error) {
-        console.error('🔍 Error fetching is-following:', error);
+        console.error('Error fetching is-following:', error);
         return false;
       }
     },
@@ -100,16 +95,7 @@ export default function UserProfile() {
     refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
-  // Debug logging for follow state
-  console.log('👥 Follow state debug:', { 
-    userId, 
-    currentUserId: user?.id, 
-    isFollowingData,
-    queryEnabled: !!userId && !!user?.id,
-    userExists: !!user?.id,
-    userIdExists: !!userId,
-    differentUsers: user?.id !== userId
-  });
+
 
   // Get barber details to get barberId for availability status
   const { data: barberDetails } = useQuery<any>({
