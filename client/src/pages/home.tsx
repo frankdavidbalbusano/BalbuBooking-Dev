@@ -377,7 +377,7 @@ export default function Home() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="max-w-md mx-auto px-4 py-6">
+        <div className="max-w-md mx-auto px-2 py-6">
       {/* Pull-to-refresh indicator */}
       {pullDistance > 0 && (
         <div 
@@ -480,7 +480,7 @@ export default function Home() {
 
       {/* Feed Content */}
       {activeTab === "feed" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {allPosts.length > 0 ? (
             <>
               {allPosts.map((post) => (

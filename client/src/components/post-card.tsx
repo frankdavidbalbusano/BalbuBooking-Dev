@@ -208,7 +208,7 @@ export default function PostCard({
   };
 
   return (
-    <Card className="premium-post-card cursor-pointer" onClick={handlePostClick}>
+    <Card className="premium-post-card cursor-pointer overflow-hidden" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
@@ -338,9 +338,9 @@ export default function PostCard({
           <p className="text-foreground text-base leading-relaxed">{post.content}</p>
         </div>
 
-        {/* Images - Full Width */}
+        {/* Images - Full Width to Card Edges */}
         {displayImages.length > 0 && (
-          <div className="mb-3">
+          <div className="">
             <div className={`${
               displayImages.length === 1 
                 ? 'grid grid-cols-1' 
@@ -351,7 +351,7 @@ export default function PostCard({
               {displayImages.map((imageUrl, index) => (
                 <div 
                   key={index} 
-                  className={`relative aspect-square overflow-hidden bg-muted ${
+                  className={`relative aspect-square bg-muted ${
                     displayImages.length === 3 && index === 0 ? 'row-span-2' : ''
                   }`}
                 >
