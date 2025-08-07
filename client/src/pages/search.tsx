@@ -185,7 +185,7 @@ export default function Search() {
     return (
       <div
         key={result.id}
-        className="bg-white rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-200"
+        className="premium-appointment-card overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-200"
         onClick={() => handleResultClick(result)}
       >
         <div className="h-48 bg-gray-200 relative flex items-center justify-center">
@@ -202,7 +202,7 @@ export default function Search() {
             </div>
           )}
           <div className="absolute top-3 left-3">
-            <Badge variant={isBarber ? "secondary" : "default"} className="bg-white text-gray-800">
+            <Badge variant={isBarber ? "secondary" : "default"} className="bg-white/90 text-gray-800 border-0">
               {isBarber ? "Barbero" : "Barbería"}
             </Badge>
           </div>
@@ -218,11 +218,11 @@ export default function Search() {
         <div className="p-4">
           <div className="flex items-start justify-between mb-2">
             <div>
-              <h3 className="font-semibold text-lg text-gray-900 mb-1">{name}</h3>
+              <h3 className="font-semibold text-lg text-white mb-1">{name}</h3>
               {isBarber && result.businessName && (
-                <p className="text-sm text-gray-600 mb-1">en {result.businessName}</p>
+                <p className="text-sm text-white/70 mb-1">en {result.businessName}</p>
               )}
-              <div className="flex items-center text-gray-600 text-sm">
+              <div className="flex items-center text-white/60 text-sm">
                 <MapPin className="w-4 h-4 mr-1" />
                 <span>{address}</span>
               </div>
@@ -230,26 +230,27 @@ export default function Search() {
           </div>
 
           {description && (
-            <p className="text-gray-700 text-sm mb-3 line-clamp-2">{description}</p>
+            <p className="text-white/80 text-sm mb-3 line-clamp-2">{description}</p>
           )}
 
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="flex items-center">
-                <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                <span className="ml-1 text-sm font-medium">{result.rating || '4.5'}</span>
-                <span className="ml-1 text-sm text-gray-500">({result.totalReviews || '25'})</span>
+                <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                <span className="ml-1 text-sm font-medium text-white">{result.rating || '4.5'}</span>
+                <span className="ml-1 text-sm text-white/60">({result.totalReviews || '25'})</span>
               </div>
               {(result.telefono || result.phone) && (
                 <div className="flex items-center">
-                  <Phone className="w-4 h-4 text-gray-500" />
-                  <span className="ml-1 text-sm text-gray-600">{result.telefono || result.phone}</span>
+                  <Phone className="w-4 h-4 text-white/60" />
+                  <span className="ml-1 text-sm text-white/70">{result.telefono || result.phone}</span>
                 </div>
               )}
             </div>
             
             <Button
               size="sm"
+              className="bg-white/20 hover:bg-white/30 text-white border-white/20"
               onClick={(e) => {
                 e.stopPropagation();
                 if (isBarber) {
