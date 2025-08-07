@@ -220,7 +220,9 @@ export default function BookAppointment() {
         .filter((apt: any) => {
           const aptDate = new Date(apt.fecha);
           const checkDate = new Date(dateString);
-          return aptDate.toDateString() === checkDate.toDateString() && apt.estado !== 'cancelada';
+          // Block slots for all active appointment states
+          return aptDate.toDateString() === checkDate.toDateString() && 
+                 (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
         })
         .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
@@ -247,7 +249,7 @@ export default function BookAppointment() {
 
   // Generate available times and booked times for display
   const getTimesForDate = (dateString: string) => {
-    const allTimes = [];
+    const allTimes: string[] = [];
     const workingHours = getBarberWorkingHours();
     
     // Parse start and end times from barber's working hours
@@ -296,8 +298,8 @@ export default function BookAppointment() {
     }
     
     // Separate booked and available times
-    const bookedTimeSlots = new Set();
-    const availableTimes = [];
+    const bookedTimeSlots = new Set<string>();
+    const availableTimes: string[] = [];
     
     if (existingAppointments.length > 0) {
       const appointmentsForDate = existingAppointments
@@ -315,11 +317,12 @@ export default function BookAppointment() {
             shouldBlock: aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada'
           });
           
-          // Only confirmed appointments should block time slots
-          return aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada';
+          // Block time slots for all active appointments (confirmada, próxima, pendiente)
+          return aptDate.toDateString() === checkDate.toDateString() && 
+                 (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
         });
         
-      console.log('📅 Confirmed appointments for date', dateString, ':', appointmentsForDate);
+      console.log('📅 Active appointments for date', dateString, ':', appointmentsForDate);
         
       appointmentsForDate.forEach((apt: any) => {
         const aptDate = new Date(apt.fecha);
@@ -589,8 +592,8 @@ export default function BookAppointment() {
                 const timeData = getTimesForDate(selectedDate);
                 console.log('🕐 Time data for date', selectedDate, ':', timeData);
                 
-                return timeData.allTimes.map((time) => {
-                  const isBooked = timeData.bookedTimes.includes(time);
+                return timeData.allTimes?.map((time) => {
+                  const isBooked = timeData.bookedTimes?.includes(time) || false;
                   const isAvailable = !isBooked;
                   
                   console.log('🕐 Time slot', time, ':', { isBooked, isAvailable });
@@ -622,10 +625,10 @@ export default function BookAppointment() {
             
             {(() => {
               const timeData = getTimesForDate(selectedDate);
-              if (timeData.allTimes.length === 0) {
+              if (!timeData.allTimes || timeData.allTimes.length === 0) {
                 return <p className="text-gray-300 text-center mt-4">No hay horarios de trabajo para este día</p>;
               }
-              if (timeData.availableTimes.length === 0 && timeData.bookedTimes.length > 0) {
+              if (timeData.availableTimes?.length === 0 && timeData.bookedTimes && timeData.bookedTimes.length > 0) {
                 return <p className="text-gray-300 text-center mt-4">Todos los horarios están reservados para este día</p>;
               }
               return null;
