@@ -155,12 +155,12 @@ export default function PostCard({
         variant: "default",
       });
       
-      // Invalidate ALL posts-related queries to refresh the feed immediately
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      // Force complete feed refresh after blocking
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
       
-      // Also invalidate any user-specific queries
-      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      // Force page reload to ensure feed updates
+      window.location.reload();
       
     } catch (error) {
       console.error("Error blocking user:", error);
