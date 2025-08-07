@@ -208,7 +208,7 @@ export default function PostCard({
   };
 
   return (
-    <Card className="premium-post-card cursor-pointer overflow-hidden" onClick={handlePostClick}>
+    <Card className="premium-post-card cursor-pointer overflow-hidden pl-[0px] pr-[0px] pt-[0px] pb-[0px]" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
