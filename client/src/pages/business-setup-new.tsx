@@ -124,28 +124,26 @@ export default function BusinessSetupNew() {
 
   if (!user || (user.rol !== "barbero" && user.rol !== "duenno")) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardContent className="p-6 text-center">
-            <h2 className="text-xl font-semibold mb-2">Acceso restringido</h2>
-            <p className="text-gray-600">
-              Solo barberos y dueños de barbería pueden configurar un negocio.
-            </p>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen flex items-center justify-center premium-gradient">
+        <div className="glass-card-premium w-full max-w-md p-6 text-center">
+          <h2 className="text-xl font-semibold mb-2 text-white">Access Restricted</h2>
+          <p className="text-gray-300">
+            Only barbers and shop owners can set up a business.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b px-6 py-4">
+    <div className="min-h-screen premium-gradient">
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 px-6 py-4">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-xl font-semibold">Configurar Mi Negocio</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-xl font-semibold text-white">Set Up My Business</h1>
+          <p className="text-gray-300 mt-1">
             {user.rol === "barbero" 
-              ? "Configura la información de tu barbería" 
-              : "Configura la información de tu negocio"
+              ? "Configure your barbershop information" 
+              : "Configure your business information"
             }
           </p>
         </div>
@@ -155,24 +153,27 @@ export default function BusinessSetupNew() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Business Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Building2 className="w-5 h-5 mr-2" />
-                  Información del Negocio
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="glass-card-premium">
+              <div className="p-6">
+                <h3 className="flex items-center text-lg font-semibold text-white mb-4">
+                  <Building2 className="w-5 h-5 mr-2 text-white/80" />
+                  Business Information
+                </h3>
+                <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="nombre"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nombre del Negocio *</FormLabel>
+                      <FormLabel className="text-white">Business Name *</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ej: Barbería El Clásico" {...field} />
+                        <Input 
+                          placeholder="Ex: The Classic Barbershop" 
+                          className="glass-input-premium"
+                          {...field} 
+                        />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="text-red-300" />
                     </FormItem>
                   )}
                 />
@@ -182,16 +183,16 @@ export default function BusinessSetupNew() {
                   name="descripcion"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Descripción (Opcional)</FormLabel>
+                      <FormLabel className="text-white">Description (Optional)</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="Describe tu negocio, servicios especiales, años de experiencia..."
-                          className="resize-none"
+                          placeholder="Describe your business, special services, years of experience..."
+                          className="glass-input-premium resize-none"
                           rows={3}
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="text-red-300" />
                     </FormItem>
                   )}
                 />
@@ -201,83 +202,86 @@ export default function BusinessSetupNew() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Teléfono del Negocio (Opcional)</FormLabel>
+                      <FormLabel className="text-white">Business Phone (Optional)</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="Ej: +1 305 123 4567"
+                          placeholder="Ex: +1 305 123 4567"
                           type="tel"
+                          className="glass-input-premium"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
-                      <p className="text-sm text-gray-500">
-                        Teléfono específico del negocio (diferente al personal)
+                      <FormMessage className="text-red-300" />
+                      <p className="text-sm text-gray-400">
+                        Business-specific phone (different from personal)
                       </p>
                     </FormItem>
                   )}
                 />
-              </CardContent>
-            </Card>
+                </div>
+              </div>
+            </div>
 
             {/* Physical Location - Always Required */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <MapPin className="w-5 h-5 mr-2" />
-                  Ubicación Física
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="glass-card-premium">
+              <div className="p-6">
+                <h3 className="flex items-center text-lg font-semibold text-white mb-4">
+                  <MapPin className="w-5 h-5 mr-2 text-white/80" />
+                  Physical Location
+                </h3>
+                <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="direccion"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Dirección Completa *</FormLabel>
+                      <FormLabel className="text-white">Complete Address *</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="Ej: Calle 8 #123, Miami, FL 33101"
+                          placeholder="Ex: 8th Street #123, Miami, FL 33101"
+                          className="glass-input-premium"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="text-red-300" />
                     </FormItem>
                   )}
                 />
 
-                <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-lg">
                   <div>
-                    <p className="font-medium text-blue-900">Obtener ubicación automática</p>
-                    <p className="text-sm text-blue-700">Usa tu ubicación actual para mayor precisión</p>
+                    <p className="font-medium text-blue-200">Get automatic location</p>
+                    <p className="text-sm text-blue-300">Use your current location for better accuracy</p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={getCurrentLocation}
                     disabled={isGettingLocation}
+                    className="bg-blue-500/20 border-blue-400/30 text-blue-200 hover:bg-blue-500/30"
                   >
-                    {isGettingLocation ? "Obteniendo..." : "Usar ubicación actual"}
+                    {isGettingLocation ? "Getting..." : "Use current location"}
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+                </div>
+              </div>
+            </div>
 
             {/* Home Service Option */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Home className="w-5 h-5 mr-2" />
-                  Servicio a Domicilio
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="glass-card-premium">
+              <div className="p-6">
+                <h3 className="flex items-center text-lg font-semibold text-white mb-4">
+                  <Home className="w-5 h-5 mr-2 text-white/80" />
+                  Home Service
+                </h3>
+                <div className="space-y-4">
+                <div className="flex items-center justify-between p-4 border border-white/20 rounded-lg bg-white/5">
                   <div className="flex-1">
-                    <Label htmlFor="servicio-domicilio" className="text-base font-medium">
-                      ¿También ofreces servicio a domicilio?
+                    <Label htmlFor="servicio-domicilio" className="text-base font-medium text-white">
+                      Do you also offer home service?
                     </Label>
-                    <p className="text-sm text-gray-600 mt-1">
-                      Activar esta opción te permitirá atender clientes en sus hogares además de tu ubicación física
+                    <p className="text-sm text-gray-300 mt-1">
+                      Enable this option to serve clients in their homes in addition to your physical location
                     </p>
                   </div>
                   <Switch
@@ -291,10 +295,10 @@ export default function BusinessSetupNew() {
                 </div>
 
                 {offreceServicioDomicilio && (
-                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg space-y-3">
-                    <div className="flex items-center text-green-800">
+                  <div className="p-4 bg-green-500/20 border border-green-400/30 rounded-lg space-y-3 backdrop-blur-sm">
+                    <div className="flex items-center text-green-200">
                       <Check className="w-4 h-4 mr-2" />
-                      <span className="font-medium">Servicio a domicilio activado</span>
+                      <span className="font-medium">Home service activated</span>
                     </div>
                     
                     <FormField
@@ -302,28 +306,30 @@ export default function BusinessSetupNew() {
                       name="radioCobertura"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Radio de cobertura (km)</FormLabel>
+                          <FormLabel className="text-white">Coverage radius (km)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               min="1"
                               max="50"
                               placeholder="5"
+                              className="glass-input-premium"
                               {...field}
                               onChange={(e) => field.onChange(parseInt(e.target.value) || 5)}
                             />
                           </FormControl>
-                          <FormMessage />
-                          <p className="text-sm text-green-700">
-                            Distancia máxima que viajarás para atender clientes a domicilio
+                          <FormMessage className="text-red-300" />
+                          <p className="text-sm text-green-300">
+                            Maximum distance you'll travel to serve home clients
                           </p>
                         </FormItem>
                       )}
                     />
                   </div>
                 )}
-              </CardContent>
-            </Card>
+                </div>
+              </div>
+            </div>
 
 
 

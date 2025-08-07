@@ -171,8 +171,7 @@ export default function ProfileNew() {
           </Dialog>
         </div>
       </div>
-
-      <div className="max-w-md mx-auto p-6 pb-32 space-y-6">
+      <div className="max-w-md mx-auto p-6 space-y-6 pt-[24px] pb-[24px]">
         {/* Profile Header with Cover */}
         <div className="relative">
           {/* Cover Image */}
