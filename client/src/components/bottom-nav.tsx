@@ -63,9 +63,9 @@ export default function BottomNav() {
 
   return (
     <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 scale-85">
-      <div className="max-w-72 mx-auto">
+      <div className={`mx-auto ${visibleNavItems.length <= 3 ? 'max-w-48' : visibleNavItems.length === 4 ? 'max-w-64' : 'max-w-80'}`}>
         <div className="premium-nav-container">
-          <div className="flex items-center justify-around px-4 py-3">
+          <div className={`flex items-center justify-around ${visibleNavItems.length <= 3 ? 'px-3 py-2' : visibleNavItems.length === 4 ? 'px-3 py-3' : 'px-4 py-3'}`}>
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = location === item.path;
@@ -79,7 +79,7 @@ export default function BottomNav() {
                   }`}
                 >
                   <div className="relative">
-                    <Icon className={`w-8 h-8 transition-all duration-300 ${
+                    <Icon className={`${visibleNavItems.length <= 3 ? 'w-7 h-7' : visibleNavItems.length === 4 ? 'w-7 h-7' : 'w-6 h-6'} transition-all duration-300 ${
                       isActive ? "text-black scale-110" : "text-gray-600 hover:text-black hover:scale-105"
                     }`} />
                     {/* Badge for unread messages */}
