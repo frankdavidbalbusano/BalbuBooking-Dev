@@ -291,7 +291,6 @@ export default function Search() {
           className="pl-10 pr-4"
         />
       </div>
-
       {/* Service type toggle */}
       <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg mb-6">
         <div className="flex items-center gap-2">
@@ -315,14 +314,13 @@ export default function Search() {
           <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-600' : 'text-gray-400'}`} />
         </div>
       </div>
-
       <div>
         {/* Location Status */}
         <div className="mb-6">
           {locationGranted ? (
             <div className="flex items-center text-green-600 text-sm">
               <MapPin className="w-4 h-4 mr-2" />
-              <span>Ubicación detectada - Mostrando resultados cercanos</span>
+              <span className="text-[#70ffa5]">Ubicación detectada - Mostrando resultados cercanos</span>
             </div>
           ) : (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -442,7 +440,6 @@ export default function Search() {
 
 
       </div>
-
       {/* Auth Required Modal */}
       <AuthRequiredModal
         isOpen={showAuthModal}
