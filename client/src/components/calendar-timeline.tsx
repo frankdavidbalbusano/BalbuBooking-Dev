@@ -149,10 +149,9 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
           </Button>
         </div>
       </div>
-
       {/* Mini Calendar */}
       <Card className="glass-card backdrop-blur-xl bg-white/10 border-white/20">
-        <CardContent className="p-4">
+        <CardContent className="p-4 bg-[#0000008a]">
           <div className="grid grid-cols-7 gap-1 text-center">
             {['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'].map((day) => (
               <div key={day} className="text-xs font-medium app-text-secondary p-2">
@@ -187,7 +186,6 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
           </div>
         </CardContent>
       </Card>
-
       {/* Timeline View */}
       <div className="space-y-2">
         <h3 className="text-lg font-semibold app-text-primary">
