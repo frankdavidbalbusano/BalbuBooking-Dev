@@ -291,19 +291,21 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                 );
               })}
 
-              {/* Current Time Line - Elegant Red Line */}
-              <div className="relative my-6">
-                <div className="flex items-center">
-                  <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
-                  <div className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-full shadow-lg mx-3">
-                    AHORA
+              {/* Current Time Line - Only show on today */}
+              {isToday(selectedDate) && (
+                <div className="relative my-6">
+                  <div className="flex items-center">
+                    <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
+                    <div className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-full shadow-lg mx-3">
+                      AHORA
+                    </div>
+                    <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
                   </div>
-                  <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
+                  <div className="text-center text-xs text-gray-400 mt-2">
+                    {timelineData.currentTime}
+                  </div>
                 </div>
-                <div className="text-center text-xs text-gray-400 mt-2">
-                  {timelineData.currentTime}
-                </div>
-              </div>
+              )}
 
               {/* Future Appointments */}
               {timelineData.futureAppointments.length > 0 ? (
