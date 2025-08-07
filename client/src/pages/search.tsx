@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -58,12 +58,21 @@ export default function Search() {
   const [, setLocation] = useLocation();
   const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [locationGranted, setLocationGranted] = useState(false);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [searchType, setSearchType] = useState<'all' | 'businesses' | 'barbers'>('all');
   const [serviceType, setServiceType] = useState<'fisico' | 'domicilio'>('fisico');
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Debounce search term to reduce API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Search query for businesses and barbers with infinite scroll
   const {
@@ -76,7 +85,7 @@ export default function Search() {
     refetch: refetchSearch
   } = useInfiniteQuery({
     queryKey: ["/api/search", { 
-      q: searchTerm, 
+      q: debouncedSearchTerm, 
       lat: userLocation?.lat, 
       lng: userLocation?.lng, 
       type: searchType,
@@ -85,7 +94,7 @@ export default function Search() {
     }],
     queryFn: async ({ pageParam = 0 }) => {
       const params = new URLSearchParams();
-      if (searchTerm) params.append('q', searchTerm);
+      if (debouncedSearchTerm) params.append('q', debouncedSearchTerm);
       if (userLocation?.lat) params.append('lat', userLocation.lat.toString());
       if (userLocation?.lng) params.append('lng', userLocation.lng.toString());
       if (searchType) params.append('type', searchType);
@@ -101,7 +110,7 @@ export default function Search() {
       return lastPage.hasMore ? allPages.length : undefined;
     },
     initialPageParam: 0,
-    enabled: !!searchTerm && searchTerm.length > 2
+    enabled: !!debouncedSearchTerm && debouncedSearchTerm.length > 2
   });
 
   // All businesses query (when no search term) with infinite scroll

@@ -88,17 +88,7 @@ export default function BookAppointment() {
     enabled: !!userId,
     refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
     onSuccess: (data) => {
-      console.log('🔍 Loaded existing appointments for barber:', userId, data);
-      console.log('📅 Appointment count:', data.length);
-      data.forEach(apt => {
-        console.log('📋 Appointment:', {
-          id: apt.id,
-          fecha: apt.fecha,
-          estado: apt.estado,
-          serviceId: apt.serviceId,
-          formatted: new Date(apt.fecha).toLocaleString()
-        });
-      });
+      // Appointments loaded successfully - data is fresh for availability checks
     }
   });
 
@@ -320,22 +310,10 @@ export default function BookAppointment() {
           const aptDate = new Date(apt.fecha);
           const checkDate = new Date(dateString);
           
-          console.log('🔍 Checking appointment for booking:', {
-            appointmentId: apt.id,
-            appointmentDate: aptDate.toDateString(),
-            selectedDate: checkDate.toDateString(),
-            estado: apt.estado,
-            matches: aptDate.toDateString() === checkDate.toDateString(),
-            isConfirmed: apt.estado === 'confirmada',
-            shouldBlock: aptDate.toDateString() === checkDate.toDateString() && apt.estado === 'confirmada'
-          });
-          
           // Block time slots for all active appointments (confirmada, próxima, pendiente)
           return aptDate.toDateString() === checkDate.toDateString() && 
                  (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
         });
-        
-      console.log('📅 Active appointments for date', dateString, ':', appointmentsForDate);
         
       appointmentsForDate.forEach((apt: any) => {
         const aptDate = new Date(apt.fecha);
@@ -344,29 +322,13 @@ export default function BookAppointment() {
         const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
         const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
         
-        console.log('⏰ Blocking slots for appointment:', {
-          appointmentTime: aptDate.toLocaleTimeString(),
-          appointmentISO: apt.fecha,
-          serviceDuration,
-          serviceId: apt.serviceId,
-          estado: apt.estado
-        });
-        
         // Mark all time slots within the service duration as booked
         const aptDateTime = new Date(apt.fecha);
-        console.log('📅 Appointment datetime breakdown:', {
-          original: apt.fecha,
-          parsed: aptDateTime.toISOString(),
-          localTime: aptDateTime.toLocaleString(),
-          hours: aptDateTime.getHours(),
-          minutes: aptDateTime.getMinutes()
-        });
         
         for (let i = 0; i < serviceDuration; i += 30) {
           const slotTime = new Date(aptDateTime.getTime() + i * 60000);
           const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
           bookedTimeSlots.add(slotTimeStr);
-          console.log('🚫 Blocked time slot:', slotTimeStr, 'for appointment at', aptDateTime.toLocaleString());
         }
       });
     }
@@ -382,12 +344,7 @@ export default function BookAppointment() {
     
     const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
     
-    console.log('🕐 Times for date', dateString, ':', {
-      allTimes: allTimes.length,
-      availableTimes: availableTimes.length,
-      bookedTimes: bookedTimesInWorkingHours.length,
-      bookedTimeSlots: Array.from(bookedTimeSlots)
-    });
+    // Time slot calculation complete
     
     return {
       availableTimes,
@@ -613,14 +570,10 @@ export default function BookAppointment() {
             <div className="grid grid-cols-3 gap-3">
               {(() => {
                 const timeData = getTimesForDate(selectedDate);
-                console.log('🕐 Time data for date', selectedDate, ':', timeData);
-                console.log('📋 All existing appointments:', existingAppointments.length, existingAppointments);
                 
                 return timeData.allTimes?.map((time) => {
                   const isBooked = timeData.bookedTimes?.includes(time) || false;
                   const isAvailable = !isBooked;
-                  
-                  console.log('🕐 Time slot', time, ':', { isBooked, isAvailable });
                   
                   return (
                     <button

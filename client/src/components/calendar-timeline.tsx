@@ -68,20 +68,10 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
 
   // Get appointments for selected date with smart timeline grouping
   const dayAppointments = useMemo(() => {
-    console.log(`🔥 CALENDAR TIMELINE: Processing appointments for ${format(selectedDate, 'yyyy-MM-dd')}`);
-    console.log(`🔥 CALENDAR TIMELINE: Total appointments available: ${appointments.length}`);
-    console.log(`🔥 CALENDAR TIMELINE: Appointments data:`, appointments);
-    
     const filtered = appointments.filter(apt => {
       const aptDate = new Date(apt.fecha);
-      const matches = isSameDay(aptDate, selectedDate);
-      console.log(`🔥 CALENDAR TIMELINE: ${format(aptDate, 'yyyy-MM-dd HH:mm')} matches ${format(selectedDate, 'yyyy-MM-dd')}? ${matches}`);
-      return matches;
+      return isSameDay(aptDate, selectedDate);
     }).sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-    
-    console.log(`🔥 CALENDAR TIMELINE: Filtered ${filtered.length} appointments for selected date`);
-    console.log(`🔥 CALENDAR TIMELINE: Filtered appointments:`, filtered);
-    console.log(`📋 CALENDAR TIMELINE: SHOWING ALL APPOINTMENTS INCLUDING PAST ONES!`);
     
     return filtered;
   }, [appointments, selectedDate]);

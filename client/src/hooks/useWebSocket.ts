@@ -21,7 +21,6 @@ export function useWebSocket() {
     wsRef.current = ws;
 
     ws.onopen = () => {
-      console.log('WebSocket connected');
       setIsConnected(true);
       
       // Send ping to maintain connection
@@ -31,7 +30,6 @@ export function useWebSocket() {
     ws.onmessage = (event) => {
       try {
         const message: WebSocketMessage = JSON.parse(event.data);
-        console.log('WebSocket message received:', message);
         
         // Handle different message types for real-time updates
         switch (message.type) {
@@ -136,12 +134,7 @@ export function useWebSocket() {
                 // Create unique event ID to prevent duplicates
                 const eventId = `${message.data.id}-${Date.now()}`;
                 
-                console.log("📨 SINGLE increment: message from other user:", {
-                  messageId: message.data.id,
-                  senderId: message.data.senderId,
-                  currentUserId,
-                  eventId
-                });
+                // Message from other user - increment unread count
                 
                 // Single event for new messages - NO DUPLICATES with unique ID
                 window.dispatchEvent(new CustomEvent('chat-message-received', {
@@ -152,8 +145,6 @@ export function useWebSocket() {
                     eventId // Add unique event identifier
                   }
                 }));
-              } else {
-                console.log("🚫 Skipping increment - message from current user");
               }
               
               // Single conversation update (debounced)
@@ -176,7 +167,6 @@ export function useWebSocket() {
             
           case 'chat_request_accepted':
             // When a chat request is accepted, refresh conversations and requests for both users
-            console.log('🎉 Chat request accepted - refreshing conversations');
             queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations'] });
             queryClient.invalidateQueries({ queryKey: ['/api/chat/conversations-with-unread'] });
             queryClient.invalidateQueries({ queryKey: ['/api/messages/pending-requests'] });
@@ -200,7 +190,6 @@ export function useWebSocket() {
               });
               
               // IMMEDIATE counter reset via event
-              console.log("🔔 WebSocket: messages_read event - triggering counter reset");
               window.dispatchEvent(new CustomEvent('chat-messages-read', {
                 detail: {
                   userId: message.data.userId,
@@ -226,20 +215,19 @@ export function useWebSocket() {
             break;
             
           default:
-            console.log('Unknown WebSocket message type:', message.type);
+            // Unknown message type - silently ignore
+            break;
         }
       } catch (error) {
-        console.error('Error parsing WebSocket message:', error);
+        // WebSocket message parsing error - silently handle
       }
     };
 
     ws.onclose = () => {
-      console.log('WebSocket disconnected');
       setIsConnected(false);
     };
 
     ws.onerror = (error) => {
-      console.warn('WebSocket connection issue, continuing without real-time updates');
       setIsConnected(false);
     };
 

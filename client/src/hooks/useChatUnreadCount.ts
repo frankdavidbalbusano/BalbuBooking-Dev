@@ -27,21 +27,15 @@ export function useChatUnreadCount() {
         return 0; // Default to 0 instead of throwing error
       }
       const data = await response.json();
-      console.log('📊 Unread count raw response:', data);
-      
       // Handle case where server returns array instead of object (cache issue)
       if (Array.isArray(data)) {
-        console.log('⚠️ Server returned array instead of object, using 0');
         return 0;
       }
       
       if (typeof data === 'object' && data !== null && 'unreadCount' in data) {
         const count = Number(data.unreadCount) || 0;
-        console.log('✅ Valid unread count from server:', count);
         return count;
       }
-      
-      console.log('⚠️ Invalid response format, using 0');
       return 0;
     },
     enabled: isAuthenticated && !!user?.id,
@@ -92,44 +86,30 @@ export function useChatUnreadCount() {
       
       // PREVENT DUPLICATES - check if we already processed this message
       if (messageHistory.has(messageId)) {
-        console.log("🚫 Duplicate message ignored:", messageId);
         return;
       }
       
       messageHistory.add(messageId);
-      console.log("📨 Custom event: New message received", { 
-        senderId, 
-        messageId,
-        currentUserId: user?.id 
-      });
       
       // Only increment if the message is from another user
       if (senderId !== user?.id) {
-        setLocalUnreadCount(prev => {
-          const newCount = prev + 1;
-          console.log("📊 SINGLE increment (deduplicated):", prev, "→", newCount);
-          return newCount;
-        });
+        setLocalUnreadCount(prev => prev + 1);
       }
       
       // Clean up old message IDs to prevent memory leak (keep last 100)
       if (messageHistory.size > 100) {
         const firstItem = messageHistory.values().next().value;
-        messageHistory.delete(firstItem);
+        if (firstItem) {
+          messageHistory.delete(firstItem);
+        }
       }
     };
 
     const handleMessagesRead = (event: CustomEvent) => {
-      const { userId, immediate } = event.detail;
-      console.log("📖 Custom event: Messages marked as read", { 
-        userId, 
-        currentUserId: user?.id, 
-        immediate 
-      });
+      const { userId } = event.detail;
       
       // ALWAYS reset immediately when current user reads messages
       if (userId === user?.id) {
-        console.log("🔄 IMMEDIATE reset: unread count → 0");
         setLocalUnreadCount(0); // Immediate reset
         
         // Also refresh from server to stay in sync
