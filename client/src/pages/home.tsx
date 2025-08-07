@@ -457,7 +457,7 @@ export default function Home() {
 
         {/* Guest notice */}
         {!isAuthenticated && (
-          <div className="glass-card p-5 mb-6 border border-primary/20">
+          <div className="glass-card p-5 mb-6 border border-primary/20 bg-[#0a0d12]">
             <p className="text-sm text-foreground">
               Navegando como invitado. Para interactuar con posts y reservar servicios, 
               <button 
