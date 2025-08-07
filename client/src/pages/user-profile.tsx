@@ -238,160 +238,173 @@ export default function UserProfile() {
   const canBook = user?.rol === "cliente" && isBarberOrOwner;
 
   return (
-    <div className="min-h-screen premium-gradient">
-      {/* Header */}
-      <div className="glass-header sticky top-0 z-20">
-        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center">
+    <div className="min-h-screen bg-black">
+      {/* Hero Section with Business Background */}
+      <div className="relative h-80 overflow-hidden">
+        {/* Business Background Image */}
+        {isBarberOrOwner && (userProfile.business?.imagen || userProfile.business?.logoUrl) ? (
+          <>
+            <div className="absolute inset-0">
+              <img 
+                src={userProfile.business.imagen || userProfile.business.logoUrl} 
+                alt={userProfile.business?.nombre}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/80"></div>
+            </div>
+          </>
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-b from-red-600 via-red-700 to-black"></div>
+        )}
+
+        {/* Header Controls */}
+        <div className="absolute top-0 left-0 right-0 z-20 pt-12">
+          <div className="flex items-center justify-between px-6 py-4">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLocation("/")}
-              className="mr-3 p-0 text-white hover:text-white/80 hover:bg-white/10"
+              className="p-2 text-white hover:text-white/80 hover:bg-white/20 rounded-full backdrop-blur-sm"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-6 h-6" />
             </Button>
-            <h1 className="font-semibold text-lg text-white drop-shadow-lg">
-              {userProfile.nombre}
-            </h1>
-          </div>
-          <div className="flex items-center space-x-2">
-            {/* Follow Button - only show for other users when authenticated */}
-            {user && userProfile && user.id !== userProfile.id && (
+            
+            <div className="flex items-center space-x-2">
+              {/* Follow Button - only show for other users when authenticated */}
+              {user && userProfile && user.id !== userProfile.id && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    try {
+                      requireAuth(() => {
+                        followMutation.mutate(userProfile.id);
+                      });
+                    } catch (error) {
+                      console.log("Authentication required");
+                    }
+                  }}
+                  disabled={followMutation.isPending}
+                  className={`p-2 rounded-full backdrop-blur-sm transition-colors hover:bg-white/20 ${
+                    isFollowingData 
+                      ? 'text-blue-400 hover:text-blue-300' 
+                      : 'text-white hover:text-white/80'
+                  }`}
+                >
+                  {followMutation.isPending ? (
+                    <div className="w-5 h-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : isFollowingData ? (
+                    <UserMinus className="w-5 h-5" />
+                  ) : (
+                    <UserPlus className="w-5 h-5" />
+                  )}
+                </Button>
+              )}
+              
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  try {
-                    requireAuth(() => {
-                      followMutation.mutate(userProfile.id);
-                    });
-                  } catch (error) {
-                    console.log("Authentication required");
-                  }
-                }}
-                disabled={followMutation.isPending}
-                className={`p-2 transition-colors hover:bg-white/10 ${
-                  isFollowingData 
-                    ? 'text-blue-400 hover:text-blue-300' 
-                    : 'text-white hover:text-white/80'
-                }`}
+                onClick={handleShare}
+                className="p-2 text-white hover:text-white/80 hover:bg-white/20 rounded-full backdrop-blur-sm"
               >
-                {followMutation.isPending ? (
-                  <div className="w-5 h-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : isFollowingData ? (
-                  <UserMinus className="w-5 h-5" />
-                ) : (
-                  <UserPlus className="w-5 h-5" />
-                )}
+                <Share className="w-5 h-5" />
               </Button>
-            )}
-            
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleShare}
-              className="p-2 text-white hover:text-white/80 hover:bg-white/10"
-            >
-              <Share className="w-5 h-5" />
-            </Button>
+
+              {/* Edit Icon - only for profile owner */}
+              {user && userProfile && user.id === userProfile.id && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLocation("/business-profile-edit")}
+                  className="p-2 text-white hover:text-white/80 hover:bg-white/20 rounded-full backdrop-blur-sm"
+                >
+                  <Edit className="w-5 h-5" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* Business Info Overlay */}
+        {isBarberOrOwner && userProfile.business && (
+          <div className="absolute bottom-6 left-6 right-6 z-10">
+            <h3 className="text-white font-bold text-xl mb-1 drop-shadow-lg">
+              {userProfile.business.nombre}
+            </h3>
+            {userProfile.business.direccion && (
+              <div className="flex items-center text-white/90 text-sm">
+                <MapPin className="w-4 h-4 mr-1" />
+                <span className="drop-shadow-lg">{userProfile.business.direccion}</span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="px-6 py-6 pb-24">
-        {/* Hero Profile Card */}
-        <div className="glass-card-premium overflow-hidden relative mb-6">
-          {/* Background Image for Barbers/Owners */}
-          {isBarberOrOwner && (userProfile.business?.imagen || userProfile.business?.logoUrl) && (
-            <>
-              <div className="absolute inset-0">
-                <img 
-                  src={userProfile.business.imagen || userProfile.business.logoUrl} 
-                  alt={userProfile.business?.nombre}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/60"></div>
-              </div>
-            </>
-          )}
-          
-          {/* Edit Button - Corner Icon */}
-          {user && userProfile && user.id === userProfile.id && 
-           (user.rol === "barbero" || user.rol === "duenno") && userProfile.business && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation("/business-profile-edit")}
-              className="absolute top-4 right-4 z-10 p-2 glass-card-premium hover:bg-white/20 transition-all duration-300"
-            >
-              <Edit className="w-5 h-5 text-white" />
-            </Button>
-          )}
-          
-          <div className="relative p-8 text-center">
-            {/* Profile Avatar */}
-            <div className="mb-6">
-              <Avatar className="w-24 h-24 mx-auto border-4 border-white/30 shadow-2xl">
+      {/* User Profile Content */}
+      <div className="relative -mt-20 z-10 px-6 pb-24">
+        {/* Profile Card */}
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6 mb-6">
+          {/* Profile Avatar */}
+          <div className="flex items-start justify-between mb-6">
+            <div className="flex items-center space-x-4">
+              <Avatar className="w-20 h-20 border-4 border-white/20 shadow-xl">
                 <AvatarImage src={userProfile.profileImageUrl} alt={userProfile.nombre} />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-3xl font-bold">
+                <AvatarFallback className="bg-gradient-to-br from-red-500 to-red-700 text-white text-2xl font-bold">
                   {userProfile.nombre.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-            </div>
-            
-            {/* Name */}
-            <h2 className="text-3xl font-bold mb-2 text-white drop-shadow-lg">
-              {userProfile.nombre}
-            </h2>
-            
-            {/* Email */}
-            <p className="text-white/80 mb-4 text-sm">
-              {userProfile.email}
-            </p>
-            
-            {/* Role Badge */}
-            {userProfile.rol !== "cliente" && (
-              <div className="mb-6">
-                <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 text-sm font-medium">
-                  {userProfile.rol === "barbero" ? "Barber" : "Owner"}
-                </Badge>
-                {userProfile.rol === "barbero" && (
-                  <Badge className="ml-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 text-sm font-medium">
-                    Free Plan
-                  </Badge>
+              
+              <div className="flex-1">
+                <h1 className="text-2xl font-bold text-white mb-1">
+                  {userProfile.nombre}
+                </h1>
+                <p className="text-white/70 text-sm mb-2">
+                  {userProfile.email}
+                </p>
+                
+                {/* Role Badge */}
+                {userProfile.rol !== "cliente" && (
+                  <div className="flex flex-wrap gap-2">
+                    <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white px-3 py-1 text-xs font-medium">
+                      {userProfile.rol === "barbero" ? "Barbero" : "Propietario"}
+                    </Badge>
+                    {userProfile.rol === "barbero" && (
+                      <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-3 py-1 text-xs font-medium">
+                        Plan Gratis
+                      </Badge>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-            
-            {/* Stats Row */}
-            <div className="grid grid-cols-2 gap-4 max-w-xs mx-auto">
-              <div className="glass-card-premium p-4">
-                <div className="text-2xl font-bold text-white mb-1">
-                  {followersData?.length || 0}
-                </div>
-                <div className="text-sm text-white/70">Followers</div>
-              </div>
-              <div className="glass-card-premium p-4">
-                <div className="text-2xl font-bold text-white mb-1">
-                  {followingData?.length || 0}
-                </div>
-                <div className="text-sm text-white/70">Following</div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* About Section */}
-        <div className="glass-card-premium p-6 mb-6">
-          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
-            <User className="w-5 h-5 mr-2 text-blue-400" />
-            Account
-          </h3>
           
+          {/* Stats Row */}
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-white mb-1">
+                {followersData?.length || 0}
+              </div>
+              <div className="text-sm text-white/70">Seguidores</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-white mb-1">
+                {followingData?.length || 0}
+              </div>
+              <div className="text-sm text-white/70">Siguiendo</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-white mb-1">
+                {userProfile.reviewsCount || 0}
+              </div>
+              <div className="text-sm text-white/70">Reseñas</div>
+            </div>
+          </div>
+
           {/* Rating */}
-          <div className="flex items-center mb-4">
-            <div className="flex items-center bg-white/10 rounded-full px-3 py-2">
+          <div className="flex items-center justify-center mb-4">
+            <div className="flex items-center bg-white/10 rounded-full px-4 py-2">
               {[...Array(5)].map((_, i) => (
                 <Star 
                   key={i} 
@@ -399,44 +412,64 @@ export default function UserProfile() {
                 />
               ))}
               <span className="ml-2 text-white font-medium text-sm">
-                {userProfile.rating || "4.5"} ({userProfile.reviewsCount || "2"} reviews)
+                {userProfile.rating || "4.5"}
               </span>
             </div>
           </div>
 
           {/* About Text */}
-          <p className="text-white/80 leading-relaxed mb-4">
+          <p className="text-white/80 text-center leading-relaxed">
             {userProfile.especialidades || 
-             `Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia. ${userProfile.business ? `Trabaja en ${userProfile.business.nombre}.` : ''}`}
+             `Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia.`}
           </p>
-          
-          {/* Contact Info */}
-          {userProfile.telefono && (
-            <div className="flex items-center text-white/70 mb-4">
-              <Phone className="w-4 h-4 mr-2" />
-              <span className="text-sm">{userProfile.telefono}</span>
-            </div>
-          )}
-          
-          {/* Business Location */}
-          {userProfile.business?.direccion && (
-            <div className="flex items-center text-white/70">
-              <MapPin className="w-4 h-4 mr-2" />
-              <span className="text-sm">{userProfile.business.nombre} - {userProfile.business.direccion}</span>
-            </div>
-          )}
         </div>
+
+        {/* Contact Information */}
+        {(userProfile.telefono || userProfile.business?.direccion) && (
+          <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6 mb-6">
+            <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+              <Phone className="w-5 h-5 mr-2 text-red-400" />
+              Información de Contacto
+            </h3>
+            <div className="space-y-4">
+              {userProfile.telefono && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70">Teléfono</span>
+                  <span className="font-medium text-white">{userProfile.telefono}</span>
+                </div>
+              )}
+              {userProfile.business?.direccion && (
+                <div className="flex items-start justify-between">
+                  <span className="text-white/70">Ubicación</span>
+                  <span className="font-medium text-white text-right">{userProfile.business.direccion}</span>
+                </div>
+              )}
+              {userProfile.business?.ofreceServicioDomicilio && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70">Servicio a Domicilio</span>
+                  <span className="font-medium text-green-400">Disponible</span>
+                </div>
+              )}
+              {userProfile.business?.radioDomicilio && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70">Radio de Servicio</span>
+                  <span className="font-medium text-white">{userProfile.business.radioDomicilio} km</span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Services Section */}
         {userProfile?.services && userProfile.services.length > 0 && (
-          <div className="glass-card-premium p-6 mb-6">
+          <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6 mb-6">
             <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
               <Star className="w-5 h-5 mr-2 text-yellow-400" />
               Servicios
             </h3>
             <div className="space-y-4">
               {userProfile.services.filter(s => s.isActive).map((service) => (
-                <div key={service.id} className="glass-card-premium p-4 hover:bg-white/20 transition-all duration-300">
+                <div key={service.id} className="bg-white/5 rounded-2xl p-4 hover:bg-white/10 transition-all duration-300 border border-white/10">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
@@ -447,7 +480,7 @@ export default function UserProfile() {
                       </div>
                     </div>
                     <div className="text-right ml-4">
-                      <span className="text-xl font-bold text-white">${service.precio}</span>
+                      <span className="text-xl font-bold text-red-400">${service.precio}</span>
                     </div>
                   </div>
                 </div>
@@ -458,20 +491,19 @@ export default function UserProfile() {
 
         {/* Reviews Section */}
         {(userProfile?.rol === "barbero" || userProfile?.rol === "duenno") && (
-          <div className="glass-card-premium p-6 mb-6">
+          <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white flex items-center">
                 <MessageCircle className="w-5 h-5 mr-2 text-green-400" />
-                Reviews
+                Reseñas
               </h3>
               {user?.rol === "cliente" && (
                 <Button 
                   size="sm" 
-                  variant="outline"
-                  className="border-white/20 text-white hover:bg-white/10"
+                  className="bg-red-600 hover:bg-red-700 text-white border-none"
                   onClick={() => setLocation(`/add-review/${userId}`)}
                 >
-                  Agregar Review
+                  Agregar Reseña
                 </Button>
               )}
             </div>
@@ -479,7 +511,7 @@ export default function UserProfile() {
             {userReviews && userReviews.length > 0 ? (
             <div className="space-y-4">
               {userReviews.slice(0, 3).map((review: any) => (
-                <div key={review.id} className="border-b border-white/10 pb-4 last:border-b-0">
+                <div key={review.id} className="bg-white/5 rounded-2xl p-4 border border-white/10">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center space-x-2">
                       <span className="font-medium text-white">Cliente</span>
@@ -499,20 +531,20 @@ export default function UserProfile() {
               ))}
               {userReviews.length > 3 && (
                 <Button variant="ghost" size="sm" className="w-full mt-2 text-white hover:bg-white/10">
-                  Ver todas las reviews ({userReviews.length})
+                  Ver todas las reseñas ({userReviews.length})
                 </Button>
               )}
             </div>
             ) : (
               <div className="text-center py-8">
-                <p className="text-white/70 mb-4">No hay reviews todavía</p>
+                <MessageCircle className="w-12 h-12 text-white/30 mx-auto mb-3" />
+                <p className="text-white/70 mb-4">No hay reseñas todavía</p>
                 {user?.rol === "cliente" && (
                   <Button 
-                    variant="outline"
-                    className="border-white/20 text-white hover:bg-white/10"
+                    className="bg-red-600 hover:bg-red-700 text-white border-none"
                     onClick={() => setLocation(`/add-review/${userId}`)}
                   >
-                    Ser el primero en escribir una review
+                    Ser el primero en escribir una reseña
                   </Button>
                 )}
               </div>
@@ -522,12 +554,12 @@ export default function UserProfile() {
 
         {/* Schedule Section */}
         {(userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
-          <div className="glass-card-premium p-6 mb-6">
+          <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6 mb-6">
             <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
               <Clock className="w-5 h-5 mr-2 text-blue-400" />
               Horarios
             </h3>
-            <div className="space-y-2">
+            <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-white/70">Lunes - Viernes</span>
                 <span className="font-medium text-white">9:00 AM - 7:00 PM</span>
@@ -542,18 +574,18 @@ export default function UserProfile() {
               </div>
             </div>
             {availabilityStatus && (
-              <div className={`mt-4 p-3 rounded-lg ${
-                availabilityStatus.color === 'green' ? 'bg-green-500/20' :
-                availabilityStatus.color === 'yellow' ? 'bg-yellow-500/20' :
-                availabilityStatus.color === 'red' ? 'bg-red-500/20' :
-                'bg-gray-500/20'
+              <div className={`mt-4 p-4 rounded-2xl border ${
+                availabilityStatus.color === 'green' ? 'bg-green-500/10 border-green-500/20' :
+                availabilityStatus.color === 'yellow' ? 'bg-yellow-500/10 border-yellow-500/20' :
+                availabilityStatus.color === 'red' ? 'bg-red-500/10 border-red-500/20' :
+                'bg-gray-500/10 border-gray-500/20'
               }`}>
                 <div className="flex items-center">
-                  <div className={`w-3 h-3 rounded-full mr-2 ${
-                    availabilityStatus.color === 'green' ? 'bg-green-500' :
-                    availabilityStatus.color === 'yellow' ? 'bg-yellow-500' :
-                    availabilityStatus.color === 'red' ? 'bg-red-500' :
-                    'bg-gray-500'
+                  <div className={`w-3 h-3 rounded-full mr-3 ${
+                    availabilityStatus.color === 'green' ? 'bg-green-400' :
+                    availabilityStatus.color === 'yellow' ? 'bg-yellow-400' :
+                    availabilityStatus.color === 'red' ? 'bg-red-400' :
+                    'bg-gray-400'
                   }`}></div>
                   <span className="text-sm font-medium text-white">
                     {availabilityStatus.message}
@@ -564,8 +596,7 @@ export default function UserProfile() {
             {/* Only show configure button if user is viewing their own profile */}
             {user && user.id === userId && (
               <Button 
-                variant="outline" 
-                className="w-full mt-4 border-white/20 text-white hover:bg-white/10"
+                className="w-full mt-4 bg-white/10 hover:bg-white/20 text-white border-white/20"
                 onClick={() => setLocation("/schedule-config")}
               >
                 Configurar Horario
@@ -581,14 +612,14 @@ export default function UserProfile() {
               // Client viewing barber profile - show booking and messaging
               <>
                 <Button 
-                  className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 text-base font-semibold"
+                  className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 text-base font-semibold rounded-2xl"
                   onClick={() => setLocation(`/book-appointment/${userId}`)}
                 >
                   <Calendar className="w-5 h-5 mr-2" />
                   Reservar Cita
                 </Button>
                 <Button 
-                  className="glass-card-premium hover:bg-white/20 text-white py-4 text-base font-semibold"
+                  className="bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
                   onClick={() => setLocation(`/messages?userId=${userId}`)}
                 >
                   <MessageCircle className="w-5 h-5 mr-2" />
@@ -604,10 +635,10 @@ export default function UserProfile() {
                   onFollow={() => followMutation.mutate(userProfile.id)}
                   disabled={followMutation.isPending}
                   size="default"
-                  className="py-4 text-base font-semibold"
+                  className="py-4 text-base font-semibold rounded-2xl"
                 />
                 <Button 
-                  className="glass-card-premium hover:bg-white/20 text-white py-4 text-base font-semibold"
+                  className="bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
                   onClick={() => setLocation(`/messages?userId=${userId}`)}
                 >
                   <MessageCircle className="w-5 h-5 mr-2" />
@@ -615,42 +646,6 @@ export default function UserProfile() {
                 </Button>
               </>
             )}
-          </div>
-        )}
-
-        {/* Contact Information */}
-        {(userProfile.telefono || userProfile.business?.direccion) && (
-          <div className="glass-card-premium p-6 mb-6">
-            <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
-              <Phone className="w-5 h-5 mr-2 text-green-400" />
-              Contacto
-            </h3>
-            <div className="space-y-3">
-              {userProfile.telefono && (
-                <div className="flex items-center justify-between">
-                  <span className="text-white/70">Teléfono</span>
-                  <span className="font-medium text-white">{userProfile.telefono}</span>
-                </div>
-              )}
-              {userProfile.business?.direccion && (
-                <div className="flex items-center justify-between">
-                  <span className="text-white/70">Ubicación</span>
-                  <span className="font-medium text-white">{userProfile.business.direccion}</span>
-                </div>
-              )}
-              {userProfile.business?.ofreceServicioDomicilio && (
-                <div className="flex items-center justify-between">
-                  <span className="text-white/70">Servicio a Domicilio</span>
-                  <span className="font-medium text-green-400">Disponible</span>
-                </div>
-              )}
-              {userProfile.business?.radioDomicilio && (
-                <div className="flex items-center justify-between">
-                  <span className="text-white/70">Radio de Servicio</span>
-                  <span className="font-medium text-white">{userProfile.business.radioDomicilio} km</span>
-                </div>
-              )}
-            </div>
           </div>
         )}
         
