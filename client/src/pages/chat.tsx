@@ -762,39 +762,57 @@ export default function Chat() {
                   {newChatSearch ? "No se encontraron usuarios" : "No hay usuarios disponibles"}
                 </p>
               ) : (
-                filteredUsers.map((targetUser) => {
-                  const isFollower = followerIds.has(targetUser.id);
-                  const hasChatRelationship = chatRelationships.has(targetUser.id);
-                  const isDirect = isFollower || hasChatRelationship;
-                  
-                  return (
-                    <div
-                      key={targetUser.id}
-                      onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isDirect)}
-                      className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
-                    >
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
-                        <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                          <User className="w-4 h-4" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-100">{targetUser.nombre}</h4>
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
-                          <span className={`text-xs px-2 py-1 rounded-full ${
-                            isDirect 
-                              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
-                              : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-                          }`}>
-                            {isDirect ? 'Directo' : 'Solicitud'}
-                          </span>
+                filteredUsers
+                  // Sort users: Direct relationships first, then requests
+                  .sort((a, b) => {
+                    const aIsFollower = followerIds.has(a.id);
+                    const aHasChatRelationship = chatRelationships.has(a.id);
+                    const aIsDirect = aIsFollower || aHasChatRelationship;
+                    
+                    const bIsFollower = followerIds.has(b.id);
+                    const bHasChatRelationship = chatRelationships.has(b.id);
+                    const bIsDirect = bIsFollower || bHasChatRelationship;
+                    
+                    // Direct users first (return -1 if a is direct and b is not)
+                    if (aIsDirect && !bIsDirect) return -1;
+                    if (!aIsDirect && bIsDirect) return 1;
+                    
+                    // If both have same status, sort alphabetically
+                    return a.nombre.localeCompare(b.nombre);
+                  })
+                  .map((targetUser) => {
+                    const isFollower = followerIds.has(targetUser.id);
+                    const hasChatRelationship = chatRelationships.has(targetUser.id);
+                    const isDirect = isFollower || hasChatRelationship;
+                    
+                    return (
+                      <div
+                        key={targetUser.id}
+                        onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isDirect)}
+                        className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
+                      >
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
+                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
+                            <User className="w-4 h-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900 dark:text-gray-100">{targetUser.nombre}</h4>
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
+                            <span className={`text-xs px-2 py-1 rounded-full ${
+                              isDirect 
+                                ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
+                                : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+                            }`}>
+                              {isDirect ? 'Directo' : 'Solicitud'}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })
+                    );
+                  })
               )}
             </div>
           </div>
