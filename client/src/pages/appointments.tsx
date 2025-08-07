@@ -174,13 +174,14 @@ export default function Appointments() {
       });
 
       if (response.ok) {
-        // Update local state optimistically
+        const updatedAppointment = await response.json();
+        // Update local state with the actual response
         setAppointments(prev => prev.map(apt => 
-          apt.id === appointmentId ? { ...apt, estado: "confirmada" } : apt
+          apt.id === appointmentId ? { ...apt, estado: updatedAppointment.estado } : apt
         ));
         
         // Show success message
-        alert("¡Cita confirmada exitosamente!");
+        alert("¡Cita confirmada exitosamente! Se ha creado el chat automáticamente.");
       } else {
         console.error("Failed to confirm appointment");
         alert("Error al confirmar la cita");
@@ -188,6 +189,41 @@ export default function Appointments() {
     } catch (error) {
       console.error("Error confirming appointment:", error);
       alert("Error al confirmar la cita");
+    }
+  };
+
+  const handleRejectAppointment = async (appointmentId: string) => {
+    const confirmed = window.confirm("¿Estás seguro de que deseas rechazar esta cita?");
+    
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const sessionId = localStorage.getItem('sessionId');
+      const response = await fetch(`/api/appointments/${appointmentId}/reject`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Id': sessionId || ''
+        },
+      });
+
+      if (response.ok) {
+        // Update local state optimistically
+        setAppointments(prev => prev.map(apt => 
+          apt.id === appointmentId ? { ...apt, estado: "cancelada" } : apt
+        ));
+        
+        // Show success message
+        alert("Cita rechazada. Se ha notificado al cliente.");
+      } else {
+        console.error("Failed to reject appointment");
+        alert("Error al rechazar la cita");
+      }
+    } catch (error) {
+      console.error("Error rejecting appointment:", error);
+      alert("Error al rechazar la cita");
     }
   };
 
@@ -458,13 +494,23 @@ export default function Appointments() {
                         </div>
                         
                         {isPending && !isPast && (
-                          <Button
-                            onClick={() => handleConfirmAppointment(appointmentAtTime.id)}
-                            size="sm"
-                            className="bg-green-600 hover:bg-green-700 text-white"
-                          >
-                            Confirmar
-                          </Button>
+                          <div className="flex space-x-2">
+                            <Button
+                              onClick={() => handleConfirmAppointment(appointmentAtTime.id)}
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                            >
+                              Confirmar
+                            </Button>
+                            <Button
+                              onClick={() => handleRejectAppointment(appointmentAtTime.id)}
+                              size="sm"
+                              variant="destructive"
+                              className="bg-red-600 hover:bg-red-700 text-white"
+                            >
+                              Rechazar
+                            </Button>
+                          </div>
                         )}
                         
                         {isConfirmed && (
@@ -515,6 +561,8 @@ export default function Appointments() {
               appointments={appointments}
               onSelectDay={setSelectedDate}
               onContactUser={handleContactUser}
+              onConfirmAppointment={handleConfirmAppointment}
+              onRejectAppointment={handleRejectAppointment}
             />
           </TabsContent>
 
@@ -605,13 +653,13 @@ export default function Appointments() {
                                 Confirmar
                               </Button>
                               <Button
-                                onClick={() => handleCancelAppointment(appointment.id)}
+                                onClick={() => handleRejectAppointment(appointment.id)}
                                 size="sm"
                                 variant="outline"
                                 className="text-red-600 border-red-600 hover:bg-red-50"
                               >
                                 <X className="w-4 h-4 mr-1" />
-                                Cancelar
+                                Rechazar
                               </Button>
                             </>
                           )}

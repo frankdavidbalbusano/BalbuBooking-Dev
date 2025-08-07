@@ -486,7 +486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Confirm appointment
+  // Confirm appointment (manual confirmation by barber)
   app.patch("/api/appointments/:id/confirm", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const appointmentId = req.params.id;
@@ -625,6 +625,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedAppointment);
     } catch (error) {
       console.error("Error confirming appointment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Reject appointment (manual rejection by barber)
+  app.patch("/api/appointments/:id/reject", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointmentId = req.params.id;
+      
+      // Get appointment details first
+      const appointment = await storage.getAppointment(appointmentId);
+      if (!appointment) {
+        return res.status(404).json({ message: "Appointment not found" });
+      }
+
+      // Update appointment status to cancelled
+      const updatedAppointment = await storage.updateAppointment(appointmentId, {
+        estado: "cancelada"
+      });
+
+      // Get client details for notification
+      const client = await storage.getUser(appointment.clienteId);
+      
+      // Get barber and business details for location info
+      const barber = await storage.getBarber(appointment.barberId);
+      let locationInfo = "";
+      
+      if (barber) {
+        // Get business info for barber
+        const businesses = await storage.getBusinessesByOwner(barber.userId);
+        if (businesses.length > 0) {
+          const business = businesses[0];
+          locationInfo = ` en ${business.nombre}`;
+          if (business.direccion) {
+            locationInfo += ` (${business.direccion})`;
+          }
+        }
+      }
+      
+      // Format date and time in Spanish
+      const appointmentDate = new Date(appointment.fecha);
+      const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+      const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+      
+      // Create notification for client
+      const notificationMessage = `Lo sentimos, tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido cancelada. Puedes contactar al barbero para más información.`;
+
+      await storage.createNotification({
+        userId: appointment.clienteId,
+        title: "Cita Cancelada",
+        message: notificationMessage,
+        type: "appointment_cancelled",
+        relatedId: appointmentId,
+        sentViaSms: false
+      });
+
+      // Send SMS notification if client has phone
+      if (client?.phone) {
+        await sendSmsNotification(client.phone, notificationMessage);
+        
+        // Update notification to mark as sent via SMS
+        await storage.createNotification({
+          userId: appointment.clienteId,
+          title: "Cita Cancelada",
+          message: notificationMessage,
+          type: "appointment_cancelled",
+          relatedId: appointmentId,
+          sentViaSms: true
+        });
+      }
+
+      // Broadcast real-time update
+      broadcastUpdate("appointment_cancelled", {
+        appointment: updatedAppointment,
+        clientId: appointment.clienteId
+      });
+
+      res.json(updatedAppointment);
+    } catch (error) {
+      console.error("Error rejecting appointment:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

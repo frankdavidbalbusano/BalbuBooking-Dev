@@ -35,6 +35,8 @@ interface CalendarTimelineProps {
   appointments: Appointment[];
   onSelectDay: (date: Date) => void;
   onContactUser?: (appointment: Appointment) => void;
+  onConfirmAppointment?: (appointmentId: string) => void;
+  onRejectAppointment?: (appointmentId: string) => void;
 }
 
 // Helper function to calculate end time
@@ -44,7 +46,7 @@ const calculateEndTime = (startTime: Date, durationInMinutes: number) => {
   return endTime;
 };
 
-export default function CalendarTimeline({ appointments, onSelectDay, onContactUser }: CalendarTimelineProps) {
+export default function CalendarTimeline({ appointments, onSelectDay, onContactUser, onConfirmAppointment, onRejectAppointment }: CalendarTimelineProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -269,14 +271,35 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                           <div className="text-xs opacity-75">
                             {appointment.serviceDuration} min
                           </div>
-                          {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
-                            <button
-                              onClick={() => onContactUser(appointment)}
-                              className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
-                            >
-                              <MessageCircle className="w-4 h-4" />
-                            </button>
-                          )}
+                          <div className="flex space-x-2">
+                            {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
+                              <>
+                                <Button
+                                  onClick={() => onConfirmAppointment(appointment.id)}
+                                  size="sm"
+                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
+                                >
+                                  Confirmar
+                                </Button>
+                                <Button
+                                  onClick={() => onRejectAppointment(appointment.id)}
+                                  size="sm"
+                                  variant="destructive"
+                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                >
+                                  Rechazar
+                                </Button>
+                              </>
+                            )}
+                            {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
+                              <button
+                                onClick={() => onContactUser(appointment)}
+                                className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
+                              >
+                                <MessageCircle className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                         {appointment.notes && (
                           <div className="mt-3 p-2 rounded bg-white/10 backdrop-blur-sm">
@@ -355,14 +378,35 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                             <div className="text-xs opacity-75">
                               {appointment.serviceDuration} min
                             </div>
-                            {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
-                              <button
-                                onClick={() => onContactUser(appointment)}
-                                className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
-                              >
-                                <MessageCircle className="w-4 h-4" />
-                              </button>
-                            )}
+                            <div className="flex space-x-2">
+                              {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
+                                <>
+                                  <Button
+                                    onClick={() => onConfirmAppointment(appointment.id)}
+                                    size="sm"
+                                    className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
+                                  >
+                                    Confirmar
+                                  </Button>
+                                  <Button
+                                    onClick={() => onRejectAppointment(appointment.id)}
+                                    size="sm"
+                                    variant="destructive"
+                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                  >
+                                    Rechazar
+                                  </Button>
+                                </>
+                              )}
+                              {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
+                                <button
+                                  onClick={() => onContactUser(appointment)}
+                                  className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
+                                >
+                                  <MessageCircle className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
                           </div>
                           {appointment.notes && (
                             <div className="mt-3 p-2 rounded bg-white/10 backdrop-blur-sm">
