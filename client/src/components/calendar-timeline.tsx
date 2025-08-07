@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Clock, User, Check, AlertCircle, MessageCircle } from "lucide-react";
@@ -50,6 +50,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
+  const timelineRef = useRef<HTMLDivElement>(null);
 
   // Update current time every minute
   useEffect(() => {
@@ -58,6 +59,28 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
     }, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  // Auto-scroll to current time when component loads or date changes
+  useEffect(() => {
+    if (timelineRef.current && isToday(selectedDate)) {
+      const scrollToCurrentTime = () => {
+        const currentTimeElement = timelineRef.current?.querySelector('[data-current-time="true"]');
+        if (currentTimeElement) {
+          console.log(`🎯 AUTO-SCROLL: Scrolling to current time element`);
+          currentTimeElement.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'center' // Centra el elemento en la pantalla
+          });
+        } else {
+          console.log(`🎯 AUTO-SCROLL: Current time element not found`);
+        }
+      };
+
+      // Small delay to ensure DOM has rendered
+      const timeoutId = setTimeout(scrollToCurrentTime, 100);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [selectedDate, timelineData.hasAppointments]);
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -236,7 +259,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         </h3>
         
         {/* Timeline with Current Time Dial */}
-        <div className="max-h-96 overflow-y-auto">
+        <div ref={timelineRef} className="max-h-96 overflow-y-auto">
           {timelineData.hasAppointments ? (
             <div className="space-y-4">
               {/* Last Past Appointment Only (for cleaner timeline view) */}
@@ -332,7 +355,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
 
               {/* Current Time Line - Only show on today */}
               {isToday(selectedDate) && (
-                <div className="relative my-6">
+                <div className="relative my-6" data-current-time="true">
                   <div className="flex items-center">
                     <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
                     <div className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-full shadow-lg mx-3">
