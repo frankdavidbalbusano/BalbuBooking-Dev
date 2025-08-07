@@ -23,28 +23,34 @@ export default function Restrictions() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  // Fetch blocked users
+  // Fetch blocked users - NEW MODERATION API
   const { data: blockedUsers, isLoading: loadingBlocked } = useQuery<RestrictedUser[]>({
-    queryKey: ["/api/users/blocked"],
+    queryKey: ["/api/moderation/blocks"],
     enabled: !!user,
   });
 
-  // Fetch hidden users
-  const { data: hiddenUsers, isLoading: loadingHidden } = useQuery<RestrictedUser[]>({
-    queryKey: ["/api/users/hidden"],
+  // Fetch restricted users - NEW MODERATION API
+  const { data: restrictedUsers, isLoading: loadingRestricted } = useQuery<RestrictedUser[]>({
+    queryKey: ["/api/moderation/restrictions"],
     enabled: !!user,
   });
 
-  // Fetch reported users
-  const { data: reportedUsers, isLoading: loadingReported } = useQuery<RestrictedUser[]>({
-    queryKey: ["/api/users/reported"],
+  // Fetch my reports - NEW MODERATION API
+  const { data: myReports, isLoading: loadingReports } = useQuery<any[]>({
+    queryKey: ["/api/moderation/reports/my"],
     enabled: !!user,
   });
 
-  // Unblock/unhide/unreport mutation
+  // Unblock/unrestrict mutation - NEW MODERATION API
   const undoRestrictionMutation = useMutation({
     mutationFn: async ({ userId, action }: { userId: string; action: string }) => {
-      return apiRequest(`/api/users/${userId}/${action}`, "DELETE");
+      if (action === "unblock") {
+        return apiRequest(`/api/moderation/blocks/${userId}`, "DELETE");
+      } else if (action === "unrestrict") {
+        return apiRequest(`/api/moderation/restrictions/${userId}`, "DELETE");
+      } else {
+        throw new Error("Unknown action");
+      }
     },
     onSuccess: (data, variables) => {
       toast({
@@ -52,10 +58,10 @@ export default function Restrictions() {
         description: "El usuario ha sido restaurado exitosamente",
       });
       
-      // Invalidate all restriction queries
-      queryClient.invalidateQueries({ queryKey: ["/api/users/blocked"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users/hidden"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users/reported"] });
+      // Invalidate all moderation queries - NEW API PATHS
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/restrictions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/reports/my"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     },
     onError: (error) => {
@@ -70,7 +76,7 @@ export default function Restrictions() {
   const handleUndoRestriction = (userId: string, restrictionType: string) => {
     const actionMap: { [key: string]: string } = {
       "blocked": "unblock",
-      "hidden": "unhide", 
+      "restricted": "unrestrict", 
       "reported": "unreport"
     };
     
@@ -78,6 +84,52 @@ export default function Restrictions() {
       userId,
       action: actionMap[restrictionType]
     });
+  };
+
+  const renderReportsList = (reports: any[] | undefined, isLoading: boolean, emptyMessage: string) => {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center py-8">
+          <div className="animate-spin w-6 h-6 border-2 border-red-600 border-t-transparent rounded-full"></div>
+        </div>
+      );
+    }
+
+    if (!reports || reports.length === 0) {
+      return (
+        <div className="text-center py-12">
+          <Flag className="w-12 h-12 text-white/30 mx-auto mb-4" />
+          <p className="text-white/70">{emptyMessage}</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        {reports.map((report) => (
+          <div key={report.id} className="bg-white/5 rounded-2xl p-4 border border-white/10">
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <h4 className="font-medium text-white">{report.reason}</h4>
+                <p className="text-sm text-white/70 mt-1">{report.description}</p>
+                <div className="flex items-center gap-4 mt-2 text-xs text-white/50">
+                  <span>Tipo: {report.targetType}</span>
+                  <span>Estado: {report.status}</span>
+                  <span>{new Date(report.createdAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+              <div className={`px-2 py-1 rounded-full text-xs ${
+                report.status === 'PENDING' ? 'bg-yellow-500/20 text-yellow-400' :
+                report.status === 'ACTION_TAKEN' ? 'bg-green-500/20 text-green-400' :
+                'bg-red-500/20 text-red-400'
+              }`}>
+                {report.status}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   };
 
   const renderUserList = (users: RestrictedUser[] | undefined, isLoading: boolean, emptyMessage: string) => {
@@ -169,18 +221,18 @@ export default function Restrictions() {
               Bloqueados
             </TabsTrigger>
             <TabsTrigger 
-              value="hidden"
+              value="restricted"
               className="rounded-xl data-[state=active]:bg-red-600 data-[state=active]:text-white text-white/70"
             >
               <EyeOff className="w-4 h-4 mr-2" />
-              Ocultos
+              Restringidos
             </TabsTrigger>
             <TabsTrigger 
-              value="reported"
+              value="reports"
               className="rounded-xl data-[state=active]:bg-red-600 data-[state=active]:text-white text-white/70"
             >
               <Flag className="w-4 h-4 mr-2" />
-              Reportados
+              Mis Reportes
             </TabsTrigger>
           </TabsList>
 
@@ -197,29 +249,29 @@ export default function Restrictions() {
             </div>
           </TabsContent>
 
-          <TabsContent value="hidden" className="space-y-4">
+          <TabsContent value="restricted" className="space-y-4">
             <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
                 <EyeOff className="w-5 h-5 mr-2 text-yellow-400" />
-                Usuarios Ocultos
+                Usuarios Restringidos
               </h3>
               <p className="text-white/70 text-sm mb-6">
-                Los posts de estos usuarios no aparecen en tu feed
+                Los comentarios de estos usuarios requieren tu aprobación
               </p>
-              {renderUserList(hiddenUsers, loadingHidden, "No has ocultado a ningún usuario")}
+              {renderUserList(restrictedUsers, loadingRestricted, "No has restringido a ningún usuario")}
             </div>
           </TabsContent>
 
-          <TabsContent value="reported" className="space-y-4">
+          <TabsContent value="reports" className="space-y-4">
             <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
                 <Flag className="w-5 h-5 mr-2 text-orange-400" />
-                Usuarios Reportados
+                Mis Reportes
               </h3>
               <p className="text-white/70 text-sm mb-6">
-                Usuarios que has reportado por contenido inapropiado
+                Reportes que has enviado sobre contenido inapropiado
               </p>
-              {renderUserList(reportedUsers, loadingReported, "No has reportado a ningún usuario")}
+              {renderReportsList(myReports, loadingReports, "No has enviado ningún reporte")}
             </div>
           </TabsContent>
         </Tabs>

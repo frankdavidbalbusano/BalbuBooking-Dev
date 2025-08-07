@@ -24,6 +24,9 @@ import {
   blockedUsers,
   hiddenPosts,
   reports,
+  blocks,
+  restrictions,
+  moderationActions,
   type User,
   type InsertUser,
   type Business,
@@ -56,6 +59,14 @@ import {
   type InsertFavoriteService,
   type FavoriteBusiness,
   type InsertFavoriteBusiness,
+  type Block,
+  type InsertBlock,
+  type Restriction,
+  type InsertRestriction,
+  type Report,
+  type InsertReport,
+  type ModerationAction,
+  type InsertModerationAction,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull, ne } from "drizzle-orm";
@@ -233,6 +244,39 @@ export interface IStorage {
   removeFavoriteBusiness(userId: string, businessId: string): Promise<void>;
   getFavoriteBusinesses(userId: string): Promise<any[]>;
   isFavoriteBusiness(userId: string, businessId: string): Promise<boolean>;
+
+  // NEW MODERATION SYSTEM - Implementation per technical specs
+  // A) BLOCK SYSTEM - Mutual blocking in feed/posts
+  createBlock(blockerId: string, blockedId: string): Promise<Block>;
+  removeBlock(blockerId: string, blockedId: string): Promise<void>;
+  isBlocked(userId1: string, userId2: string): Promise<boolean>;
+  getBlockedByUser(userId: string): Promise<User[]>;
+  
+  // B) RESTRICTION SYSTEM - Owner approval for comments/interactions  
+  createRestriction(restrictorId: string, restrictedId: string): Promise<Restriction>;
+  removeRestriction(restrictorId: string, restrictedId: string): Promise<void>;
+  isRestricted(restrictorId: string, restrictedId: string): Promise<boolean>;
+  getRestrictedByUser(userId: string): Promise<User[]>;
+  
+  // C) REPORTS SYSTEM - Content/user reporting for moderation
+  createReport(reportData: InsertReport): Promise<Report>;
+  getReports(filters?: { status?: string; targetType?: string }): Promise<Report[]>;
+  updateReportStatus(reportId: string, status: string, underReview: boolean): Promise<Report>;
+  getReportsByReporter(reporterId: string): Promise<Report[]>;
+  
+  // D) MODERATION ACTIONS - Admin actions on reports
+  createModerationAction(actionData: InsertModerationAction): Promise<ModerationAction>;
+  getModerationActions(reportId: string): Promise<ModerationAction[]>;
+  
+  // COMMENT VISIBILITY MANAGEMENT - For restriction system
+  updateCommentVisibility(commentId: string, visibility: string): Promise<void>;
+  approveComment(commentId: string): Promise<void>;
+  hideCommentByOwner(commentId: string): Promise<void>;
+  
+  // HELPER FUNCTIONS - Checking restrictions for feed/posts
+  getFilteredPosts(currentUserId: string, originalPosts: any[]): Promise<any[]>;
+  canInteractWithPost(currentUserId: string, postAuthorId: string): Promise<boolean>;
+  shouldNotifyUser(fromUserId: string, toUserId: string, interactionType: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -3094,6 +3138,241 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     
     return result.length > 0;
+  }
+
+  // ========================================
+  // NEW MODERATION SYSTEM IMPLEMENTATION
+  // ========================================
+
+  // A) BLOCK SYSTEM - Mutual blocking in feed/posts
+  async createBlock(blockerId: string, blockedId: string): Promise<Block> {
+    const [block] = await db.insert(blocks).values({
+      blockerId,
+      blockedId
+    }).returning();
+    
+    // Soft-hide historical comments from blocked user on blocker's posts
+    await db.update(postComments)
+      .set({ visibility: 'hidden_by_block' })
+      .where(and(
+        eq(postComments.userId, blockedId),
+        inArray(postComments.postId, 
+          db.select({ id: posts.id }).from(posts).where(eq(posts.userId, blockerId))
+        )
+      ));
+    
+    return block;
+  }
+
+  async removeBlock(blockerId: string, blockedId: string): Promise<void> {
+    await db.delete(blocks)
+      .where(and(
+        eq(blocks.blockerId, blockerId),
+        eq(blocks.blockedId, blockedId)
+      ));
+      
+    // Restore previously hidden comments
+    await db.update(postComments)
+      .set({ visibility: 'public' })
+      .where(and(
+        eq(postComments.userId, blockedId),
+        eq(postComments.visibility, 'hidden_by_block'),
+        inArray(postComments.postId, 
+          db.select({ id: posts.id }).from(posts).where(eq(posts.userId, blockerId))
+        )
+      ));
+  }
+
+  async isBlocked(userId1: string, userId2: string): Promise<boolean> {
+    const result = await db.select()
+      .from(blocks)
+      .where(or(
+        and(eq(blocks.blockerId, userId1), eq(blocks.blockedId, userId2)),
+        and(eq(blocks.blockerId, userId2), eq(blocks.blockedId, userId1))
+      ))
+      .limit(1);
+    
+    return result.length > 0;
+  }
+
+  async getBlockedByUser(userId: string): Promise<User[]> {
+    const result = await db.select({
+      id: users.id,
+      nombre: users.nombre,
+      email: users.email,
+      profileImageUrl: users.profileImageUrl,
+      rol: users.rol,
+      creadoEn: users.creadoEn,
+    })
+    .from(blocks)
+    .innerJoin(users, eq(blocks.blockedId, users.id))
+    .where(eq(blocks.blockerId, userId))
+    .orderBy(desc(blocks.createdAt));
+
+    return result;
+  }
+
+  // B) RESTRICTION SYSTEM - Owner approval for comments/interactions
+  async createRestriction(restrictorId: string, restrictedId: string): Promise<Restriction> {
+    const [restriction] = await db.insert(restrictions).values({
+      restrictorId,
+      restrictedId
+    }).returning();
+    
+    return restriction;
+  }
+
+  async removeRestriction(restrictorId: string, restrictedId: string): Promise<void> {
+    await db.delete(restrictions)
+      .where(and(
+        eq(restrictions.restrictorId, restrictorId),
+        eq(restrictions.restrictedId, restrictedId)
+      ));
+  }
+
+  async isRestricted(restrictorId: string, restrictedId: string): Promise<boolean> {
+    const result = await db.select()
+      .from(restrictions)
+      .where(and(
+        eq(restrictions.restrictorId, restrictorId),
+        eq(restrictions.restrictedId, restrictedId)
+      ))
+      .limit(1);
+    
+    return result.length > 0;
+  }
+
+  async getRestrictedByUser(userId: string): Promise<User[]> {
+    const result = await db.select({
+      id: users.id,
+      nombre: users.nombre,
+      email: users.email,
+      profileImageUrl: users.profileImageUrl,
+      rol: users.rol,
+      creadoEn: users.creadoEn,
+    })
+    .from(restrictions)
+    .innerJoin(users, eq(restrictions.restrictedId, users.id))
+    .where(eq(restrictions.restrictorId, userId))
+    .orderBy(desc(restrictions.createdAt));
+
+    return result;
+  }
+
+  // C) REPORTS SYSTEM - Content/user reporting for moderation
+  async createReport(reportData: InsertReport): Promise<Report> {
+    const [report] = await db.insert(reports).values(reportData).returning();
+    return report;
+  }
+
+  async getReports(filters?: { status?: string; targetType?: string }): Promise<Report[]> {
+    let query = db.select().from(reports);
+    
+    if (filters?.status) {
+      query = query.where(eq(reports.status, filters.status as any));
+    }
+    
+    if (filters?.targetType) {
+      query = query.where(eq(reports.targetType, filters.targetType as any));
+    }
+    
+    return await query.orderBy(desc(reports.createdAt));
+  }
+
+  async updateReportStatus(reportId: string, status: string, underReview: boolean): Promise<Report> {
+    const [report] = await db.update(reports)
+      .set({ 
+        status: status as any,
+        underReview 
+      })
+      .where(eq(reports.id, reportId))
+      .returning();
+    
+    return report;
+  }
+
+  async getReportsByReporter(reporterId: string): Promise<Report[]> {
+    return await db.select()
+      .from(reports)
+      .where(eq(reports.reporterId, reporterId))
+      .orderBy(desc(reports.createdAt));
+  }
+
+  // D) MODERATION ACTIONS - Admin actions on reports
+  async createModerationAction(actionData: InsertModerationAction): Promise<ModerationAction> {
+    const [action] = await db.insert(moderationActions).values(actionData).returning();
+    return action;
+  }
+
+  async getModerationActions(reportId: string): Promise<ModerationAction[]> {
+    return await db.select()
+      .from(moderationActions)
+      .where(eq(moderationActions.reportId, reportId))
+      .orderBy(desc(moderationActions.createdAt));
+  }
+
+  // COMMENT VISIBILITY MANAGEMENT - For restriction system
+  async updateCommentVisibility(commentId: string, visibility: string): Promise<void> {
+    await db.update(postComments)
+      .set({ visibility: visibility as any })
+      .where(eq(postComments.id, commentId));
+  }
+
+  async approveComment(commentId: string): Promise<void> {
+    await db.update(postComments)
+      .set({ visibility: 'public' })
+      .where(eq(postComments.id, commentId));
+  }
+
+  async hideCommentByOwner(commentId: string): Promise<void> {
+    await db.update(postComments)
+      .set({ visibility: 'hidden_by_owner' })
+      .where(eq(postComments.id, commentId));
+  }
+
+  // HELPER FUNCTIONS - Checking restrictions for feed/posts
+  async getFilteredPosts(currentUserId: string, originalPosts: any[]): Promise<any[]> {
+    if (!originalPosts || originalPosts.length === 0) return [];
+    
+    // Get all users that current user has blocked or been blocked by
+    const blockedUserIds = await db.select({ userId: blocks.blockedId })
+      .from(blocks)
+      .where(eq(blocks.blockerId, currentUserId));
+      
+    const blockedByUserIds = await db.select({ userId: blocks.blockerId })
+      .from(blocks)
+      .where(eq(blocks.blockedId, currentUserId));
+      
+    const allBlockedIds = [
+      ...blockedUserIds.map(b => b.userId),
+      ...blockedByUserIds.map(b => b.userId)
+    ];
+    
+    // Filter out posts from blocked users
+    return originalPosts.filter(post => 
+      !allBlockedIds.includes(post.userId || post.author?.id)
+    );
+  }
+
+  async canInteractWithPost(currentUserId: string, postAuthorId: string): Promise<boolean> {
+    // Check if users are blocked
+    return !(await this.isBlocked(currentUserId, postAuthorId));
+  }
+
+  async shouldNotifyUser(fromUserId: string, toUserId: string, interactionType: string): Promise<boolean> {
+    // Don't notify if users are blocked
+    if (await this.isBlocked(fromUserId, toUserId)) {
+      return false;
+    }
+    
+    // Don't notify if restricted user likes/comments on restrictor's posts
+    if (['like', 'comment'].includes(interactionType)) {
+      if (await this.isRestricted(toUserId, fromUserId)) {
+        return false;
+      }
+    }
+    
+    return true;
   }
 }
 

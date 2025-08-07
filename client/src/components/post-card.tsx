@@ -18,6 +18,7 @@ import {
   EyeOff,
   Flag,
   UserX,
+  UserMinus,
   X,
   Edit,
   Trash2
@@ -116,11 +117,17 @@ export default function PostCard({
   };
 
   const handleReportPost = async () => {
-    // Report post functionality - required by Apple's community guidelines
+    // Report post functionality - NEW MODERATION API
     setShowOptionsModal(false);
     
     try {
-      await apiRequest("POST", `/api/posts/${post.id}/report`);
+      await apiRequest("POST", `/api/moderation/reports`, {
+        targetType: "POST",
+        targetId: post.id,
+        reportedUserId: post.userId,
+        reason: "Contenido inapropiado",
+        description: "Post reportado desde el feed"
+      });
       
       toast({
         title: "Post reportado",
@@ -139,7 +146,7 @@ export default function PostCard({
   };
 
   const handleBlockUser = async () => {
-    // Block user functionality - essential for user safety per Apple guidelines
+    // Block user functionality - NEW MODERATION API
     setShowOptionsModal(false);
     
     if (!window.confirm("¿Estás seguro de que quieres bloquear a este usuario? No verás más sus publicaciones.")) {
@@ -147,7 +154,9 @@ export default function PostCard({
     }
     
     try {
-      await apiRequest("POST", `/api/users/${post.userId}/block`);
+      await apiRequest("POST", `/api/moderation/blocks`, {
+        blockedId: post.userId
+      });
       
       toast({
         title: "Usuario bloqueado",
@@ -164,17 +173,47 @@ export default function PostCard({
         };
       });
       
-      // Force complete refresh
-      queryClient.clear();
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
+      // Invalidate all moderation queries
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
     } catch (error) {
       console.error("Error blocking user:", error);
       toast({
         title: "Error",
         description: "No se pudo bloquear el usuario",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleRestrictUser = async () => {
+    // Restrict user functionality - NEW MODERATION FEATURE
+    setShowOptionsModal(false);
+    
+    if (!window.confirm("¿Quieres restringir a este usuario? Sus comentarios requerirán tu aprobación.")) {
+      return;
+    }
+    
+    try {
+      await apiRequest("POST", `/api/moderation/restrictions`, {
+        restrictedId: post.userId
+      });
+      
+      toast({
+        title: "Usuario restringido",
+        description: "Los comentarios de este usuario requerirán tu aprobación",
+        variant: "default",
+      });
+      
+      // Invalidate moderation queries
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/restrictions"] });
+      
+    } catch (error) {
+      console.error("Error restricting user:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo restringir el usuario",
         variant: "destructive",
       });
     }
@@ -310,6 +349,15 @@ export default function PostCard({
                       >
                         <Flag className="w-5 h-5 text-warning" />
                         <span className="text-warning font-medium">Reportar Post</span>
+                      </button>
+                      
+                      {/* Restrict User - NEW MODERATION FEATURE */}
+                      <button
+                        onClick={handleRestrictUser}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
+                      >
+                        <UserMinus className="w-5 h-5 text-warning" />
+                        <span className="text-warning font-medium">Restringir {post.userName}</span>
                       </button>
                       
                       {/* Block User */}

@@ -27,13 +27,21 @@ import {
   insertChatConversationSchema,
   insertChatMessageSchema,
   insertAchievementSchema,
+  insertBlockSchema,
+  insertRestrictionSchema,
+  insertReportSchema,
+  insertModerationActionSchema,
   type Business,
   type Barber,
   type User,
   type Post,
   type ChatMessage,
   type Achievement,
-  type UserAchievement
+  type UserAchievement,
+  type Block,
+  type Restriction,
+  type Report,
+  type ModerationAction
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1790,6 +1798,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
   // Posts with real-time updates (public access, authentication optional for like status)
+  // MODERATION APPLIED: Block filtering enforced
   app.get("/api/posts", async (req: any, res) => {
     try {
       const { barberId, limit = 10, page = 0 } = req.query;
@@ -1802,11 +1811,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (barberId) {
         posts = await storage.getPostsByBarber(barberId as string, currentUserId);
-        // For barber posts, return all without pagination for now
+        
+        // Apply moderation filtering if user is authenticated
+        if (currentUserId) {
+          posts = await storage.getFilteredPosts(currentUserId, posts);
+        }
+        
         res.json({ posts, hasMore: false });
       } else {
         // Get one extra post to check if there are more pages
         posts = await storage.getFeedPosts(limitNum + 1, currentUserId, offset);
+        
+        // Apply moderation filtering if user is authenticated
+        if (currentUserId) {
+          posts = await storage.getFilteredPosts(currentUserId, posts);
+        }
+        
         const hasMore = posts.length > limitNum;
         
         // Remove the extra post if it exists
@@ -1930,17 +1950,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Toggle like/unlike post with real-time updates
+  // MODERATION APPLIED: Block checking enforced
   app.post("/api/posts/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
       const userId = req.user!.id;
       
-      const result = await storage.toggleLike(postId, userId);
+      // Get post to check author
       const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // ENFORCEMENT: Check if users are blocked (mutual blocking)
+      const canInteract = await storage.canInteractWithPost(userId, post.userId);
+      if (!canInteract) {
+        return res.status(403).json({ message: "Cannot interact with this post" });
+      }
+      
+      const result = await storage.toggleLike(postId, userId);
+      
+      // ENFORCEMENT: Check if notification should be sent (restriction system)
+      const shouldNotify = await storage.shouldNotifyUser(userId, post.userId, 'like');
       
       // Broadcast real-time update with correct event type
       const eventType = result.isLiked ? "post_liked" : "post_unliked";
       broadcastUpdate(eventType, { postId, userId, post, isLiked: result.isLiked });
+      
+      // Create notification only if not restricted
+      if (result.isLiked && shouldNotify && userId !== post.userId) {
+        await storage.createNotification({
+          userId: post.userId,
+          title: "Nueva reacción",
+          message: "Alguien reaccionó a tu publicación",
+          type: "new_like",
+          relatedId: postId
+        });
+      }
       
       res.json({ 
         message: result.isLiked ? "Post liked successfully" : "Post unliked successfully",
@@ -1966,6 +2012,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // MODERATION APPLIED: Block checking and restriction system enforced
   app.post("/api/posts/:id/comments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
@@ -1976,12 +2023,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Comment content is required" });
       }
       
+      // Get post to check author
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // ENFORCEMENT: Check if users are blocked (mutual blocking)
+      const canInteract = await storage.canInteractWithPost(userId, post.userId);
+      if (!canInteract) {
+        return res.status(403).json({ message: "Cannot interact with this post" });
+      }
+      
+      // ENFORCEMENT: Check if user is restricted - if so, comment goes to owner_only
+      const isRestricted = await storage.isRestricted(post.userId, userId);
+      let visibility = 'public';
+      
+      if (isRestricted) {
+        visibility = 'owner_only';
+      }
+      
       const comment = await storage.addComment(postId, userId, content.trim());
       
-      // Broadcast comment event to all WebSocket clients
-      broadcastUpdate("post_commented", { postId, userId, comment });
+      // Set comment visibility based on restriction status
+      if (visibility !== 'public') {
+        await storage.updateCommentVisibility(comment.id, visibility);
+      }
       
-      res.status(201).json(comment);
+      // ENFORCEMENT: Check if notification should be sent (restriction system)
+      const shouldNotify = await storage.shouldNotifyUser(userId, post.userId, 'comment');
+      
+      // Broadcast comment event to all WebSocket clients
+      broadcastUpdate("post_commented", { postId, userId, comment, visibility });
+      
+      // Create notification only if not restricted
+      if (shouldNotify && userId !== post.userId) {
+        await storage.createNotification({
+          userId: post.userId,
+          title: "Nuevo comentario",
+          message: isRestricted ? "Comentario pendiente de aprobación" : "Nuevo comentario en tu publicación",
+          type: "new_comment",
+          relatedId: postId
+        });
+      }
+      
+      res.status(201).json({ ...comment, visibility });
     } catch (error) {
       console.error("Error adding comment:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -3632,6 +3718,233 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating appointment statuses:', error);
       res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ========================================
+  // NEW MODERATION SYSTEM ROUTES - Per technical specifications
+  // ========================================
+
+  // A) BLOCK SYSTEM ROUTES - Mutual blocking in feed/posts
+  app.post("/api/moderation/blocks", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { blockedId } = req.body;
+      const blockerId = req.user!.id;
+      
+      if (blockerId === blockedId) {
+        return res.status(400).json({ message: "Cannot block yourself" });
+      }
+      
+      const block = await storage.createBlock(blockerId, blockedId);
+      res.json({ message: "User blocked successfully", block });
+    } catch (error) {
+      console.error("Error blocking user:", error);
+      res.status(500).json({ message: "Failed to block user" });
+    }
+  });
+
+  app.delete("/api/moderation/blocks/:blockedId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { blockedId } = req.params;
+      const blockerId = req.user!.id;
+      
+      await storage.removeBlock(blockerId, blockedId);
+      res.json({ message: "User unblocked successfully" });
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      res.status(500).json({ message: "Failed to unblock user" });
+    }
+  });
+
+  app.get("/api/moderation/blocks", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const blockedUsers = await storage.getBlockedByUser(userId);
+      res.json(blockedUsers);
+    } catch (error) {
+      console.error("Error getting blocked users:", error);
+      res.status(500).json({ message: "Failed to get blocked users" });
+    }
+  });
+
+  // B) RESTRICTION SYSTEM ROUTES - Owner approval for comments/interactions
+  app.post("/api/moderation/restrictions", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { restrictedId } = req.body;
+      const restrictorId = req.user!.id;
+      
+      if (restrictorId === restrictedId) {
+        return res.status(400).json({ message: "Cannot restrict yourself" });
+      }
+      
+      const restriction = await storage.createRestriction(restrictorId, restrictedId);
+      res.json({ message: "User restricted successfully", restriction });
+    } catch (error) {
+      console.error("Error restricting user:", error);
+      res.status(500).json({ message: "Failed to restrict user" });
+    }
+  });
+
+  app.delete("/api/moderation/restrictions/:restrictedId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { restrictedId } = req.params;
+      const restrictorId = req.user!.id;
+      
+      await storage.removeRestriction(restrictorId, restrictedId);
+      res.json({ message: "User unrestricted successfully" });
+    } catch (error) {
+      console.error("Error unrestricting user:", error);
+      res.status(500).json({ message: "Failed to unrestrict user" });
+    }
+  });
+
+  app.get("/api/moderation/restrictions", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const restrictedUsers = await storage.getRestrictedByUser(userId);
+      res.json(restrictedUsers);
+    } catch (error) {
+      console.error("Error getting restricted users:", error);
+      res.status(500).json({ message: "Failed to get restricted users" });
+    }
+  });
+
+  // C) REPORTS SYSTEM ROUTES - Content/user reporting for moderation
+  app.post("/api/moderation/reports", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const reportData = insertReportSchema.parse({
+        reporterId: req.user!.id,
+        ...req.body
+      });
+      
+      // Rate limiting check (basic implementation)
+      const recentReports = await storage.getReportsByReporter(req.user!.id);
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      const recentCount = recentReports.filter(r => new Date(r.createdAt) > oneHourAgo).length;
+      
+      if (recentCount >= 5) {
+        return res.status(429).json({ message: "Too many reports. Please wait before reporting again." });
+      }
+      
+      const report = await storage.createReport(reportData);
+      res.json({ message: "Report submitted successfully", report });
+    } catch (error) {
+      console.error("Error creating report:", error);
+      res.status(500).json({ message: "Failed to create report" });
+    }
+  });
+
+  app.get("/api/moderation/reports", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { status, targetType } = req.query;
+      const filters: { status?: string; targetType?: string } = {};
+      
+      if (status) filters.status = status as string;
+      if (targetType) filters.targetType = targetType as string;
+      
+      const reports = await storage.getReports(filters);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error getting reports:", error);
+      res.status(500).json({ message: "Failed to get reports" });
+    }
+  });
+
+  app.get("/api/moderation/reports/my", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const reports = await storage.getReportsByReporter(userId);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error getting user reports:", error);
+      res.status(500).json({ message: "Failed to get user reports" });
+    }
+  });
+
+  // D) MODERATION ACTIONS ROUTES - Admin actions on reports
+  app.post("/api/moderation/actions", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      // Check if user is admin (assuming admin role exists)
+      if (req.user!.rol !== 'duenno') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const actionData = insertModerationActionSchema.parse({
+        actorAdminId: req.user!.id,
+        ...req.body
+      });
+      
+      const action = await storage.createModerationAction(actionData);
+      
+      // Update report status based on action
+      if (actionData.reportId) {
+        await storage.updateReportStatus(actionData.reportId, 'ACTION_TAKEN', false);
+      }
+      
+      res.json({ message: "Moderation action completed", action });
+    } catch (error) {
+      console.error("Error creating moderation action:", error);
+      res.status(500).json({ message: "Failed to create moderation action" });
+    }
+  });
+
+  app.get("/api/moderation/actions/:reportId", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { reportId } = req.params;
+      const actions = await storage.getModerationActions(reportId);
+      res.json(actions);
+    } catch (error) {
+      console.error("Error getting moderation actions:", error);
+      res.status(500).json({ message: "Failed to get moderation actions" });
+    }
+  });
+
+  // COMMENT APPROVAL ROUTES - For restriction system
+  app.post("/api/comments/:commentId/approve", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { commentId } = req.params;
+      
+      // Check if user owns the post that the comment belongs to
+      const comment = await storage.getCommentById(commentId);
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      
+      // Get post to verify ownership
+      const post = await storage.getPost(comment.postId);
+      if (!post || post.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Only post owner can approve comments" });
+      }
+      
+      await storage.approveComment(commentId);
+      res.json({ message: "Comment approved successfully" });
+    } catch (error) {
+      console.error("Error approving comment:", error);
+      res.status(500).json({ message: "Failed to approve comment" });
+    }
+  });
+
+  app.delete("/api/comments/:commentId/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { commentId } = req.params;
+      
+      // Check if user owns the post that the comment belongs to
+      const comment = await storage.getCommentById(commentId);
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      
+      // Get post to verify ownership
+      const post = await storage.getPost(comment.postId);
+      if (!post || post.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Only post owner can hide comments" });
+      }
+      
+      await storage.hideCommentByOwner(commentId);
+      res.json({ message: "Comment hidden successfully" });
+    } catch (error) {
+      console.error("Error hiding comment:", error);
+      res.status(500).json({ message: "Failed to hide comment" });
     }
   });
 

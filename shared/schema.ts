@@ -9,6 +9,10 @@ export const appointmentStatusEnum = pgEnum("appointment_status", ["pendiente", 
 export const invitationStatusEnum = pgEnum("invitation_status", ["pendiente", "aceptada", "rechazada"]);
 export const achievementTypeEnum = pgEnum("achievement_type", ["milestone", "social", "business", "quality", "consistency"]);
 export const achievementRarityEnum = pgEnum("achievement_rarity", ["common", "rare", "epic", "legendary"]);
+export const reportTargetEnum = pgEnum("report_target", ["post", "comment", "user"]);
+export const reportStatusEnum = pgEnum("report_status", ["OPEN", "IN_REVIEW", "ACTION_TAKEN", "CLOSED"]);
+export const moderationActionEnum = pgEnum("moderation_action", ["REMOVE_CONTENT", "LIMIT_REACH", "WARN", "NO_ACTION"]);
+export const commentVisibilityEnum = pgEnum("comment_visibility", ["public", "owner_only", "hidden_by_block", "hidden_by_owner"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -132,6 +136,7 @@ export const postComments = pgTable("post_comments", {
   userId: uuid("user_id").references(() => users.id).notNull(),
   parentCommentId: uuid("parent_comment_id").references(() => postComments.id), // For nested replies
   content: text("content").notNull(),
+  visibility: commentVisibilityEnum("visibility").default("public").notNull(),
   likesCount: integer("likes_count").default(0),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
@@ -282,25 +287,54 @@ export const hiddenPosts = pgTable("hidden_posts", {
   hiddenAt: timestamp("hidden_at").defaultNow().notNull(),
 });
 
+// A) BLOCK SYSTEM - Mutual blocking in feed/posts only
+export const blocks = pgTable("blocks", {
+  blockerId: uuid("blocker_id").references(() => users.id).notNull(),
+  blockedId: uuid("blocked_id").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  pk: sql`PRIMARY KEY (${table.blockerId}, ${table.blockedId})`,
+}));
+
+// B) RESTRICTION SYSTEM - Owner approval for comments/interactions
+export const restrictions = pgTable("restrictions", {
+  restrictorId: uuid("restrictor_id").references(() => users.id).notNull(),
+  restrictedId: uuid("restricted_id").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  pk: sql`PRIMARY KEY (${table.restrictorId}, ${table.restrictedId})`,
+}));
+
+// C) REPORTS SYSTEM - Content/user reporting for moderation
+export const reports = pgTable("reports", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterId: uuid("reporter_id").references(() => users.id).notNull(),
+  targetType: reportTargetEnum("target_type").notNull(),
+  targetId: uuid("target_id").notNull(), // post_id, comment_id, or user_id
+  reasonCode: text("reason_code").notNull(), // harassment, spam, inappropriate, etc.
+  details: text("details"),
+  status: reportStatusEnum("status").default("OPEN").notNull(),
+  underReview: boolean("under_review").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// D) MODERATION ACTIONS - Admin actions on reports
+export const moderationActions = pgTable("moderation_actions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  reportId: uuid("report_id").references(() => reports.id).notNull(),
+  actorAdminId: uuid("actor_admin_id").references(() => users.id).notNull(),
+  action: moderationActionEnum("action").notNull(),
+  payload: jsonb("payload"), // Additional action data
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Legacy compatibility (keeping for existing functionality)
 export const blockedUsers = pgTable("blocked_users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   blockerId: uuid("blocker_id").references(() => users.id).notNull(),
   blockedId: uuid("blocked_id").references(() => users.id).notNull(),
   blockedAt: timestamp("blocked_at").defaultNow().notNull(),
   reason: text("reason"),
-});
-
-export const reports = pgTable("reports", {
-  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  reporterId: uuid("reporter_id").references(() => users.id).notNull(),
-  reportedUserId: uuid("reported_user_id").references(() => users.id),
-  reportedPostId: uuid("reported_post_id").references(() => posts.id),
-  reportType: varchar("report_type", { length: 50 }).notNull(),
-  description: text("description"),
-  status: varchar("status", { length: 20 }).default("pending").notNull(),
-  reportedAt: timestamp("reported_at").defaultNow().notNull(),
-  reviewedAt: timestamp("reviewed_at"),
-  reviewedBy: uuid("reviewed_by").references(() => users.id),
 });
 
 // Achievements System
@@ -540,15 +574,29 @@ export const insertHiddenPostSchema = createInsertSchema(hiddenPosts).omit({
   hiddenAt: true,
 });
 
-export const insertBlockedUserSchema = createInsertSchema(blockedUsers).omit({
-  id: true,
-  blockedAt: true,
+// NEW MODERATION SCHEMAS
+export const insertBlockSchema = createInsertSchema(blocks).omit({
+  createdAt: true,
+});
+
+export const insertRestrictionSchema = createInsertSchema(restrictions).omit({
+  createdAt: true,
 });
 
 export const insertReportSchema = createInsertSchema(reports).omit({
   id: true,
-  reportedAt: true,
-  reviewedAt: true,
+  createdAt: true,
+});
+
+export const insertModerationActionSchema = createInsertSchema(moderationActions).omit({
+  id: true,
+  createdAt: true,
+});
+
+// LEGACY SCHEMAS
+export const insertBlockedUserSchema = createInsertSchema(blockedUsers).omit({
+  id: true,
+  blockedAt: true,
 });
 
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
@@ -619,8 +667,15 @@ export type HiddenPost = typeof hiddenPosts.$inferSelect;
 export type InsertHiddenPost = z.infer<typeof insertHiddenPostSchema>;
 export type BlockedUser = typeof blockedUsers.$inferSelect;
 export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
+// NEW MODERATION TYPES
+export type Block = typeof blocks.$inferSelect;
+export type InsertBlock = z.infer<typeof insertBlockSchema>;
+export type Restriction = typeof restrictions.$inferSelect;
+export type InsertRestriction = z.infer<typeof insertRestrictionSchema>;
 export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
+export type ModerationAction = typeof moderationActions.$inferSelect;
+export type InsertModerationAction = z.infer<typeof insertModerationActionSchema>;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
