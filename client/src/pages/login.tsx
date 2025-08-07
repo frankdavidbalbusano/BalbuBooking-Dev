@@ -154,9 +154,7 @@ export default function Login() {
                 type="button"
                 variant="outline"
                 className="w-full bg-white hover:bg-gray-100 text-black py-4 rounded-full text-lg font-semibold border-white"
-              >
-                f Log in with Facebook
-              </Button>
+              >Log in with Facebook</Button>
             </form>
           </Form>
 
