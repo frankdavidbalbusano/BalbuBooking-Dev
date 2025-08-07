@@ -157,22 +157,16 @@ export default function InstagramCommentsPanel({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col">
-      {/* Backdrop - Semi-transparent so photo is visible */}
-      <div 
-        className="absolute inset-0 bg-black/30"
-        onClick={onClose}
-      />
-      
+    <div className="fixed inset-0 z-[9999] flex flex-col pointer-events-none">
       {/* Panel */}
       <div className="flex flex-col flex-1">
         {/* Empty space that can be clicked to close */}
-        <div className="flex-1" onClick={onClose} />
+        <div className="flex-1 pointer-events-auto" onClick={onClose} />
         
         {/* Comments Panel */}
         <div
           ref={panelRef}
-          className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 rounded-t-3xl max-h-[70vh] flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-gray-700 shadow-xl"
+          className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 rounded-t-3xl max-h-[70vh] flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-gray-700 shadow-xl pointer-events-auto"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -278,8 +272,19 @@ export default function InstagramCommentsPanel({
 
           {/* Comment Input */}
           {user && (
-            <div className="p-4 border-t border-gray-200 dark:border-gray-600">
-              <form onSubmit={handleSubmit} className="flex space-x-3 items-center">
+            <div 
+              className="p-4 border-t border-gray-200 dark:border-gray-600"
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
+              <form 
+                onSubmit={handleSubmit} 
+                className="flex space-x-3 items-center"
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchMove={(e) => e.stopPropagation()}
+                onTouchEnd={(e) => e.stopPropagation()}
+              >
                 <Avatar className="w-8 h-8 flex-shrink-0">
                   <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
                   <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
@@ -294,6 +299,11 @@ export default function InstagramCommentsPanel({
                     placeholder="Agregar un comentario..."
                     className="flex-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
                     disabled={isSubmitting}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onTouchMove={(e) => e.stopPropagation()}
+                    onTouchEnd={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                    onFocus={(e) => e.stopPropagation()}
                   />
                   
                   {newComment.trim() && (
