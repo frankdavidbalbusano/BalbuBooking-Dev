@@ -320,7 +320,7 @@ export default function ChatConversation() {
                   <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
                     <div className={`px-3 py-2 rounded-2xl max-w-full break-words ${
                       isOwn 
-                        ? 'bg-blue-600 text-white rounded-br-md' 
+                        ? 'bg-red-500 text-white rounded-br-md' 
                         : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-bl-md'
                     }`}>
                       <p className="text-sm leading-relaxed">{msg.message}</p>
@@ -332,7 +332,7 @@ export default function ChatConversation() {
                         </p>
                         <div className="flex items-center">
                           {msg.isRead ? (
-                            <CheckCheck className="w-3 h-3 text-blue-500" />
+                            <CheckCheck className="w-3 h-3 text-red-400" />
                           ) : (msg as any).isDelivered ? (
                             <Check className="w-3 h-3 text-gray-400" />
                           ) : (
