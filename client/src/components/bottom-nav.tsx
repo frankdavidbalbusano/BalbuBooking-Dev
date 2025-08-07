@@ -18,27 +18,99 @@ export default function BottomNav() {
   const [lastScrollY, setLastScrollY] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      // Only hide/show if scrolled more than 10px to avoid jitter
-      if (Math.abs(currentScrollY - lastScrollY) > 10) {
-        if (currentScrollY > lastScrollY && currentScrollY > 100) {
-          // Scrolling down & scrolled past 100px - hide nav
-          setIsVisible(false);
-        } else if (currentScrollY < lastScrollY) {
-          // Scrolling up - show nav
-          setIsVisible(true);
-        }
-        setLastScrollY(currentScrollY);
+    let ticking = false;
+    
+    const handleScroll = (scrollY: number) => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          // Only hide/show if scrolled more than 20px to avoid jitter
+          if (Math.abs(scrollY - lastScrollY) > 20) {
+            if (scrollY > lastScrollY && scrollY > 60) {
+              // Scrolling down & scrolled past 60px - hide nav
+              setIsVisible(false);
+            } else if (scrollY < lastScrollY || scrollY <= 20) {
+              // Scrolling up or near top - show nav
+              setIsVisible(true);
+            }
+            setLastScrollY(scrollY);
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    // Add scroll event listener
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Enhanced scroll detection for various scenarios
+    const handleWindowScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      handleScroll(scrollY);
+    };
+
+    const handleContainerScroll = (event: Event) => {
+      const target = event.target as Element;
+      if (target && target.scrollTop !== undefined) {
+        handleScroll(target.scrollTop);
+      }
+    };
+
+    // Touch handling for mobile devices
+    let startY = 0;
+    let currentY = 0;
+    
+    const handleTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY;
+    };
+    
+    const handleTouchMove = (e: TouchEvent) => {
+      currentY = e.touches[0].clientY;
+      const deltaY = startY - currentY;
+      
+      if (Math.abs(deltaY) > 10) {
+        if (deltaY > 0) {
+          // Scrolling down
+          setIsVisible(false);
+        } else {
+          // Scrolling up
+          setIsVisible(true);
+        }
+        startY = currentY;
+      }
+    };
+
+    // Add all event listeners
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchmove', handleTouchMove, { passive: true });
+    
+    // Observer to handle dynamically added scrollable elements
+    const observer = new MutationObserver(() => {
+      const scrollableElements = document.querySelectorAll('[class*="overflow"], [class*="scroll"], .max-h-screen, div[style*="overflow"]');
+      scrollableElements.forEach(element => {
+        element.removeEventListener('scroll', handleContainerScroll);
+        element.addEventListener('scroll', handleContainerScroll, { passive: true });
+      });
+    });
+    
+    observer.observe(document.body, { childList: true, subtree: true });
+    
+    // Initial scan for scrollable elements
+    const scrollableElements = document.querySelectorAll('[class*="overflow"], [class*="scroll"], .max-h-screen, div[style*="overflow"]');
+    scrollableElements.forEach(element => {
+      element.addEventListener('scroll', handleContainerScroll, { passive: true });
+    });
     
     // Cleanup
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleWindowScroll);
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+      observer.disconnect();
+      
+      const elements = document.querySelectorAll('[class*="overflow"], [class*="scroll"], .max-h-screen, div[style*="overflow"]');
+      elements.forEach(element => {
+        element.removeEventListener('scroll', handleContainerScroll);
+      });
+    };
   }, [lastScrollY]);
 
   const navItems = [
