@@ -261,7 +261,21 @@ export default function Chat() {
         const promises = usersToCheck.map(async (targetUser: any) => {
           try {
             console.log('🔗 Checking relationship with user:', targetUser.id, targetUser.nombre);
-            const data = await apiRequest(`/api/chat/relationships/${targetUser.id}`);
+            
+            const sessionId = localStorage.getItem('sessionId') || 'default-session';
+            const response = await fetch(`/api/chat/relationships/${targetUser.id}`, {
+              method: 'GET',
+              credentials: 'include',
+              headers: {
+                'x-session-id': sessionId,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
             console.log('🔗 Response for user', targetUser.nombre, ':', data);
             
             if (data.hasRelationship) {
