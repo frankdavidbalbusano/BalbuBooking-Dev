@@ -439,7 +439,7 @@ export default function Home() {
 
         {/* Welcome Message for guests */}
         {!isAuthenticated && (
-          <div className="premium-post-card p-8 mb-6 text-center">
+          <div className="premium-post-card p-8 mb-6 text-center bg-[#0a0d12]">
             <h3 className="text-2xl font-bold text-foreground mb-4">
               ¡Bienvenido a BarberConnect!
             </h3>
