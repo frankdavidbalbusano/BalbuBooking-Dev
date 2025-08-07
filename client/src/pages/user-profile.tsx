@@ -610,6 +610,7 @@ export default function UserProfile() {
               </div>
             )}
           </div>
+          </CardContent>
         </div>
       </div>
 
