@@ -371,7 +371,7 @@ export default function Home() {
     <>
       <div 
         ref={scrollContainerRef}
-        className="overflow-y-auto h-screen bg-background pt-8"
+        className="overflow-y-auto h-screen app-background pt-8"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -400,7 +400,7 @@ export default function Home() {
       )}
       
       <div className="text-center mb-6" style={{ paddingTop: pullDistance > 0 ? `${pullDistance}px` : '0' }}>
-        <h1 className="text-2xl font-bold text-foreground">Balbu Community</h1>
+        <h1 className="text-2xl font-bold app-text-primary">Balbu Community</h1>
         
         {/* Feed/Nearby Toggle */}
         <div className="glass-card flex p-1 mb-6 max-w-xs mx-auto">

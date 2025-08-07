@@ -208,12 +208,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <div ref={scrollContainerRef} className="min-h-screen bg-gray-50 pb-20 pt-8">
+      <div ref={scrollContainerRef} className="min-h-screen app-background pb-20 pt-8">
         {/* Header Actions */}
         <div className="max-w-md mx-auto px-4 pt-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm app-text-secondary">
                 Bienvenido, {user?.nombre} ({user?.rol === "barbero" ? "Barbero" : "Dueño"})
               </p>
             </div>
@@ -230,26 +230,26 @@ export default function Dashboard() {
         <div className="max-w-md mx-auto px-4 py-6 space-y-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-4">
-          <Card>
+          <Card className="app-card">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Hoy</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.todayAppointments}</p>
-                  <p className="text-xs text-gray-500">Citas</p>
+                  <p className="text-sm app-text-secondary">Hoy</p>
+                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.todayAppointments}</p>
+                  <p className="text-xs app-text-muted">Citas</p>
                 </div>
                 <Calendar className="w-8 h-8 text-primary" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="app-card">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Esta semana</p>
-                  <p className="text-2xl font-bold text-gray-900">${dashboardStats.weekRevenue}</p>
-                  <p className="text-xs text-gray-500">Ingresos</p>
+                  <p className="text-sm app-text-secondary">Esta semana</p>
+                  <p className="text-2xl font-bold app-text-primary">${dashboardStats.weekRevenue}</p>
+                  <p className="text-xs app-text-muted">Ingresos</p>
                 </div>
                 <DollarSign className="w-8 h-8 text-green-500" />
               </div>
@@ -258,15 +258,15 @@ export default function Dashboard() {
 
           {/* Followers Card with Modal */}
           <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
+            className="app-card cursor-pointer hover:opacity-80 transition-colors"
             onClick={() => setShowFollowersModal(true)}
           >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Seguidores</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followersCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
+                  <p className="text-sm app-text-secondary">Seguidores</p>
+                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.followersCount}</p>
+                  <p className="text-xs app-text-muted">Total</p>
                 </div>
                 <Users className="w-8 h-8 text-blue-500" />
               </div>
@@ -275,41 +275,41 @@ export default function Dashboard() {
 
           {/* Following Card with Modal */}
           <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
+            className="app-card cursor-pointer hover:opacity-80 transition-colors"
             onClick={() => setShowFollowingModal(true)}
           >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Siguiendo</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.followingCount}</p>
-                  <p className="text-xs text-gray-500">Total</p>
+                  <p className="text-sm app-text-secondary">Siguiendo</p>
+                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.followingCount}</p>
+                  <p className="text-xs app-text-muted">Total</p>
                 </div>
                 <UserPlus className="w-8 h-8 text-purple-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="app-card">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Total</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.totalClients}</p>
-                  <p className="text-xs text-gray-500">Clientes</p>
+                  <p className="text-sm app-text-secondary">Total</p>
+                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.totalClients}</p>
+                  <p className="text-xs app-text-muted">Clientes</p>
                 </div>
                 <Users className="w-8 h-8 text-green-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="app-card">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Calificación</p>
-                  <p className="text-2xl font-bold text-gray-900">{dashboardStats.avgRating}</p>
-                  <p className="text-xs text-gray-500">Promedio</p>
+                  <p className="text-sm app-text-secondary">Calificación</p>
+                  <p className="text-2xl font-bold app-text-primary">{dashboardStats.avgRating}</p>
+                  <p className="text-xs app-text-muted">Promedio</p>
                 </div>
                 <Star className="w-8 h-8 text-yellow-500" />
               </div>
@@ -318,9 +318,9 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <Card>
+        <Card className="app-card">
           <CardHeader>
-            <CardTitle className="text-lg">Acciones rápidas</CardTitle>
+            <CardTitle className="text-lg app-text-primary">Acciones rápidas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <Button 
@@ -351,10 +351,10 @@ export default function Dashboard() {
         </Card>
 
         {/* Recent Appointments */}
-        <Card>
+        <Card className="app-card">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Citas de hoy</CardTitle>
+              <CardTitle className="text-lg app-text-primary">Citas de hoy</CardTitle>
               <Button 
                 onClick={handleViewAppointments}
                 variant="ghost" 
@@ -369,18 +369,18 @@ export default function Dashboard() {
               {recentAppointments.map((appointment) => (
                 <div
                   key={appointment.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 app-card-muted rounded-lg"
                 >
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">{appointment.clientName}</p>
-                    <p className="text-sm text-gray-600">{appointment.service}</p>
-                    <div className="flex items-center text-xs text-gray-500 mt-1">
+                    <p className="font-medium app-text-primary">{appointment.clientName}</p>
+                    <p className="text-sm app-text-secondary">{appointment.service}</p>
+                    <div className="flex items-center text-xs app-text-muted mt-1">
                       <Clock className="w-3 h-3 mr-1" />
                       {appointment.time}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-gray-900">${appointment.price}</p>
+                    <p className="font-semibold app-text-primary">${appointment.price}</p>
                     <Badge 
                       variant={appointment.status === "confirmed" ? "default" : "secondary"}
                       className={appointment.status === "confirmed" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}

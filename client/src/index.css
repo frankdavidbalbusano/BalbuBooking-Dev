@@ -2,6 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global Dark Theme Variables - Modern Design System */
+:root {
+  /* Dark background colors - Rich, deep tones */
+  --bg-primary: #0a0d12;
+  --bg-secondary: #151922;
+  --bg-card: #1f2937;
+  --bg-muted: #374151;
+  
+  /* Text colors - High contrast for readability */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  
+  /* Border colors - Subtle separation */
+  --border-primary: #334155;
+  --border-secondary: #475569;
+  
+  /* Accent colors - Vibrant blue theme */
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+}
+
+/* Global app background */
+.app-background {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Global card styling */
+.app-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+}
+
+.app-card-muted {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-secondary);
+  color: var(--text-primary);
+}
+
+/* Global text classes */
+.app-text-primary {
+  color: var(--text-primary);
+}
+
+.app-text-secondary {
+  color: var(--text-secondary);
+}
+
+.app-text-muted {
+  color: var(--text-muted);
+}
+
 :root {
   /* Premium Light Theme */
   --background: hsl(240, 10%, 98%);

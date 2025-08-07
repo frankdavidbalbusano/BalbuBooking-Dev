@@ -491,7 +491,7 @@ export default function Chat() {
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen app-background">
       <div ref={scrollContainerRef} className="pt-8 pb-20">
         <div className="max-w-md mx-auto">
           {/* Tabs */}
