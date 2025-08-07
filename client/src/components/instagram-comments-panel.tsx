@@ -17,6 +17,9 @@ interface Comment {
   userAvatar?: string;
   content: string;
   createdAt: Date;
+  likesCount?: number;
+  isLiked?: boolean;
+  repliesCount?: number;
 }
 
 interface InstagramCommentsPanelProps {
@@ -37,6 +40,9 @@ export default function InstagramCommentsPanel({
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [showOptionsFor, setShowOptionsFor] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const panelRef = useRef<HTMLDivElement>(null);
   const [startY, setStartY] = useState(0);
@@ -45,9 +51,19 @@ export default function InstagramCommentsPanel({
   const [panelHeight, setPanelHeight] = useState(0);
   
   // Fetch comments from API
-  const { data: comments = [], isLoading } = useQuery<Comment[]>({
+  const { data: rawComments = [], isLoading } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],
     enabled: isOpen && !!postId,
+  });
+
+  // Sort comments: most liked first, then newest first
+  const comments = rawComments.sort((a, b) => {
+    // First sort by likes (descending)
+    const likeDiff = (b.likesCount || 0) - (a.likesCount || 0);
+    if (likeDiff !== 0) return likeDiff;
+    
+    // Then by creation time (newest first)
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
   useEffect(() => {
@@ -119,6 +135,60 @@ export default function InstagramCommentsPanel({
     setCurrentY(0);
   };
 
+  const handleLikeComment = async (commentId: string) => {
+    try {
+      // Optimistic update
+      queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+        if (!oldData) return oldData;
+        return oldData.map((comment: Comment) => {
+          if (comment.id === commentId) {
+            return {
+              ...comment,
+              isLiked: !comment.isLiked,
+              likesCount: comment.isLiked ? (comment.likesCount || 1) - 1 : (comment.likesCount || 0) + 1
+            };
+          }
+          return comment;
+        });
+      });
+
+      await apiRequest("POST", `/api/posts/${postId}/comments/${commentId}/like`);
+    } catch (error) {
+      console.error("Error liking comment:", error);
+      // Revert optimistic update on error
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+    }
+  };
+
+  const handleEditComment = (comment: Comment) => {
+    setEditingCommentId(comment.id);
+    setEditContent(comment.content);
+    setShowOptionsFor(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editContent.trim() || !editingCommentId) return;
+
+    try {
+      await apiRequest("PUT", `/api/posts/${postId}/comments/${editingCommentId}`, {
+        content: editContent.trim()
+      });
+      
+      // Refresh comments
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      
+      setEditingCommentId(null);
+      setEditContent("");
+    } catch (error) {
+      console.error("Error editing comment:", error);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingCommentId(null);
+    setEditContent("");
+  };
+
   const handleDeleteComment = async (commentId: string) => {
     if (!confirm("¿Estás seguro de que quieres eliminar este comentario?")) {
       return;
@@ -130,6 +200,7 @@ export default function InstagramCommentsPanel({
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
+      setShowOptionsFor(null);
     } catch (error) {
       console.error("Error deleting comment:", error);
     }
@@ -199,7 +270,9 @@ export default function InstagramCommentsPanel({
                 </div>
               ) : (
                 comments.map((comment) => {
-                  const canDelete = user?.id === comment.userId || user?.id === postOwnerId;
+                  const canEdit = user?.id === comment.userId;
+                  const isEditing = editingCommentId === comment.id;
+                  const isOwner = user?.id === comment.userId;
                   
                   return (
                     <div key={comment.id} className="flex space-x-3 group">
@@ -213,39 +286,106 @@ export default function InstagramCommentsPanel({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <p className="text-sm">
-                              <span className="font-semibold text-gray-900 dark:text-gray-100">{comment.userName}</span>
-                              <span className="ml-2 text-gray-700 dark:text-gray-300">{comment.content}</span>
-                            </p>
-                            <div className="flex items-center space-x-4 mt-1">
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
-                                {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { 
-                                  addSuffix: true, 
-                                  locale: es 
-                                }) : 'hace un momento'}
-                              </span>
-                              <button className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
-                                Responder
-                              </button>
-                            </div>
+                            {isEditing ? (
+                              <div className="space-y-2">
+                                <Input
+                                  value={editContent}
+                                  onChange={(e) => setEditContent(e.target.value)}
+                                  className="text-sm"
+                                  onTouchStart={(e) => e.stopPropagation()}
+                                  onTouchMove={(e) => e.stopPropagation()}
+                                  onTouchEnd={(e) => e.stopPropagation()}
+                                />
+                                <div className="flex space-x-2">
+                                  <Button size="sm" onClick={handleSaveEdit} className="bg-red-600 hover:bg-red-700 text-white">
+                                    Guardar
+                                  </Button>
+                                  <Button size="sm" variant="outline" onClick={handleCancelEdit}>
+                                    Cancelar
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <p className="text-sm">
+                                  <span className="font-semibold text-gray-900 dark:text-gray-100">{comment.userName}</span>
+                                  {isOwner && <span className="ml-1 text-xs text-red-500">• by author</span>}
+                                  <span className="ml-2 text-gray-700 dark:text-gray-300">{comment.content}</span>
+                                </p>
+                                <div className="flex items-center space-x-4 mt-2">
+                                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { 
+                                      addSuffix: true, 
+                                      locale: es 
+                                    }) : 'hace un momento'}
+                                  </span>
+                                  <button className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                                    Responder
+                                  </button>
+                                  <button 
+                                    onClick={() => handleLikeComment(comment.id)}
+                                    className={`text-xs font-semibold hover:text-red-500 transition-colors ${
+                                      comment.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                    }`}
+                                  >
+                                    Me gusta
+                                  </button>
+                                  {(comment.likesCount || 0) > 0 && (
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                      {comment.likesCount} {comment.likesCount === 1 ? 'me gusta' : 'me gusta'}
+                                    </span>
+                                  )}
+                                </div>
+                              </>
+                            )}
                           </div>
                           
-                          <div className="flex items-center space-x-1 ml-2">
-                            <button className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Heart className="w-3 h-3 text-gray-500 dark:text-gray-400" />
-                            </button>
-                            {canDelete && (
-                              <button
-                                onClick={() => handleDeleteComment(comment.id)}
-                                className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                          {!isEditing && (
+                            <div className="flex items-center space-x-1 ml-2">
+                              <button 
+                                onClick={() => handleLikeComment(comment.id)}
+                                className={`p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition-all ${
+                                  comment.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                }`}
                               >
-                                <Trash2 className="w-3 h-3 text-red-500" />
+                                <Heart className={`w-4 h-4 ${comment.isLiked ? 'fill-current' : ''}`} />
                               </button>
-                            )}
-                            <button className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                              <MoreHorizontal className="w-3 h-3 text-gray-500 dark:text-gray-400" />
-                            </button>
-                          </div>
+                              
+                              {canEdit && (
+                                <div className="relative">
+                                  <button
+                                    onClick={() => setShowOptionsFor(showOptionsFor === comment.id ? null : comment.id)}
+                                    className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <MoreHorizontal className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                  </button>
+                                  
+                                  {showOptionsFor === comment.id && (
+                                    <div className="absolute right-0 top-8 bg-white dark:bg-gray-800 border dark:border-gray-600 rounded-lg shadow-lg py-1 z-50">
+                                      <button
+                                        onClick={() => handleEditComment(comment)}
+                                        className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                                      >
+                                        Editar
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteComment(comment.id)}
+                                        className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 text-red-500"
+                                      >
+                                        Eliminar
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              
+                              {(comment.likesCount || 0) > 0 && (
+                                <span className="text-xs text-gray-600 dark:text-gray-400 ml-2">
+                                  {comment.likesCount}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
