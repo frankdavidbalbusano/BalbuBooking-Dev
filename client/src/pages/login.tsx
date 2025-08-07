@@ -68,31 +68,38 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-900">
-            Iniciar Sesión
-          </CardTitle>
-          <p className="text-gray-600">Ingresa a tu cuenta Balbu</p>
-        </CardHeader>
-        <CardContent>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-white mb-2">
+            Log into
+          </h1>
+          <h2 className="text-3xl font-bold text-white">
+            your account
+          </h2>
+        </div>
+
+        {/* Form */}
+        <div className="space-y-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="tu@email.com"
-                        {...field}
-                      />
+                      <div className="relative">
+                        <Input
+                          type="email"
+                          placeholder="Username/Email"
+                          className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                          {...field}
+                        />
+                      </div>
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-400" />
                   </FormItem>
                 )}
               />
@@ -102,42 +109,70 @@ export default function Login() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
                     <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="Tu contraseña"
-                        {...field}
-                      />
+                      <div className="relative">
+                        <Input
+                          type="password"
+                          placeholder="Password"
+                          className="w-full px-0 py-3 bg-transparent border-0 border-b-2 border-gray-400 text-white placeholder:text-gray-300 focus:border-white focus:ring-0 rounded-none"
+                          {...field}
+                        />
+                        <button
+                          type="button"
+                          className="absolute right-0 top-3 text-gray-400 text-sm hover:text-white"
+                        >
+                          Forgot?
+                        </button>
+                      </div>
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-400" />
                   </FormItem>
                 )}
               />
 
+              {/* Remember me checkbox */}
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="remember"
+                  className="w-4 h-4 rounded border-gray-400 bg-transparent checked:bg-white checked:border-white"
+                />
+                <label htmlFor="remember" className="text-gray-300 text-sm">
+                  Remember me
+                </label>
+              </div>
+
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full bg-black hover:bg-gray-900 text-white py-4 rounded-full text-lg font-semibold"
                 disabled={loginMutation.isPending}
               >
-                {loginMutation.isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
+                {loginMutation.isPending ? "Logging in..." : "Log In"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full bg-white hover:bg-gray-100 text-black py-4 rounded-full text-lg font-semibold border-white"
+              >
+                f Log in with Facebook
               </Button>
             </form>
           </Form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
-              ¿No tienes cuenta?{" "}
+          <div className="text-center mt-8">
+            <p className="text-gray-300">
+              Don't have an account?{" "}
               <button
                 onClick={() => setLocation("/register")}
-                className="text-primary font-medium hover:underline"
+                className="text-white font-medium hover:underline"
               >
-                Créate una
+                Sign Up
               </button>
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
