@@ -120,7 +120,7 @@ function SwipeableCard({ children, onDelete, isDeleting = false }: SwipeableCard
   };
 
   return (
-    <div className="relative overflow-hidden premium-post-card rounded-lg">
+    <div className="relative overflow-hidden bg-transparent rounded-lg">
       {/* Delete button background */}
       <div 
         className="absolute right-0 top-0 h-full w-32 bg-red-500 flex items-center justify-center"
@@ -139,7 +139,7 @@ function SwipeableCard({ children, onDelete, isDeleting = false }: SwipeableCard
       
       {/* Main content */}
       <div
-        className="relative bg-white transition-transform duration-200 ease-out"
+        className="relative bg-transparent transition-transform duration-200 ease-out"
         style={{ transform: `translateX(${dragX}px)` }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -491,18 +491,19 @@ export default function Chat() {
   const totalUnreadCount = chatRooms.reduce((total, room) => total + room.unreadCount, 0);
 
   return (
-    <div className="min-h-screen premium-gradient">
-      <div ref={scrollContainerRef} className="pt-8 pb-24">
+    <div className="min-h-screen bg-[#1a1a1a]">
+      <DynamicHeader title="Chats" />
+      <div ref={scrollContainerRef} className="pt-16 pb-24">
         <div className="max-w-md mx-auto">
           {/* Tabs */}
-          <div className="glass-card-premium border-b border-white/10">
+          <div className="bg-[#1a1a1a] border-b border-white/10 px-4">
             <div className="flex">
               <button
                 onClick={() => setActiveTab("messages")}
-                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
+                className={`flex-1 py-4 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
                   activeTab === "messages"
-                    ? "border-blue-400 text-blue-400"
-                    : "border-transparent text-gray-300 hover:text-white"
+                    ? "border-white text-white"
+                    : "border-transparent text-gray-400 hover:text-gray-300"
                 }`}
               >
                 <div className="flex items-center justify-center space-x-1 sm:space-x-2">
@@ -512,17 +513,17 @@ export default function Chat() {
               </button>
               <button
                 onClick={() => setActiveTab("requests")}
-                className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
+                className={`flex-1 py-4 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
                   activeTab === "requests"
-                    ? "border-blue-400 text-blue-400"
-                    : "border-transparent text-gray-300 hover:text-white"
+                    ? "border-white text-white"
+                    : "border-transparent text-gray-400 hover:text-gray-300"
                 }`}
               >
                 <div className="flex items-center justify-center space-x-1 sm:space-x-2">
                   <Clock className="w-4 h-4" />
                   <span className="text-sm sm:text-base">Solicitudes</span>
                   {pendingRequestsCount > 0 && (
-                    <Badge variant="destructive" className="h-4 min-w-4 sm:h-5 sm:min-w-5 text-xs">
+                    <Badge variant="destructive" className="h-4 min-w-4 sm:h-5 sm:min-w-5 text-xs bg-red-500 text-white ml-2">
                       {pendingRequestsCount}
                     </Badge>
                   )}
@@ -532,33 +533,32 @@ export default function Chat() {
           </div>
 
           {/* Search Bar */}
-          <div className="p-3 sm:p-4 glass-card-premium border-b border-white/10">
+          <div className="p-4 bg-[#1a1a1a] border-b border-white/10">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
               <Input
-                placeholder={activeTab === "messages" ? "Buscar conversaciones..." : "Buscar solicitudes..."}
+                placeholder={activeTab === "messages" ? "Search" : "Buscar solicitudes..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2.5 w-full glass-input-premium text-sm rounded-lg"
+                className="pl-10 pr-4 py-3 w-full bg-[#2a2a2a] border-[#3a3a3a] text-white placeholder-gray-500 text-sm rounded-lg focus:border-gray-500"
               />
             </div>
-
           </div>
 
           {/* Content based on active tab */}
           {activeTab === "messages" ? (
             /* Chat Messages List */
-            <div className="glass-card-premium">
+            <div className="bg-[#1a1a1a]">
               {conversationsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500 dark:text-gray-400">Cargando conversaciones...</p>
+                  <p className="text-gray-400">Cargando conversaciones...</p>
                 </div>
               ) : conversationsError ? (
                 <div className="text-center py-12">
                   <MessageCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Error de conexión</h3>
-                  <p className="text-gray-500 dark:text-gray-400 mb-4">No se pudieron cargar las conversaciones</p>
+                  <h3 className="text-lg font-medium text-white mb-2">Error de conexión</h3>
+                  <p className="text-gray-400 mb-4">No se pudieron cargar las conversaciones</p>
                   <p className="text-sm text-red-500">
                     {conversationsError?.message || "Error desconocido"}
                   </p>
@@ -566,8 +566,8 @@ export default function Chat() {
               ) : filteredChatRooms.length === 0 ? (
                 <div className="text-center py-12">
                   <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay conversaciones</h3>
-                  <p className="text-gray-500 dark:text-gray-400">Inicia un chat nuevo para comenzar</p>
+                  <h3 className="text-lg font-medium text-white mb-2">No hay conversaciones</h3>
+                  <p className="text-gray-400">Inicia un chat nuevo para comenzar</p>
                 </div>
               ) : (
                 filteredChatRooms.map((room) => (
@@ -578,43 +578,39 @@ export default function Chat() {
                   >
                     <div
                       onClick={() => handleConversationClick(room.id, room.partnerId)}
-                      className="px-3 py-3 sm:px-4 sm:py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors active:bg-gray-100 dark:active:bg-gray-600"
+                      className="px-4 py-4 border-b border-[#2a2a2a] hover:bg-[#2a2a2a] cursor-pointer transition-colors active:bg-[#333333]"
                     >
                       <div className="flex items-center space-x-3">
                         <div className="relative flex-shrink-0">
-                          <Avatar className="w-11 h-11 sm:w-12 sm:h-12">
+                          <Avatar className="w-12 h-12">
                             <AvatarImage src={room.partnerAvatar} alt={room.partnerName} />
-                            <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
-                              <User className="w-4 h-4 sm:w-5 sm:h-5" />
+                            <AvatarFallback className="bg-[#3a3a3a] text-gray-300">
+                              <User className="w-5 h-5" />
                             </AvatarFallback>
                           </Avatar>
                           {room.isActive && (
-                            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
+                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 border-2 border-[#1a1a1a] rounded-full"></div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0 pr-2">
                           <div className="flex items-start justify-between mb-1">
-                            <h4 className={`font-medium truncate pr-2 text-sm sm:text-base leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
+                            <h4 className={`font-medium truncate pr-2 text-base leading-tight ${room.unreadCount > 0 ? 'text-white font-bold' : 'text-white'}`}>
                               {room.partnerName}
                             </h4>
-                            <div className="flex items-center space-x-1 flex-shrink-0">
-                              <span className="text-xs text-gray-500 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
+                            <div className="flex items-center space-x-2 flex-shrink-0">
+                              <span className="text-xs text-gray-400 whitespace-nowrap">{formatTime(room.lastMessageTime)}</span>
                               {room.unreadCount > 0 && (
-                                <div className="bg-red-500 text-white rounded-full min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] flex items-center justify-center text-xs font-bold px-1 animate-pulse border border-white dark:border-gray-800 ml-1">
-                                  {room.unreadCount > 9 ? "9+" : room.unreadCount}
+                                <div className="bg-red-500 text-white rounded-full min-w-[20px] h-[20px] flex items-center justify-center text-xs font-bold px-1">
+                                  {room.unreadCount > 99 ? "99+" : room.unreadCount}
                                 </div>
                               )}
                             </div>
                           </div>
                           <div className="flex items-center justify-between">
-                            <p className={`text-xs sm:text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
+                            <p className={`text-sm truncate pr-2 leading-tight ${room.unreadCount > 0 ? 'text-gray-300 font-medium' : 'text-gray-400'}`}>
                               {room.lastMessage}
                             </p>
-                            {room.unreadCount > 0 && (
-                              <div className="ml-2 w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 animate-pulse"></div>
-                            )}
                           </div>
-                          <p className="text-xs text-gray-500 capitalize mt-0.5 truncate">{room.partnerRole}</p>
                         </div>
                       </div>
                     </div>
@@ -624,17 +620,17 @@ export default function Chat() {
             </div>
           ) : (
             /* Chat Requests List */
-            <div className="bg-white dark:bg-gray-800">
+            <div className="bg-[#1a1a1a]">
               {requestsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500 dark:text-gray-400">Cargando solicitudes...</p>
+                  <p className="text-gray-400">Cargando solicitudes...</p>
                 </div>
               ) : !Array.isArray(chatRequests) || chatRequests.length === 0 ? (
                 <div className="text-center py-12">
                   <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay solicitudes</h3>
-                  <p className="text-gray-500 dark:text-gray-400">Las nuevas solicitudes aparecerán aquí</p>
+                  <h3 className="text-lg font-medium text-white mb-2">No hay solicitudes</h3>
+                  <p className="text-gray-400">Las nuevas solicitudes aparecerán aquí</p>
                 </div>
               ) : (
                 chatRequests
@@ -649,9 +645,9 @@ export default function Chat() {
                     const displayRole = isUserSender ? request.otherUserRole : request.senderRole;
                     
                     return (
-                      <Card 
+                      <div
                         key={request.id} 
-                        className="m-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600"
+                        className="mx-4 mb-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg cursor-pointer hover:bg-[#2a2a2a] transition-colors"
                         onClick={() => {
                           // Allow clicking to enter chat for pending requests
                           if (isUserSender) {
@@ -661,23 +657,23 @@ export default function Chat() {
                           // If user received the request, don't auto-navigate (let them use accept/reject buttons)
                         }}
                       >
-                        <CardContent className="p-4">
+                        <div className="p-4">
                           <div className="flex items-start space-x-3">
                             <Avatar className="w-12 h-12">
                               <AvatarImage src={displayAvatar} alt={displayName} />
-                              <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
+                              <AvatarFallback className="bg-[#3a3a3a] text-gray-300">
                                 <User className="w-5 h-5" />
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between mb-1">
-                                <h4 className="font-medium text-gray-900 dark:text-gray-100">{displayName}</h4>
-                                <span className="text-xs text-gray-500">
+                                <h4 className="font-medium text-white">{displayName}</h4>
+                                <span className="text-xs text-gray-400">
                                   {formatTime(new Date(request.creadoEn || request.createdAt || Date.now()))}
                                 </span>
                               </div>
-                              <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mb-2">{displayRole}</p>
-                              <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                              <p className="text-sm text-gray-400 capitalize mb-2">{displayRole}</p>
+                              <p className="text-sm text-gray-300 mb-3">
                                 {request.lastMessage || (isUserSender ? "Solicitud enviada" : "Quiere iniciar una conversación contigo")}
                               </p>
                               
@@ -687,7 +683,7 @@ export default function Chat() {
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center">
                                     <Clock className="w-4 h-4 text-yellow-500 mr-2" />
-                                    <span className="text-sm text-yellow-600 font-medium">Pendiente</span>
+                                    <span className="text-sm text-yellow-400 font-medium">Pendiente</span>
                                   </div>
                                   <span className="text-xs text-gray-400">Toca para ver chat</span>
                                 </div>
@@ -708,7 +704,7 @@ export default function Chat() {
                                     variant="outline"
                                     onClick={() => handleChatRequestAction(request.id, 'reject')}
                                     disabled={rejectRequestMutation.isPending}
-                                    className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2"
+                                    className="border-red-600 text-red-400 hover:bg-red-600/20 px-4 py-2"
                                   >
                                     <X className="w-4 h-4 mr-1" />
                                     {rejectRequestMutation.isPending ? "Rechazando..." : "Rechazar"}
@@ -717,8 +713,8 @@ export default function Chat() {
                               )}
                             </div>
                           </div>
-                        </CardContent>
-                      </Card>
+                        </div>
+                      </div>
                     );
                   })
               )}
@@ -732,31 +728,31 @@ export default function Chat() {
         <DialogTrigger asChild>
           <Button
             size="lg"
-            className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg z-40 p-0"
+            className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 shadow-lg z-40 p-0"
           >
             <Plus className="w-6 h-6 text-white" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-md bg-white dark:bg-gray-800 animate-in slide-in-from-top-4 duration-300">
+        <DialogContent className="max-w-md bg-[#1a1a1a] border border-[#2a2a2a] animate-in slide-in-from-top-4 duration-300">
           <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2 text-gray-900 dark:text-gray-100">
+            <DialogTitle className="flex items-center space-x-2 text-white">
               <MessageCircle className="w-5 h-5" />
               <span>Nuevo Chat</span>
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
               <Input
                 placeholder="Buscar usuarios..."
                 value={newChatSearch}
                 onChange={(e) => setNewChatSearch(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                className="pl-10 pr-4 py-3 w-full bg-[#2a2a2a] border-[#3a3a3a] text-white placeholder-gray-500"
               />
             </div>
             <div className="max-h-60 overflow-y-auto space-y-2">
               {filteredUsers.length === 0 ? (
-                <p className="text-center text-gray-500 dark:text-gray-400 py-4">
+                <p className="text-center text-gray-400 py-4">
                   {newChatSearch ? "No se encontraron usuarios" : "No hay usuarios disponibles"}
                 </p>
               ) : (
