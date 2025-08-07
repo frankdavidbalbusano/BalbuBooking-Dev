@@ -1712,11 +1712,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('👥 Checking if following:', { currentUserId, targetUserId });
       
+      if (targetUserId === currentUserId) {
+        res.json({ isFollowing: false });
+        return;
+      }
+      
       const isFollowing = await storage.isFollowing(currentUserId, targetUserId);
       
       console.log('👥 Following result:', { isFollowing });
       
-      res.json(isFollowing);
+      res.json({ isFollowing });
     } catch (error) {
       console.error("Error checking following status:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -2718,19 +2723,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Follow system
-  // Check if current user is following target user
-  app.get("/api/users/:id/is-following", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const targetUserId = req.params.id;
-      const currentUserId = req.user!.id;
-      
-      const isFollowing = await storage.isFollowing(currentUserId, targetUserId);
-      res.json(isFollowing);
-    } catch (error) {
-      console.error("Error checking following status:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+
 
   app.post("/api/users/:id/follow", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {

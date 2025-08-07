@@ -62,31 +62,29 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
-  // Get posts by this user to determine follow status from posts data
-  const { data: userPosts } = useQuery<any[]>({
-    queryKey: ["/api/posts", "barber", userId],
-    queryFn: () => fetch(`/api/posts?barberId=${userId}`).then(res => res.json()),
-    enabled: !!userId,
+  // Direct query to check if current user follows this profile user
+  const { data: isFollowingData, refetch: refetchFollowing } = useQuery<boolean>({
+    queryKey: ["/api/users", userId, "is-following"],
+    queryFn: async () => {
+      if (!user?.id || user.id === userId) return false;
+      const response = await fetch(`/api/users/${userId}/is-following`);
+      if (!response.ok) return false;
+      const data = await response.json();
+      return data.isFollowing || false;
+    },
+    enabled: !!userId && !!user?.id && user.id !== userId,
     staleTime: 0, // Always consider data stale to force refresh
     gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes (v5 syntax)
     refetchOnMount: "always", // Always refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
-  // Determine if current user is following based on posts data
-  const isFollowingData = useMemo(() => {
-    if (!userPosts || userPosts.length === 0 || !user?.id || user.id === userId) return false;
-    // Check the isFollowing field from any post by this user
-    return userPosts[0]?.isFollowing || false;
-  }, [userPosts, user?.id, userId]);
-
   // Debug logging for follow state
   console.log('👥 Follow state debug:', { 
     userId, 
     currentUserId: user?.id, 
-    isFollowingData, 
-    postsCount: userPosts?.length || 0,
-    firstPostFollowStatus: userPosts?.[0]?.isFollowing
+    isFollowingData,
+    enabled: !!userId && !!user?.id && user.id !== userId
   });
 
   // Get barber details to get barberId for availability status
@@ -136,16 +134,8 @@ export default function UserProfile() {
       const isCurrentlyFollowing = isFollowingData;
       const newFollowState = !isCurrentlyFollowing;
       
-      // Update posts cache to reflect new follow state immediately
-      const currentPosts = queryClient.getQueryData(["/api/posts", "barber", targetUserId]) as any[] || [];
-      
-      if (currentPosts.length > 0) {
-        const updatedPosts = currentPosts.map(post => ({
-          ...post,
-          isFollowing: newFollowState
-        }));
-        queryClient.setQueryData(["/api/posts", "barber", targetUserId], updatedPosts);
-      }
+      // Update follow state immediately in cache
+      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], newFollowState);
       
       console.log('👥 Cache updated with new state:', newFollowState);
       
@@ -156,10 +146,10 @@ export default function UserProfile() {
       queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] }); // Update main posts feed
       
-      // Force immediate refetch of user posts to update follow state
+      // Force immediate refetch of following state
       setTimeout(() => {
-        console.log('👥 Forcing refetch of user posts query');
-        queryClient.refetchQueries({ queryKey: ["/api/posts", "barber", targetUserId] });
+        console.log('👥 Forcing refetch of following state');
+        refetchFollowing();
       }, 100);
     },
     onError: (error, targetUserId) => {
