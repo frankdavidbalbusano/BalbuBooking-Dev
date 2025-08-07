@@ -404,19 +404,19 @@ export default function BookAppointment() {
 
   if (barberLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      <div className="min-h-screen premium-gradient flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full" />
       </div>
     );
   }
 
   if (!barberProfile || barberProfile.rol === "cliente") {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">No disponible</h2>
-          <p className="text-gray-600 mb-4">Este usuario no ofrece servicios de barbería.</p>
-          <Button onClick={() => setLocation("/")} variant="outline">
+      <div className="min-h-screen premium-gradient flex items-center justify-center">
+        <div className="glass-card-premium text-center p-6 max-w-md mx-4">
+          <h2 className="text-xl font-semibold text-white mb-2">No disponible</h2>
+          <p className="text-gray-300 mb-4">Este usuario no ofrece servicios de barbería.</p>
+          <Button onClick={() => setLocation("/")} className="glass-button-premium">
             Volver
           </Button>
         </div>
@@ -440,81 +440,81 @@ export default function BookAppointment() {
   }, [selectedDate, availableDates]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen premium-gradient">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center">
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 px-4 py-4 flex items-center">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setLocation(`/user/${userId}`)}
-          className="mr-3 p-0"
+          className="mr-3 p-0 text-white hover:bg-white/10"
         >
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <h1 className="font-semibold text-lg text-gray-900">Book Appointment</h1>
+        <h1 className="font-semibold text-lg text-white">Reservar Cita</h1>
       </div>
 
       <div className="p-4 space-y-6">
         {/* Barber Info */}
-        <Card>
-          <CardContent className="p-4">
+        <div className="glass-card-premium">
+          <div className="p-4">
             <div className="flex items-center space-x-3">
               <Avatar className="w-12 h-12">
                 <AvatarImage 
                   src={barberProfile.business?.imagen || barberProfile.profileImageUrl} 
                   alt={barberProfile.nombre} 
                 />
-                <AvatarFallback>
+                <AvatarFallback className="bg-white/20 text-white">
                   {barberProfile.nombre.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h2 className="font-semibold text-lg text-gray-900">
-                  Book with {barberProfile.nombre}
+                <h2 className="font-semibold text-lg text-white">
+                  Reservar con {barberProfile.nombre}
                 </h2>
                 {barberProfile.business && (
-                  <p className="text-sm text-gray-600">{barberProfile.business.nombre}</p>
+                  <p className="text-sm text-gray-300">{barberProfile.business.nombre}</p>
                 )}
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Select Service */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Service</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">Seleccionar Servicio</h3>
           <div className="space-y-3">
             {activeServices.map((service) => (
-              <Card 
+              <div 
                 key={service.id} 
-                className={`cursor-pointer transition-all ${
+                className={`glass-card-premium cursor-pointer transition-all ${
                   selectedService?.id === service.id 
-                    ? "ring-2 ring-blue-500 bg-blue-50" 
-                    : "hover:bg-gray-50"
+                    ? "ring-2 ring-white/30 bg-white/10" 
+                    : "hover:bg-white/5"
                 }`}
                 onClick={() => setSelectedService(service)}
               >
-                <CardContent className="p-4">
+                <div className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
-                      <p className="text-sm text-gray-600 mb-2">{service.descripcion}</p>
-                      <div className="flex items-center text-sm text-gray-500">
+                      <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                      <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
+                      <div className="flex items-center text-sm text-gray-400">
                         <Clock className="w-4 h-4 mr-1" />
                         <span>{service.duracionMin} min</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-xl font-bold text-blue-600">${service.precio}</span>
+                      <span className="text-xl font-bold text-white">${service.precio}</span>
                       {selectedService?.id === service.id && (
                         <div className="mt-1">
-                          <Check className="w-5 h-5 text-blue-600 ml-auto" />
+                          <Check className="w-5 h-5 text-white ml-auto" />
                         </div>
                       )}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -522,20 +522,20 @@ export default function BookAppointment() {
         {/* Select Date */}
         {selectedService && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Select Date</h3>
-            <p className="text-sm text-gray-600 mb-4">Los días en gris no están disponibles o no son días laborables</p>
+            <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Fecha</h3>
+            <p className="text-sm text-gray-300 mb-4">Los días en gris no están disponibles o no son días laborables</p>
             <div className="flex space-x-3 overflow-x-auto pb-2">
               {availableDates.map((dateInfo) => (
                 <button
                   key={dateInfo.date}
                   onClick={() => dateInfo.isAvailable && setSelectedDate(dateInfo.date)}
                   disabled={!dateInfo.isAvailable}
-                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] relative ${
+                  className={`flex-shrink-0 flex flex-col items-center p-3 rounded-lg border min-w-[80px] relative backdrop-blur-sm ${
                     !dateInfo.isAvailable
-                      ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                      ? "bg-gray-500/20 text-gray-400 border-gray-500/30 cursor-not-allowed opacity-60"
                       : selectedDate === dateInfo.date
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                      ? "bg-white/20 text-white border-white/40"
+                      : "bg-white/10 text-gray-300 border-white/20 hover:bg-white/15"
                   }`}
                   title={!dateInfo.isWorkingDay ? 'Día no laborable' : !dateInfo.isAvailable ? 'Sin horarios disponibles' : ''}
                 >
@@ -556,21 +556,21 @@ export default function BookAppointment() {
         {/* Select Time */}
         {selectedDate && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Seleccionar Hora</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">Seleccionar Hora</h3>
             
             {/* Color legend */}
             <div className="flex items-center gap-4 mb-4 text-sm">
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-blue-600 rounded border"></div>
-                <span className="text-gray-600">Disponible</span>
+                <div className="w-4 h-4 bg-white/30 rounded border border-white/40"></div>
+                <span className="text-gray-300">Disponible</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-gray-300 rounded border relative">
+                <div className="w-4 h-4 bg-gray-500/30 rounded border border-gray-500/40 relative">
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-0.5 h-4 bg-gray-500 rotate-45 transform"></div>
+                    <div className="w-0.5 h-4 bg-gray-400 rotate-45 transform"></div>
                   </div>
                 </div>
-                <span className="text-gray-600">Reservado</span>
+                <span className="text-gray-300">Reservado</span>
               </div>
             </div>
             
@@ -590,18 +590,18 @@ export default function BookAppointment() {
                       key={time}
                       onClick={() => isAvailable ? setSelectedTime(time) : null}
                       disabled={!isAvailable}
-                      className={`p-3 rounded-lg border text-sm font-medium relative ${
+                      className={`p-3 rounded-lg border text-sm font-medium relative backdrop-blur-sm ${
                         isBooked
-                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                          ? "bg-gray-500/20 text-gray-400 border-gray-500/30 cursor-not-allowed opacity-60"
                           : selectedTime === time
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                          ? "bg-white/20 text-white border-white/40"
+                          : "bg-white/10 text-gray-300 border-white/20 hover:bg-white/15"
                       }`}
                     >
                       {formatTime(time)}
                       {isBooked && (
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-0.5 h-6 bg-gray-500 rotate-45 transform"></div>
+                          <div className="w-0.5 h-6 bg-gray-400 rotate-45 transform"></div>
                         </div>
                       )}
                     </button>
@@ -613,10 +613,10 @@ export default function BookAppointment() {
             {(() => {
               const timeData = getTimesForDate(selectedDate);
               if (timeData.allTimes.length === 0) {
-                return <p className="text-gray-500 text-center mt-4">No hay horarios de trabajo para este día</p>;
+                return <p className="text-gray-300 text-center mt-4">No hay horarios de trabajo para este día</p>;
               }
               if (timeData.availableTimes.length === 0 && timeData.bookedTimes.length > 0) {
-                return <p className="text-gray-500 text-center mt-4">Todos los horarios están reservados para este día</p>;
+                return <p className="text-gray-300 text-center mt-4">Todos los horarios están reservados para este día</p>;
               }
               return null;
             })()}
@@ -626,16 +626,16 @@ export default function BookAppointment() {
         {/* Optional Notes */}
         {selectedTime && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Notas adicionales (opcional)</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">Notas adicionales (opcional)</h3>
             <textarea
               value={appointmentNotes}
               onChange={(e) => setAppointmentNotes(e.target.value)}
               placeholder="Agregar una nota especial para tu cita..."
-              className="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="glass-input-premium w-full p-3 rounded-lg resize-none"
               rows={3}
               maxLength={200}
             />
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-gray-300 mt-1">
               {appointmentNotes.length}/200 caracteres
             </p>
           </div>
@@ -647,9 +647,9 @@ export default function BookAppointment() {
             <Button
               onClick={handleContinue}
               disabled={isLoading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-lg"
+              className="w-full bg-red-600 hover:bg-red-700 text-white py-3 text-lg"
             >
-              {isLoading ? "Reservando..." : "Continue"}
+              {isLoading ? "Reservando..." : "Confirmar Cita"}
             </Button>
           </div>
         )}
