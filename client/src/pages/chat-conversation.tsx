@@ -3,7 +3,7 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Send, User, MessageCircle, Check, CheckCheck } from "lucide-react";
+import { ArrowLeft, Send, User, MessageCircle, Check, CheckCheck, Calendar } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "@/hooks/useWebSocket";
@@ -284,6 +284,26 @@ export default function ChatConversation() {
               </p>
             </div>
           </Button>
+          
+          {/* Book Now Button - Only show if chat partner is barbero or duenno */}
+          {((chatPartner as any)?.rol === "barbero" || (chatPartner as any)?.rol === "duenno") && (
+            <Button
+              size="sm"
+              className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 ml-2 rounded-full text-xs font-medium"
+              onClick={() => {
+                if ((chatPartner as any)?.rol === "barbero") {
+                  // Navigate to book appointment with this barber
+                  setLocation(`/select-barber?barberId=${userId}`);
+                } else if ((chatPartner as any)?.rol === "duenno") {
+                  // Navigate to business profile for business owner
+                  setLocation(`/business-detail/${userId}`);
+                }
+              }}
+            >
+              <Calendar className="w-3 h-3 mr-1" />
+              {(chatPartner as any)?.rol === "barbero" ? "Reservar" : "Ver Negocio"}
+            </Button>
+          )}
         </div>
       </div>
 
