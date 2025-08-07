@@ -424,84 +424,83 @@ export default function UserProfile() {
 
         {/* Reviews Section */}
         {(userProfile?.rol === "barbero" || userProfile?.rol === "duenno") && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Reviews</h3>
+          <div className="mx-6 mb-6 premium-post-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">Reviews</h3>
+              {user?.rol === "cliente" && (
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  className="border-white/20 text-white hover:bg-white/10"
+                  onClick={() => setLocation(`/add-review/${userId}`)}
+                >
+                  Agregar Review
+                </Button>
+              )}
+            </div>
+            
+            {userReviews && userReviews.length > 0 ? (
+            <div className="space-y-4">
+              {userReviews.slice(0, 3).map((review: any) => (
+                <div key={review.id} className="border-b border-white/10 pb-4 last:border-b-0">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-medium text-white">Cliente</span>
+                      <div className="flex">
+                        {[...Array(5)].map((_, i) => (
+                          <Star 
+                            key={i} 
+                            className={`w-4 h-4 ${i < review.rating ? 'text-yellow-400 fill-current' : 'text-white/30'}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <span className="text-sm text-white/60">{new Date(review.creadoEn).toLocaleDateString()}</span>
+                  </div>
+                  <p className="text-white/80 text-sm">{review.comment}</p>
+                </div>
+              ))}
+              {userReviews.length > 3 && (
+                <Button variant="ghost" size="sm" className="w-full mt-2 text-white hover:bg-white/10">
+                  Ver todas las reviews ({userReviews.length})
+                </Button>
+              )}
+            </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-white/70 mb-4">No hay reviews todavía</p>
                 {user?.rol === "cliente" && (
                   <Button 
-                    size="sm" 
                     variant="outline"
+                    className="border-white/20 text-white hover:bg-white/10"
                     onClick={() => setLocation(`/add-review/${userId}`)}
                   >
-                    Agregar Review
+                    Ser el primero en escribir una review
                   </Button>
                 )}
               </div>
-              
-              {userReviews && userReviews.length > 0 ? (
-              <div className="space-y-4">
-                {userReviews.slice(0, 3).map((review: any) => (
-                  <div key={review.id} className="border-b border-gray-100 pb-4 last:border-b-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium text-gray-900">Cliente</span>
-                        <div className="flex">
-                          {[...Array(5)].map((_, i) => (
-                            <Star 
-                              key={i} 
-                              className={`w-4 h-4 ${i < review.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      <span className="text-sm text-gray-500">{new Date(review.creadoEn).toLocaleDateString()}</span>
-                    </div>
-                    <p className="text-gray-700 text-sm">{review.comment}</p>
-                  </div>
-                ))}
-                {userReviews.length > 3 && (
-                  <Button variant="ghost" size="sm" className="w-full mt-2">
-                    Ver todas las reviews ({userReviews.length})
-                  </Button>
-                )}
-              </div>
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-gray-500 mb-4">No hay reviews todavía</p>
-                  {user?.rol === "cliente" && (
-                    <Button 
-                      variant="outline"
-                      onClick={() => setLocation(`/add-review/${userId}`)}
-                    >
-                      Ser el primero en escribir una review
-                    </Button>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            )}
+          </div>
         )}
 
         {/* Schedule Section */}
         {(userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Horarios</h3>
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Lunes - Viernes</span>
-                  <span className="font-medium text-gray-900">9:00 AM - 7:00 PM</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Sábado</span>
-                  <span className="font-medium text-gray-900">9:00 AM - 6:00 PM</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Domingo</span>
-                  <span className="font-medium text-gray-900">10:00 AM - 4:00 PM</span>
-                </div>
+          <div className="mx-6 mb-6 premium-post-card p-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Horarios</h3>
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-white/70">Lunes - Viernes</span>
+                <span className="font-medium text-white">9:00 AM - 7:00 PM</span>
               </div>
+              <div className="flex justify-between items-center">
+                <span className="text-white/70">Sábado</span>
+                <span className="font-medium text-white">9:00 AM - 6:00 PM</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-white/70">Domingo</span>
+                <span className="font-medium text-white">10:00 AM - 4:00 PM</span>
+              </div>
+            </div>
               {availabilityStatus && (
                 <div className={`mt-4 p-3 rounded-lg ${
                   availabilityStatus.color === 'green' ? 'bg-green-50' :
