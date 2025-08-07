@@ -164,9 +164,9 @@ export default function Profile() {
   return (
     <div className="pb-20">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="premium-post-card border-b border-border px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="font-semibold text-lg text-gray-900">Mi Perfil</h1>
+          <h1 className="font-semibold text-lg text-foreground">Mi Perfil</h1>
           <Button 
             onClick={handleEditProfile}
             variant="ghost" 
@@ -180,14 +180,14 @@ export default function Profile() {
 
       <div className="px-6 py-6 space-y-6">
         {/* Profile Header */}
-        <Card>
+        <Card className="premium-post-card">
           <CardContent className="p-6">
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-                <User className="w-8 h-8 text-gray-400" />
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
+                <User className="w-8 h-8 text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <h2 className="text-xl font-bold text-gray-900">{user?.nombre}</h2>
+                <h2 className="text-xl font-bold text-foreground">{user?.nombre}</h2>
                 <Badge 
                   variant={user?.rol === "cliente" ? "secondary" : "default"}
                   className="mb-2"
@@ -197,13 +197,13 @@ export default function Profile() {
                 </Badge>
                 
                 {user?.rol !== "cliente" && profileStats.rating && (
-                  <div className="flex items-center text-sm text-gray-600">
+                  <div className="flex items-center text-sm text-muted-foreground">
                     <Star className="w-4 h-4 text-yellow-400 mr-1" />
                     <span>{profileStats.rating} • {profileStats.reviews} reseñas</span>
                   </div>
                 )}
                 
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Miembro desde {profileStats.joinedDate}
                 </p>
               </div>
@@ -213,10 +213,10 @@ export default function Profile() {
 
         {/* Stats */}
         <div className={`grid ${user?.rol === "cliente" ? "grid-cols-2" : "grid-cols-3"} gap-4`}>
-          <Card>
+          <Card className="premium-post-card">
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900">{profileStats.totalAppointments}</p>
-              <p className="text-sm text-gray-600">
+              <p className="text-2xl font-bold text-foreground">{profileStats.totalAppointments}</p>
+              <p className="text-sm text-muted-foreground">
                 {user?.rol === "cliente" ? "Citas realizadas" : "Clientes atendidos"}
               </p>
             </CardContent>
@@ -225,12 +225,12 @@ export default function Profile() {
           {/* Followers - Only show for barberos and dueños */}
           {user?.rol !== "cliente" && (
             <Card 
-              className="cursor-pointer hover:bg-gray-50 transition-colors"
+              className="premium-post-card cursor-pointer hover:bg-muted transition-colors"
               onClick={() => setShowFollowersModal(true)}
             >
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold text-gray-900">{followers.length}</p>
-                <p className="text-sm text-gray-600">Seguidores</p>
+                <p className="text-2xl font-bold text-foreground">{followers.length}</p>
+                <p className="text-sm text-muted-foreground">Seguidores</p>
               </CardContent>
             </Card>
           )}

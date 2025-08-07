@@ -120,7 +120,7 @@ function SwipeableCard({ children, onDelete, isDeleting = false }: SwipeableCard
   };
 
   return (
-    <div className="relative overflow-hidden bg-white rounded-lg">
+    <div className="relative overflow-hidden premium-post-card rounded-lg">
       {/* Delete button background */}
       <div 
         className="absolute right-0 top-0 h-full w-32 bg-red-500 flex items-center justify-center"

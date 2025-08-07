@@ -114,40 +114,40 @@ export default function BusinessProfile() {
       </div>
 
       {/* Business Info */}
-      <div className="bg-white px-4 py-6 -mt-8 relative z-10 rounded-t-3xl">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{(business as any)?.nombre}</h1>
+      <div className="premium-post-card px-4 py-6 -mt-8 relative z-10 rounded-t-3xl">
+        <h1 className="text-2xl font-bold text-foreground mb-2">{(business as any)?.nombre}</h1>
         
         <div className="flex items-center space-x-1 mb-3">
           <Star className="w-4 h-4 text-yellow-400 fill-current" />
-          <span className="font-semibold">{(business as any)?.rating || '4.5'}</span>
-          <span className="text-gray-500">({(business as any)?.totalReviews || '0'} reviews)</span>
+          <span className="font-semibold text-foreground">{(business as any)?.rating || '4.5'}</span>
+          <span className="text-muted-foreground">({(business as any)?.totalReviews || '0'} reviews)</span>
         </div>
         
         {(business as any)?.description && (
-          <p className="text-gray-700 text-sm mb-4">{(business as any).description}</p>
+          <p className="text-muted-foreground text-sm mb-4">{(business as any).description}</p>
         )}
         
-        <div className="flex items-center space-x-1 mb-3 text-gray-600">
+        <div className="flex items-center space-x-1 mb-3 text-muted-foreground">
           <MapPin className="w-4 h-4" />
           <span className="text-sm">{(business as any)?.direccion}</span>
         </div>
         
         {(business as any)?.phone && (
-          <div className="flex items-center space-x-1 mb-3 text-gray-600">
+          <div className="flex items-center space-x-1 mb-3 text-muted-foreground">
             <Phone className="w-4 h-4" />
             <span className="text-sm">{(business as any)?.phone}</span>
           </div>
         )}
         
         {(business as any)?.email && (
-          <div className="flex items-center space-x-1 mb-3 text-gray-600">
+          <div className="flex items-center space-x-1 mb-3 text-muted-foreground">
             <MessageCircle className="w-4 h-4" />
             <span className="text-sm">{(business as any)?.email}</span>
           </div>
         )}
         
         {(business as any)?.website && (
-          <div className="flex items-center space-x-1 mb-3 text-gray-600">
+          <div className="flex items-center space-x-1 mb-3 text-muted-foreground">
             <ExternalLink className="w-4 h-4" />
             <span className="text-sm">{(business as any)?.website}</span>
           </div>
@@ -155,11 +155,11 @@ export default function BusinessProfile() {
         
         {(business as any)?.workingHours && (
           <div className="mb-4">
-            <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
+            <h3 className="font-semibold text-foreground mb-2 flex items-center">
               <Clock className="w-4 h-4 mr-2" />
               Horarios de Atención
             </h3>
-            <div className="space-y-1 text-sm text-gray-600">
+            <div className="space-y-1 text-sm text-muted-foreground">
               {Object.entries((business as any).workingHours).map(([day, hours]: [string, any]) => (
                 <div key={day} className="flex justify-between">
                   <span className="capitalize">{day === 'monday' ? 'Lunes' : day === 'tuesday' ? 'Martes' : day === 'wednesday' ? 'Miércoles' : day === 'thursday' ? 'Jueves' : day === 'friday' ? 'Viernes' : day === 'saturday' ? 'Sábado' : 'Domingo'}</span>

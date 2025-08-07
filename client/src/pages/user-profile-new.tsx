@@ -173,7 +173,7 @@ export default function UserProfile() {
         </div>
       </div>
 
-      <div className="bg-white pb-20">
+      <div className="premium-post-card pb-20">
         {/* Profile Header */}
         <div className="px-4 py-6">
           <div className="flex items-start space-x-4 mb-4">
@@ -183,7 +183,7 @@ export default function UserProfile() {
                 alt={userProfile.nombre} 
                 className="object-cover"
               />
-              <AvatarFallback className="bg-gray-200 text-xl font-bold">
+              <AvatarFallback className="bg-muted text-xl font-bold">
                 {userProfile.business?.nombre 
                   ? userProfile.business.nombre.substring(0, 2).toUpperCase()
                   : userProfile.nombre.charAt(0).toUpperCase()
@@ -191,7 +191,7 @@ export default function UserProfile() {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <h2 className="text-xl font-bold text-gray-900 mb-1">
+              <h2 className="text-xl font-bold text-foreground mb-1">
                 {userProfile.business?.nombre || userProfile.nombre}
               </h2>
               {userProfile.rol !== "cliente" && (
@@ -201,12 +201,12 @@ export default function UserProfile() {
               )}
               <div className="flex items-center space-x-1 mb-2">
                 {renderStars(Math.floor(userProfile.rating || 4.5))}
-                <span className="ml-2 text-sm font-medium text-gray-700">
+                <span className="ml-2 text-sm font-medium text-muted-foreground">
                   {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reviews)
                 </span>
               </div>
               {userProfile.business?.direccion && (
-                <div className="flex items-center text-sm text-gray-600">
+                <div className="flex items-center text-sm text-muted-foreground">
                   <MapPin className="w-4 h-4 mr-1" />
                   <span>{userProfile.business.direccion}</span>
                 </div>
@@ -217,8 +217,8 @@ export default function UserProfile() {
 
         {/* About Section */}
         <div className="px-4 pb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3">About</h3>
-          <p className="text-gray-700 leading-relaxed">
+          <h3 className="text-lg font-semibold text-foreground mb-3">About</h3>
+          <p className="text-muted-foreground leading-relaxed">
             {userProfile.business?.descripcion || 
              userProfile.especialidades || 
              `Specializing in classic cuts and modern styles with ${userProfile.experiencia || "10+"} years of experience.`}
@@ -228,9 +228,9 @@ export default function UserProfile() {
         {/* Business Section */}
         {userProfile.business && (
           <div className="px-4 pb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Business</h3>
-            <div className="flex items-center space-x-4 bg-gray-50 rounded-lg p-4">
-              <div className="w-12 h-12 bg-gray-300 rounded-lg flex items-center justify-center overflow-hidden">
+            <h3 className="text-lg font-semibold text-foreground mb-4">Business</h3>
+            <div className="flex items-center space-x-4 bg-muted rounded-lg p-4">
+              <div className="w-12 h-12 bg-background rounded-lg flex items-center justify-center overflow-hidden">
                 {userProfile.business.imagen ? (
                   <img 
                     src={userProfile.business.imagen} 
@@ -238,14 +238,14 @@ export default function UserProfile() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="font-bold text-gray-700 text-lg">
+                  <span className="font-bold text-muted-foreground text-lg">
                     {userProfile.business.nombre.substring(0, 2).toUpperCase()}
                   </span>
                 )}
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900">{userProfile.business.nombre}</h4>
-                <p className="text-sm text-gray-600">{userProfile.business.direccion}</p>
+                <h4 className="font-semibold text-foreground">{userProfile.business.nombre}</h4>
+                <p className="text-sm text-muted-foreground">{userProfile.business.direccion}</p>
               </div>
             </div>
           </div>

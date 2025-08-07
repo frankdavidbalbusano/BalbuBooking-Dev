@@ -116,8 +116,8 @@ export default function MyFeed() {
 
         {/* User Info */}
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900">Frank</h2>
-          <p className="text-gray-600">{displayPosts.length} posts</p>
+          <h2 className="text-xl font-bold text-foreground">Frank</h2>
+          <p className="text-muted-foreground">{Array.isArray(displayPosts) ? displayPosts.length : 0} posts</p>
         </div>
 
         {/* View Toggle */}

@@ -28,7 +28,7 @@ export default function BarberCard({
 
   return (
     <div 
-      className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition-shadow"
+      className="premium-post-card rounded-xl p-4 shadow-sm border border-border cursor-pointer hover:shadow-md transition-shadow"
       onClick={onClick}
     >
       <div className="flex items-center space-x-3 mb-3">
@@ -39,7 +39,7 @@ export default function BarberCard({
         />
         <div className="flex-1">
           <div className="flex items-center space-x-2 mb-1">
-            <span className="font-semibold text-gray-900">{name}</span>
+            <span className="font-semibold text-foreground">{name}</span>
             <Badge 
               variant={role === "shop_owner" ? "destructive" : "default"}
               className={role === "shop_owner" ? "badge-shop-owner" : "badge-barber"}
@@ -50,8 +50,8 @@ export default function BarberCard({
           <div className="flex items-center space-x-2">
             <div className="flex items-center space-x-1">
               <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              <span className="text-sm font-medium">{rating}</span>
-              <span className="text-sm text-gray-500">({reviewCount})</span>
+              <span className="text-sm font-medium text-foreground">{rating}</span>
+              <span className="text-sm text-muted-foreground">({reviewCount})</span>
             </div>
             {!isAvailable && (
               <span className="text-xs text-red-500 font-medium">• No disponible</span>
@@ -60,12 +60,12 @@ export default function BarberCard({
         </div>
       </div>
       
-      <div className="text-sm text-gray-600 mb-2">
+      <div className="text-sm text-muted-foreground mb-2">
         {specialties.join(", ")}
       </div>
       
       {location && (
-        <div className="flex items-center text-xs text-gray-500">
+        <div className="flex items-center text-xs text-muted-foreground">
           <MapPin className="w-3 h-3 mr-1" />
           {location}
         </div>

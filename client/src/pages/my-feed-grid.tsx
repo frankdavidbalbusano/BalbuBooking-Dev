@@ -116,8 +116,8 @@ export default function MyFeedGrid() {
       <div className="pt-16 pb-20">
         <div className="max-w-md mx-auto">
           {/* Header with Create Post Button */}
-          <div className="bg-white dark:bg-gray-800 p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Mis Publicaciones</h2>
+          <div className="premium-post-card p-4 border-b border-border flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-foreground">Mis Publicaciones</h2>
             <Button
               onClick={() => setLocation("/create-post")}
               size="sm"
@@ -129,21 +129,21 @@ export default function MyFeedGrid() {
           </div>
 
           {/* Profile Info Header */}
-          <div className="bg-white dark:bg-gray-800 p-6 border-b border-gray-200 dark:border-gray-700">
+          <div className="premium-post-card p-6 border-b border-border">
             <div className="flex items-center space-x-4">
               <Avatar className="w-20 h-20">
                 <AvatarImage src={user?.profileImageUrl} alt={user?.nombre} />
-                <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
-                  <User className="w-10 h-10 text-gray-400 dark:text-gray-300" />
+                <AvatarFallback className="bg-muted">
+                  <User className="w-10 h-10 text-muted-foreground" />
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{user?.nombre}</h2>
-                <p className="text-gray-600 dark:text-gray-400 capitalize">{user?.rol}</p>
+                <h2 className="text-xl font-semibold text-foreground">{user?.nombre}</h2>
+                <p className="text-muted-foreground capitalize">{user?.rol}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <div className="text-center">
-                    <p className="font-semibold text-gray-900 dark:text-gray-100">{myPosts.length}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">posts</p>
+                    <p className="font-semibold text-foreground">{myPosts.length}</p>
+                    <p className="text-xs text-muted-foreground">posts</p>
                   </div>
                 </div>
               </div>
@@ -151,7 +151,7 @@ export default function MyFeedGrid() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocation("/edit-profile")}
-                className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="text-muted-foreground hover:bg-muted"
               >
                 <Settings className="w-5 h-5" />
               </Button>
@@ -159,12 +159,12 @@ export default function MyFeedGrid() {
           </div>
 
           {/* Posts Grid */}
-          <div className="bg-white dark:bg-gray-800">
+          <div className="premium-post-card">
             {myPosts.length === 0 ? (
               <div className="text-center py-12">
-                <Grid3X3 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No hay publicaciones</h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-4">Comparte tu primera publicación</p>
+                <Grid3X3 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">No hay publicaciones</h3>
+                <p className="text-muted-foreground mb-4">Comparte tu primera publicación</p>
                 <Button onClick={() => setLocation("/create-post")} className="bg-blue-600 hover:bg-blue-700">
                   <Plus className="w-4 h-4 mr-2" />
                   Crear Post

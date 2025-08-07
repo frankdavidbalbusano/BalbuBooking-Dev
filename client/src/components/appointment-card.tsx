@@ -23,12 +23,12 @@ export default function AppointmentCard({
   onCancel,
 }: AppointmentCardProps) {
   return (
-    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+    <div className="premium-post-card rounded-xl p-4 shadow-sm border border-border">
       <div className="flex items-center justify-between">
         <div>
-          <div className="font-semibold text-gray-900">{time}</div>
+          <div className="font-semibold text-foreground">{time}</div>
           <div className="text-green-600 font-medium">{price}</div>
-          <div className="text-sm text-gray-500">{type}</div>
+          <div className="text-sm text-muted-foreground">{type}</div>
         </div>
         
         {showActions ? (
