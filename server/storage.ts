@@ -988,7 +988,7 @@ export class DatabaseStorage implements IStorage {
     return post;
   }
 
-  async getFeedPosts(limit: number = 20, currentUserId?: string): Promise<any[]> {
+  async getFeedPosts(limit: number = 20, currentUserId?: string, offset: number = 0): Promise<any[]> {
     const results = await db
       .select({
         id: posts.id,
@@ -1012,7 +1012,8 @@ export class DatabaseStorage implements IStorage {
       .from(posts)
       .leftJoin(users, eq(posts.userId, users.id))
       .orderBy(desc(posts.creadoEn))
-      .limit(limit);
+      .limit(limit)
+      .offset(offset);
     
     return results;
   }

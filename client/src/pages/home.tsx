@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
@@ -11,7 +11,7 @@ import InstagramCommentsPanel from "@/components/instagram-comments-panel";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import LoadingOverlay from "@/components/loading-overlay";
 import { Button } from "@/components/ui/button";
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw, Loader2 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 
@@ -57,8 +57,34 @@ export default function Home() {
   const followingInitialized = useRef(false);
   const pageTitle = usePageTitle();
 
-  const { data: apiPosts = [], isLoading } = useQuery({
+  // Replace with infinite query for pagination
+  const {
+    data: postsData,
+    isLoading: isLoadingPosts,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch
+  } = useInfiniteQuery({
     queryKey: ["/api/posts"],
+    queryFn: async ({ pageParam = 0 }) => {
+      const response = await fetch(`/api/posts?page=${pageParam}&limit=10`, {
+        headers: {
+          'X-Session-Id': localStorage.getItem('sessionId') || ''
+        }
+      });
+      if (!response.ok) throw new Error('Failed to fetch posts');
+      const data = await response.json();
+      return {
+        posts: data.posts || data, // Handle both paginated and simple array responses
+        nextPage: data.hasMore ? pageParam + 1 : undefined,
+        hasMore: data.hasMore || false
+      };
+    },
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 0,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   // Query to get users the current user is following - controlled refresh
@@ -134,8 +160,20 @@ export default function Home() {
     }
   };
 
-  // Use only API posts - no more mock data - ensure type safety
-  const allPosts: Post[] = Array.isArray(apiPosts) ? apiPosts : [];
+  // Flatten paginated posts for display
+  const allPosts: Post[] = postsData?.pages?.flatMap(page => page.posts) || [];
+
+  // Infinite scroll handler
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLDivElement;
+    const scrollPosition = target.scrollTop + target.clientHeight;
+    const scrollHeight = target.scrollHeight;
+    
+    // Trigger next page when 90% scrolled and not already fetching
+    if (scrollPosition >= scrollHeight * 0.9 && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const handleLike = async (postId: string) => {
     requireAuth(() => {
@@ -317,8 +355,8 @@ export default function Home() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      // Reset infinite query to first page and refetch
+      await refetch();
     } catch (error) {
       console.error("Error refreshing feed:", error);
     } finally {
@@ -362,21 +400,33 @@ export default function Home() {
     }
   };
 
-  // Reset pull distance when scrolling
+  // Reset pull distance when scrolling and handle infinite scroll
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
 
-    const handleScroll = () => {
-      if (container.scrollTop > 0) {
+    const handleScrollEvent = (e: Event) => {
+      const target = e.target as HTMLDivElement;
+      
+      // Reset pull distance
+      if (target.scrollTop > 0) {
         setPullDistance(0);
         isPulling.current = false;
       }
+      
+      // Handle infinite scroll
+      const scrollPosition = target.scrollTop + target.clientHeight;
+      const scrollHeight = target.scrollHeight;
+      
+      // Trigger next page when 90% scrolled and not already fetching
+      if (scrollPosition >= scrollHeight * 0.9 && hasNextPage && !isFetchingNextPage) {
+        fetchNextPage();
+      }
     };
 
-    container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, []);
+    container.addEventListener('scroll', handleScrollEvent);
+    return () => container.removeEventListener('scroll', handleScrollEvent);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <>
@@ -488,8 +538,47 @@ export default function Home() {
       {/* Feed Content */}
       {activeTab === "feed" && (
         <div className="space-y-4">
-          {allPosts.length > 0 ? (
+          {/* Initial Loading State */}
+          {isLoadingPosts && allPosts.length === 0 ? (
+            <div className="space-y-4">
+              {/* Loading skeletons */}
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="instagram-post-card p-6 animate-pulse">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="w-10 h-10 bg-muted rounded-full"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 bg-muted rounded w-24"></div>
+                      <div className="h-2 bg-muted rounded w-16"></div>
+                    </div>
+                  </div>
+                  <div className="h-64 bg-muted rounded-lg mb-4"></div>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-muted rounded w-3/4"></div>
+                    <div className="h-3 bg-muted rounded w-1/2"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="text-center py-16 premium-post-card">
+              <div className="text-muted-foreground mb-6">
+                <div className="w-16 h-16 bg-red-100 rounded-full mx-auto flex items-center justify-center">
+                  <span className="text-2xl">⚠️</span>
+                </div>
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-3">
+                Error al cargar las publicaciones
+              </h3>
+              <p className="text-muted-foreground mb-6">
+                No pudimos cargar el feed. Verifica tu conexión.
+              </p>
+              <Button onClick={() => refetch()} className="premium-button-primary">
+                Intentar de nuevo
+              </Button>
+            </div>
+          ) : allPosts.length > 0 ? (
             <>
+              {/* Posts List */}
               {allPosts.map((post) => (
                 <PostCard 
                   key={post.id} 
@@ -501,20 +590,35 @@ export default function Home() {
                   isFollowing={followingUsers.has(post.userId)}
                 />
               ))}
-              {/* End of feed message */}
-              <div className="text-center py-8 border-t border-border mt-8">
-                <div className="text-muted-foreground mb-2">
-                  <div className="w-12 h-12 bg-muted rounded-full mx-auto flex items-center justify-center">
-                    <span className="text-lg">✨</span>
+              
+              {/* Loading indicator for next page */}
+              {isFetchingNextPage && (
+                <div className="text-center py-6">
+                  <div className="instagram-post-card p-4">
+                    <div className="flex items-center justify-center space-x-2">
+                      <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                      <span className="text-sm text-muted-foreground">Cargando más publicaciones...</span>
+                    </div>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground font-medium">
-                  ¡Estás al día con todas las publicaciones!
-                </p>
-                <p className="text-xs text-muted-foreground/70 mt-1">
-                  Nuevas publicaciones aparecerán aquí
-                </p>
-              </div>
+              )}
+              
+              {/* End of feed message - only show if no more pages */}
+              {!hasNextPage && !isFetchingNextPage && (
+                <div className="text-center py-8 border-t border-border mt-8">
+                  <div className="text-muted-foreground mb-2">
+                    <div className="w-12 h-12 bg-muted rounded-full mx-auto flex items-center justify-center">
+                      <span className="text-lg">✨</span>
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    ¡Estás al día con todas las publicaciones!
+                  </p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">
+                    Nuevas publicaciones aparecerán aquí
+                  </p>
+                </div>
+              )}
             </>
           ) : (
             <div className="text-center py-16 premium-post-card">

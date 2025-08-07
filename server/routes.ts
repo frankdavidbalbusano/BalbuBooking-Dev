@@ -1761,17 +1761,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Posts with real-time updates (public access, authentication optional for like status)
   app.get("/api/posts", async (req: any, res) => {
     try {
-      const { barberId, limit } = req.query;
+      const { barberId, limit = 10, page = 0 } = req.query;
       const currentUserId = req.user?.id;
+      const limitNum = parseInt(limit as string);
+      const pageNum = parseInt(page as string);
+      const offset = pageNum * limitNum;
+      
       let posts: any[];
       
       if (barberId) {
         posts = await storage.getPostsByBarber(barberId as string, currentUserId);
+        // For barber posts, return all without pagination for now
+        res.json({ posts, hasMore: false });
       } else {
-        posts = await storage.getFeedPosts(limit ? parseInt(limit as string) : 20, currentUserId);
+        // Get one extra post to check if there are more pages
+        posts = await storage.getFeedPosts(limitNum + 1, currentUserId, offset);
+        const hasMore = posts.length > limitNum;
+        
+        // Remove the extra post if it exists
+        if (hasMore) {
+          posts = posts.slice(0, limitNum);
+        }
+        
+        res.json({ posts, hasMore });
       }
-      
-      res.json(posts);
     } catch (error) {
       console.error("Error fetching posts:", error);
       res.status(500).json({ message: "Internal server error" });
