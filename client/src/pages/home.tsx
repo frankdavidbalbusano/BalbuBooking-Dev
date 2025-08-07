@@ -69,8 +69,14 @@ export default function Home() {
   // Initialize followingUsers Set with server data ONCE, then preserve optimistic updates
   useEffect(() => {
     if (followingData && Array.isArray(followingData) && !followingInitialized.current) {
-      const followingIds = new Set(followingData.map((follow: any) => follow.followingId));
+      // Filter out null/undefined values and properly map followingId
+      const validFollows = followingData.filter(follow => follow && follow.followingId);
+      const followingIds = new Set(validFollows.map((follow: any) => follow.followingId));
+      
+      console.log("🔄 Raw following data:", followingData);
+      console.log("🔄 Valid follows:", validFollows);
       console.log("🔄 Initializing following users:", Array.from(followingIds));
+      
       setFollowingUsers(followingIds);
       followingInitialized.current = true;
     }
