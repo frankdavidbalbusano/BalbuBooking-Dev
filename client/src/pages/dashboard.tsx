@@ -37,6 +37,21 @@ export default function Dashboard() {
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
 
+  // Debug auth status
+  console.log("Dashboard auth status:", { isAuthenticated, userRole: user?.rol, userId: user?.id });
+  
+  // Show loading while auth is being determined
+  if (isAuthenticated === undefined || !user) {
+    return (
+      <div className="min-h-screen premium-gradient flex items-center justify-center">
+        <div className="text-white text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4"></div>
+          <p>Cargando dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
   // Redirect if not authenticated or not allowed
   if (!isAuthenticated || user?.rol === "cliente") {
     setLocation("/");
