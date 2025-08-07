@@ -11,6 +11,17 @@ import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
 
+interface Reply {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  content: string;
+  createdAt: Date;
+  likesCount?: number;
+  isLiked?: boolean;
+}
+
 interface Comment {
   id: string;
   userId: string;
@@ -21,6 +32,7 @@ interface Comment {
   likesCount?: number;
   isLiked?: boolean;
   repliesCount?: number;
+  replies?: Reply[];
 }
 
 interface InstagramCommentsPanelProps {
@@ -46,8 +58,10 @@ export default function InstagramCommentsPanel({
   const [showOptionsFor, setShowOptionsFor] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState("");
+  const [showReplies, setShowReplies] = useState<Set<string>>(new Set());
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const queryClient = useQueryClient();
-  const { socket } = useWebSocket();
+  const { sendMessage } = useWebSocket();
   const panelRef = useRef<HTMLDivElement>(null);
   const [startY, setStartY] = useState(0);
   const [currentY, setCurrentY] = useState(0);
@@ -102,7 +116,7 @@ export default function InstagramCommentsPanel({
 
   // WebSocket listener for real-time comment updates
   useEffect(() => {
-    if (!socket || !isOpen) return;
+    if (!isOpen) return;
 
     const handleCommentUpdate = (data: any) => {
       if (data.postId === postId) {
@@ -112,17 +126,25 @@ export default function InstagramCommentsPanel({
       }
     };
 
-    socket.addEventListener('message', (event) => {
+    // Listen for WebSocket messages about comments
+    const handleMessage = (event: MessageEvent) => {
       const message = JSON.parse(event.data);
       if (message.type === 'post_commented' || message.type === 'comment_liked' || message.type === 'comment_updated') {
         handleCommentUpdate(message.data);
       }
-    });
+    };
+
+    // Add event listener if WebSocket exists
+    if (typeof window !== 'undefined' && window.WebSocket) {
+      window.addEventListener('message', handleMessage);
+    }
 
     return () => {
-      // Cleanup is handled by the socket itself
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('message', handleMessage);
+      }
     };
-  }, [socket, isOpen, postId, queryClient]);
+  }, [isOpen, postId, queryClient]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     // Don't handle touch events on input/form elements
@@ -233,15 +255,36 @@ export default function InstagramCommentsPanel({
 
   const handleSubmitReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!replyContent.trim() || !replyingTo) return;
+    if (!replyContent.trim() || !replyingTo || isSubmittingReply) return;
 
+    setIsSubmittingReply(true);
     try {
-      await onAddComment(postId, replyContent);
+      // Submit reply to specific comment
+      await apiRequest("POST", `/api/posts/${postId}/comments/${replyingTo}/replies`, {
+        content: replyContent.trim()
+      });
+      
       setReplyingTo(null);
       setReplyContent("");
+      
+      // Refresh comments to show new reply
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      
     } catch (error) {
       console.error("Error adding reply:", error);
+    } finally {
+      setIsSubmittingReply(false);
     }
+  };
+
+  const toggleReplies = (commentId: string) => {
+    const newShowReplies = new Set(showReplies);
+    if (showReplies.has(commentId)) {
+      newShowReplies.delete(commentId);
+    } else {
+      newShowReplies.add(commentId);
+    }
+    setShowReplies(newShowReplies);
   };
 
   const handleDeleteComment = async (commentId: string) => {
@@ -394,6 +437,72 @@ export default function InstagramCommentsPanel({
                                     </span>
                                   )}
                                 </div>
+                                
+                                {/* Show/Hide Replies Button */}
+                                {(comment.repliesCount || 0) > 0 && (
+                                  <button 
+                                    onClick={() => toggleReplies(comment.id)}
+                                    className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 mt-1"
+                                  >
+                                    {showReplies.has(comment.id) 
+                                      ? `Hide replies` 
+                                      : `View ${comment.repliesCount} ${comment.repliesCount === 1 ? 'reply' : 'replies'}`
+                                    }
+                                  </button>
+                                )}
+                                
+                                {/* Replies Thread */}
+                                {showReplies.has(comment.id) && comment.replies && (
+                                  <div className="mt-3 space-y-3 pl-6 border-l-2 border-gray-200 dark:border-gray-600">
+                                    {comment.replies.map((reply) => (
+                                      <div key={reply.id} className="flex space-x-2">
+                                        <Avatar className="w-6 h-6 flex-shrink-0">
+                                          <AvatarImage src={reply.userAvatar} alt={reply.userName} />
+                                          <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-xs">
+                                            <User className="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        
+                                        <div className="flex-1 min-w-0">
+                                          <p className="text-sm">
+                                            <span className="font-semibold text-gray-900 dark:text-gray-100">{reply.userName}</span>
+                                            <span className="ml-2 text-gray-700 dark:text-gray-300">{reply.content}</span>
+                                          </p>
+                                          <div className="flex items-center space-x-3 mt-1">
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                              {reply.createdAt ? formatDistanceToNow(new Date(reply.createdAt), { 
+                                                addSuffix: true, 
+                                                locale: es 
+                                              }) : 'hace un momento'}
+                                            </span>
+                                            <button 
+                                              onClick={() => handleLikeComment(reply.id)}
+                                              className={`text-xs font-semibold hover:text-red-500 transition-colors ${
+                                                reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                              }`}
+                                            >
+                                              Me gusta
+                                            </button>
+                                            {(reply.likesCount || 0) > 0 && (
+                                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                {reply.likesCount} {reply.likesCount === 1 ? 'me gusta' : 'me gusta'}
+                                              </span>
+                                            )}
+                                          </div>
+                                        </div>
+                                        
+                                        <button 
+                                          onClick={() => handleLikeComment(reply.id)}
+                                          className={`p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition-all ${
+                                            reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
+                                          }`}
+                                        >
+                                          <Heart className={`w-3 h-3 ${reply.isLiked ? 'fill-current' : ''}`} />
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </>
                             )}
                           </div>
@@ -464,9 +573,13 @@ export default function InstagramCommentsPanel({
                                 type="submit" 
                                 size="sm"
                                 className="bg-red-600 hover:bg-red-700 text-white"
-                                disabled={!replyContent.trim()}
+                                disabled={!replyContent.trim() || isSubmittingReply}
                               >
-                                <Reply className="w-4 h-4" />
+                                {isSubmittingReply ? (
+                                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                                ) : (
+                                  <Reply className="w-4 h-4" />
+                                )}
                               </Button>
                               <Button 
                                 type="button" 
