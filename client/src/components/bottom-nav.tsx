@@ -62,7 +62,7 @@ export default function BottomNav() {
   });
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50">
+    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 scale-85">
       <div className="max-w-72 mx-auto">
         <div className="premium-nav-container">
           <div className="flex items-center justify-around px-4 py-3">
