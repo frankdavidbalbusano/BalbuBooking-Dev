@@ -433,11 +433,7 @@ export default function PostCard({
                 onClick={handleFollow}
                 variant={isFollowing ? "secondary" : "default"}
                 size="sm"
-                className={`h-8 px-4 text-sm rounded-xl font-medium transition-all ${
-                  isFollowing 
-                    ? "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300" 
-                    : "bg-blue-600 text-white hover:bg-blue-700 border-0"
-                }`}
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-8 px-4 text-sm rounded-xl font-medium transition-all hover:bg-gray-200 border border-gray-300 text-[#ffffff] bg-[#6b90e32e]"
               >
                 {isFollowing ? "Siguiendo" : "Seguir"}
               </Button>
