@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus, UserMinus } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Star, Share, Edit, Calendar, MessageCircle, Heart, Phone, UserPlus, UserMinus, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";

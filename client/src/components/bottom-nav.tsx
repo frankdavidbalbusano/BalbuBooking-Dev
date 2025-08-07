@@ -80,7 +80,7 @@ export default function BottomNav() {
                 >
                   <div className="relative">
                     <Icon className={`w-6 h-6 transition-all duration-300 ${
-                      isActive ? "text-white scale-110" : "text-white/70 hover:text-white hover:scale-105"
+                      isActive ? "text-black scale-110" : "text-gray-600 hover:text-black hover:scale-105"
                     }`} />
                     {/* Badge for unread messages */}
                     {item.path === "/chat" && unreadCount > 0 && (
