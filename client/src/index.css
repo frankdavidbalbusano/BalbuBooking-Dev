@@ -210,4 +210,47 @@
     border-color: hsl(var(--primary));
     transform: scale(1.05);
   }
+
+  /* Premium Bottom Navigation */
+  .premium-nav-container {
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    @apply rounded-full shadow-2xl;
+    transition: all 0.3s ease;
+  }
+
+  .premium-nav-item {
+    @apply p-3 rounded-full transition-all duration-300 ease-out;
+    position: relative;
+  }
+
+  .premium-nav-item:hover {
+    @apply scale-110;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .premium-nav-active {
+    background: rgba(255, 255, 255, 0.15);
+    @apply scale-110;
+  }
+
+  .premium-nav-active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  /* Dark theme adjustments for nav */
+  .dark .premium-nav-container {
+    background: rgba(0, 0, 0, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
 }
