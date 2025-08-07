@@ -274,7 +274,7 @@ export default function BusinessSetupNew() {
                   Home Service
                 </h3>
                 <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 border border-white/20 rounded-lg bg-white/5">
+                <div className="flex items-center justify-between p-4 border border-white/20 rounded-lg bg-[#3b82f60a]">
                   <div className="flex-1">
                     <Label htmlFor="servicio-domicilio" className="text-base font-medium text-white">
                       Do you also offer home service?
