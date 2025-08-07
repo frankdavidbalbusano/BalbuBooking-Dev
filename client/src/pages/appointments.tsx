@@ -712,13 +712,8 @@ export default function Appointments() {
           </TabsList>
 
           <TabsContent value="calendar" className="mt-6">
-            <CalendarTimeline 
-              appointments={appointments}
-              onSelectDay={setSelectedDate}
-              onContactUser={handleContactUser}
-              onConfirmAppointment={handleConfirmAppointment}
-              onRejectAppointment={handleRejectAppointment}
-            />
+            {console.log(`🎯 CALENDAR TAB: Rendering CalendarTimeline with ${appointments.length} appointments`)}
+            {renderCalendarView()}
           </TabsContent>
 
           <TabsContent value={activeTab} className="mt-6">

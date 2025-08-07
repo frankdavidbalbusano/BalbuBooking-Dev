@@ -65,10 +65,22 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
 
   // Get appointments for selected date with smart timeline grouping
   const dayAppointments = useMemo(() => {
-    return appointments.filter(apt => {
+    console.log(`🔥 CALENDAR TIMELINE: Processing appointments for ${format(selectedDate, 'yyyy-MM-dd')}`);
+    console.log(`🔥 CALENDAR TIMELINE: Total appointments available: ${appointments.length}`);
+    console.log(`🔥 CALENDAR TIMELINE: Appointments data:`, appointments);
+    
+    const filtered = appointments.filter(apt => {
       const aptDate = new Date(apt.fecha);
-      return isSameDay(aptDate, selectedDate);
+      const matches = isSameDay(aptDate, selectedDate);
+      console.log(`🔥 CALENDAR TIMELINE: ${format(aptDate, 'yyyy-MM-dd HH:mm')} matches ${format(selectedDate, 'yyyy-MM-dd')}? ${matches}`);
+      return matches;
     }).sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+    
+    console.log(`🔥 CALENDAR TIMELINE: Filtered ${filtered.length} appointments for selected date`);
+    console.log(`🔥 CALENDAR TIMELINE: Filtered appointments:`, filtered);
+    console.log(`📋 CALENDAR TIMELINE: SHOWING ALL APPOINTMENTS INCLUDING PAST ONES!`);
+    
+    return filtered;
   }, [appointments, selectedDate]);
 
   // Create timeline with current time dial and ordered appointments
@@ -92,8 +104,8 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       return aptTimeMinutes < currentTimeMinutes;
     });
     
-    // Get only the most recent past appointment (for cleaner view)
-    const pastAppointments = allPastAppointments.length > 0 ? [allPastAppointments[allPastAppointments.length - 1]] : [];
+    // Show ALL past appointments (user requested this specifically)
+    const pastAppointments = allPastAppointments;
 
     const futureAppointments = dayAppointments.filter(apt => {
       const aptTime = new Date(apt.fecha);
@@ -101,6 +113,10 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       return aptTimeMinutes >= currentTimeMinutes;
     });
 
+    console.log(`🕐 TIMELINE DATA: Past appointments: ${pastAppointments.length}, Future: ${futureAppointments.length}`);
+    console.log(`🕐 TIMELINE DATA: Past appointments:`, pastAppointments);
+    console.log(`🕐 TIMELINE DATA: Future appointments:`, futureAppointments);
+    
     return {
       pastAppointments,
       futureAppointments,
