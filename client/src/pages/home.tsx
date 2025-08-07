@@ -406,17 +406,17 @@ export default function Home() {
         <div className="glass-card flex p-1 mb-6 max-w-xs mx-auto">
           <button 
             onClick={() => setActiveTab("feed")}
-            className={`premium-button flex-1 py-3 px-4 rounded-xl font-medium text-sm ${
+            className={`flex-1 py-3 px-4 font-medium text-sm transition-all duration-300 ${
               activeTab === "feed" 
-                ? "premium-button-primary" 
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white text-black rounded-xl shadow-lg" 
+                : "text-white/70 hover:text-white hover:bg-white/10 rounded-xl"
             }`}
           >
             Feed
           </button>
           <button 
             onClick={() => setLocation("/search")}
-            className="premium-button flex-1 py-3 px-4 rounded-xl font-medium text-sm text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="flex-1 py-3 px-4 font-medium text-sm text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-300"
           >
             Buscar
           </button>
