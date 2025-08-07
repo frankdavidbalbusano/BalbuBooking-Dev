@@ -134,8 +134,19 @@ export default function UserProfile() {
       const isCurrentlyFollowing = isFollowingData;
       const newFollowState = !isCurrentlyFollowing;
       
-      // Set the new follow state immediately in cache
-      queryClient.setQueryData(["/api/users", targetUserId, "is-following"], newFollowState);
+      // Update followers list immediately for instant UI update
+      const currentFollowers = queryClient.getQueryData(["/api/users", targetUserId, "followers"]) as any[] || [];
+      
+      if (newFollowState) {
+        // Adding follow - add current user to followers list
+        const updatedFollowers = [...currentFollowers, { id: user?.id, nombre: user?.nombre, profileImageUrl: user?.profileImageUrl }];
+        queryClient.setQueryData(["/api/users", targetUserId, "followers"], updatedFollowers);
+      } else {
+        // Removing follow - remove current user from followers list
+        const updatedFollowers = currentFollowers.filter(f => f.id !== user?.id);
+        queryClient.setQueryData(["/api/users", targetUserId, "followers"], updatedFollowers);
+      }
+      
       console.log('👥 Cache updated with new state:', newFollowState);
       
       // Invalidate ALL relevant queries to ensure consistency
