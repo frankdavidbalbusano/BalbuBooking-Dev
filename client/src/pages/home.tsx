@@ -70,9 +70,10 @@ export default function Home() {
   // Initialize followingUsers Set with server data - sync fresh data every time
   useEffect(() => {
     if (followingData && Array.isArray(followingData)) {
-      // Filter out null/undefined values and properly map followingId
-      const validFollows = followingData.filter(follow => follow && follow.followingId);
-      const followingIds = new Set(validFollows.map((follow: any) => follow.followingId));
+      // Filter out null/undefined values and properly map user ID 
+      // Server returns user objects directly, not follow relations with followingId
+      const validFollows = followingData.filter(follow => follow && follow.id);
+      const followingIds = new Set(validFollows.map((follow: any) => follow.id));
       
       console.log("🔄 Raw following data:", followingData);
       console.log("🔄 Valid follows:", validFollows);
