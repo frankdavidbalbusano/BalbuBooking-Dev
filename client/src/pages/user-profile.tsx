@@ -71,7 +71,13 @@ export default function UserProfile() {
       console.log('🔍 Making is-following request for userId:', userId, 'currentUser:', user?.id);
       
       try {
-        const response = await fetch(`/api/users/${userId}/is-following`);
+        const sessionId = localStorage.getItem('sessionId') || 'default-session';
+        const response = await fetch(`/api/users/${userId}/is-following`, {
+          credentials: "include",
+          headers: {
+            'x-session-id': sessionId,
+          },
+        });
         console.log('🔍 is-following response status:', response.status);
         
         if (!response.ok) {
