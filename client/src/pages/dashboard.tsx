@@ -28,6 +28,7 @@ import { useState, useEffect, useRef } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
 import FollowersModal from "@/components/followers-modal";
+import PostsGrid from "@/components/posts-grid";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -469,70 +470,11 @@ export default function Dashboard() {
         {/* My Posts Grid */}
         <div className="glass-card-premium">
           <div className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Mis Publicaciones</h3>
-              <Button 
-                onClick={() => setLocation("/my-feed-grid")}
-                variant="ghost" 
-                size="sm"
-                className="text-blue-400 hover:text-blue-300"
-              >
-                Ver todas
-              </Button>
-            </div>
-            
-            {userPosts.length > 0 ? (
-              <div className="grid grid-cols-3 gap-2">
-                {userPosts.slice(0, 9).map((post: any) => (
-                  <div
-                    key={post.id}
-                    className="aspect-square bg-white/5 rounded-lg overflow-hidden cursor-pointer hover:bg-white/10 transition-all duration-300 relative group"
-                    onClick={() => setLocation(`/post/${post.id}`)}
-                  >
-                    {post.imageUrls && post.imageUrls.length > 0 ? (
-                      <img
-                        src={post.imageUrls[0]}
-                        alt="Post"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-purple-500/20">
-                        <span className="text-white/60 text-2xl">📝</span>
-                      </div>
-                    )}
-                    
-                    {/* Hover overlay with stats */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <div className="flex items-center space-x-4 text-white text-sm">
-                        <div className="flex items-center">
-                          <Star className="w-4 h-4 mr-1" />
-                          {post.likesCount || 0}
-                        </div>
-                        <div className="flex items-center">
-                          <MessageSquare className="w-4 h-4 mr-1" />
-                          {post.commentsCount || 0}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-white/10 rounded-full mx-auto flex items-center justify-center mb-4">
-                  <Plus className="w-8 h-8 text-white/60" />
-                </div>
-                <p className="text-white/60 text-sm mb-4">Aún no has creado publicaciones</p>
-                <Button 
-                  onClick={handleCreatePost}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                  size="sm"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Crear primera publicación
-                </Button>
-              </div>
-            )}
+            <PostsGrid 
+              maxPosts={6}
+              showCreateButton={true}
+              onCreatePost={handleCreatePost}
+            />
           </div>
         </div>
         

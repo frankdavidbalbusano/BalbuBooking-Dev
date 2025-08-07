@@ -32,6 +32,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import FollowersModal from "@/components/followers-modal";
+import PostsGrid from "@/components/posts-grid";
 
 export default function Profile() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -105,6 +106,10 @@ export default function Profile() {
 
   const handleEditProfile = () => {
     setLocation("/edit-profile");
+  };
+
+  const handleCreatePost = () => {
+    setLocation("/create-post");
   };
 
   // Business profile mutation
@@ -435,6 +440,19 @@ export default function Profile() {
             Cerrar Sesión
           </Button>
         </div>
+
+        {/* My Posts Grid - Only for barbers and business owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <Card className="premium-post-card">
+            <CardContent className="p-6">
+              <PostsGrid 
+                maxPosts={9}
+                showCreateButton={true}
+                onCreatePost={handleCreatePost}
+              />
+            </CardContent>
+          </Card>
+        )}
 
         {/* Footer Links */}
         <div className="space-y-3 text-center pb-4">
