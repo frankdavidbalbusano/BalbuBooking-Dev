@@ -161,8 +161,13 @@ export default function Appointments() {
 
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
-    return appointments.filter(appointment => 
+    const filteredAppointments = appointments.filter(appointment => 
       isSameDay(new Date(appointment.fecha), date)
+    );
+    
+    // Sort appointments by time (earliest first)
+    return filteredAppointments.sort((a, b) => 
+      new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
     );
   };
 
@@ -568,6 +573,9 @@ export default function Appointments() {
                   const isConfirmed = appointment.estado === 'confirmada' || appointment.estado === 'próxima';
                   const isActive = isAppointmentActive(appointment);
                   
+                  console.log(`📋 CalendarTimeline: Processing appointment at ${timeSlot} - isPast: ${isPast}, estado: ${appointment.estado}`);
+                  console.log(`🕐 CalendarTimeline: Appointment data:`, appointment);
+                  
                   return (
                     <div
                       key={appointment.id}
@@ -576,7 +584,7 @@ export default function Appointments() {
                         isActive
                           ? 'bg-green-600/40 border-2 border-green-400/70 shadow-lg ring-2 ring-green-400/30'
                           : isPast
-                          ? 'bg-gray-500/20 opacity-50'
+                          ? 'bg-gray-500/20 opacity-75'
                           : isPending
                           ? 'bg-yellow-500/30 border border-yellow-400/50'
                           : isConfirmed
