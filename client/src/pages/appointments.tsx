@@ -60,11 +60,14 @@ export default function Appointments() {
   // Calendar state
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   // Update current time every minute to refresh active appointment status
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentTime(new Date());
+      const newTime = new Date();
+      console.log(`⏰ Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
+      setCurrentTime(newTime);
     }, 60000); // Update every minute
 
     return () => clearInterval(interval);
@@ -351,17 +354,25 @@ export default function Appointments() {
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
     
+    console.log(`🕐 Current LOCAL time: ${currentHour}:${currentMinute.toString().padStart(2, '0')}`);
+    
     // If before 6 AM, don't show the dial
     if (currentHour < 6) return -100;
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Calculate position based on 30-minute slots starting at 6:00 AM
+    // Calculate which 30-minute slot we're in
     const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
-    const slotHeight = 68; // Height of each slot + gap (p-4 + space-y-2)
+    const slotIndex = Math.floor(totalMinutesFromStart / 30);
+    const slotHeight = 76; // More accurate height including padding and margins
     
-    // Calculate exact position within the slot
-    const position = (totalMinutesFromStart / 30) * slotHeight;
+    // Add some offset to position within the slot based on exact minute
+    const minutesIntoSlot = totalMinutesFromStart % 30;
+    const intraSlotOffset = (minutesIntoSlot / 30) * slotHeight;
+    
+    const position = (slotIndex * slotHeight) + intraSlotOffset;
+    
+    console.log(`📍 Dial position: ${position}px for ${currentHour}:${currentMinute.toString().padStart(2, '0')} (slot ${slotIndex})`);
     
     return Math.max(0, position);
   };
