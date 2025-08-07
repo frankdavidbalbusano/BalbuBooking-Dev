@@ -120,7 +120,7 @@ function SwipeableCard({ children, onDelete, isDeleting = false }: SwipeableCard
   };
 
   return (
-    <div className="relative overflow-hidden bg-transparent rounded-lg">
+    <div className="relative overflow-hidden bg-transparent rounded-2xl">
       {/* Delete button background */}
       <div 
         className="absolute right-0 top-0 h-full w-32 bg-red-500 flex items-center justify-center"
@@ -547,7 +547,7 @@ export default function Chat() {
           {/* Content based on active tab */}
           {activeTab === "messages" ? (
             /* Chat Messages List */
-            <div className="bg-[#1a1a1a]">
+            <div className="bg-transparent">
               {conversationsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -570,15 +570,16 @@ export default function Chat() {
                 </div>
               ) : (
                 filteredChatRooms.map((room) => (
-                  <SwipeableCard
-                    key={room.id}
-                    onDelete={() => deleteConversationMutation.mutate(room.id)}
-                    isDeleting={deleteConversationMutation.isPending}
-                  >
-                    <div
-                      onClick={() => handleConversationClick(room.id, room.partnerId)}
-                      className="px-4 py-4 border-b border-[#2a2a2a] hover:bg-[#2a2a2a] cursor-pointer transition-colors active:bg-[#333333]"
+                  <div className="mx-4 mb-3">
+                    <SwipeableCard
+                      key={room.id}
+                      onDelete={() => deleteConversationMutation.mutate(room.id)}
+                      isDeleting={deleteConversationMutation.isPending}
                     >
+                      <div
+                        onClick={() => handleConversationClick(room.id, room.partnerId)}
+                        className="px-4 py-4 bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl hover:bg-black/40 cursor-pointer transition-all duration-300 hover:border-white/20 shadow-lg hover:shadow-xl"
+                      >
                       <div className="flex items-center space-x-3">
                         <div className="relative flex-shrink-0">
                           <Avatar className="w-12 h-12">
@@ -611,15 +612,16 @@ export default function Chat() {
                             </p>
                           </div>
                         </div>
+                        </div>
                       </div>
-                    </div>
-                  </SwipeableCard>
+                    </SwipeableCard>
+                  </div>
                 ))
               )}
             </div>
           ) : (
             /* Chat Requests List */
-            <div className="bg-[#1a1a1a]">
+            <div className="bg-transparent">
               {requestsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -646,7 +648,7 @@ export default function Chat() {
                     return (
                       <div
                         key={request.id} 
-                        className="mx-4 mb-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg cursor-pointer hover:bg-[#2a2a2a] transition-colors"
+                        className="mx-4 mb-4 bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl cursor-pointer hover:bg-black/40 transition-all duration-300 hover:border-white/20 shadow-lg hover:shadow-xl"
                         onClick={() => {
                           // Allow clicking to enter chat for pending requests
                           if (isUserSender) {
