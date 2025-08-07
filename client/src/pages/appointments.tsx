@@ -20,7 +20,7 @@ import { useLocation } from "wouter";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, isBefore, isAfter } from "date-fns";
 import { es } from "date-fns/locale";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
-import CalendarTimeline from "@/components/calendar-timeline";
+// import CalendarTimeline from "@/components/calendar-timeline";
 
 interface Appointment {
   id: string;
@@ -162,9 +162,11 @@ export default function Appointments() {
 
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
-    return appointments.filter(appointment => 
+    const filtered = appointments.filter(appointment => 
       isSameDay(new Date(appointment.fecha), date)
     );
+    console.log(`📋 getAppointmentsForDate for ${format(date, 'yyyy-MM-dd')}: ${filtered.length} appointments`, filtered.map(apt => format(new Date(apt.fecha), 'HH:mm')));
+    return filtered;
   };
 
   // Get days in current month with appointment indicators
@@ -439,10 +441,12 @@ export default function Appointments() {
 
   // Calendar view for barbers
   const renderCalendarView = () => {
+    console.log('🔥 renderCalendarView called!');
     const today = new Date();
     const daysInMonth = getDaysInMonth();
     const timeSlots = generateTimeSlots();
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
+    console.log(`📋 Calendar view - Selected date: ${format(selectedDate, 'yyyy-MM-dd')}, appointments: ${appointmentsForSelectedDate.length}`);
     
     return (
       <div className="space-y-4">
@@ -707,13 +711,7 @@ export default function Appointments() {
           </TabsList>
 
           <TabsContent value="calendar" className="mt-6">
-            <CalendarTimeline 
-              appointments={appointments}
-              onSelectDay={setSelectedDate}
-              onContactUser={handleContactUser}
-              onConfirmAppointment={handleConfirmAppointment}
-              onRejectAppointment={handleRejectAppointment}
-            />
+            {renderCalendarView()}
           </TabsContent>
 
           <TabsContent value={activeTab} className="mt-6">
