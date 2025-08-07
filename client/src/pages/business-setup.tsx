@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { Building2, Home, MapPin } from "lucide-react";
+import { Building2, Home, MapPin, LogOut } from "lucide-react";
 
 const businessSetupSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -33,7 +33,7 @@ type BusinessSetupForm = z.infer<typeof businessSetupSchema>;
 export default function BusinessSetup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const queryClient = useQueryClient();
   const [isGettingLocation, setIsGettingLocation] = useState(false);
 
@@ -131,6 +131,11 @@ export default function BusinessSetup() {
     businessSetupMutation.mutate(data);
   };
 
+  const handleLogout = () => {
+    logout();
+    setLocation("/login");
+  };
+
   if (!user) {
     return <div>Cargando...</div>;
   }
@@ -138,6 +143,19 @@ export default function BusinessSetup() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-md mx-auto p-4">
+        {/* Logout button at the top */}
+        <div className="mb-4 flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="ghost"
+            size="sm"
+            className="text-gray-600 hover:text-red-600 hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Cerrar sesión
+          </Button>
+        </div>
+
         <Card>
           <CardHeader>
             <CardTitle className="text-center">

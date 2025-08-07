@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { Building2, Home, MapPin, Plus, Check } from "lucide-react";
+import { Building2, Home, MapPin, Plus, Check, LogOut } from "lucide-react";
 
 const businessSetupSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -32,7 +32,7 @@ type BusinessSetupForm = z.infer<typeof businessSetupSchema>;
 export default function BusinessSetupNew() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const queryClient = useQueryClient();
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [offreceServicioDomicilio, setOfreceServicioDomicilio] = useState(false);
@@ -122,6 +122,11 @@ export default function BusinessSetupNew() {
     businessSetupMutation.mutate(data);
   };
 
+  const handleLogout = () => {
+    logout();
+    setLocation("/login");
+  };
+
   if (!user || (user.rol !== "barbero" && user.rol !== "duenno")) {
     return (
       <div className="min-h-screen flex items-center justify-center premium-gradient">
@@ -138,14 +143,25 @@ export default function BusinessSetupNew() {
   return (
     <div className="min-h-screen premium-gradient">
       <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 px-6 py-4">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-xl font-semibold text-white">Set Up My Business</h1>
-          <p className="text-gray-300 mt-1">
-            {user.rol === "barbero" 
-              ? "Configure your barbershop information" 
-              : "Configure your business information"
-            }
-          </p>
+        <div className="max-w-2xl mx-auto flex justify-between items-center">
+          <div>
+            <h1 className="text-xl font-semibold text-white">Set Up My Business</h1>
+            <p className="text-gray-300 mt-1">
+              {user.rol === "barbero" 
+                ? "Configure your barbershop information" 
+                : "Configure your business information"
+              }
+            </p>
+          </div>
+          <Button
+            onClick={handleLogout}
+            variant="ghost"
+            size="sm"
+            className="text-gray-300 hover:text-red-400 hover:bg-red-500/10 glass-button-premium"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Cerrar sesión
+          </Button>
         </div>
       </div>
       <div className="max-w-2xl mx-auto p-4">
