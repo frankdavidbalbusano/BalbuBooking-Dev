@@ -227,20 +227,20 @@ export default function UserProfile() {
   const canBook = user?.rol === "cliente" && isBarberOrOwner;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 sticky top-0 z-20">
         <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLocation("/")}
-              className="mr-3 p-0 text-gray-600 hover:text-gray-900"
+              className="mr-3 p-0 text-white hover:text-white/80 hover:bg-white/10"
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="font-semibold text-lg text-gray-900">
+            <h1 className="font-semibold text-lg text-white drop-shadow-lg">
               {userProfile.nombre}
             </h1>
           </div>
@@ -252,7 +252,7 @@ export default function UserProfile() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocation("/business-profile-edit")}
-                className="p-2 text-gray-600 hover:text-gray-900"
+                className="p-2 text-white hover:text-white/80 hover:bg-white/10"
               >
                 <Edit className="w-5 h-5" />
               </Button>
@@ -273,10 +273,10 @@ export default function UserProfile() {
                   }
                 }}
                 disabled={followMutation.isPending}
-                className={`p-2 transition-colors ${
+                className={`p-2 transition-colors hover:bg-white/10 ${
                   isFollowingData 
-                    ? 'text-blue-600 hover:text-blue-700' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'text-blue-400 hover:text-blue-300' 
+                    : 'text-white hover:text-white/80'
                 }`}
               >
                 {followMutation.isPending ? (
@@ -293,7 +293,7 @@ export default function UserProfile() {
               variant="ghost"
               size="sm"
               onClick={handleShare}
-              className="p-2 text-gray-600 hover:text-gray-900"
+              className="p-2 text-white hover:text-white/80 hover:bg-white/10"
             >
               <Share className="w-5 h-5" />
             </Button>
@@ -302,41 +302,69 @@ export default function UserProfile() {
       </div>
 
       <div className="max-w-md mx-auto pb-24">
-        {/* Profile Header */}
-        <div className="bg-white px-6 py-6">
-          <div className="flex items-start space-x-4 mb-4">
-            <Avatar className="w-16 h-16">
-              <AvatarImage src={userProfile.profileImageUrl} alt={userProfile.nombre} />
-              <AvatarFallback className="bg-gray-200 text-xl">
-                {userProfile.nombre.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <h2 className="text-xl font-bold text-gray-900 mb-1">
+        {/* Hero Section with Background Image */}
+        <div className="relative h-80 overflow-hidden">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            {userProfile.business?.imagen || userProfile.business?.logoUrl ? (
+              <img 
+                src={userProfile.business.imagen || userProfile.business.logoUrl} 
+                alt={userProfile.nombre}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900"></div>
+            )}
+            {/* Dark overlay for text readability */}
+            <div className="absolute inset-0 bg-black/40"></div>
+          </div>
+          
+          {/* Profile Content Overlay */}
+          <div className="absolute inset-0 flex flex-col justify-end p-6">
+            <div className="text-white">
+              {/* Profile Avatar */}
+              <div className="mb-4">
+                <Avatar className="w-20 h-20 border-4 border-white/20 premium-avatar">
+                  <AvatarImage src={userProfile.profileImageUrl} alt={userProfile.nombre} />
+                  <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
+                    {userProfile.nombre.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+              
+              {/* Name and Title */}
+              <h2 className="text-2xl font-bold mb-2 text-white drop-shadow-lg">
                 {userProfile.nombre}
               </h2>
+              
               {userProfile.rol !== "cliente" && (
-                <Badge variant="secondary" className="mb-2">
-                  {userProfile.rol === "barbero" ? "Barber" : "Owner"}
-                </Badge>
+                <div className="mb-3">
+                  <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium">
+                    {userProfile.rol === "barbero" ? "Barbero Profesional" : "Propietario"}
+                  </span>
+                </div>
               )}
-              <div className="flex items-center space-x-4 text-sm text-gray-600">
-                <div className="flex items-center">
-                  <Star className="w-4 h-4 text-yellow-500 fill-current mr-1" />
-                  <span className="font-medium">{userProfile.rating || "4.5"}</span>
-                  <span className="ml-1">({userProfile.reviewsCount || "2"} reviews)</span>
+              
+              {/* Rating */}
+              <div className="flex items-center mb-3">
+                <div className="flex items-center bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                  {[...Array(5)].map((_, i) => (
+                    <Star 
+                      key={i} 
+                      className={`w-4 h-4 ${i < Math.floor(userProfile.rating || 4.5) ? 'text-yellow-400 fill-current' : 'text-white/50'}`} 
+                    />
+                  ))}
+                  <span className="ml-2 text-white font-semibold text-sm">
+                    {userProfile.rating || "4.5"} ({userProfile.reviewsCount || "2"})
+                  </span>
                 </div>
               </div>
-              {userProfile.telefono && (
-                <div className="flex items-center text-sm text-gray-600 mt-2">
-                  <Phone className="w-4 h-4 mr-1" />
-                  <span>{userProfile.telefono}</span>
-                </div>
-              )}
+              
+              {/* Business Location */}
               {userProfile.business?.direccion && (
-                <div className="flex items-center text-sm text-gray-600 mt-1">
-                  <MapPin className="w-4 h-4 mr-1" />
-                  <span>Trabaja en: {userProfile.business.nombre}</span>
+                <div className="flex items-center text-white/90">
+                  <MapPin className="w-4 h-4 mr-2" />
+                  <span className="text-sm font-medium">{userProfile.business.nombre}</span>
                 </div>
               )}
             </div>
@@ -344,79 +372,54 @@ export default function UserProfile() {
         </div>
 
         {/* About Section */}
-        <Card className="mx-6 mb-6">
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Sobre {userProfile.nombre}</h3>
-            <p className="text-gray-700 leading-relaxed">
+        <div className="px-6 py-6 bg-background">
+          <div className="premium-post-card p-6">
+            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center">
+              <User className="w-5 h-5 mr-2 text-primary" />
+              Sobre {userProfile.nombre}
+            </h3>
+            <p className="text-muted-foreground leading-relaxed">
               {userProfile.especialidades || 
                `Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia. ${userProfile.business ? `Trabaja en ${userProfile.business.nombre}.` : ''}`}
             </p>
-            {userProfile.business && (
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 text-blue-600 mr-2" />
-                  <span className="text-sm text-blue-700 font-medium">
-                    {userProfile.business.nombre} - {userProfile.business.direccion}
-                  </span>
-                </div>
+            {userProfile.telefono && (
+              <div className="mt-4 flex items-center text-muted-foreground">
+                <Phone className="w-4 h-4 mr-2" />
+                <span className="text-sm">{userProfile.telefono}</span>
               </div>
             )}
-          </CardContent>
-        </Card>
-
-        {/* Business Section */}
-        {userProfile.business && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Business</h3>
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                  {(userProfile.business.imagen || userProfile.business.logoUrl) ? (
-                    <img 
-                      src={userProfile.business.imagen || userProfile.business.logoUrl} 
-                      alt={userProfile.business.nombre} 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-bold text-gray-700 text-lg">
-                      {userProfile.business.nombre.charAt(0).toUpperCase()}
-                      {userProfile.business.nombre.split(' ')[1]?.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900">{userProfile.business.nombre}</h4>
-                  <p className="text-sm text-gray-600">{userProfile.business.direccion}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+          </div>
+        </div>
 
         {/* Services Section */}
         {userProfile?.services && userProfile.services.length > 0 && (
-          <Card className="mx-6 mb-6">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Servicios</h3>
+          <div className="px-6 pb-6">
+            <div className="premium-post-card p-6">
+              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+                <Star className="w-5 h-5 mr-2 text-primary" />
+                Servicios
+              </h3>
               <div className="space-y-4">
                 {userProfile.services.filter(s => s.isActive).map((service) => (
-                  <div key={service.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1">{service.nombre}</h4>
-                      <p className="text-sm text-gray-600 mb-2">{service.descripcion}</p>
-                      <div className="flex items-center text-sm text-gray-500">
-                        <Clock className="w-4 h-4 mr-1" />
-                        <span>{service.duracionMin} min</span>
+                  <div key={service.id} className="premium-button p-4 rounded-2xl hover:scale-[1.02] transition-all duration-300">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-foreground mb-1">{service.nombre}</h4>
+                        <p className="text-sm text-muted-foreground mb-2">{service.descripcion}</p>
+                        <div className="flex items-center text-sm text-muted-foreground">
+                          <Clock className="w-4 h-4 mr-1" />
+                          <span>{service.duracionMin} min</span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right ml-4">
-                      <span className="text-lg font-bold text-blue-600">${service.precio}</span>
+                      <div className="text-right ml-4">
+                        <span className="text-xl font-bold text-primary">${service.precio}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
 
         {/* Reviews Section */}
