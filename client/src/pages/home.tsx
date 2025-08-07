@@ -371,7 +371,7 @@ export default function Home() {
     <>
       <div 
         ref={scrollContainerRef}
-        className="overflow-y-auto h-screen app-background pt-8"
+        className="overflow-y-auto h-screen premium-gradient pt-8"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -508,8 +508,7 @@ export default function Home() {
                   Nuevas publicaciones aparecerán aquí
                 </p>
               </div>
-              {/* Extra padding for mobile scroll */}
-              <div className="h-24"></div>
+              
             </>
           ) : (
             <div className="text-center py-16 premium-post-card">
