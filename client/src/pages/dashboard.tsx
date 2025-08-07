@@ -166,21 +166,43 @@ export default function Dashboard() {
     followingCount: following.length,
   };
 
-  // Get real recent appointments (today and upcoming)
+  // Get real recent appointments - ordered by priority: pending, confirmed, upcoming
   const recentAppointments = appointments
-    .filter((apt: any) => new Date(apt.fecha) >= today)
-    .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
-    .slice(0, 3)
+    .filter((apt: any) => {
+      const aptDate = new Date(apt.fecha);
+      const currentDate = new Date();
+      currentDate.setHours(0, 0, 0, 0);
+      return aptDate >= currentDate; // Today and future appointments
+    })
+    .sort((a: any, b: any) => {
+      // Priority order: pendiente > confirmada > completada
+      const statusPriority = { pendiente: 0, confirmada: 1, completada: 2 };
+      const aPriority = statusPriority[a.estado as keyof typeof statusPriority] ?? 3;
+      const bPriority = statusPriority[b.estado as keyof typeof statusPriority] ?? 3;
+      
+      if (aPriority !== bPriority) {
+        return aPriority - bPriority;
+      }
+      
+      // If same status, sort by date/time
+      return new Date(a.fecha).getTime() - new Date(b.fecha).getTime();
+    })
+    .slice(0, 4) // Show more appointments
     .map((apt: any) => ({
       id: apt.id,
       clientName: apt.clienteName || 'Cliente', 
       service: apt.serviceName || 'Servicio',
+      date: new Date(apt.fecha).toLocaleDateString('es-ES', {
+        day: '2-digit',
+        month: '2-digit'
+      }),
       time: new Date(apt.fecha).toLocaleTimeString('es-ES', { 
         hour: '2-digit', 
         minute: '2-digit' 
       }),
       status: apt.estado,
       price: parseFloat(apt.totalPrice || '0'),
+      isToday: new Date(apt.fecha).toDateString() === today.toDateString(),
     }));
 
   // Get real recent posts
@@ -220,7 +242,7 @@ export default function Dashboard() {
             </div>
             <Button 
               onClick={handleCreatePost}
-              className="glass-card-premium border-white/20 text-white hover:bg-white/10"
+              className="bg-white/10 border-white/20 text-white hover:bg-white hover:text-black transition-all duration-300"
             >
               <Plus className="w-4 h-4 mr-2" />
               Crear Post
@@ -363,90 +385,140 @@ export default function Dashboard() {
         <div className="glass-card-premium">
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Today's Appointments</h3>
+              <h3 className="text-lg font-semibold text-white">Próximas Citas</h3>
               <Button 
                 onClick={handleViewAppointments}
                 variant="ghost" 
                 size="sm"
                 className="text-blue-400 hover:text-blue-300"
               >
-                View all
+                Ver todas
               </Button>
             </div>
             <div className="space-y-3">
-              {recentAppointments.map((appointment) => (
-                <div
-                  key={appointment.id}
-                  className="flex items-center justify-between p-3 premium-appointment-card rounded-lg"
-                >
-                  <div className="flex-1">
-                    <p className="font-medium text-white">{appointment.clientName}</p>
-                    <p className="text-sm text-gray-300">{appointment.service}</p>
-                    <div className="flex items-center text-xs text-gray-400 mt-1">
-                      <Clock className="w-3 h-3 mr-1" />
-                      {appointment.time}
+              {recentAppointments.length > 0 ? (
+                recentAppointments.map((appointment) => (
+                  <div
+                    key={appointment.id}
+                    className={`flex items-center justify-between p-4 rounded-xl border transition-all duration-300 ${
+                      appointment.status === 'pendiente' 
+                        ? 'bg-yellow-50/10 border-yellow-400/30' 
+                        : appointment.status === 'confirmada'
+                        ? 'bg-red-50/10 border-red-400/30'
+                        : 'bg-green-50/10 border-green-400/30'
+                    }`}
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-medium text-white">{appointment.clientName}</p>
+                        {appointment.isToday && (
+                          <Badge className="bg-blue-600 text-white text-xs px-2 py-0.5">
+                            Hoy
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-300 mb-1">{appointment.service}</p>
+                      <div className="flex items-center text-xs text-gray-400">
+                        <Clock className="w-3 h-3 mr-1" />
+                        {appointment.date} - {appointment.time}
+                      </div>
+                    </div>
+                    <div className="text-right flex flex-col items-end gap-2">
+                      <p className="font-semibold text-white">${appointment.price.toFixed(2)}</p>
+                      <Badge 
+                        className={`text-xs px-2 py-1 ${
+                          appointment.status === 'pendiente' 
+                            ? 'bg-yellow-600 text-white' 
+                            : appointment.status === 'confirmada'
+                            ? 'bg-red-600 text-white'
+                            : 'bg-green-600 text-white'
+                        }`}
+                      >
+                        {appointment.status === 'pendiente' ? 'Pendiente' : 
+                         appointment.status === 'confirmada' ? 'Confirmada' : 'Completada'}
+                      </Badge>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-white">${appointment.price}</p>
-                    <Badge 
-                      variant={appointment.status === "confirmed" ? "default" : "secondary"}
-                      className={appointment.status === "confirmed" ? "bg-green-600 text-white" : "bg-yellow-600 text-white"}
-                    >
-                      {appointment.status === "confirmed" ? "Confirmed" : "Pending"}
-                    </Badge>
+                ))
+              ) : (
+                <div className="text-center py-8">
+                  <div className="w-12 h-12 bg-white/10 rounded-full mx-auto flex items-center justify-center mb-3">
+                    <Calendar className="w-6 h-6 text-white/60" />
                   </div>
+                  <p className="text-white/60 text-sm">No hay citas próximas</p>
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </div>
 
-        {/* Recent Posts Performance */}
+        {/* My Posts Grid */}
         <div className="glass-card-premium">
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Posts Performance</h3>
+              <h3 className="text-lg font-semibold text-white">Mis Publicaciones</h3>
               <Button 
-                onClick={handleCreatePost}
+                onClick={() => setLocation("/my-feed-grid")}
                 variant="ghost" 
                 size="sm"
                 className="text-blue-400 hover:text-blue-300"
               >
-                <Plus className="w-4 h-4 mr-1" />
-                Create
+                Ver todas
               </Button>
             </div>
-            <div className="space-y-3">
-              {recentPosts.map((post) => (
-                <div
-                  key={post.id}
-                  className="flex items-center justify-between p-3 glass-card rounded-lg"
-                >
-                  <div className="flex-1">
-                    <p className="text-sm text-white mb-2">{post.content}</p>
-                    <div className="flex items-center space-x-4 text-xs text-gray-300">
-                      <div className="flex items-center">
-                        <Eye className="w-3 h-3 mr-1" />
-                        {post.views}
+            
+            {userPosts.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2">
+                {userPosts.slice(0, 9).map((post: any) => (
+                  <div
+                    key={post.id}
+                    className="aspect-square bg-white/5 rounded-lg overflow-hidden cursor-pointer hover:bg-white/10 transition-all duration-300 relative group"
+                    onClick={() => setLocation(`/post/${post.id}`)}
+                  >
+                    {post.imageUrls && post.imageUrls.length > 0 ? (
+                      <img
+                        src={post.imageUrls[0]}
+                        alt="Post"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-purple-500/20">
+                        <span className="text-white/60 text-2xl">📝</span>
                       </div>
-                      <div className="flex items-center">
-                        <Star className="w-3 h-3 mr-1" />
-                        {post.likes}
+                    )}
+                    
+                    {/* Hover overlay with stats */}
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="flex items-center space-x-4 text-white text-sm">
+                        <div className="flex items-center">
+                          <Star className="w-4 h-4 mr-1" />
+                          {post.likesCount || 0}
+                        </div>
+                        <div className="flex items-center">
+                          <MessageSquare className="w-4 h-4 mr-1" />
+                          {post.commentsCount || 0}
+                        </div>
                       </div>
-                      <div className="flex items-center">
-                        <MessageSquare className="w-3 h-3 mr-1" />
-                        {post.comments}
-                      </div>
-                      <span>{post.timeAgo}</span>
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-white/10 rounded-full mx-auto flex items-center justify-center mb-4">
+                  <Plus className="w-8 h-8 text-white/60" />
                 </div>
-              ))}
-            </div>
+                <p className="text-white/60 text-sm mb-4">Aún no has creado publicaciones</p>
+                <Button 
+                  onClick={handleCreatePost}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  size="sm"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Crear primera publicación
+                </Button>
+              </div>
+            )}
           </div>
         </div>
         
