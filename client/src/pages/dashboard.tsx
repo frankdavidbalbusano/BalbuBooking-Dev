@@ -19,7 +19,8 @@ import {
   UserPlus,
   User,
   UserX,
-  UserMinus
+  UserMinus,
+  Bell
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -345,6 +346,14 @@ export default function Dashboard() {
             >
               <TrendingUp className="w-4 h-4 mr-3" />
               Ver estadísticas
+            </Button>
+            <Button 
+              onClick={() => setLocation("/notification-settings")}
+              variant="outline" 
+              className="w-full justify-start"
+            >
+              <Bell className="w-4 h-4 mr-3" />
+              Configurar notificaciones
             </Button>
             </div>
           </div>

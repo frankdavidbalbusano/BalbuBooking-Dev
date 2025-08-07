@@ -15,6 +15,9 @@ import {
   chatRelationships,
   achievements,
   userAchievements,
+  notifications,
+  notificationPreferences,
+  pushSubscriptions,
   type User,
   type InsertUser,
   type Business,
@@ -39,7 +42,6 @@ import {
   type InsertAchievement,
   type UserAchievement,
   type InsertUserAchievement,
-  notifications,
   type Notification,
   type InsertNotification,
 } from "@shared/schema";
@@ -168,6 +170,16 @@ export interface IStorage {
   getNotifications(userId: string): Promise<Notification[]>;
   markNotificationAsRead(notificationId: string): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
+  
+  // Notification Preferences
+  getNotificationPreferences(userId: string): Promise<any>;
+  updateNotificationPreferences(userId: string, preferences: any): Promise<any>;
+  createDefaultNotificationPreferences(userId: string): Promise<any>;
+  
+  // Push Subscriptions
+  createPushSubscription(subscription: any): Promise<any>;
+  getPushSubscriptions(userId: string): Promise<any[]>;
+  removePushSubscription(userId: string, endpoint: string): Promise<void>;
 
   // Achievements
   getAllAchievements(): Promise<Achievement[]>;
@@ -2343,6 +2355,88 @@ export class DatabaseStorage implements IStorage {
       .update(notifications)
       .set({ isRead: true })
       .where(eq(notifications.userId, userId));
+  }
+
+  async getNotificationPreferences(userId: string): Promise<any> {
+    let prefs = await db
+      .select()
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.userId, userId))
+      .limit(1);
+    
+    if (prefs.length === 0) {
+      // Create default preferences if they don't exist
+      return await this.createDefaultNotificationPreferences(userId);
+    }
+    
+    return prefs[0];
+  }
+
+  async updateNotificationPreferences(userId: string, preferences: any): Promise<any> {
+    const [updatedPrefs] = await db
+      .update(notificationPreferences)
+      .set({
+        ...preferences,
+        actualizadoEn: new Date()
+      })
+      .where(eq(notificationPreferences.userId, userId))
+      .returning();
+    
+    return updatedPrefs;
+  }
+
+  async createDefaultNotificationPreferences(userId: string): Promise<any> {
+    const [newPrefs] = await db
+      .insert(notificationPreferences)
+      .values({
+        userId,
+        appointmentCreated: true,
+        appointmentConfirmed: true,
+        appointmentCancelled: true,
+        appointmentRejected: true,
+        appointmentReminder: true,
+        newFollower: true,
+        newLike: true,
+        newComment: true,
+        enablePushNotifications: true,
+        enableSmsNotifications: true,
+        enableEmailNotifications: false,
+        quietHoursStart: "22:00",
+        quietHoursEnd: "08:00",
+        enableQuietHours: true
+      })
+      .returning();
+    
+    return newPrefs;
+  }
+
+  async createPushSubscription(subscription: any): Promise<any> {
+    const [newSubscription] = await db
+      .insert(pushSubscriptions)
+      .values(subscription)
+      .returning();
+    
+    return newSubscription;
+  }
+
+  async getPushSubscriptions(userId: string): Promise<any[]> {
+    return await db
+      .select()
+      .from(pushSubscriptions)
+      .where(and(
+        eq(pushSubscriptions.userId, userId),
+        eq(pushSubscriptions.isActive, true)
+      ));
+  }
+
+  async removePushSubscription(userId: string, endpoint: string): Promise<void> {
+    await db
+      .update(pushSubscriptions)
+      .set({ isActive: false })
+      .where(and(
+        eq(pushSubscriptions.userId, userId),
+        eq(pushSubscriptions.endpoint, endpoint)
+      ));
   }
 
   // Auto-update appointment statuses based on time

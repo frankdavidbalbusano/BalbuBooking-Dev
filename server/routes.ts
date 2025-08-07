@@ -678,29 +678,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Create notification for client
-      const notificationMessage = `Lo sentimos, tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido cancelada. Puedes contactar al barbero para más información.`;
+      const notificationMessage = `Lo sentimos, tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido rechazada. Puedes buscar otras opciones disponibles.`;
 
-      await storage.createNotification({
+      const notification = await storage.createNotification({
         userId: appointment.clienteId,
-        title: "Cita Cancelada",
+        title: "Cita Rechazada",
         message: notificationMessage,
-        type: "appointment_cancelled",
+        type: "appointment_rejected",
         relatedId: appointmentId,
-        sentViaSms: false
+        sentViaSms: false,
+        sentViaPush: false
       });
+
+      // Send push notification
+      try {
+        const { sendPushNotification } = await import('./push-notifications');
+        await sendPushNotification(appointment.clienteId, {
+          title: "Cita Rechazada",
+          message: notificationMessage,
+          type: "appointment_rejected",
+          relatedId: appointmentId,
+          icon: '/icon-192x192.png'
+        });
+        console.log(`Push notification sent for appointment rejection: ${appointmentId}`);
+      } catch (pushError) {
+        console.error('Failed to send push notification:', pushError);
+      }
 
       // Send SMS notification if client has phone
       if (client?.phone) {
         await sendSmsNotification(client.phone, notificationMessage);
         
         // Update notification to mark as sent via SMS
+        // Mark original notification as sent via SMS
         await storage.createNotification({
           userId: appointment.clienteId,
-          title: "Cita Cancelada",
+          title: "Cita Rechazada",
           message: notificationMessage,
-          type: "appointment_cancelled",
+          type: "appointment_rejected",
           relatedId: appointmentId,
-          sentViaSms: true
+          sentViaSms: true,
+          sentViaPush: false
         });
       }
 
@@ -714,6 +732,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error rejecting appointment:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+  
+  // Notification Preferences
+  app.get("/api/notifications/preferences", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const preferences = await storage.getNotificationPreferences(req.user!.id);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error getting notification preferences:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/notifications/preferences", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const updatedPreferences = await storage.updateNotificationPreferences(req.user!.id, req.body);
+      res.json(updatedPreferences);
+    } catch (error) {
+      console.error("Error updating notification preferences:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Push Notifications
+  app.post("/api/push-notifications/subscribe", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { endpoint, keys } = req.body;
+      
+      if (!endpoint || !keys?.p256dh || !keys?.auth) {
+        return res.status(400).json({ message: "Invalid subscription data" });
+      }
+
+      const subscription = await storage.createPushSubscription({
+        userId: req.user!.id,
+        endpoint,
+        p256dhKey: keys.p256dh,
+        authKey: keys.auth,
+        userAgent: req.headers['user-agent'] || null
+      });
+
+      res.json({ success: true, subscriptionId: subscription.id });
+    } catch (error) {
+      console.error("Error creating push subscription:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/push-notifications/unsubscribe", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { endpoint } = req.body;
+      
+      if (!endpoint) {
+        return res.status(400).json({ message: "Endpoint is required" });
+      }
+
+      await storage.removePushSubscription(req.user!.id, endpoint);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing push subscription:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/push-notifications/vapid-key", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { getVapidPublicKey } = await import('./push-notifications');
+      const publicKey = getVapidPublicKey();
+      console.log('📧 Sending VAPID public key to client:', publicKey?.substring(0, 20) + '...');
+      res.json({ publicKey });
+    } catch (error) {
+      console.error('Error getting VAPID public key:', error);
+      res.status(500).json({ error: 'Failed to get VAPID public key' });
     }
   });
   

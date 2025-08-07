@@ -49,6 +49,7 @@ const SelectBarber = lazy(() => import("./pages/select-barber"));
 const AddReview = lazy(() => import("./pages/add-review"));
 const ScheduleConfig = lazy(() => import("./pages/schedule-config"));
 const Achievements = lazy(() => import("./pages/achievements"));
+const NotificationSettings = lazy(() => import("./pages/notification-settings"));
 
 
 function AppRouter() {
@@ -221,6 +222,12 @@ function AppRouter() {
           <Route path="/business-profile-edit">
             <ProtectedRoute requiredRoles={["barbero", "duenno"]}>
               <BusinessProfileEdit />
+            </ProtectedRoute>
+          </Route>
+          
+          <Route path="/notification-settings">
+            <ProtectedRoute>
+              <NotificationSettings />
             </ProtectedRoute>
           </Route>
           

@@ -201,10 +201,54 @@ export const notifications = pgTable("notifications", {
   userId: uuid("user_id").references(() => users.id).notNull(),
   title: text("title").notNull(),
   message: text("message").notNull(),
-  type: text("type", { enum: ["appointment_created", "appointment_confirmed", "appointment_cancelled", "general"] }).notNull(),
+  type: text("type", { enum: ["appointment_created", "appointment_confirmed", "appointment_cancelled", "appointment_rejected", "new_follower", "new_like", "new_comment", "general"] }).notNull(),
   relatedId: uuid("related_id"), // appointment ID, post ID, etc.
   isRead: boolean("is_read").default(false).notNull(),
   sentViaSms: boolean("sent_via_sms").default(false).notNull(),
+  sentViaPush: boolean("sent_via_push").default(false).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+// User notification preferences
+export const notificationPreferences = pgTable("notification_preferences", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull().unique(),
+  
+  // Appointment notifications
+  appointmentCreated: boolean("appointment_created").default(true).notNull(),
+  appointmentConfirmed: boolean("appointment_confirmed").default(true).notNull(),
+  appointmentCancelled: boolean("appointment_cancelled").default(true).notNull(),
+  appointmentRejected: boolean("appointment_rejected").default(true).notNull(),
+  appointmentReminder: boolean("appointment_reminder").default(true).notNull(),
+  
+  // Social notifications
+  newFollower: boolean("new_follower").default(true).notNull(),
+  newLike: boolean("new_like").default(true).notNull(),
+  newComment: boolean("new_comment").default(true).notNull(),
+  
+  // Delivery preferences
+  enablePushNotifications: boolean("enable_push_notifications").default(true).notNull(),
+  enableSmsNotifications: boolean("enable_sms_notifications").default(true).notNull(),
+  enableEmailNotifications: boolean("enable_email_notifications").default(false).notNull(),
+  
+  // Quiet hours
+  quietHoursStart: text("quiet_hours_start").default("22:00"), // 10 PM
+  quietHoursEnd: text("quiet_hours_end").default("08:00"), // 8 AM
+  enableQuietHours: boolean("enable_quiet_hours").default(true).notNull(),
+  
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+  actualizadoEn: timestamp("actualizado_en").defaultNow().notNull(),
+});
+
+// Push notification subscriptions (for Web Push API)
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  endpoint: text("endpoint").notNull(),
+  p256dhKey: text("p256dh_key").notNull(),
+  authKey: text("auth_key").notNull(),
+  userAgent: text("user_agent"),
+  isActive: boolean("is_active").default(true).notNull(),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
@@ -502,6 +546,17 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
   creadoEn: true,
 });
 
+export const insertNotificationPreferencesSchema = createInsertSchema(notificationPreferences).omit({
+  id: true,
+  creadoEn: true,
+  actualizadoEn: true,
+});
+
+export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({
+  id: true,
+  creadoEn: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -531,6 +586,10 @@ export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+export type InsertNotificationPreferences = z.infer<typeof insertNotificationPreferencesSchema>;
+export type PushSubscription = typeof pushSubscriptions.$inferSelect;
+export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
 
 export const insertAchievementSchema = createInsertSchema(achievements).omit({
   id: true,
