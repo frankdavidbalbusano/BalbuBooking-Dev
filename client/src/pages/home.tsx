@@ -67,9 +67,18 @@ export default function Home() {
   useEffect(() => {
     if (followingData && Array.isArray(followingData)) {
       const followingIds = new Set(followingData.map((follow: any) => follow.followingId));
+      
+      // Only update if this is the initial load or if the server data differs significantly from our current state
       setFollowingUsers(prev => {
         const prevIds = Array.from(prev).sort().join(',');
         const newIds = Array.from(followingIds).sort().join(',');
+        
+        // If we have no previous data, always update
+        if (prev.size === 0 && followingIds.size > 0) {
+          return followingIds;
+        }
+        
+        // Only update if there's a significant difference (not just optimistic updates)
         return prevIds !== newIds ? followingIds : prev;
       });
     }
@@ -218,11 +227,15 @@ export default function Home() {
         throw new Error("Failed to toggle follow");
       }
 
-      // Invalidate related queries in background for consistency
+      // Invalidate related queries in background for consistency, but skip following to avoid overriding optimistic update
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "followers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "is-following"] });
+      
+      // Only invalidate following after a short delay to ensure server has processed the change
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+      }, 500);
       
     } catch (error) {
       console.error("Error toggling follow:", error);
