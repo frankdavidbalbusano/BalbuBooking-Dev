@@ -20,25 +20,25 @@ export default function ServiceCard({
 }: ServiceCardProps) {
   return (
     <div 
-      className="premium-post-card rounded-xl p-4 shadow-sm border border-border cursor-pointer hover:shadow-md transition-shadow"
+      className="glass-card-premium rounded-xl p-4 cursor-pointer hover:opacity-90 transition-opacity"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
-          <h3 className="font-semibold text-foreground mb-1">{name}</h3>
-          <p className="text-sm text-muted-foreground mb-2">{description}</p>
+          <h3 className="font-semibold text-white mb-1">{name}</h3>
+          <p className="text-sm text-gray-300 mb-2">{description}</p>
         </div>
         <div className="text-right">
-          <div className="font-bold text-primary text-lg">{price}</div>
+          <div className="font-bold text-blue-400 text-lg">{price}</div>
           {!isActive && (
-            <Badge variant="secondary" className="text-xs">
+            <Badge variant="secondary" className="text-xs bg-gray-600 text-gray-300">
               Inactivo
             </Badge>
           )}
         </div>
       </div>
       
-      <div className="flex items-center text-sm text-muted-foreground">
+      <div className="flex items-center text-sm text-gray-400">
         <Clock className="w-4 h-4 mr-1" />
         <span>{duration} min</span>
       </div>

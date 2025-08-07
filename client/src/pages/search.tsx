@@ -323,18 +323,18 @@ export default function Search() {
               <span className="text-[#70ffa5]">Ubicación detectada - Mostrando resultados cercanos</span>
             </div>
           ) : (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-center text-blue-800 text-sm mb-2">
+            <div className="glass-card-premium p-4">
+              <div className="flex items-center text-blue-300 text-sm mb-2">
                 <MapPin className="w-4 h-4 mr-2" />
                 <span className="font-medium">Habilita la ubicación para mejores resultados</span>
               </div>
-              <p className="text-blue-700 text-xs">
+              <p className="text-gray-300 text-xs">
                 Permitir acceso a la ubicación te ayudará a encontrar barberías cerca de ti
               </p>
               <Button
                 onClick={() => window.location.reload()}
                 size="sm"
-                className="mt-2 bg-blue-600 text-white"
+                className="mt-2 bg-blue-600 text-white hover:bg-blue-700"
               >
                 Habilitar Ubicación
               </Button>

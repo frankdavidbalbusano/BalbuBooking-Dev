@@ -28,7 +28,7 @@ export default function BarberCard({
 
   return (
     <div 
-      className="premium-post-card rounded-xl p-4 shadow-sm border border-border cursor-pointer hover:shadow-md transition-shadow"
+      className="glass-card-premium rounded-xl p-4 cursor-pointer hover:opacity-90 transition-opacity"
       onClick={onClick}
     >
       <div className="flex items-center space-x-3 mb-3">
@@ -39,10 +39,10 @@ export default function BarberCard({
         />
         <div className="flex-1">
           <div className="flex items-center space-x-2 mb-1">
-            <span className="font-semibold text-foreground">{name}</span>
+            <span className="font-semibold text-white">{name}</span>
             <Badge 
               variant={role === "shop_owner" ? "destructive" : "default"}
-              className={role === "shop_owner" ? "badge-shop-owner" : "badge-barber"}
+              className={role === "shop_owner" ? "bg-red-600 text-white" : "bg-blue-600 text-white"}
             >
               {role === "shop_owner" ? "Shop Owner" : "Barber"}
             </Badge>
@@ -50,22 +50,22 @@ export default function BarberCard({
           <div className="flex items-center space-x-2">
             <div className="flex items-center space-x-1">
               <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              <span className="text-sm font-medium text-foreground">{rating}</span>
-              <span className="text-sm text-muted-foreground">({reviewCount})</span>
+              <span className="text-sm font-medium text-white">{rating}</span>
+              <span className="text-sm text-gray-300">({reviewCount})</span>
             </div>
             {!isAvailable && (
-              <span className="text-xs text-red-500 font-medium">• No disponible</span>
+              <span className="text-xs text-red-400 font-medium">• No disponible</span>
             )}
           </div>
         </div>
       </div>
       
-      <div className="text-sm text-muted-foreground mb-2">
+      <div className="text-sm text-gray-300 mb-2">
         {specialties.join(", ")}
       </div>
       
       {location && (
-        <div className="flex items-center text-xs text-muted-foreground">
+        <div className="flex items-center text-xs text-gray-400">
           <MapPin className="w-3 h-3 mr-1" />
           {location}
         </div>
