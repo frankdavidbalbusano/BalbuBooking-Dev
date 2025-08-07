@@ -812,8 +812,8 @@ export default function Appointments() {
                               <Button
                                 onClick={() => handleRejectAppointment(appointment.id)}
                                 size="sm"
-                                variant="outline"
-                                className="text-red-600 border-red-600 hover:bg-red-50"
+                                variant="destructive"
+                                className="bg-red-600 hover:bg-red-700 text-white font-medium"
                               >
                                 <X className="w-4 h-4 mr-1" />
                                 Rechazar
