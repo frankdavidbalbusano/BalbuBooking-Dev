@@ -1062,10 +1062,18 @@ export class DatabaseStorage implements IStorage {
 
   async deletePost(id: string): Promise<void> {
     // Delete related data first to avoid foreign key constraint violations
-    await db.delete(postLikes).where(eq(postLikes.postId, id));
+    // 1. Delete comment likes first (they reference comments)
+    await db.delete(commentLikes).where(
+      sql`comment_id IN (SELECT id FROM post_comments WHERE post_id = ${id})`
+    );
+    
+    // 2. Delete post comments
     await db.delete(postComments).where(eq(postComments.postId, id));
     
-    // Then delete the post
+    // 3. Delete post likes
+    await db.delete(postLikes).where(eq(postLikes.postId, id));
+    
+    // 4. Finally delete the post
     await db.delete(posts).where(eq(posts.id, id));
   }
 

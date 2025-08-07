@@ -62,7 +62,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
 
   // Auto-scroll to current time when component loads or date changes
   useEffect(() => {
-    if (timelineRef.current && isToday(selectedDate)) {
+    if (timelineRef.current && isToday(selectedDate) && timelineData?.hasAppointments) {
       const scrollToCurrentTime = () => {
         const currentTimeElement = timelineRef.current?.querySelector('[data-current-time="true"]');
         if (currentTimeElement) {
@@ -80,7 +80,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       const timeoutId = setTimeout(scrollToCurrentTime, 100);
       return () => clearTimeout(timeoutId);
     }
-  }, [selectedDate, timelineData.hasAppointments]);
+  }, [selectedDate, timelineData?.hasAppointments]);
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
