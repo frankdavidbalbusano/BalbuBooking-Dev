@@ -7,6 +7,7 @@ import {
   posts,
   postLikes,
   postComments,
+  commentLikes,
   reviews,
   follows,
   chatConversations,
@@ -106,6 +107,13 @@ export interface IStorage {
   likePost(postId: string, userId: string): Promise<void>;
   unlikePost(postId: string, userId: string): Promise<void>;
   commentOnPost(postId: string, userId: string, content: string): Promise<void>;
+  
+  // Comment management
+  addComment(postId: string, userId: string, content: string, parentCommentId?: string): Promise<any>;
+  deleteComment(commentId: string): Promise<void>;
+  likeComment(commentId: string, userId: string): Promise<void>;
+  unlikeComment(commentId: string, userId: string): Promise<void>;
+  updateComment(commentId: string, content: string): Promise<any>;
 
   // Reviews
   getReview(id: string): Promise<Review | undefined>;
@@ -1042,10 +1050,10 @@ export class DatabaseStorage implements IStorage {
     await db.delete(posts).where(eq(posts.id, id));
   }
 
-  async addComment(postId: string, userId: string, content: string): Promise<any> {
+  async addComment(postId: string, userId: string, content: string, parentCommentId?: string): Promise<any> {
     const [comment] = await db
       .insert(postComments)
-      .values({ postId, userId, content })
+      .values({ postId, userId, content, parentCommentId: parentCommentId || null })
       .returning();
     
     // Increment comment count
@@ -2073,26 +2081,139 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-  async getCommentsByPost(postId: string): Promise<any[]> {
-    return await db
+  async getCommentsByPost(postId: string, currentUserId?: string): Promise<any[]> {
+    // Get all parent comments (comments without parentCommentId)
+    const parentComments = await db
       .select({
         id: postComments.id,
         content: postComments.content,
         creadoEn: postComments.creadoEn,
         userId: postComments.userId,
         userName: users.nombre,
-        userProfileImage: users.profileImageUrl,
+        userAvatar: users.profileImageUrl,
+        parentCommentId: postComments.parentCommentId,
+        likesCount: postComments.likesCount,
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM comment_likes WHERE comment_likes.comment_id = post_comments.id AND comment_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
       })
       .from(postComments)
       .leftJoin(users, eq(postComments.userId, users.id))
-      .where(eq(postComments.postId, postId))
+      .where(and(
+        eq(postComments.postId, postId),
+        sql`parent_comment_id IS NULL` // Only parent comments
+      ))
       .orderBy(desc(postComments.creadoEn));
+
+    // Get all replies for these comments
+    const allReplies = await db
+      .select({
+        id: postComments.id,
+        content: postComments.content,
+        creadoEn: postComments.creadoEn,
+        userId: postComments.userId,
+        userName: users.nombre,
+        userAvatar: users.profileImageUrl,
+        parentCommentId: postComments.parentCommentId,
+        likesCount: postComments.likesCount,
+        isLiked: currentUserId ? 
+          sql<boolean>`EXISTS(SELECT 1 FROM comment_likes WHERE comment_likes.comment_id = post_comments.id AND comment_likes.user_id = ${currentUserId})` : 
+          sql<boolean>`false`,
+      })
+      .from(postComments)
+      .leftJoin(users, eq(postComments.userId, users.id))
+      .where(and(
+        eq(postComments.postId, postId),
+        sql`parent_comment_id IS NOT NULL` // Only replies
+      ))
+      .orderBy(asc(postComments.creadoEn)); // Replies ordered oldest first
+
+    // Group replies by parent comment
+    const repliesByParent: { [key: string]: any[] } = {};
+    allReplies.forEach(reply => {
+      if (reply.parentCommentId) {
+        if (!repliesByParent[reply.parentCommentId]) {
+          repliesByParent[reply.parentCommentId] = [];
+        }
+        repliesByParent[reply.parentCommentId].push(reply);
+      }
+    });
+
+    // Attach replies to parent comments
+    return parentComments.map(comment => ({
+      ...comment,
+      repliesCount: repliesByParent[comment.id]?.length || 0,
+      replies: repliesByParent[comment.id] || []
+    }));
   }
 
   async blockUser(blockerId: string, blockedId: string): Promise<void> {
     // Implementation would require a blocks table in schema
     // For now, just a placeholder
     console.log(`User ${blockerId} blocked user ${blockedId}`);
+  }
+
+  // Comment management functions
+  async deleteComment(commentId: string): Promise<void> {
+    // Delete all replies to this comment first
+    await db.delete(postComments).where(eq(postComments.parentCommentId, commentId));
+    // Delete comment likes
+    await db.delete(commentLikes).where(eq(commentLikes.commentId, commentId));
+    // Delete the comment itself
+    await db.delete(postComments).where(eq(postComments.id, commentId));
+  }
+
+  async likeComment(commentId: string, userId: string): Promise<void> {
+    // Check if already liked
+    const existingLike = await db
+      .select()
+      .from(commentLikes)
+      .where(and(
+        eq(commentLikes.commentId, commentId),
+        eq(commentLikes.userId, userId)
+      ))
+      .limit(1);
+
+    if (existingLike.length === 0) {
+      // Add like
+      await db.insert(commentLikes).values({ commentId, userId });
+      
+      // Update comment likes count
+      await db
+        .update(postComments)
+        .set({ 
+          likesCount: sql`${postComments.likesCount} + 1`
+        })
+        .where(eq(postComments.id, commentId));
+    }
+  }
+
+  async unlikeComment(commentId: string, userId: string): Promise<void> {
+    // Remove like
+    await db
+      .delete(commentLikes)
+      .where(and(
+        eq(commentLikes.commentId, commentId),
+        eq(commentLikes.userId, userId)
+      ));
+
+    // Update comment likes count
+    await db
+      .update(postComments)
+      .set({ 
+        likesCount: sql`GREATEST(${postComments.likesCount} - 1, 0)`
+      })
+      .where(eq(postComments.id, commentId));
+  }
+
+  async updateComment(commentId: string, content: string): Promise<any> {
+    const [updatedComment] = await db
+      .update(postComments)
+      .set({ content })
+      .where(eq(postComments.id, commentId))
+      .returning();
+
+    return updatedComment;
   }
 
   async unblockUser(blockerId: string, blockedId: string): Promise<void> {

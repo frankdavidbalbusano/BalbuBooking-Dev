@@ -1536,10 +1536,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Comments routes
-  app.get("/api/posts/:id/comments", async (req, res) => {
+  app.get("/api/posts/:id/comments", async (req: AuthenticatedRequest, res) => {
     try {
       const postId = req.params.id;
-      const comments = await storage.getCommentsByPost(postId);
+      const currentUserId = req.user?.id; // User might not be logged in
+      const comments = await storage.getCommentsByPost(postId, currentUserId);
       res.json(comments);
     } catch (error) {
       console.error("Error fetching comments:", error);
@@ -1569,6 +1570,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add reply to comment
+  app.post("/api/posts/:postId/comments/:commentId/replies", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = req.params.postId;
+      const parentCommentId = req.params.commentId;
+      const userId = req.user!.id;
+      const { content } = req.body;
+      
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ message: "Reply content is required" });
+      }
+      
+      const reply = await storage.addComment(postId, userId, content.trim(), parentCommentId);
+      
+      // Broadcast reply event to all WebSocket clients
+      broadcastUpdate("comment_replied", { postId, parentCommentId, userId, reply });
+      
+      res.status(201).json(reply);
+    } catch (error) {
+      console.error("Error adding reply:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Like/Unlike comment
+  app.post("/api/comments/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const commentId = req.params.id;
+      const userId = req.user!.id;
+      
+      await storage.likeComment(commentId, userId);
+      
+      // Broadcast like event
+      broadcastUpdate("comment_liked", { commentId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error liking comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/comments/:id/like", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const commentId = req.params.id;
+      const userId = req.user!.id;
+      
+      await storage.unlikeComment(commentId, userId);
+      
+      // Broadcast unlike event
+      broadcastUpdate("comment_unliked", { commentId, userId });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unliking comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.delete("/api/comments/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const commentId = req.params.id;
@@ -1580,6 +1640,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting comment:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update comment
+  app.put("/api/comments/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const commentId = req.params.id;
+      const { content } = req.body;
+      
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ message: "Comment content is required" });
+      }
+      
+      const updatedComment = await storage.updateComment(commentId, content.trim());
+      
+      // Broadcast comment update
+      broadcastUpdate("comment_updated", { commentId, content: content.trim() });
+      
+      res.json(updatedComment);
+    } catch (error) {
+      console.error("Error updating comment:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -2857,7 +2939,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   } catch (routeError) {
     console.error("🚨 ERROR DURING ROUTE REGISTRATION:", routeError);
-    console.error("🚨 Stack trace:", routeError.stack);
+    console.error("🚨 Stack trace:", (routeError as Error).stack);
     throw routeError;
   }
 }

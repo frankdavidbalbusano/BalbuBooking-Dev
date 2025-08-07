@@ -118,12 +118,21 @@ export const postLikes = pgTable("post_likes", {
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
+export const commentLikes = pgTable("comment_likes", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  commentId: uuid("comment_id").references(() => postComments.id).notNull(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
 // Comments system
 export const postComments = pgTable("post_comments", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   postId: uuid("post_id").references(() => posts.id).notNull(),
   userId: uuid("user_id").references(() => users.id).notNull(),
+  parentCommentId: uuid("parent_comment_id").references(() => postComments.id), // For nested replies
   content: text("content").notNull(),
+  likesCount: integer("likes_count").default(0),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

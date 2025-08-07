@@ -191,10 +191,11 @@ export default function InstagramCommentsPanel({
 
   const handleLikeComment = async (commentId: string) => {
     try {
-      // Optimistic update
+      // Optimistic update for nested structure (comments and replies)
       queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
         if (!oldData) return oldData;
         return oldData.map((comment: Comment) => {
+          // Check if it's a main comment
           if (comment.id === commentId) {
             return {
               ...comment,
@@ -202,11 +203,28 @@ export default function InstagramCommentsPanel({
               likesCount: comment.isLiked ? (comment.likesCount || 1) - 1 : (comment.likesCount || 0) + 1
             };
           }
+          // Check if it's a reply within this comment
+          if (comment.replies) {
+            const updatedReplies = comment.replies.map((reply: Reply) => {
+              if (reply.id === commentId) {
+                return {
+                  ...reply,
+                  isLiked: !reply.isLiked,
+                  likesCount: reply.isLiked ? (reply.likesCount || 1) - 1 : (reply.likesCount || 0) + 1
+                };
+              }
+              return reply;
+            });
+            return {
+              ...comment,
+              replies: updatedReplies
+            };
+          }
           return comment;
         });
       });
 
-      await apiRequest("POST", `/api/posts/${postId}/comments/${commentId}/like`);
+      await apiRequest("POST", `/api/comments/${commentId}/like`);
     } catch (error) {
       console.error("Error liking comment:", error);
       // Revert optimistic update on error
@@ -445,8 +463,8 @@ export default function InstagramCommentsPanel({
                                     className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 mt-1"
                                   >
                                     {showReplies.has(comment.id) 
-                                      ? `Hide replies` 
-                                      : `View ${comment.repliesCount} ${comment.repliesCount === 1 ? 'reply' : 'replies'}`
+                                      ? `Ocultar respuestas` 
+                                      : `Ver ${comment.repliesCount} ${comment.repliesCount === 1 ? 'respuesta' : 'respuestas'}`
                                     }
                                   </button>
                                 )}
