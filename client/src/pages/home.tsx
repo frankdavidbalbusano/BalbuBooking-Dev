@@ -393,7 +393,7 @@ export default function Home() {
                 pullDistance > 60 ? 'text-blue-600' : 'text-gray-400'
               }`} 
             />
-            <span className="text-sm font-medium">
+            <span className="text-sm font-medium text-foreground">
               {isRefreshing ? 'Actualizando...' : pullDistance > 60 ? 'Suelta para actualizar' : 'Desliza para actualizar'}
             </span>
           </div>
@@ -433,7 +433,7 @@ export default function Home() {
             className="w-full premium-button-primary mb-6 py-4 text-base font-medium"
           >
             <Plus className="w-6 h-6 mr-2" />
-            Share your work
+            Comparte tu trabajo
           </Button>
         )}
 
@@ -441,16 +441,16 @@ export default function Home() {
         {!isAuthenticated && (
           <div className="premium-post-card p-8 mb-6 text-center">
             <h3 className="text-2xl font-bold text-foreground mb-4">
-              Welcome to BarberConnect!
+              ¡Bienvenido a BarberConnect!
             </h3>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.
+              Descubre barberos increíbles y sus últimos trabajos. Únete a nuestra comunidad para reservar citas y conectar con profesionales.
             </p>
             <Button 
               onClick={handleJoinNow}
               className="premium-button-primary font-semibold py-4 px-8"
             >
-              Join Now
+              Únete Ahora
             </Button>
           </div>
         )}

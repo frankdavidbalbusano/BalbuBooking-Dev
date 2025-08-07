@@ -217,8 +217,8 @@ export default function PostCard({
               {post.userAvatar ? (
                 <AvatarImage src={post.userAvatar} alt={post.userName} className="object-cover" />
               ) : null}
-              <AvatarFallback className="bg-gray-200">
-                <User className="w-5 h-5 text-gray-500" />
+              <AvatarFallback className="bg-muted">
+                <User className="w-5 h-5 text-muted-foreground" />
               </AvatarFallback>
             </Avatar>
             <div>
@@ -250,17 +250,17 @@ export default function PostCard({
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-8 h-8 p-0 text-gray-500 hover:text-gray-700"
+                className="w-8 h-8 p-0 text-muted-foreground hover:text-foreground premium-button"
                 onClick={(e) => e.stopPropagation()}
               >
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-80 p-0 bg-white rounded-2xl">
-              <DialogTitle className="sr-only">Post Options</DialogTitle>
+            <DialogContent className="w-80 p-0 premium-post-card border-border">
+              <DialogTitle className="sr-only">Opciones del Post</DialogTitle>
               <div className="p-6">
                 <div className="text-center mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900">Post Options</h3>
+                  <h3 className="text-lg font-semibold text-foreground">Opciones del Post</h3>
                 </div>
                 
                 <div className="space-y-1">
@@ -272,19 +272,19 @@ export default function PostCard({
                           setShowOptionsModal(false);
                           setLocation(`/edit-post/${post.id}`);
                         }}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
                       >
-                        <Edit className="w-5 h-5 text-blue-600" />
-                        <span className="text-blue-600 font-medium">Editar Post</span>
+                        <Edit className="w-5 h-5 text-primary" />
+                        <span className="text-primary font-medium">Editar Post</span>
                       </button>
                       
                       {/* Delete Post - Only for post owner */}
                       <button
                         onClick={handleDeletePost}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
                       >
-                        <Trash2 className="w-5 h-5 text-red-500" />
-                        <span className="text-red-500 font-medium">Eliminar Post</span>
+                        <Trash2 className="w-5 h-5 text-destructive" />
+                        <span className="text-destructive font-medium">Eliminar Post</span>
                       </button>
                     </>
                   ) : (
@@ -292,40 +292,40 @@ export default function PostCard({
                       {/* Hide Post */}
                       <button
                         onClick={handleHidePost}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
                       >
-                        <EyeOff className="w-5 h-5 text-gray-600" />
-                        <span className="text-gray-700 font-medium">Hide Post</span>
+                        <EyeOff className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-foreground font-medium">Ocultar Post</span>
                       </button>
                       
                       {/* Report Post */}
                       <button
                         onClick={handleReportPost}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
                       >
-                        <Flag className="w-5 h-5 text-orange-500" />
-                        <span className="text-orange-500 font-medium">Report Post</span>
+                        <Flag className="w-5 h-5 text-warning" />
+                        <span className="text-warning font-medium">Reportar Post</span>
                       </button>
                       
                       {/* Block User */}
                       <button
                         onClick={handleBlockUser}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
                       >
-                        <UserX className="w-5 h-5 text-red-500" />
-                        <span className="text-red-500 font-medium">Block {post.userName}</span>
+                        <UserX className="w-5 h-5 text-destructive" />
+                        <span className="text-destructive font-medium">Bloquear {post.userName}</span>
                       </button>
                     </>
                   )}
                 </div>
                 
                 {/* Cancel Button */}
-                <div className="mt-6 pt-4 border-t border-gray-100">
+                <div className="mt-6 pt-4 border-t border-border">
                   <button
                     onClick={() => setShowOptionsModal(false)}
-                    className="w-full py-3 text-center text-gray-500 font-medium hover:bg-gray-50 rounded-lg transition-colors"
+                    className="w-full py-3 text-center text-muted-foreground font-medium hover:bg-muted rounded-xl transition-colors premium-button"
                   >
-                    Cancel
+                    Cancelar
                   </button>
                 </div>
               </div>
