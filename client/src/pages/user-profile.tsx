@@ -612,6 +612,9 @@ export default function UserProfile() {
           </div>
           </CardContent>
         </div>
+        
+        {/* Extra space for floating book button visibility */}
+        <div className="pb-32"></div>
       </div>
 
       {/* Fixed Bottom Button */}
