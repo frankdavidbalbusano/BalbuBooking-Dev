@@ -110,7 +110,7 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen app-background flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
       </div>
     );
@@ -118,10 +118,10 @@ export default function UserProfile() {
 
   if (error || !userProfile) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen app-background flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Profile not found</h2>
-          <p className="text-gray-600 mb-4">The user profile you're looking for doesn't exist.</p>
+          <h2 className="text-xl font-semibold app-text-primary mb-2">Profile not found</h2>
+          <p className="app-text-secondary mb-4">The user profile you're looking for doesn't exist.</p>
           <Button onClick={() => setLocation("/")} variant="outline">
             Go Back
           </Button>
@@ -135,7 +135,7 @@ export default function UserProfile() {
   const canBookAppointment = !isOwnProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen app-background">
       {/* Header */}
       <div className="bg-blue-600 text-white px-4 py-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
@@ -183,7 +183,7 @@ export default function UserProfile() {
         </div>
       </div>
 
-      <div className="premium-post-card pb-20">
+      <div className="app-background pb-20">
         {/* Business Info Header */}
         {userProfile.business && (
           <div className="px-4 py-6">
@@ -199,7 +199,7 @@ export default function UserProfile() {
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h2 className="text-xl font-bold text-foreground mb-1">
+                <h2 className="text-xl font-bold app-text-primary mb-1">
                   {userProfile.business.nombre}
                 </h2>
                 {userProfile.rol !== "cliente" && (
@@ -209,11 +209,11 @@ export default function UserProfile() {
                 )}
                 <div className="flex items-center space-x-1 mb-2">
                   {renderStars(Math.floor(userProfile.rating || 4.5))}
-                  <span className="ml-2 text-sm font-medium text-muted-foreground">
+                  <span className="ml-2 text-sm font-medium app-text-secondary">
                     {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reviews)
                   </span>
                 </div>
-                <div className="flex items-center text-sm text-muted-foreground">
+                <div className="flex items-center text-sm app-text-secondary">
                   <MapPin className="w-4 h-4 mr-1" />
                   <span>{userProfile.business.direccion}</span>
                 </div>
@@ -224,8 +224,8 @@ export default function UserProfile() {
 
         {/* About Section */}
         <div className="px-4 pb-6">
-          <h3 className="text-lg font-semibold text-foreground mb-3">About</h3>
-          <p className="text-muted-foreground leading-relaxed">
+          <h3 className="text-lg font-semibold app-text-primary mb-3">About</h3>
+          <p className="app-text-secondary leading-relaxed">
             {userProfile.business?.descripcion || 
              userProfile.especialidades || 
              `Specializing in classic cuts and modern styles with ${userProfile.experiencia || "10+"} years of experience.`}
@@ -235,9 +235,9 @@ export default function UserProfile() {
         {/* Business Section */}
         {userProfile.business && (
           <div className="px-4 pb-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">Business</h3>
-            <div className="flex items-center space-x-4 bg-muted rounded-lg p-4">
-              <div className="w-12 h-12 bg-background rounded-lg flex items-center justify-center overflow-hidden">
+            <h3 className="text-lg font-semibold app-text-primary mb-4">Business</h3>
+            <div className="flex items-center space-x-4 app-card-muted rounded-lg p-4">
+              <div className="w-12 h-12 app-background rounded-lg flex items-center justify-center overflow-hidden">
                 {userProfile.business.imagen ? (
                   <img 
                     src={userProfile.business.imagen} 
@@ -245,14 +245,14 @@ export default function UserProfile() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="font-bold text-muted-foreground text-lg">
+                  <span className="font-bold app-text-muted text-lg">
                     {userProfile.business.nombre.substring(0, 2).toUpperCase()}
                   </span>
                 )}
               </div>
               <div>
-                <h4 className="font-semibold text-foreground">{userProfile.business.nombre}</h4>
-                <p className="text-sm text-muted-foreground">{userProfile.business.direccion}</p>
+                <h4 className="font-semibold app-text-primary">{userProfile.business.nombre}</h4>
+                <p className="text-sm app-text-secondary">{userProfile.business.direccion}</p>
               </div>
             </div>
           </div>
@@ -261,14 +261,14 @@ export default function UserProfile() {
         {/* Services Section */}
         {userProfile.services && userProfile.services.length > 0 && (
           <div className="px-4 pb-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">Services</h3>
+            <h3 className="text-lg font-semibold app-text-primary mb-4">Services</h3>
             <div className="space-y-4">
               {userProfile.services.filter(s => s.isActive).map((service) => (
                 <div key={service.id} className="flex items-center justify-between py-4 border-b border-border last:border-b-0">
                   <div className="flex-1">
-                    <h4 className="font-semibold text-foreground mb-1">{service.nombre}</h4>
-                    <p className="text-sm text-muted-foreground mb-2">{service.descripcion}</p>
-                    <div className="flex items-center text-sm text-muted-foreground">
+                    <h4 className="font-semibold app-text-primary mb-1">{service.nombre}</h4>
+                    <p className="text-sm app-text-secondary mb-2">{service.descripcion}</p>
+                    <div className="flex items-center text-sm app-text-secondary">
                       <Clock className="w-4 h-4 mr-1" />
                       <span>{service.duracionMin} min</span>
                     </div>
@@ -285,7 +285,7 @@ export default function UserProfile() {
         {/* Reviews Section */}
         <div className="px-4 pb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-foreground">
+            <h3 className="text-lg font-semibold app-text-primary">
               Reviews ({userProfile.reviewsCount || 2})
             </h3>
             {!isOwnProfile && (
@@ -299,17 +299,17 @@ export default function UserProfile() {
           <div className="space-y-4">
             <div className="flex items-start space-x-3">
               <Avatar className="w-10 h-10">
-                <AvatarFallback className="bg-muted text-muted-foreground">C1</AvatarFallback>
+                <AvatarFallback className="bg-muted app-text-muted">C1</AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-1">
-                  <span className="font-medium text-foreground">Client 1</span>
-                  <span className="text-sm text-muted-foreground">Jul 14, 2025</span>
+                  <span className="font-medium app-text-primary">Client 1</span>
+                  <span className="text-sm app-text-secondary">Jul 14, 2025</span>
                 </div>
                 <div className="flex items-center space-x-1 mb-2">
                   {renderStars(5)}
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm app-text-secondary">
                   {userProfile.business?.nombre ? `${userProfile.business.nombre.split(' ')[0]} gave me the best haircut I've ever had! Highly recommend their services.` 
                    : "Great service, very professional and skilled. Will definitely come back."}
                 </p>
@@ -318,17 +318,17 @@ export default function UserProfile() {
 
             <div className="flex items-start space-x-3">
               <Avatar className="w-10 h-10">
-                <AvatarFallback className="bg-muted text-muted-foreground">C2</AvatarFallback>
+                <AvatarFallback className="bg-muted app-text-muted">C2</AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-1">
-                  <span className="font-medium text-foreground">Client 2</span>
-                  <span className="text-sm text-muted-foreground">Jul 19, 2025</span>
+                  <span className="font-medium app-text-primary">Client 2</span>
+                  <span className="text-sm app-text-secondary">Jul 19, 2025</span>
                 </div>
                 <div className="flex items-center space-x-1 mb-2">
                   {renderStars(4)}
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm app-text-secondary">
                   Great service, very professional and skilled. Will definitely come back.
                 </p>
               </div>
@@ -338,17 +338,17 @@ export default function UserProfile() {
 
         {/* Contact Information */}
         <div className="px-4 pb-6">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Contact</h3>
+          <h3 className="text-lg font-semibold app-text-primary mb-4">Contact</h3>
           <div className="space-y-3">
             {(userProfile.telefono || userProfile.business?.telefono) && (
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Phone</span>
-                <span className="font-medium text-foreground">{userProfile.telefono || userProfile.business?.telefono}</span>
+                <span className="app-text-secondary">Phone</span>
+                <span className="font-medium app-text-primary">{userProfile.telefono || userProfile.business?.telefono}</span>
               </div>
             )}
             {userProfile.business?.ofreceServicioDomicilio && (
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Home Service</span>
+                <span className="app-text-secondary">Home Service</span>
                 <span className="font-medium text-green-600">Available</span>
               </div>
             )}
