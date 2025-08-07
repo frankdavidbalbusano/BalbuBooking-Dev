@@ -453,7 +453,7 @@ export default function Home() {
 
         {/* Welcome Message for guests */}
         {!isAuthenticated && (
-          <div className="premium-post-card p-8 mb-6 text-center bg-[#0a0d12]">
+          <div className="instagram-post-card p-8 mb-6 text-center">
             <h3 className="text-2xl font-bold text-foreground mb-4">
               ¡Bienvenido a BalbuConnect!
             </h3>
@@ -471,7 +471,7 @@ export default function Home() {
 
         {/* Guest notice */}
         {!isAuthenticated && (
-          <div className="glass-card p-5 mb-6 border border-primary/20 bg-[#0a0d12]">
+          <div className="instagram-post-card p-5 mb-6 border border-primary/20">
             <p className="text-sm text-foreground">
               Navegando como invitado. Para interactuar con posts y reservar servicios, 
               <button 

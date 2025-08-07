@@ -208,7 +208,7 @@ export default function PostCard({
   };
 
   return (
-    <div className="glass-card-premium cursor-pointer overflow-hidden" onClick={handlePostClick}>
+    <div className="instagram-post-card cursor-pointer overflow-hidden" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">

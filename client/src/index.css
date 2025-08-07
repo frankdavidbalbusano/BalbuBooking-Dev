@@ -14,6 +14,16 @@
   --glass-border: rgba(255, 255, 255, 0.2);
   --glass-border-hover: rgba(255, 255, 255, 0.3);
   
+  /* Instagram-style transparent post backgrounds - Dark Mode */
+  --instagram-post-bg-dark: rgba(255, 255, 255, 0.05);
+  --instagram-post-border-dark: rgba(255, 255, 255, 0.1);
+  --instagram-post-hover-dark: rgba(255, 255, 255, 0.08);
+  
+  /* Instagram-style transparent post backgrounds - Light Mode */
+  --instagram-post-bg-light: rgba(255, 255, 255, 0.95);
+  --instagram-post-border-light: rgba(0, 0, 0, 0.1);
+  --instagram-post-hover-light: rgba(255, 255, 255, 0.98);
+  
   /* Premium text colors */
   --premium-text-primary: rgba(255, 255, 255, 1);
   --premium-text-secondary: rgba(255, 255, 255, 0.8);
@@ -407,4 +417,35 @@
     border-color: var(--glass-border-hover);
     transform: translateY(-2px);
   }
+}
+
+/* Instagram-style Post Cards - Transparent Background */
+.instagram-post-card {
+  background: var(--instagram-post-bg-dark);
+  border: 1px solid var(--instagram-post-border-dark);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.instagram-post-card:hover {
+  background: var(--instagram-post-hover-dark);
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Light mode support for Instagram-style posts */
+.light .instagram-post-card {
+  background: var(--instagram-post-bg-light);
+  border-color: var(--instagram-post-border-light);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.light .instagram-post-card:hover {
+  background: var(--instagram-post-hover-light);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
