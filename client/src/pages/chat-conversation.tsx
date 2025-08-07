@@ -367,7 +367,7 @@ export default function ChatConversation() {
             onClick={sendMessage}
             disabled={!message.trim() || sendMessageMutation.isPending}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-red-600 hover:bg-red-700 text-white rounded-full w-10 h-10 p-0 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {sendMessageMutation.isPending ? (
               <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
