@@ -426,7 +426,7 @@ export default function UserProfile() {
         {(userProfile?.rol === "barbero" || userProfile?.rol === "duenno") && (
           <div className="mx-6 mb-6 premium-post-card p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-[#ebe6e6]">Reviews</h3>
+              <h3 className="text-lg font-semibold text-white">Reviews</h3>
               {user?.rol === "cliente" && (
                 <Button 
                   size="sm" 
@@ -618,7 +618,7 @@ export default function UserProfile() {
         <div className="fixed bottom-20 left-4 right-4 z-10">
           <Button
             onClick={handleBookAppointment}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg pt-[12px] pb-[12px] mt-[-10px] mb-[-10px]"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg"
           >
             Book Appointment
           </Button>
