@@ -280,7 +280,7 @@ export default function Search() {
   };
 
   return (
-    <div className="min-h-screen premium-gradient px-6 py-6">
+    <div className="min-h-screen premium-gradient px-6 py-6 pb-24">
       {/* Search Bar */}
       <div className="relative mb-4">
         <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />

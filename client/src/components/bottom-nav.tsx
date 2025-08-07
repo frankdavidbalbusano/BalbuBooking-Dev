@@ -62,7 +62,7 @@ export default function BottomNav() {
   });
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 scale-85">
+    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">
       <div className={`mx-auto ${visibleNavItems.length <= 3 ? 'max-w-48' : visibleNavItems.length === 4 ? 'max-w-64' : 'max-w-80'}`}>
         <div className="premium-nav-container">
           <div className={`flex items-center justify-around ${visibleNavItems.length <= 3 ? 'px-3 py-2' : visibleNavItems.length === 4 ? 'px-3 py-3' : 'px-4 py-3'}`}>
