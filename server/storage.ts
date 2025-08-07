@@ -2558,68 +2558,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Additional chat methods for appointment integration
-  async getChatConversation(userId1: string, userId2: string): Promise<ChatConversation | null> {
-    const [conversation] = await db
-      .select()
-      .from(chatConversations)
-      .where(
-        or(
-          and(
-            eq(chatConversations.senderId, userId1),
-            eq(chatConversations.receiverId, userId2)
-          ),
-          and(
-            eq(chatConversations.senderId, userId2),
-            eq(chatConversations.receiverId, userId1)
-          )
-        )
-      )
-      .orderBy(desc(chatConversations.lastMessageAt))
-      .limit(1);
-    
-    return conversation || null;
-  }
 
-  async createChatConversation(data: InsertChatConversation): Promise<ChatConversation> {
-    const conversationData = {
-      ...data,
-      senderId: data.user1Id!,
-      receiverId: data.user2Id!,
-      status: 'active' as const,
-      deletedBySender: false,
-      deletedByReceiver: false
-    };
-    
-    const [conversation] = await db
-      .insert(chatConversations)
-      .values(conversationData)
-      .returning();
-    
-    return conversation;
-  }
-
-  async updateChatConversationStatus(conversationId: string, isActive: boolean): Promise<void> {
-    await db
-      .update(chatConversations)
-      .set({ status: isActive ? 'active' : 'inactive' })
-      .where(eq(chatConversations.id, conversationId));
-  }
-
-  async sendChatMessage(messageData: InsertChatMessage): Promise<ChatMessage> {
-    const [message] = await db
-      .insert(chatMessages)
-      .values(messageData)
-      .returning();
-    
-    // Update conversation's last message time
-    await db
-      .update(chatConversations)
-      .set({ lastMessageAt: new Date() })
-      .where(eq(chatConversations.id, messageData.conversationId));
-    
-    return message;
-  }
 }
 
 export const storage = new DatabaseStorage();

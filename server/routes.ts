@@ -319,24 +319,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create or get chat conversation when appointment is confirmed
       if (autoConfirm) {
         try {
-          // Check if conversation already exists between client and barber
-          let conversation = await storage.getChatConversation(req.user!.id, barber.userId);
-          
-          if (!conversation) {
-            // Create new conversation
-            const conversationData = {
-              user1Id: req.user!.id,
-              user2Id: barber.userId,
-              lastMessageAt: new Date(),
-              isActive: true
-            };
-            conversation = await storage.createChatConversation(conversationData);
-          } else {
-            // Activate existing conversation
-            await storage.updateChatConversationStatus(conversation.id, true);
-          }
+          // Use the existing method that works correctly
+          const conversation = await storage.findOrCreateConversation(barber.userId, req.user!.id);
 
-          // Send automatic welcome message
+          // Send automatic welcome message using the existing createMessage method
           const welcomeMessageData = {
             conversationId: conversation.id,
             senderId: barber.userId, // Message from barber
@@ -344,7 +330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             messageType: 'text' as const
           };
           
-          await storage.sendChatMessage(welcomeMessageData);
+          await storage.createMessage(welcomeMessageData);
           
           // Broadcast chat conversation creation
           broadcastUpdate("chat_conversation_created", {
@@ -486,24 +472,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Get barber user ID from the barber record
           const barber = await storage.getBarber(appointment.barberId);
           if (barber) {
-            // Check if conversation already exists between client and barber
-            let conversation = await storage.getChatConversation(appointment.clienteId, barber.userId);
-            
-            if (!conversation) {
-              // Create new conversation
-              const conversationData = {
-                user1Id: appointment.clienteId,
-                user2Id: barber.userId,
-                lastMessageAt: new Date(),
-                isActive: true
-              };
-              conversation = await storage.createChatConversation(conversationData);
-            } else {
-              // Activate existing conversation
-              await storage.updateChatConversationStatus(conversation.id, true);
-            }
+            // Use the existing method that works correctly
+            const conversation = await storage.findOrCreateConversation(barber.userId, appointment.clienteId);
 
-            // Send automatic welcome message from barber
+            // Send automatic welcome message from barber using existing method
             const welcomeMessageData = {
               conversationId: conversation.id,
               senderId: barber.userId,
@@ -511,7 +483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               messageType: 'text' as const
             };
             
-            await storage.sendChatMessage(welcomeMessageData);
+            await storage.createMessage(welcomeMessageData);
             
             // Broadcast chat conversation creation
             broadcastUpdate("chat_conversation_created", {
@@ -2976,28 +2948,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "otherUserId is required" });
       }
 
-      // Check if conversation already exists
-      let conversation = await storage.getChatConversation(currentUserId, otherUserId);
-      
-      if (!conversation) {
-        // Create new conversation
-        const conversationData = {
-          user1Id: currentUserId,
-          user2Id: otherUserId,
-          lastMessageAt: new Date(),
-          isActive: true
-        };
-        conversation = await storage.createChatConversation(conversationData);
-      } else {
-        // Activate existing conversation if it was inactive
-        await storage.updateChatConversationStatus(conversation.id, true);
-      }
+      // Use the existing findOrCreateConversation method that works correctly
+      const conversation = await storage.findOrCreateConversation(currentUserId, otherUserId);
 
       // Broadcast conversation creation/activation
       broadcastUpdate("chat_conversation_created", {
         conversation,
-        user1Id: currentUserId,
-        user2Id: otherUserId
+        currentUserId,
+        otherUserId
       });
 
       res.json({ 
