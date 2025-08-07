@@ -376,7 +376,7 @@ export default function Home() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="max-w-md mx-auto px-2 py-6 pt-[10px] pb-[10px]">
+        <div className="max-w-md mx-auto px-2 py-6 pt-[60px] pb-[60px]">
       {/* Pull-to-refresh indicator */}
       {pullDistance > 0 && (
         <div 
