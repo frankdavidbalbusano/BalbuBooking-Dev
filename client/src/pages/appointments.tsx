@@ -328,7 +328,7 @@ export default function Appointments() {
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
     
     return (
-      <div className="premium-gradient min-h-screen">
+      <div className="space-y-4">
         {/* Calendar Header */}
         <div className="glass-card-premium mx-4 mb-6">
           <div className="p-4">
