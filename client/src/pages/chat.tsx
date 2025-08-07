@@ -495,14 +495,14 @@ export default function Chat() {
       <div ref={scrollContainerRef} className="pt-8 pb-24">
         <div className="max-w-md mx-auto">
           {/* Tabs */}
-          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <div className="glass-card-premium border-b border-white/10">
             <div className="flex">
               <button
                 onClick={() => setActiveTab("messages")}
                 className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors ${
                   activeTab === "messages"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                    ? "border-blue-400 text-blue-400"
+                    : "border-transparent text-gray-300 hover:text-white"
                 }`}
               >
                 <div className="flex items-center justify-center space-x-1 sm:space-x-2">
@@ -514,8 +514,8 @@ export default function Chat() {
                 onClick={() => setActiveTab("requests")}
                 className={`flex-1 py-3 px-2 sm:px-4 text-center font-medium border-b-2 transition-colors relative ${
                   activeTab === "requests"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                    ? "border-blue-400 text-blue-400"
+                    : "border-transparent text-gray-300 hover:text-white"
                 }`}
               >
                 <div className="flex items-center justify-center space-x-1 sm:space-x-2">
@@ -532,14 +532,14 @@ export default function Chat() {
           </div>
 
           {/* Search Bar */}
-          <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <div className="p-3 sm:p-4 glass-card-premium border-b border-white/10">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 placeholder={activeTab === "messages" ? "Buscar conversaciones..." : "Buscar solicitudes..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2.5 w-full bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-sm rounded-lg"
+                className="pl-10 pr-4 py-2.5 w-full glass-input-premium text-sm rounded-lg"
               />
             </div>
 
@@ -548,7 +548,7 @@ export default function Chat() {
           {/* Content based on active tab */}
           {activeTab === "messages" ? (
             /* Chat Messages List */
-            <div className="bg-white dark:bg-gray-800">
+            <div className="glass-card-premium">
               {conversationsLoading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
