@@ -320,7 +320,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                               {format(startTime, 'HH:mm')} - {format(endTime, 'HH:mm')}
                             </div>
                             <div className="text-xs opacity-75 mt-1">
-                              S/ {appointment.totalPrice}
+                              $ {appointment.totalPrice}
                             </div>
                           </div>
                         </div>
@@ -427,7 +427,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                                 {format(startTime, 'HH:mm')} - {format(endTime, 'HH:mm')}
                               </div>
                               <div className="text-xs opacity-75 mt-1">
-                                S/ {appointment.totalPrice}
+                                $ {appointment.totalPrice}
                               </div>
                             </div>
                           </div>

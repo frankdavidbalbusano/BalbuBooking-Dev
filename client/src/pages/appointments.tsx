@@ -795,7 +795,7 @@ export default function Appointments() {
 
                       <div className="flex items-center justify-between">
                         <div className="text-lg font-semibold text-white">
-                          S/ {appointment.totalPrice}
+                          $ {appointment.totalPrice}
                         </div>
                         
                         <div className="flex space-x-2">
