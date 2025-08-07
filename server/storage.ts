@@ -2368,11 +2368,40 @@ export class DatabaseStorage implements IStorage {
           .set({ estado: "próxima" })
           .where(eq(appointments.id, appointment.id));
 
+        // Get barber and business details for location info
+        const barber = await this.getBarber(appointment.barberId);
+        let locationInfo = "";
+        
+        if (barber) {
+          // Get business info for barber
+          const businesses = await this.getBusinessesByOwner(barber.userId);
+          if (businesses.length > 0) {
+            const business = businesses[0];
+            locationInfo = ` en ${business.nombre}`;
+            if (business.direccion) {
+              locationInfo += ` (${business.direccion})`;
+            }
+          }
+        }
+        
+        // Format date and time in Spanish
+        const appointmentDate = new Date(appointment.fecha);
+        const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+        const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+
         // Create notification for client
         await this.createNotification({
           userId: appointment.clienteId,
           title: "Cita Próxima",
-          message: `Tu cita está próxima para el ${new Date(appointment.fecha).toLocaleDateString('es-ES')}.`,
+          message: `Tu cita está próxima para el ${dateStr} a las ${timeStr}${locationInfo}`,
           type: "appointment_confirmed",
           relatedId: appointment.id,
         });

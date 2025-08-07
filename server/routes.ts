@@ -298,10 +298,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // If auto-confirmed, also notify the client
       if (autoConfirm) {
+        // Get business info for location details
+        const businesses = await storage.getBusinessesByOwner(barber.userId);
+        let locationInfo = "";
+        
+        if (businesses.length > 0) {
+          const business = businesses[0];
+          locationInfo = ` en ${business.nombre}`;
+          if (business.direccion) {
+            locationInfo += ` (${business.direccion})`;
+          }
+        }
+        
+        // Format date and time in Spanish
+        const appointmentDate = new Date(appointmentData.fecha);
+        const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+        const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+        
         await storage.createNotification({
           userId: req.user!.id,
           title: "Cita Confirmada",
-          message: `Tu cita ha sido confirmada automáticamente para ${new Date(appointmentData.fecha).toLocaleDateString()}`,
+          message: `Tu cita ha sido confirmada automáticamente para el ${dateStr} a las ${timeStr}${locationInfo}`,
           type: "appointment_confirmed",
           relatedId: appointment.id,
           sentViaSms: false
@@ -310,9 +335,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send SMS notification to barber if they have phone
       if (barberUser?.phone) {
+        const appointmentDate = new Date(appointmentData.fecha);
+        const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+        const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+        
         const smsMessage = autoConfirm 
-          ? `Cita auto-confirmada para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`
-          : `Nueva cita pendiente para ${new Date(appointmentData.fecha).toLocaleDateString()} a las ${new Date(appointmentData.fecha).toLocaleTimeString()}`;
+          ? `Cita auto-confirmada para el ${dateStr} a las ${timeStr}`
+          : `Nueva cita pendiente para el ${dateStr} a las ${timeStr}`;
         await sendSmsNotification(barberUser.phone, smsMessage);
       }
 
@@ -323,10 +360,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const conversation = await storage.findOrCreateConversation(barber.userId, req.user!.id);
 
           // Send automatic welcome message using the existing createMessage method
+          // Get business info for location details
+          const businesses = await storage.getBusinessesByOwner(barber.userId);
+          let locationInfo = "";
+          
+          if (businesses.length > 0) {
+            const business = businesses[0];
+            locationInfo = ` en ${business.nombre}`;
+            if (business.direccion) {
+              locationInfo += ` (${business.direccion})`;
+            }
+          }
+          
+          // Format date and time in Spanish
+          const appointmentDate = new Date(appointmentData.fecha);
+          const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          });
+          const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+          });
+          
           const welcomeMessageData = {
             conversationId: conversation.id,
             senderId: barber.userId, // Message from barber
-            message: `¡Hola! Tu cita para ${new Date(appointmentData.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+            message: `¡Hola! Tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
             messageType: 'text' as const
           };
           
@@ -437,10 +499,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get client details
       const client = await storage.getUser(appointment.clienteId);
       
+      // Get barber and business details for location info
+      const barber = await storage.getBarber(appointment.barberId);
+      let locationInfo = "";
+      
+      if (barber) {
+        // Get business info for barber
+        const businesses = await storage.getBusinessesByOwner(barber.userId);
+        if (businesses.length > 0) {
+          const business = businesses[0];
+          locationInfo = ` en ${business.nombre}`;
+          if (business.direccion) {
+            locationInfo += ` (${business.direccion})`;
+          }
+        }
+      }
+      
+      // Format date and time in Spanish
+      const appointmentDate = new Date(appointment.fecha);
+      const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+      const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+      
       // Create notification for client
       const notificationMessage = newStatus === "próxima" 
-        ? `Tu cita está próxima para el ${new Date(appointment.fecha).toLocaleDateString()}`
-        : `Tu cita ha sido confirmada para ${new Date(appointment.fecha).toLocaleDateString()}`;
+        ? `Tu cita está próxima para el ${dateStr} a las ${timeStr}${locationInfo}`
+        : `Tu cita ha sido confirmada para el ${dateStr} a las ${timeStr}${locationInfo}`;
 
       await storage.createNotification({
         userId: appointment.clienteId,
@@ -453,7 +544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send SMS notification if client has phone
       if (client?.phone) {
-        await sendSmsNotification(client.phone, `${notificationMessage} a las ${new Date(appointment.fecha).toLocaleTimeString()}`);
+        await sendSmsNotification(client.phone, notificationMessage);
         
         // Update notification to mark as sent via SMS
         await storage.createNotification({
@@ -476,10 +567,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const conversation = await storage.findOrCreateConversation(barber.userId, appointment.clienteId);
 
             // Send automatic welcome message from barber using existing method
+            const appointmentDate = new Date(appointment.fecha);
+            const dateStr = appointmentDate.toLocaleDateString('es-ES', { 
+              weekday: 'long', 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+            });
+            const timeStr = appointmentDate.toLocaleTimeString('es-ES', { 
+              hour: '2-digit', 
+              minute: '2-digit' 
+            });
+            
             const welcomeMessageData = {
               conversationId: conversation.id,
               senderId: barber.userId,
-              message: `¡Hola! Tu cita para ${new Date(appointment.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+              message: `¡Hola! Tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
               messageType: 'text' as const
             };
             
