@@ -364,13 +364,12 @@ export default function Appointments() {
     // Simple calculation based on hour and minute
     const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
     
-    // Each 30-minute slot has approximately 84px height (including padding and margins)
-    const slotHeight = 84;
+    // Each 30-minute slot has approximately 72px height (60px + 12px spacing)
+    const slotHeight = 72;
     const position = (totalMinutesFromStart / 30) * slotHeight;
     
     console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
-    console.log(`🧮 Calculation: (${currentHour} - 6) * 60 + ${currentMinute} = ${totalMinutesFromStart} minutes`);
-    console.log(`🧮 Position: ${totalMinutesFromStart} / 30 * ${slotHeight} = ${position}px`);
+    console.log(`🧮 Total slots from 6AM: ${Math.floor(totalMinutesFromStart / 30)} slots`);
     
     return Math.max(0, position);
   };
@@ -524,12 +523,7 @@ export default function Appointments() {
             <h3 className="text-lg font-semibold text-white mb-2">
               {format(selectedDate, 'EEEE, d MMMM yyyy', { locale: es })}
             </h3>
-            {appointmentsForSelectedDate.length === 0 ? (
-              <p className="text-gray-300 text-center py-8">
-                No hay citas programadas para este día
-              </p>
-            ) : (
-              <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
+            <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
                 {/* Current Time Dial - only show on today's date */}
                 {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
@@ -572,7 +566,7 @@ export default function Appointments() {
                     return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
                   };
                   
-                  // Always show all time slots - whether they have appointments or not
+                  // Show empty time slot
                   if (!appointmentAtTime) {
                     return (
                       <div
@@ -665,8 +659,7 @@ export default function Appointments() {
                     </div>
                   );
                 })}
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
