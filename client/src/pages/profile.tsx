@@ -24,7 +24,8 @@ import {
   UserPlus,
   Save,
   UserX,
-  Shield
+  Shield,
+  Plus
 } from "lucide-react";
 import { US_STATES, getCountiesByState } from "@/data/locations";
 import { useLocation } from "wouter";
@@ -193,96 +194,151 @@ export default function Profile() {
       </div>
 
       <div className="px-6 py-6 space-y-6">
-        {/* Profile Header */}
-        <Card className="premium-post-card">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
-                <User className="w-8 h-8 text-muted-foreground" />
+        {/* Profile Header with Background */}
+        <div className="relative min-h-[300px] premium-post-card overflow-hidden">
+          {/* Background Image for Barbers/Owners */}
+          {(user?.rol === "barbero" || user?.rol === "duenno") ? (
+            <>
+              <div className="absolute inset-0">
+                <img 
+                  src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&h=600&fit=crop"
+                  alt="Barbershop background"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black bg-opacity-50"></div>
               </div>
-              <div className="flex-1">
-                <h2 className="text-xl font-bold text-foreground">{user?.nombre}</h2>
-                <Badge 
-                  variant={user?.rol === "cliente" ? "secondary" : "default"}
-                  className="mb-2"
-                >
-                  {user?.rol === "cliente" ? "Cliente" : 
-                   user?.rol === "barbero" ? "Barbero" : "Dueño"}
-                </Badge>
-                
-                {user?.rol !== "cliente" && profileStats.rating && (
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Star className="w-4 h-4 text-yellow-400 mr-1" />
-                    <span>{profileStats.rating} • {profileStats.reviews} reseñas</span>
-                  </div>
-                )}
-                
-                <p className="text-sm text-muted-foreground mt-1">
-                  Miembro desde {profileStats.joinedDate}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stats */}
-        <div className={`grid ${user?.rol === "cliente" ? "grid-cols-2" : "grid-cols-3"} gap-4`}>
-          <Card className="premium-post-card">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{profileStats.totalAppointments}</p>
-              <p className="text-sm text-muted-foreground">
-                {user?.rol === "cliente" ? "Citas realizadas" : "Clientes atendidos"}
-              </p>
-            </CardContent>
-          </Card>
+              
+              {/* Glassmorphism overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10"></div>
+            </>
+          ) : (
+            /* Gradient background for clients */
+            <div className="absolute inset-0 bg-gradient-to-br from-red-600 via-purple-600 to-blue-600"></div>
+          )}
           
-          {/* Followers - Only show for barberos and dueños */}
-          {user?.rol !== "cliente" && (
-            <Card 
-              className="premium-post-card cursor-pointer hover:bg-muted transition-colors"
-              onClick={() => setShowFollowersModal(true)}
-            >
+          {/* Profile Content */}
+          <div className="relative z-10 pt-8 pb-6 px-6">
+            <div className="flex flex-col items-center text-center text-white">
+              {/* Edit Icon - Top Right Corner */}
+              <button
+                onClick={handleEditProfile}
+                className="absolute top-4 right-4 w-10 h-10 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-all duration-200 border border-white/20"
+              >
+                <Edit className="w-4 h-4" />
+              </button>
+
+              {/* Avatar */}
+              <Avatar className="w-24 h-24 mb-4 border-4 border-white/20 shadow-lg premium-avatar">
+                {user.profileImageUrl ? (
+                  <AvatarImage src={user.profileImageUrl} alt={user.nombre} className="object-cover" />
+                ) : null}
+                <AvatarFallback className="bg-white/10 text-white text-2xl font-bold">
+                  {getFirstName(user.nombre)[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+
+              {/* Name and Role */}
+              <h1 className="text-2xl font-bold mb-1">{getFirstName(user.nombre)}</h1>
+              <div className="flex items-center space-x-2 mb-4">
+                <Badge variant="secondary" className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                  {getRoleLabel(user.rol)}
+                </Badge>
+                {user.rol !== "cliente" && (
+                  <Crown className="w-4 h-4 text-yellow-400" />
+                )}
+              </div>
+
+              {/* Stats Row for barbers/owners */}
+              {user.rol !== "cliente" && (
+                <div className="flex items-center space-x-8 mb-6">
+                  <button 
+                    onClick={() => setShowFollowersModal(true)}
+                    className="text-center hover:bg-white/10 rounded-lg p-3 transition-colors backdrop-blur-sm"
+                  >
+                    <div className="text-xl font-bold">{followers.length}</div>
+                    <div className="text-sm opacity-90">Seguidores</div>
+                  </button>
+                  <button 
+                    onClick={() => setShowFollowingModal(true)}
+                    className="text-center hover:bg-white/10 rounded-lg p-3 transition-colors backdrop-blur-sm"
+                  >
+                    <div className="text-xl font-bold">{following.length}</div>
+                    <div className="text-sm opacity-90">Siguiendo</div>
+                  </button>
+                </div>
+              )}
+
+              {/* Quick Actions */}
+              {canCreatePosts && (
+                <Button
+                  onClick={handleCreatePost}
+                  size="sm"
+                  className="bg-red-600 hover:bg-red-700 text-white shadow-lg"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nuevo Post
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Additional Stats - Only for clients */}
+        {user?.rol === "cliente" && (
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="premium-post-card">
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold text-foreground">{followers.length}</p>
-                <p className="text-sm text-muted-foreground">Seguidores</p>
+                <div className="flex items-center justify-center mb-2">
+                  <Calendar className="w-5 h-5 text-primary mr-2" />
+                </div>
+                <p className="text-2xl font-bold text-foreground">{profileStats.totalAppointments}</p>
+                <p className="text-sm text-muted-foreground">Citas realizadas</p>
               </CardContent>
             </Card>
-          )}
-
-          {/* Following */}
-          <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
-            onClick={() => setShowFollowingModal(true)}
-          >
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900">{following.length}</p>
-              <p className="text-sm text-gray-600">Siguiendo</p>
-            </CardContent>
-          </Card>
-        </div>
+            
+            <Card 
+              className="premium-post-card cursor-pointer hover:bg-muted transition-colors"
+              onClick={() => setShowFollowingModal(true)}
+            >
+              <CardContent className="p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <Users className="w-5 h-5 text-primary mr-2" />
+                </div>
+                <p className="text-2xl font-bold text-foreground">{following.length}</p>
+                <p className="text-sm text-muted-foreground">Siguiendo</p>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
 
 
         {/* Bio */}
-        <Card>
+        <Card className="premium-post-card">
           <CardHeader>
-            <CardTitle>Acerca de mí</CardTitle>
+            <CardTitle className="flex items-center space-x-2">
+              <User className="w-5 h-5 text-primary" />
+              <span>Acerca de mí</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-700">{profileData.bio}</p>
+            <p className="text-foreground">{profileData.bio}</p>
           </CardContent>
         </Card>
 
         {/* Specialties - Only for barbers and owners */}
         {user?.rol !== "cliente" && profileData.specialties.length > 0 && (
-          <Card>
+          <Card className="premium-post-card">
             <CardHeader>
-              <CardTitle>Especialidades</CardTitle>
+              <CardTitle className="flex items-center space-x-2">
+                <Star className="w-5 h-5 text-primary" />
+                <span>Especialidades</span>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {profileData.specialties.map((specialty, index) => (
-                  <Badge key={index} variant="outline">
+                  <Badge key={index} variant="outline" className="border-primary/20 text-primary">
                     {specialty}
                   </Badge>
                 ))}
@@ -293,9 +349,12 @@ export default function Profile() {
 
         {/* Panel de Proveedor - Only for barbers and business owners */}
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
-          <Card>
+          <Card className="premium-post-card">
             <CardContent className="p-6">
-              <h3 className="font-bold text-lg mb-4 text-gray-800">Panel de Proveedor</h3>
+              <h3 className="font-bold text-lg mb-4 text-foreground flex items-center space-x-2">
+                <Crown className="w-5 h-5 text-primary" />
+                <span>Panel de Proveedor</span>
+              </h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between py-3 border-b border-gray-100">
                   <div className="flex items-center space-x-3">
@@ -401,18 +460,18 @@ export default function Profile() {
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
           <button 
             onClick={() => setLocation('/business-management')}
-            className="w-full flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            className="w-full flex items-center justify-between p-4 premium-post-card hover:bg-muted transition-colors"
           >
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Home className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                <Home className="w-5 h-5 text-primary" />
               </div>
               <div className="text-left">
-                <h4 className="font-medium text-gray-900">Mi Negocio</h4>
-                <p className="text-sm text-gray-500">{(userBusiness as any)?.nombre || businessForm.businessName || "Gestionar información"}</p>
+                <h4 className="font-medium text-foreground">Mi Negocio</h4>
+                <p className="text-sm text-muted-foreground">{(userBusiness as any)?.nombre || businessForm.businessName || "Gestionar información"}</p>
               </div>
             </div>
-            <div className="w-4 h-4 text-gray-400">
+            <div className="w-4 h-4 text-muted-foreground">
               <svg fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
               </svg>
@@ -421,48 +480,50 @@ export default function Profile() {
         )}
 
         {/* General Actions - for all users */}
-        <div className="space-y-3">
-          <Button 
-            onClick={() => setLocation("/appointments")}
-            variant="outline" 
-            className="w-full justify-start"
-          >
-            <Calendar className="w-4 h-4 mr-3" />
-            {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-          </Button>
-          
-          <Button 
-            onClick={() => setLocation("/settings")}
-            variant="outline" 
-            className="w-full justify-start"
-          >
-            <Settings className="w-4 h-4 mr-3" />
-            Configuración
-          </Button>
-          
-          <Button 
-            onClick={() => setShowBlockedUsersModal(true)}
-            variant="outline" 
-            className="w-full justify-start"
-          >
-            <Shield className="w-4 h-4 mr-3" />
-            Usuarios Restringidos
-            {blockedUsers.length > 0 && (
-              <Badge variant="destructive" className="ml-auto">
-                {blockedUsers.length}
-              </Badge>
-            )}
-          </Button>
-          
-          <Button 
-            onClick={handleLogout}
-            variant="outline" 
-            className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-          >
-            <LogOut className="w-4 h-4 mr-3" />
-            Cerrar Sesión
-          </Button>
-        </div>
+        <Card className="premium-post-card">
+          <CardContent className="p-4 space-y-3">
+            <Button 
+              onClick={() => setLocation("/appointments")}
+              variant="ghost" 
+              className="w-full justify-start hover:bg-muted"
+            >
+              <Calendar className="w-4 h-4 mr-3" />
+              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
+            </Button>
+            
+            <Button 
+              onClick={() => setLocation("/settings")}
+              variant="ghost" 
+              className="w-full justify-start hover:bg-muted"
+            >
+              <Settings className="w-4 h-4 mr-3" />
+              Configuración
+            </Button>
+            
+            <Button 
+              onClick={() => setShowBlockedUsersModal(true)}
+              variant="ghost" 
+              className="w-full justify-start hover:bg-muted"
+            >
+              <Shield className="w-4 h-4 mr-3" />
+              Usuarios Restringidos
+              {blockedUsers.length > 0 && (
+                <Badge variant="destructive" className="ml-auto">
+                  {blockedUsers.length}
+                </Badge>
+              )}
+            </Button>
+            
+            <Button 
+              onClick={handleLogout}
+              variant="ghost" 
+              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+              <LogOut className="w-4 h-4 mr-3" />
+              Cerrar Sesión
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* My Posts Grid - Only for barbers and business owners */}
         {(user?.rol === "barbero" || user?.rol === "duenno") && (

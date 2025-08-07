@@ -60,7 +60,7 @@ export default function PostsGrid({
   });
 
   // Extract posts array from response - handle both array and object response formats
-  const allPosts: Post[] = Array.isArray(postsResponse) ? postsResponse : (postsResponse?.posts || []);
+  const allPosts: Post[] = Array.isArray(postsResponse) ? postsResponse : ((postsResponse as any)?.posts || []);
 
   // Filter posts by user if userId provided, otherwise show current user's posts
   const targetUserId = userId || user?.id;
