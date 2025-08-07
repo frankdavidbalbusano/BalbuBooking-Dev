@@ -58,29 +58,43 @@ export default function Home() {
     queryKey: ["/api/posts"],
   });
 
-  // Query to get users the current user is following - with infinite cache to avoid overwrites
+  // Query to get users the current user is following - force fresh data on mount
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
     enabled: !!user?.id, // Keep enabled to ensure proper initial load
-    staleTime: Infinity, // Cache forever to avoid re-fetches
-    gcTime: Infinity, // Keep in cache indefinitely (v5 syntax)
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache to avoid stale data issues
+    refetchOnMount: 'always', // Force fresh fetch on mount
   });
 
-  // Initialize followingUsers Set with server data ONCE, then preserve optimistic updates
+  // Initialize followingUsers Set with server data - sync fresh data every time
   useEffect(() => {
-    if (followingData && Array.isArray(followingData) && !followingInitialized.current) {
+    if (followingData && Array.isArray(followingData)) {
       // Filter out null/undefined values and properly map followingId
       const validFollows = followingData.filter(follow => follow && follow.followingId);
       const followingIds = new Set(validFollows.map((follow: any) => follow.followingId));
       
       console.log("🔄 Raw following data:", followingData);
       console.log("🔄 Valid follows:", validFollows);
-      console.log("🔄 Initializing following users:", Array.from(followingIds));
+      console.log("🔄 Following IDs extracted:", Array.from(followingIds));
       
-      setFollowingUsers(followingIds);
-      followingInitialized.current = true;
+      // Always update with fresh server data, but preserve optimistic updates if they exist
+      setFollowingUsers(prev => {
+        // If we have optimistic changes (prev has more than server data), keep them
+        if (prev.size > followingIds.size) {
+          console.log("🔄 Preserving optimistic updates");
+          return prev;
+        }
+        // Otherwise use fresh server data
+        console.log("🔄 Using fresh server data");
+        return followingIds;
+      });
+      
+      if (!followingInitialized.current) {
+        followingInitialized.current = true;
+      }
     }
-  }, [followingData]); // Only sync once on initial load
+  }, [followingData]); // Sync with fresh server data
 
   // No more mock posts - using only real data from API
 
