@@ -45,9 +45,9 @@ export default function Restrictions() {
   const undoRestrictionMutation = useMutation({
     mutationFn: async ({ userId, action }: { userId: string; action: string }) => {
       if (action === "unblock") {
-        return apiRequest(`/api/moderation/blocks/${userId}`, "DELETE");
+        return apiRequest("DELETE", `/api/moderation/blocks/${userId}`);
       } else if (action === "unrestrict") {
-        return apiRequest(`/api/moderation/restrictions/${userId}`, "DELETE");
+        return apiRequest("DELETE", `/api/moderation/restrictions/${userId}`);
       } else {
         throw new Error("Unknown action");
       }

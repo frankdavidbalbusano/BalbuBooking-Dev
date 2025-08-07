@@ -3335,13 +3335,13 @@ export class DatabaseStorage implements IStorage {
     if (!originalPosts || originalPosts.length === 0) return [];
     
     // Get all users that current user has blocked or been blocked by
-    const blockedUserIds = await db.select({ userId: blocks.blockedId })
-      .from(blocks)
-      .where(eq(blocks.blockerId, currentUserId));
+    const blockedUserIds = await db.select({ userId: blockedUsers.blockedId })
+      .from(blockedUsers)
+      .where(eq(blockedUsers.blockerId, currentUserId));
       
-    const blockedByUserIds = await db.select({ userId: blocks.blockerId })
-      .from(blocks)
-      .where(eq(blocks.blockedId, currentUserId));
+    const blockedByUserIds = await db.select({ userId: blockedUsers.blockerId })
+      .from(blockedUsers)
+      .where(eq(blockedUsers.blockedId, currentUserId));
       
     const allBlockedIds = [
       ...blockedUserIds.map(b => b.userId),
