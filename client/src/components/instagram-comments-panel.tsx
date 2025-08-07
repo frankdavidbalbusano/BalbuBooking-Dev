@@ -259,8 +259,8 @@ export default function InstagramCommentsPanel({
         return response.json();
       },
       {
-        loading: isCurrentlyLiked ? "Quitando like..." : "Dando like...",
-        success: isCurrentlyLiked ? "Like eliminado" : "¡Like agregado!",
+        loading: "",
+        success: "",
         error: "Error al procesar like"
       }
     );
