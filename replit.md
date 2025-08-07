@@ -53,6 +53,13 @@ Comprehensive relational schema including:
 
 ### Core Features Architecture
 
+#### Recent Updates (August 2025)
+- **Profile Redesign**: Applied glassmorphism design with barbershop background images for barbers/owners
+- **Corner Edit Icon**: Repositioned edit button to top-right corner for better UX  
+- **Enhanced Stats**: Added real followers/following counts with proper data fetching
+- **Design Consistency**: Red gradient buttons for primary actions, glass-card styling throughout
+- **Icon Integration**: Added contextual icons for all profile sections
+
 #### Multi-Role User System
 - **Cliente**: Search, book services, leave reviews, follow barbers.
 - **Barbero**: Manages own business, services, appointments.
