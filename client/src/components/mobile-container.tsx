@@ -9,7 +9,7 @@ export default function MobileContainer({ children, showTopNav = false }: Mobile
   return (
     <div className="mobile-container min-h-screen bg-background">
       {/* Main Content with extra bottom padding for floating nav */}
-      <div className="pb-24">
+      <div className="pt-[0px] pb-[0px]">
         {children}
       </div>
     </div>
