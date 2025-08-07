@@ -406,11 +406,7 @@ export default function Home() {
         <div className="glass-card flex p-1 max-w-xs mx-auto mt-[16px] mb-[16px]">
           <button 
             onClick={() => setActiveTab("feed")}
-            className={`flex-1 py-3 px-4 font-medium text-sm transition-all duration-300 ${
-              activeTab === "feed" 
-                ? "bg-white text-black rounded-xl shadow-lg" 
-                : "text-white/70 hover:text-white hover:bg-white/10 rounded-xl"
-            }`}
+            className="flex-1 py-3 px-4 font-medium text-sm transition-all duration-300 bg-white text-black rounded-xl shadow-lg pt-[0px] pb-[0px] pl-[16px] pr-[16px]"
           >
             Feed
           </button>
