@@ -63,9 +63,9 @@ export default function BottomNav() {
 
   return (
     <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50">
-      <div className="max-w-80 mx-auto">
+      <div className="max-w-72 mx-auto">
         <div className="premium-nav-container">
-          <div className="flex items-center justify-around px-6 py-4">
+          <div className="flex items-center justify-around px-4 py-3">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = location === item.path;
