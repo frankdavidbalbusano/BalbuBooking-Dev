@@ -361,16 +361,15 @@ export default function Appointments() {
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Simple calculation based on hour and minute
+    // Calculate based on 30-minute slots starting at 6:00 AM
     const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
+    const slotIndex = Math.floor(totalMinutesFromStart / 30);
     
-    // Each 30-minute slot has approximately 84px height (including padding and margins)
-    const slotHeight = 84;
-    const position = (totalMinutesFromStart / 30) * slotHeight;
+    // Each slot has approximately 76px height (68px min-height + spacing)
+    const slotHeight = 76;
+    const position = slotIndex * slotHeight + 34; // Center on slot
     
-    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
-    console.log(`🧮 Calculation: (${currentHour} - 6) * 60 + ${currentMinute} = ${totalMinutesFromStart} minutes`);
-    console.log(`🧮 Position: ${totalMinutesFromStart} / 30 * ${slotHeight} = ${position}px`);
+    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Slot ${slotIndex} → Position: ${position}px`);
     
     return Math.max(0, position);
   };
@@ -524,26 +523,24 @@ export default function Appointments() {
             <h3 className="text-lg font-semibold text-white mb-2">
               {format(selectedDate, 'EEEE, d MMMM yyyy', { locale: es })}
             </h3>
-            {appointmentsForSelectedDate.length === 0 ? (
-              <p className="text-gray-300 text-center py-8">
-                No hay citas programadas para este día
-              </p>
-            ) : (
-              <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
+            <div 
+              className="h-96 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative"
+              style={{ scrollBehavior: 'smooth' }}
+              data-timeline-container>
                 {/* Current Time Dial - only show on today's date */}
                 {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
-                    className="absolute left-0 right-0 z-20 pointer-events-none"
+                    className="absolute left-0 right-0 z-30 pointer-events-none"
                     style={{
-                      top: `${getCurrentTimePosition() + 20}px` // Add offset to center on slot
+                      top: `${getCurrentTimePosition()}px`
                     }}
                   >
-                    <div className="flex items-center px-4">
-                      <div className="w-4 h-4 bg-red-600 rounded-full animate-pulse mr-3 shadow-lg border-2 border-white"></div>
-                      <div className="flex-1 h-1 bg-red-600 relative shadow-md rounded-full">
-                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
-                          <div className="bg-red-600 text-white text-xs px-3 py-1 rounded-full font-bold animate-pulse shadow-lg border border-white">
-                            AHORA {format(currentTime, 'HH:mm')}
+                    <div className="flex items-center px-2">
+                      <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse mr-2 shadow-lg border border-white"></div>
+                      <div className="flex-1 h-0.5 bg-red-600 relative shadow-md">
+                        <div className="absolute right-0 top-1/2 transform -translate-y-1/2">
+                          <div className="bg-red-600 text-white text-xs px-2 py-1 rounded font-bold animate-pulse shadow-lg">
+                            {format(currentTime, 'HH:mm')}
                           </div>
                         </div>
                       </div>
@@ -551,6 +548,7 @@ export default function Appointments() {
                   </div>
                 )}
                 
+                {/* Timeline with all slots from 6:00 AM to 11:00 PM */}
                 {timeSlots.map((timeSlot, index) => {
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
@@ -558,7 +556,7 @@ export default function Appointments() {
                   
                   const isCurrentTimeSlot = () => {
                     if (!isSameDay(selectedDate, new Date())) return false;
-                    const now = new Date();
+                    const now = currentTime;
                     const currentHour = now.getHours();
                     const currentMinute = now.getMinutes();
                     
@@ -572,17 +570,18 @@ export default function Appointments() {
                     return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
                   };
                   
-                  // Always show all time slots - whether they have appointments or not
+                  // Show empty time slots - always visible
                   if (!appointmentAtTime) {
                     return (
                       <div
                         key={timeSlot}
                         data-time-slot={timeSlot}
-                        className={`p-3 rounded-lg border border-dashed transition-all relative min-h-[60px] ${
+                        className={`p-3 rounded-lg border border-dashed transition-all relative ${
                           isCurrentTimeSlot()
                             ? 'border-red-400/50 bg-red-600/10'
-                            : 'border-gray-600/30 bg-gray-600/5 hover:bg-gray-600/10'
+                            : 'border-gray-600/30 bg-gray-700/10 hover:bg-gray-600/20'
                         }`}
+                        style={{ minHeight: '68px' }}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
@@ -666,7 +665,6 @@ export default function Appointments() {
                   );
                 })}
               </div>
-            )}
           </div>
         </div>
       </div>
