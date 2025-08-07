@@ -36,16 +36,18 @@ interface Post {
 
 interface PostsGridProps {
   userId?: string;
-  maxPosts?: number;
+  maxPosts?: number | null;
   showCreateButton?: boolean;
   onCreatePost?: () => void;
+  gridCols?: number;
 }
 
 export default function PostsGrid({ 
   userId, 
   maxPosts = 9, 
   showCreateButton = true,
-  onCreatePost 
+  onCreatePost,
+  gridCols = 3
 }: PostsGridProps) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -64,7 +66,10 @@ export default function PostsGrid({
 
   // Filter posts by user if userId provided, otherwise show current user's posts
   const targetUserId = userId || user?.id;
-  const userPosts = allPosts.filter((post: Post) => post.userId === targetUserId).slice(0, maxPosts);
+  const userPosts = allPosts.filter((post: Post) => post.autorId === targetUserId || post.userId === targetUserId);
+
+  // Limit posts if maxPosts is specified
+  const displayPosts = maxPosts ? userPosts.slice(0, maxPosts) : userPosts;
 
   // Delete post mutation
   const deletePostMutation = useMutation({
@@ -114,22 +119,10 @@ export default function PostsGrid({
     <>
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Mis Publicaciones</h3>
-          {showCreateButton && (
-            <Button
-              onClick={handleCreatePost}
-              size="sm"
-              className="bg-red-600 hover:bg-red-700 text-white"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              Crear
-            </Button>
-          )}
-        </div>
+
 
         {/* Posts Grid */}
-        {userPosts.length === 0 ? (
+        {displayPosts.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-50" />
@@ -147,8 +140,8 @@ export default function PostsGrid({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-1">
-            {userPosts.map((post: Post) => (
+          <div className={`grid grid-cols-${gridCols} gap-1`}>
+            {displayPosts.map((post: Post) => (
               <div
                 key={post.id}
                 onClick={() => handlePostClick(post)}

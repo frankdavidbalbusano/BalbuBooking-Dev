@@ -2227,6 +2227,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get hidden posts for current user
+  app.get("/api/posts/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const hiddenPosts = await storage.getHiddenPosts(userId);
+      res.json(hiddenPosts);
+    } catch (error) {
+      console.error("Error fetching hidden posts:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get reported posts for current user
+  app.get("/api/posts/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const reportedPosts = await storage.getReportedPosts(userId);
+      res.json(reportedPosts);
+    } catch (error) {
+      console.error("Error fetching reported posts:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Unhide a post
+  app.delete("/api/posts/:postId/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { postId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.unhidePost(userId, postId);
+      
+      // Broadcast update to refresh feeds
+      broadcastUpdate({
+        type: 'post_unhidden',
+        postId,
+        userId
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unhiding post:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Undo report on a post
+  app.delete("/api/posts/:postId/report", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { postId } = req.params;
+      const userId = req.user!.id;
+      
+      await storage.undoReportPost(userId, postId);
+      
+      // Broadcast update to refresh feeds
+      broadcastUpdate({
+        type: 'post_report_undone',
+        postId,
+        userId
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error undoing post report:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Hide and Report posts (for content moderation)
   app.post("/api/posts/:id/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {

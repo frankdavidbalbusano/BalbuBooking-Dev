@@ -124,7 +124,11 @@ export interface IStorage {
   reportPost(userId: string, postId: string, reason: string): Promise<void>;
   blockUser(blockerId: string, blockedId: string): Promise<void>;
   unblockUser(blockerId: string, blockedId: string): Promise<void>;
-  getBlockedUsers(userId: string): Promise<User[]>;
+  getBlockedUsers(userId: string): Promise<any[]>;
+  getHiddenPosts(userId: string): Promise<any[]>;
+  getReportedPosts(userId: string): Promise<any[]>;
+  unhidePost(userId: string, postId: string): Promise<void>;
+  undoReportPost(userId: string, postId: string): Promise<void>;
 
   // Reviews
   getReview(id: string): Promise<Review | undefined>;
@@ -2727,32 +2731,79 @@ export class DatabaseStorage implements IStorage {
     return comment;
   }
 
-  async getBlockedUsers(userId: string): Promise<User[]> {
-    // Get users that the current user has blocked
-    const blockedUserIds = await db
-      .select({
-        blockedId: follows.followingId
-      })
-      .from(follows)
-      .where(
-        and(
-          eq(follows.followerId, userId),
-          eq(follows.status, 'blocked')
-        )
-      );
+  async getBlockedUsers(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: users.id,
+      nombre: users.nombre,
+      email: users.email,
+      profileImageUrl: users.profileImageUrl,
+      blockedAt: blockedUsers.creadoEn,
+    })
+    .from(blockedUsers)
+    .innerJoin(users, eq(blockedUsers.blockedUserId, users.id))
+    .where(eq(blockedUsers.userId, userId));
+    
+    return result;
+  }
 
-    if (blockedUserIds.length === 0) {
-      return [];
-    }
+  async getHiddenPosts(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: posts.id,
+      contenido: posts.contenido,
+      imageUrl: posts.imageUrl,
+      creadoEn: posts.creadoEn,
+      hiddenAt: hiddenPosts.creadoEn,
+      autor: {
+        id: users.id,
+        nombre: users.nombre,
+        profileImageUrl: users.profileImageUrl,
+      }
+    })
+    .from(hiddenPosts)
+    .innerJoin(posts, eq(hiddenPosts.postId, posts.id))
+    .innerJoin(users, eq(posts.autorId, users.id))
+    .where(eq(hiddenPosts.userId, userId))
+    .orderBy(desc(hiddenPosts.creadoEn));
+    
+    return result;
+  }
 
-    const blockedUsers = await db
-      .select()
-      .from(users)
-      .where(
-        inArray(users.id, blockedUserIds.map(b => b.blockedId))
-      );
+  async getReportedPosts(userId: string): Promise<any[]> {
+    const result = await db.select({
+      id: posts.id,
+      contenido: posts.contenido,
+      imageUrl: posts.imageUrl,
+      creadoEn: posts.creadoEn,
+      reportedAt: reportedPosts.creadoEn,
+      autor: {
+        id: users.id,
+        nombre: users.nombre,
+        profileImageUrl: users.profileImageUrl,
+      }
+    })
+    .from(reportedPosts)
+    .innerJoin(posts, eq(reportedPosts.postId, posts.id))
+    .innerJoin(users, eq(posts.autorId, users.id))
+    .where(eq(reportedPosts.userId, userId))
+    .orderBy(desc(reportedPosts.creadoEn));
+    
+    return result;
+  }
 
-    return blockedUsers;
+  async unhidePost(userId: string, postId: string): Promise<void> {
+    await db.delete(hiddenPosts)
+      .where(and(
+        eq(hiddenPosts.userId, userId),
+        eq(hiddenPosts.postId, postId)
+      ));
+  }
+
+  async undoReportPost(userId: string, postId: string): Promise<void> {
+    await db.delete(reportedPosts)
+      .where(and(
+        eq(reportedPosts.userId, userId),
+        eq(reportedPosts.postId, postId)
+      ));
   }
 }
 

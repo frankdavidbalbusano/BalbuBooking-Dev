@@ -20,7 +20,8 @@ import {
   User,
   UserX,
   UserMinus,
-  Bell
+  Bell,
+  Grid3X3
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -470,10 +471,23 @@ export default function Dashboard() {
         {/* My Posts Grid */}
         <div className="glass-card-premium">
           <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                <span>Mis Publicaciones</span>
+              </h3>
+              <Button
+                onClick={handleCreatePost}
+                size="sm"
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Crear
+              </Button>
+            </div>
             <PostsGrid 
               maxPosts={6}
-              showCreateButton={true}
-              onCreatePost={handleCreatePost}
+              showCreateButton={false}
+              gridCols={3}
             />
           </div>
         </div>

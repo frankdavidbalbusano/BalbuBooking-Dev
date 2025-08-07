@@ -1,23 +1,24 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 import { 
   Shield, 
   UserX, 
-  AlertTriangle, 
   Eye, 
+  Flag, 
   UserPlus, 
+  EyeOff,
   User,
-  Clock,
-  Ban
+  RotateCcw
 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 interface ModerationModalProps {
   isOpen: boolean;
@@ -26,94 +27,94 @@ interface ModerationModalProps {
 
 export default function ModerationModal({ isOpen, onClose }: ModerationModalProps) {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("blocked");
 
   // Fetch blocked users
-  const { data: blockedUsers = [] } = useQuery({
+  const { data: blockedUsers = [], isLoading: loadingBlocked } = useQuery({
     queryKey: ["/api/users/blocked"],
-    enabled: isOpen
-  }) as { data: any[] };
-
-  // Fetch reported posts
-  const { data: reportedPosts = [] } = useQuery({
-    queryKey: ["/api/posts/reported"],
-    enabled: isOpen
-  }) as { data: any[] };
+    enabled: isOpen,
+  });
 
   // Fetch hidden posts
-  const { data: hiddenPosts = [] } = useQuery({
+  const { data: hiddenPosts = [], isLoading: loadingHidden } = useQuery({
     queryKey: ["/api/posts/hidden"],
-    enabled: isOpen
-  }) as { data: any[] };
+    enabled: isOpen,
+  });
 
-  const handleUnblockUser = async (userId: string, userName: string) => {
-    try {
-      await apiRequest("DELETE", `/api/users/${userId}/block`);
+  // Fetch reported posts
+  const { data: reportedPosts = [], isLoading: loadingReported } = useQuery({
+    queryKey: ["/api/posts/reported"],
+    enabled: isOpen,
+  });
+
+  // Unblock user mutation
+  const unblockUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return apiRequest("DELETE", `/api/users/${userId}/block`);
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users/blocked"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       toast({
         title: "Usuario desbloqueado",
-        description: `${userName} ha sido desbloqueado`,
+        description: "El usuario ha sido desbloqueado exitosamente",
       });
-    } catch (error) {
+    },
+    onError: () => {
       toast({
         title: "Error",
         description: "No se pudo desbloquear el usuario",
         variant: "destructive",
       });
     }
-  };
+  });
 
-  const handleUnhidePost = async (postId: string) => {
-    try {
-      await apiRequest("DELETE", `/api/posts/${postId}/hide`);
+  // Unhide post mutation
+  const unhidePostMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      return apiRequest("DELETE", `/api/posts/${postId}/hide`);
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts/hidden"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       toast({
-        title: "Post restaurado",
-        description: "El post ha sido restaurado a tu feed",
+        title: "Publicación restaurada",
+        description: "La publicación ha sido restaurada a tu feed",
       });
-    } catch (error) {
+    },
+    onError: () => {
       toast({
         title: "Error",
-        description: "No se pudo restaurar el post",
+        description: "No se pudo restaurar la publicación",
         variant: "destructive",
       });
     }
-  };
+  });
 
-  const handleUndoReport = async (postId: string) => {
-    try {
-      await apiRequest("DELETE", `/api/posts/${postId}/report`);
+  // Undo report mutation
+  const undoReportMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      return apiRequest("DELETE", `/api/posts/${postId}/report`);
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts/reported"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       toast({
-        title: "Reporte retirado",
-        description: "Has retirado tu reporte de este post",
+        title: "Reporte cancelado",
+        description: "Se ha cancelado el reporte de la publicación",
       });
-    } catch (error) {
+    },
+    onError: () => {
       toast({
         title: "Error",
-        description: "No se pudo retirar el reporte",
+        description: "No se pudo cancelar el reporte",
         variant: "destructive",
       });
     }
-  };
-
-  const formatTimeAgo = (dateString: string) => {
-    const now = new Date();
-    const date = new Date(dateString);
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Hace unos minutos';
-    if (diffInHours < 24) return `Hace ${diffInHours}h`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `Hace ${diffInDays}d`;
-  };
+  });
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg premium-post-card max-h-[80vh]">
+      <DialogContent className="max-w-md premium-post-card max-h-[80vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <Shield className="w-5 h-5 text-red-500" />
@@ -121,40 +122,50 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
           </DialogTitle>
         </DialogHeader>
         
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs defaultValue="blocked" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="blocked" className="flex items-center space-x-2">
-              <UserX className="w-4 h-4" />
-              <span>Bloqueados</span>
+            <TabsTrigger value="blocked" className="text-sm">
+              Bloqueados
               {blockedUsers.length > 0 && (
-                <Badge variant="destructive" className="ml-1">
+                <Badge variant="destructive" className="ml-1 text-xs">
                   {blockedUsers.length}
                 </Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="hidden" className="flex items-center space-x-2">
-              <Eye className="w-4 h-4" />
-              <span>Ocultos</span>
+            <TabsTrigger value="hidden" className="text-sm">
+              Ocultos
               {hiddenPosts.length > 0 && (
-                <Badge variant="secondary" className="ml-1">
+                <Badge variant="secondary" className="ml-1 text-xs">
                   {hiddenPosts.length}
                 </Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="reported" className="flex items-center space-x-2">
-              <AlertTriangle className="w-4 h-4" />
-              <span>Reportados</span>
+            <TabsTrigger value="reported" className="text-sm">
+              Reportados
               {reportedPosts.length > 0 && (
-                <Badge variant="outline" className="ml-1">
+                <Badge variant="outline" className="ml-1 text-xs">
                   {reportedPosts.length}
                 </Badge>
               )}
             </TabsTrigger>
           </TabsList>
-          
-          <div className="max-h-96 overflow-y-auto mt-4">
-            <TabsContent value="blocked">
-              {blockedUsers.length === 0 ? (
+
+          {/* Blocked Users Tab */}
+          <TabsContent value="blocked" className="mt-4">
+            <div className="max-h-80 overflow-y-auto">
+              {loadingBlocked ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-center space-x-3 p-3 bg-white/5 rounded-lg animate-pulse">
+                      <div className="w-10 h-10 bg-white/10 rounded-full" />
+                      <div className="flex-1 space-y-2">
+                        <div className="w-24 h-4 bg-white/10 rounded" />
+                        <div className="w-16 h-3 bg-white/10 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : blockedUsers.length === 0 ? (
                 <div className="text-center py-8">
                   <UserX className="w-12 h-12 mx-auto text-gray-400 mb-4" />
                   <p className="text-gray-500">No tienes usuarios bloqueados</p>
@@ -165,154 +176,164 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
               ) : (
                 <div className="space-y-3">
                   {blockedUsers.map((blockedUser: any) => (
-                    <Card key={blockedUser.id} className="premium-post-card">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <Avatar className="w-10 h-10">
-                              {blockedUser.profileImageUrl ? (
-                                <AvatarImage src={blockedUser.profileImageUrl} alt={blockedUser.nombre} />
-                              ) : null}
-                              <AvatarFallback>
-                                <User className="w-5 h-5" />
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <h4 className="font-medium text-foreground">{blockedUser.nombre}</h4>
-                              <p className="text-sm text-muted-foreground">@{blockedUser.nombre.toLowerCase().replace(/\s+/g, '')}</p>
-                              <div className="flex items-center text-xs text-muted-foreground mt-1">
-                                <Ban className="w-3 h-3 mr-1" />
-                                <span>Bloqueado {formatTimeAgo(blockedUser.blockedAt || new Date().toISOString())}</span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <Button
-                            onClick={() => handleUnblockUser(blockedUser.id, blockedUser.nombre)}
-                            variant="outline"
-                            size="sm"
-                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"
-                          >
-                            <UserPlus className="w-4 h-4 mr-1" />
-                            Desbloquear
-                          </Button>
+                    <div key={blockedUser.id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-10 h-10">
+                          {blockedUser.profileImageUrl ? (
+                            <AvatarImage src={blockedUser.profileImageUrl} alt={blockedUser.nombre} />
+                          ) : null}
+                          <AvatarFallback>
+                            <User className="w-5 h-5" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-medium text-foreground">{blockedUser.nombre}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Bloqueado {formatDistanceToNow(new Date(blockedUser.blockedAt), { locale: es })}
+                          </p>
                         </div>
-                      </CardContent>
-                    </Card>
+                      </div>
+                      
+                      <Button
+                        onClick={() => unblockUserMutation.mutate(blockedUser.id)}
+                        disabled={unblockUserMutation.isPending}
+                        variant="outline"
+                        size="sm"
+                        className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"
+                      >
+                        <UserPlus className="w-4 h-4 mr-1" />
+                        Desbloquear
+                      </Button>
+                    </div>
                   ))}
                 </div>
               )}
-            </TabsContent>
+            </div>
+          </TabsContent>
 
-            <TabsContent value="hidden">
-              {hiddenPosts.length === 0 ? (
+          {/* Hidden Posts Tab */}
+          <TabsContent value="hidden" className="mt-4">
+            <div className="max-h-80 overflow-y-auto">
+              {loadingHidden ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-center space-x-3 p-3 bg-white/5 rounded-lg animate-pulse">
+                      <div className="w-12 h-12 bg-white/10 rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <div className="w-32 h-4 bg-white/10 rounded" />
+                        <div className="w-24 h-3 bg-white/10 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : hiddenPosts.length === 0 ? (
                 <div className="text-center py-8">
-                  <Eye className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                  <p className="text-gray-500">No tienes posts ocultos</p>
+                  <EyeOff className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-500">No tienes publicaciones ocultas</p>
                   <p className="text-sm text-gray-400 mt-1">
-                    Los posts que ocultes aparecerán aquí
+                    Las publicaciones que ocultes aparecerán aquí
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {hiddenPosts.map((post: any) => (
-                    <Card key={post.id} className="premium-post-card">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-2 mb-2">
-                              <Avatar className="w-8 h-8">
-                                {post.autor?.profileImageUrl ? (
-                                  <AvatarImage src={post.autor.profileImageUrl} alt={post.autor.nombre} />
-                                ) : null}
-                                <AvatarFallback>
-                                  <User className="w-4 h-4" />
-                                </AvatarFallback>
-                              </Avatar>
-                              <div>
-                                <h5 className="font-medium text-sm text-foreground">{post.autor?.nombre}</h5>
-                                <div className="flex items-center text-xs text-muted-foreground">
-                                  <Clock className="w-3 h-3 mr-1" />
-                                  <span>Oculto {formatTimeAgo(post.hiddenAt || new Date().toISOString())}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <p className="text-sm text-muted-foreground truncate">{post.contenido}</p>
-                          </div>
-                          
-                          <Button
-                            onClick={() => handleUnhidePost(post.id)}
-                            variant="outline"
-                            size="sm"
-                            className="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200 ml-3"
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            Mostrar
-                          </Button>
+                    <div key={post.id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-purple-600 rounded-lg flex items-center justify-center">
+                          {post.imageUrl ? (
+                            <img src={post.imageUrl} alt="Post" className="w-full h-full object-cover rounded-lg" />
+                          ) : (
+                            <p className="text-white text-xs text-center p-1 line-clamp-2">
+                              {post.contenido}
+                            </p>
+                          )}
                         </div>
-                      </CardContent>
-                    </Card>
+                        <div>
+                          <h4 className="font-medium text-foreground">{post.autor.nombre}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Oculto {formatDistanceToNow(new Date(post.hiddenAt), { locale: es })}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <Button
+                        onClick={() => unhidePostMutation.mutate(post.id)}
+                        disabled={unhidePostMutation.isPending}
+                        variant="outline"
+                        size="sm"
+                        className="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200"
+                      >
+                        <Eye className="w-4 h-4 mr-1" />
+                        Mostrar
+                      </Button>
+                    </div>
                   ))}
                 </div>
               )}
-            </TabsContent>
+            </div>
+          </TabsContent>
 
-            <TabsContent value="reported">
-              {reportedPosts.length === 0 ? (
+          {/* Reported Posts Tab */}
+          <TabsContent value="reported" className="mt-4">
+            <div className="max-h-80 overflow-y-auto">
+              {loadingReported ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-center space-x-3 p-3 bg-white/5 rounded-lg animate-pulse">
+                      <div className="w-12 h-12 bg-white/10 rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <div className="w-32 h-4 bg-white/10 rounded" />
+                        <div className="w-24 h-3 bg-white/10 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : reportedPosts.length === 0 ? (
                 <div className="text-center py-8">
-                  <AlertTriangle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                  <p className="text-gray-500">No has reportado ningún post</p>
+                  <Flag className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-500">No tienes publicaciones reportadas</p>
                   <p className="text-sm text-gray-400 mt-1">
-                    Los posts que reportes aparecerán aquí
+                    Las publicaciones que reportes aparecerán aquí
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {reportedPosts.map((post: any) => (
-                    <Card key={post.id} className="premium-post-card">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-2 mb-2">
-                              <Avatar className="w-8 h-8">
-                                {post.autor?.profileImageUrl ? (
-                                  <AvatarImage src={post.autor.profileImageUrl} alt={post.autor.nombre} />
-                                ) : null}
-                                <AvatarFallback>
-                                  <User className="w-4 h-4" />
-                                </AvatarFallback>
-                              </Avatar>
-                              <div>
-                                <h5 className="font-medium text-sm text-foreground">{post.autor?.nombre}</h5>
-                                <div className="flex items-center text-xs text-muted-foreground">
-                                  <AlertTriangle className="w-3 h-3 mr-1" />
-                                  <span>Reportado {formatTimeAgo(post.reportedAt || new Date().toISOString())}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <p className="text-sm text-muted-foreground truncate">{post.contenido}</p>
-                            <Badge variant="destructive" className="mt-2">
-                              Reportado por contenido inapropiado
-                            </Badge>
-                          </div>
-                          
-                          <Button
-                            onClick={() => handleUndoReport(post.id)}
-                            variant="outline"
-                            size="sm"
-                            className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200 ml-3"
-                          >
-                            <AlertTriangle className="w-4 h-4 mr-1" />
-                            Retirar
-                          </Button>
+                    <div key={post.id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-purple-600 rounded-lg flex items-center justify-center">
+                          {post.imageUrl ? (
+                            <img src={post.imageUrl} alt="Post" className="w-full h-full object-cover rounded-lg" />
+                          ) : (
+                            <p className="text-white text-xs text-center p-1 line-clamp-2">
+                              {post.contenido}
+                            </p>
+                          )}
                         </div>
-                      </CardContent>
-                    </Card>
+                        <div>
+                          <h4 className="font-medium text-foreground">{post.autor.nombre}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Reportado {formatDistanceToNow(new Date(post.reportedAt), { locale: es })}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <Button
+                        onClick={() => undoReportMutation.mutate(post.id)}
+                        disabled={undoReportMutation.isPending}
+                        variant="outline"
+                        size="sm"
+                        className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
+                      >
+                        <RotateCcw className="w-4 h-4 mr-1" />
+                        Cancelar
+                      </Button>
+                    </div>
                   ))}
                 </div>
               )}
-            </TabsContent>
-          </div>
+            </div>
+          </TabsContent>
         </Tabs>
       </DialogContent>
     </Dialog>
