@@ -578,7 +578,7 @@ export default function Chat() {
                     >
                       <div
                         onClick={() => handleConversationClick(room.id, room.partnerId)}
-                        className="px-4 py-4 bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl hover:bg-black/40 cursor-pointer transition-all duration-300 hover:border-white/20 shadow-lg hover:shadow-xl"
+                        className="px-4 py-4 bg-transparent hover:bg-white/5 cursor-pointer transition-all duration-300 rounded-2xl"
                       >
                       <div className="flex items-center space-x-3">
                         <div className="relative flex-shrink-0">
@@ -648,7 +648,7 @@ export default function Chat() {
                     return (
                       <div
                         key={request.id} 
-                        className="mx-4 mb-4 bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl cursor-pointer hover:bg-black/40 transition-all duration-300 hover:border-white/20 shadow-lg hover:shadow-xl"
+                        className="mx-4 mb-4 bg-transparent hover:bg-white/5 cursor-pointer transition-all duration-300 rounded-2xl"
                         onClick={() => {
                           // Allow clicking to enter chat for pending requests
                           if (isUserSender) {
