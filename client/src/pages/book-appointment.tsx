@@ -93,15 +93,25 @@ export default function BookAppointment() {
     mutationFn: async (appointmentData: any) => {
       return await apiRequest("POST", "/api/appointments", appointmentData);
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast({
         title: "¡Cita reservada!",
         description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
         variant: "default",
       });
+      
       // Invalidate appointments and barber data to refresh availability
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
       queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", userId] });
+      
+      // If appointment was auto-confirmed, show option to go to chat
+      setTimeout(() => {
+        toast({
+          title: "Chat habilitado",
+          description: "Ahora puedes chatear directamente con tu barbero",
+        });
+      }, 2000);
+      
       setLocation("/appointments");
     },
     onError: (error) => {

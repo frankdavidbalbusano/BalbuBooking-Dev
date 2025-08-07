@@ -316,6 +316,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await sendSmsNotification(barberUser.phone, smsMessage);
       }
 
+      // Create or get chat conversation when appointment is confirmed
+      if (autoConfirm) {
+        try {
+          // Check if conversation already exists between client and barber
+          let conversation = await storage.getChatConversation(req.user!.id, barber.userId);
+          
+          if (!conversation) {
+            // Create new conversation
+            const conversationData = {
+              user1Id: req.user!.id,
+              user2Id: barber.userId,
+              lastMessageAt: new Date(),
+              isActive: true
+            };
+            conversation = await storage.createChatConversation(conversationData);
+          } else {
+            // Activate existing conversation
+            await storage.updateChatConversationStatus(conversation.id, true);
+          }
+
+          // Send automatic welcome message
+          const welcomeMessageData = {
+            conversationId: conversation.id,
+            senderId: barber.userId, // Message from barber
+            content: `¡Hola! Tu cita para ${new Date(appointmentData.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+            messageType: 'text' as const
+          };
+          
+          await storage.sendChatMessage(welcomeMessageData);
+          
+          // Broadcast chat conversation creation
+          broadcastUpdate("chat_conversation_created", {
+            conversation,
+            clientId: req.user!.id,
+            barberId: barber.userId
+          });
+        } catch (chatError) {
+          console.error("Error creating chat conversation:", chatError);
+          // Don't fail the appointment creation if chat fails
+        }
+      }
+
       // Notify via WebSocket
       const eventType = autoConfirm ? "appointment_confirmed" : "appointment_created";
       broadcastUpdate(eventType, {
@@ -436,6 +478,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relatedId: appointmentId,
           sentViaSms: true
         });
+      }
+
+      // Create or get chat conversation when appointment is confirmed
+      if (newStatus === 'confirmada') {
+        try {
+          // Get barber user ID from the barber record
+          const barber = await storage.getBarber(appointment.barberId);
+          if (barber) {
+            // Check if conversation already exists between client and barber
+            let conversation = await storage.getChatConversation(appointment.clienteId, barber.userId);
+            
+            if (!conversation) {
+              // Create new conversation
+              const conversationData = {
+                user1Id: appointment.clienteId,
+                user2Id: barber.userId,
+                lastMessageAt: new Date(),
+                isActive: true
+              };
+              conversation = await storage.createChatConversation(conversationData);
+            } else {
+              // Activate existing conversation
+              await storage.updateChatConversationStatus(conversation.id, true);
+            }
+
+            // Send automatic welcome message from barber
+            const welcomeMessageData = {
+              conversationId: conversation.id,
+              senderId: barber.userId,
+              content: `¡Hola! Tu cita para ${new Date(appointment.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+              messageType: 'text' as const
+            };
+            
+            await storage.sendChatMessage(welcomeMessageData);
+            
+            // Broadcast chat conversation creation
+            broadcastUpdate("chat_conversation_created", {
+              conversation,
+              clientId: appointment.clienteId,
+              barberId: barber.userId
+            });
+          }
+        } catch (chatError) {
+          console.error("Error creating chat conversation:", chatError);
+          // Don't fail the appointment confirmation if chat fails
+        }
       }
 
       // Broadcast real-time update
