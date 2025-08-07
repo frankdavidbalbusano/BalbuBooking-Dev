@@ -371,7 +371,7 @@ export default function Home() {
     <>
       <div 
         ref={scrollContainerRef}
-        className="overflow-y-auto h-screen premium-gradient pt-[8px] pb-[8px]"
+        className="overflow-y-auto h-screen premium-gradient pt-[0px] pb-[0px]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
