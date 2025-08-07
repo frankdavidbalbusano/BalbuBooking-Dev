@@ -289,7 +289,8 @@ export default function ChatConversation() {
           {((chatPartner as any)?.rol === "barbero" || (chatPartner as any)?.rol === "duenno") && (
             <Button
               size="sm"
-              className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 ml-2 rounded-full text-xs font-medium"
+              variant="ghost"
+              className="p-2 ml-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
               onClick={() => {
                 if ((chatPartner as any)?.rol === "barbero") {
                   // Navigate to book appointment with this barber
@@ -300,8 +301,7 @@ export default function ChatConversation() {
                 }
               }}
             >
-              <Calendar className="w-3 h-3 mr-1" />
-              {(chatPartner as any)?.rol === "barbero" ? "Reservar" : "Ver Negocio"}
+              <Calendar className="w-5 h-5 text-red-600" />
             </Button>
           )}
         </div>
