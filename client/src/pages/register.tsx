@@ -224,9 +224,7 @@ export default function Register() {
                 type="button"
                 variant="outline"
                 className="w-full bg-white hover:bg-gray-100 text-black py-4 rounded-full text-lg font-semibold border-white"
-              >
-                f Sign up with Facebook
-              </Button>
+              >Sign up with Facebook</Button>
             </form>
           </Form>
 
