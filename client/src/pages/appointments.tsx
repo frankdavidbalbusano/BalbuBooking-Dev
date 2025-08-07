@@ -392,26 +392,17 @@ export default function Appointments() {
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Find the position based on the appointment index that matches current time
-    const currentTimeStr = `${currentHour.toString().padStart(2, '0')}:${currentMinute < 30 ? '00' : '30'}`;
+    // Simple calculation based on hour and minute
+    const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
     
-    // Find the appointment slot that contains current time
-    let position = 0;
-    for (let i = 0; i < appointmentsForSelectedDate.length; i++) {
-      const appointment = appointmentsForSelectedDate[i];
-      const appointmentTime = format(new Date(appointment.fecha), 'HH:mm');
-      
-      if (appointmentTime <= currentTimeStr) {
-        position = i * 120; // Each appointment card is approximately 120px tall
-      } else {
-        break;
-      }
-    }
+    // Each 30-minute slot has approximately 72px height (60px + 12px spacing)
+    const slotHeight = 72;
+    const position = (totalMinutesFromStart / 30) * slotHeight;
     
     console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
-    console.log(`🎯 Looking for time: ${currentTimeStr}, found position: ${position}`);
+    console.log(`🧮 Total slots from 6AM: ${Math.floor(totalMinutesFromStart / 30)} slots`);
     
-    return position;
+    return Math.max(0, position);
   };
 
   // Function to check if an appointment is currently active (during its time slot)
@@ -712,8 +703,13 @@ export default function Appointments() {
           </TabsList>
 
           <TabsContent value="calendar" className="mt-6">
-            {console.log(`🎯 CALENDAR TAB: Rendering CalendarTimeline with ${appointments.length} appointments`)}
-            {renderCalendarView()}
+            <CalendarTimeline 
+              appointments={appointments}
+              onSelectDay={setSelectedDate}
+              onContactUser={handleContactUser}
+              onConfirmAppointment={handleConfirmAppointment}
+              onRejectAppointment={handleRejectAppointment}
+            />
           </TabsContent>
 
           <TabsContent value={activeTab} className="mt-6">
