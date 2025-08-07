@@ -1971,8 +1971,48 @@ export class DatabaseStorage implements IStorage {
   }
 
   async hasChatRelationship(user1Id: string, user2Id: string): Promise<boolean> {
-    const relationship = await this.getChatRelationship(user1Id, user2Id);
-    return relationship !== null;
+    console.log('🔗 Checking chat relationship between users:', user1Id, 'and', user2Id);
+    
+    // First check if there's an explicit relationship in chatRelationships table
+    const explicitRelationship = await this.getChatRelationship(user1Id, user2Id);
+    if (explicitRelationship) {
+      console.log('✅ Found explicit chat relationship');
+      return true;
+    }
+    
+    // Also check if there's any active conversation between the users
+    const [activeConversation] = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        and(
+          or(
+            and(
+              eq(chatConversations.senderId, user1Id),
+              eq(chatConversations.receiverId, user2Id)
+            ),
+            and(
+              eq(chatConversations.senderId, user2Id),
+              eq(chatConversations.receiverId, user1Id)
+            )
+          ),
+          eq(chatConversations.status, 'active'),
+          eq(chatConversations.deletedBySender, false),
+          eq(chatConversations.deletedByReceiver, false)
+        )
+      )
+      .limit(1);
+    
+    const hasActiveConversation = activeConversation !== undefined;
+    console.log('🔗 Active conversation exists:', hasActiveConversation);
+    
+    if (hasActiveConversation) {
+      console.log('✅ Found active conversation - creating chat relationship for future');
+      // Automatically create a chat relationship if conversation exists but relationship doesn't
+      await this.createChatRelationship(user1Id, user2Id);
+    }
+    
+    return hasActiveConversation;
   }
 
   async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<boolean> {
