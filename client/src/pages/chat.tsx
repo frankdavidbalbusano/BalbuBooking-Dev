@@ -492,8 +492,7 @@ export default function Chat() {
 
   return (
     <div className="min-h-screen bg-[#1a1a1a]">
-      <DynamicHeader title="Chats" />
-      <div ref={scrollContainerRef} className="pt-16 pb-24">
+      <div ref={scrollContainerRef} className="pt-4 pb-24">
         <div className="max-w-md mx-auto">
           {/* Tabs */}
           <div className="bg-[#1a1a1a] border-b border-white/10 px-4">
