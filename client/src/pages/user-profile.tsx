@@ -605,6 +605,19 @@ export default function UserProfile() {
           </div>
         )}
 
+        {/* Restrictions Button - only for own profile */}
+        {user && userProfile && user.id === userProfile.id && (
+          <div className="mb-6">
+            <Button 
+              className="w-full bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
+              onClick={() => setLocation("/restrictions")}
+            >
+              <User className="w-5 h-5 mr-2" />
+              Restricciones
+            </Button>
+          </div>
+        )}
+
         {/* Action Buttons */}
         {user && user.id !== userProfile.id && (
           <div className="grid grid-cols-2 gap-4 mb-6">
