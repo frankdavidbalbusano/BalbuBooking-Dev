@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { useActionLoader } from "@/hooks/useActionLoader";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
+import LoadingOverlay from "@/components/loading-overlay";
 import { 
   Heart, 
   MessageCircle, 
@@ -59,6 +61,7 @@ export default function PostCard({
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const actionLoader = useActionLoader();
   const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
 
@@ -172,27 +175,17 @@ export default function PostCard({
       return;
     }
     
-    try {
-      const response = await apiRequest("DELETE", `/api/posts/${post.id}`);
-      
-      if (response.ok) {
-        toast({
-          title: "Post eliminado",
-          description: "Tu post ha sido eliminado exitosamente",
-          variant: "default",
-        });
-        
-        // Invalidate posts query to refresh the feed
+    const result = await actionLoader.executeAction(
+      async () => {
+        await apiRequest("DELETE", `/api/posts/${post.id}`);
         queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      },
+      {
+        loading: "Eliminando post...",
+        success: "Post eliminado exitosamente",
+        error: "Error al eliminar el post"
       }
-    } catch (error) {
-      console.error("Error deleting post:", error);
-      toast({
-        title: "Error al eliminar",
-        description: "No se pudo eliminar tu post. Intenta de nuevo.",
-        variant: "destructive",
-      });
-    }
+    );
   };
 
   const handleProfileClick = (e: React.MouseEvent) => {
@@ -441,6 +434,13 @@ export default function PostCard({
           </div>
         </div>
       </CardContent>
+      {/* Loading Overlay */}
+      <LoadingOverlay
+        isVisible={actionLoader.isVisible}
+        message={actionLoader.message}
+        status={actionLoader.status}
+        onClose={actionLoader.hide}
+      />
     </div>
   );
 }

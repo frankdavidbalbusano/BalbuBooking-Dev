@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
+import { useActionLoader } from "@/hooks/useActionLoader";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import PostCard from "@/components/post-card";
 import InstagramCommentsPanel from "@/components/instagram-comments-panel";
 import AuthRequiredModal from "@/components/auth-required-modal";
+import LoadingOverlay from "@/components/loading-overlay";
 import { Button } from "@/components/ui/button";
 import { Plus, RefreshCw } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
@@ -44,6 +46,7 @@ export default function Home() {
   const { requireAuth, showAuthModal, closeAuthModal } = useAuthRequired();
   const [, setLocation] = useLocation();
   const { isConnected } = useWebSocket(); // Initialize WebSocket connection
+  const actionLoader = useActionLoader();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -282,38 +285,28 @@ export default function Home() {
   };
 
   const performAddComment = async (postId: string, content: string) => {
-    try {
-      // Optimistic update: immediately update the post's comment count
-      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-        if (!oldData) return oldData;
-        
-        return oldData.map((post: any) => {
-          if (post.id === postId) {
-            return {
-              ...post,
-              commentsCount: post.commentsCount + 1
-            };
-          }
-          return post;
-        });
+    // Optimistic update: immediately update the post's comment count
+    queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+      if (!oldData) return oldData;
+      
+      return oldData.map((post: any) => {
+        if (post.id === postId) {
+          return {
+            ...post,
+            commentsCount: post.commentsCount + 1
+          };
+        }
+        return post;
       });
+    });
 
-      await apiRequest("POST", `/api/posts/${postId}/comments`, {
-        content: content.trim()
-      });
-      
-      // Invalidate both comments and posts queries to refresh UI with server data
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      
-      // Don't close the modal immediately - let user see their comment was added
-      // The comment panel will handle closing after successful submission
-      
-    } catch (error) {
-      console.error("Error adding comment:", error);
-      // Revert optimistic update on error
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-    }
+    await apiRequest("POST", `/api/posts/${postId}/comments`, {
+      content: content.trim()
+    });
+    
+    // Invalidate both comments and posts queries to refresh UI with server data
+    queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+    queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
   };
 
   const handleJoinNow = () => {
@@ -583,6 +576,14 @@ export default function Home() {
         isOpen={showAuthModal}
         onClose={closeAuthModal}
         message="Para interactuar con las publicaciones necesitas una cuenta"
+      />
+      
+      {/* Loading Overlay */}
+      <LoadingOverlay
+        isVisible={actionLoader.isVisible}
+        message={actionLoader.message}
+        status={actionLoader.status}
+        onClose={actionLoader.hide}
       />
         </div>
       </div>

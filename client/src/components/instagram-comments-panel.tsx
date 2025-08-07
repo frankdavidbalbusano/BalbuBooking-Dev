@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { useActionLoader } from "@/hooks/useActionLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -10,6 +11,7 @@ import { User, Send, Trash2, Heart, MoreHorizontal, X, Reply } from "lucide-reac
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
+import LoadingOverlay from "@/components/loading-overlay";
 
 interface Reply {
   id: string;
@@ -53,6 +55,7 @@ export default function InstagramCommentsPanel({
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const actionLoader = useActionLoader();
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
   const [showOptionsFor, setShowOptionsFor] = useState<string | null>(null);
@@ -265,18 +268,23 @@ export default function InstagramCommentsPanel({
   const handleSaveEdit = async () => {
     if (!editContent.trim() || !editingCommentId) return;
 
-    try {
-      await apiRequest("PUT", `/api/posts/${postId}/comments/${editingCommentId}`, {
-        content: editContent.trim()
-      });
-      
-      // Refresh comments
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-      
+    const result = await actionLoader.executeAction(
+      async () => {
+        await apiRequest("PUT", `/api/posts/${postId}/comments/${editingCommentId}`, {
+          content: editContent.trim()
+        });
+        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      },
+      {
+        loading: "Guardando cambios...",
+        success: "Comentario actualizado",
+        error: "Error al actualizar comentario"
+      }
+    );
+    
+    if (result !== null) {
       setEditingCommentId(null);
       setEditContent("");
-    } catch (error) {
-      console.error("Error editing comment:", error);
     }
   };
 
@@ -299,23 +307,23 @@ export default function InstagramCommentsPanel({
     e.preventDefault();
     if (!replyContent.trim() || !replyingTo || isSubmittingReply) return;
 
-    setIsSubmittingReply(true);
-    try {
-      // Submit reply to specific comment
-      await apiRequest("POST", `/api/posts/${postId}/comments/${replyingTo}/replies`, {
-        content: replyContent.trim()
-      });
-      
+    const result = await actionLoader.executeAction(
+      async () => {
+        await apiRequest("POST", `/api/posts/${postId}/comments/${replyingTo}/replies`, {
+          content: replyContent.trim()
+        });
+        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      },
+      {
+        loading: "Enviando respuesta...",
+        success: "¡Respuesta enviada!",
+        error: "Error al enviar respuesta"
+      }
+    );
+
+    if (result !== null) {
       setReplyingTo(null);
       setReplyContent("");
-      
-      // Refresh comments to show new reply
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-      
-    } catch (error) {
-      console.error("Error adding reply:", error);
-    } finally {
-      setIsSubmittingReply(false);
     }
   };
 
@@ -334,34 +342,37 @@ export default function InstagramCommentsPanel({
       return;
     }
 
-    try {
-      await apiRequest("DELETE", `/api/comments/${commentId}`);
-      
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      
-      setShowOptionsFor(null);
-    } catch (error) {
-      console.error("Error deleting comment:", error);
-    }
+    await actionLoader.executeAction(
+      async () => {
+        await apiRequest("DELETE", `/api/comments/${commentId}`);
+        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      },
+      {
+        loading: "Eliminando comentario...",
+        success: "Comentario eliminado",
+        error: "Error al eliminar comentario"
+      }
+    );
+
+    setShowOptionsFor(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
 
-    setIsSubmitting(true);
-    try {
-      await onAddComment(postId, newComment);
+    const result = await actionLoader.executeAction(
+      () => onAddComment(postId, newComment.trim()),
+      {
+        loading: "Publicando comentario...",
+        success: "¡Comentario publicado!",
+        error: "Error al publicar comentario"
+      }
+    );
+
+    if (result !== null) {
       setNewComment("");
-      
-      // The onAddComment function already handles query invalidation
-      // and optimistic updates, so we don't need to do it again here
-      
-    } catch (error) {
-      console.error("Error adding comment:", error);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -702,6 +713,14 @@ export default function InstagramCommentsPanel({
           )}
         </div>
       </div>
+      
+      {/* Loading Overlay */}
+      <LoadingOverlay
+        isVisible={actionLoader.isVisible}
+        message={actionLoader.message}
+        status={actionLoader.status}
+        onClose={actionLoader.hide}
+      />
     </div>
   );
 }
