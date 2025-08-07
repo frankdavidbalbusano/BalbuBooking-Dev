@@ -399,7 +399,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                       </>
                     )}
                     
-                    {(appointmentAtTime.estado === "confirmada" || appointmentAtTime.estado === "próxima" || appointmentAtTime.estado === "completada") && (
+                    {(appointmentAtTime.estado === "confirmada" || appointmentAtTime.estado === "próxima" || appointmentAtTime.estado === "completada") && onContactUser && (
                       <Button
                         onClick={() => onContactUser(appointmentAtTime)}
                         size="sm"
@@ -427,12 +427,4 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       </div>
     </div>
   );
-
-  const calculateEndTime = (startTime: Date, durationMinutes: number) => {
-    const endTime = new Date(startTime);
-    endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-    return endTime;
-  };
 }
-
-export default CalendarTimeline;
