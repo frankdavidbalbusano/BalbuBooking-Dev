@@ -403,7 +403,7 @@ export default function Home() {
         <h1 className="text-2xl font-bold app-text-primary">Balbu Community</h1>
         
         {/* Feed/Nearby Toggle */}
-        <div className="glass-card flex p-1 mb-6 max-w-xs mx-auto">
+        <div className="glass-card flex p-1 max-w-xs mx-auto mt-[16px] mb-[16px]">
           <button 
             onClick={() => setActiveTab("feed")}
             className={`flex-1 py-3 px-4 font-medium text-sm transition-all duration-300 ${
