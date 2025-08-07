@@ -2147,6 +2147,22 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
+  async getCommentById(id: string) {
+    const result = await db.select({
+      id: postComments.id,
+      postId: postComments.postId,
+      userId: postComments.userId,
+      content: postComments.content,
+      parentCommentId: postComments.parentCommentId,
+      likesCount: postComments.likesCount,
+      creadoEn: postComments.creadoEn
+    }).from(postComments)
+    .where(eq(postComments.id, id))
+    .limit(1);
+    
+    return result[0];
+  }
+
   async blockUser(blockerId: string, blockedId: string): Promise<void> {
     // Implementation would require a blocks table in schema
     // For now, just a placeholder

@@ -1602,8 +1602,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.likeComment(commentId, userId);
       
-      // Broadcast like event
-      broadcastUpdate("comment_liked", { commentId, userId });
+      // Get the post ID for this comment to broadcast with context
+      const commentInfo = await storage.getCommentById(commentId);
+      const postId = commentInfo?.postId;
+      
+      // Broadcast like event with postId context for real-time updates
+      broadcastUpdate("comment_liked", { commentId, userId, postId });
       
       res.json({ success: true });
     } catch (error) {
@@ -1619,8 +1623,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.unlikeComment(commentId, userId);
       
-      // Broadcast unlike event
-      broadcastUpdate("comment_unliked", { commentId, userId });
+      // Get the post ID for this comment to broadcast with context
+      const commentInfo = await storage.getCommentById(commentId);
+      const postId = commentInfo?.postId;
+      
+      // Broadcast unlike event with postId context for real-time updates
+      broadcastUpdate("comment_unliked", { commentId, userId, postId });
       
       res.json({ success: true });
     } catch (error) {

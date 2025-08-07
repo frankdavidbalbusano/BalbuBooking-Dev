@@ -129,7 +129,7 @@ export default function InstagramCommentsPanel({
     // Listen for WebSocket messages about comments
     const handleMessage = (event: MessageEvent) => {
       const message = JSON.parse(event.data);
-      if (message.type === 'post_commented' || message.type === 'comment_liked' || message.type === 'comment_updated') {
+      if (message.type === 'post_commented' || message.type === 'comment_liked' || message.type === 'comment_unliked' || message.type === 'comment_replied' || message.type === 'comment_updated') {
         handleCommentUpdate(message.data);
       }
     };
@@ -191,6 +191,27 @@ export default function InstagramCommentsPanel({
 
   const handleLikeComment = async (commentId: string) => {
     try {
+      // Get current state to determine action
+      const currentData = queryClient.getQueryData([`/api/posts/${postId}/comments`]) as Comment[] | undefined;
+      if (!currentData) return;
+
+      let isCurrentlyLiked = false;
+      
+      // Find if this comment/reply is currently liked
+      for (const comment of currentData) {
+        if (comment.id === commentId) {
+          isCurrentlyLiked = comment.isLiked || false;
+          break;
+        }
+        if (comment.replies) {
+          const reply = comment.replies.find(r => r.id === commentId);
+          if (reply) {
+            isCurrentlyLiked = reply.isLiked || false;
+            break;
+          }
+        }
+      }
+
       // Optimistic update for nested structure (comments and replies)
       queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
         if (!oldData) return oldData;
@@ -199,8 +220,8 @@ export default function InstagramCommentsPanel({
           if (comment.id === commentId) {
             return {
               ...comment,
-              isLiked: !comment.isLiked,
-              likesCount: comment.isLiked ? (comment.likesCount || 1) - 1 : (comment.likesCount || 0) + 1
+              isLiked: !isCurrentlyLiked,
+              likesCount: isCurrentlyLiked ? Math.max(0, (comment.likesCount || 0) - 1) : (comment.likesCount || 0) + 1
             };
           }
           // Check if it's a reply within this comment
@@ -209,8 +230,8 @@ export default function InstagramCommentsPanel({
               if (reply.id === commentId) {
                 return {
                   ...reply,
-                  isLiked: !reply.isLiked,
-                  likesCount: reply.isLiked ? (reply.likesCount || 1) - 1 : (reply.likesCount || 0) + 1
+                  isLiked: !isCurrentlyLiked,
+                  likesCount: isCurrentlyLiked ? Math.max(0, (reply.likesCount || 0) - 1) : (reply.likesCount || 0) + 1
                 };
               }
               return reply;
@@ -224,9 +245,16 @@ export default function InstagramCommentsPanel({
         });
       });
 
-      await apiRequest("POST", `/api/comments/${commentId}/like`);
+      // Make API call (like or unlike based on current state)
+      if (isCurrentlyLiked) {
+        await apiRequest("DELETE", `/api/comments/${commentId}/like`);
+      } else {
+        await apiRequest("POST", `/api/comments/${commentId}/like`);
+      }
+      
+      // Note: Real-time updates will come via WebSocket, no need to manually invalidate
     } catch (error) {
-      console.error("Error liking comment:", error);
+      console.error("Error toggling comment like:", error);
       // Revert optimistic update on error
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
     }

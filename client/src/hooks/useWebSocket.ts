@@ -58,7 +58,31 @@ export function useWebSocket() {
             
           case 'post_commented':
           case 'post_created':
+          case 'comment_replied':
             // Invalidate posts queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            // Also invalidate comments for the specific post
+            if (message.data.postId) {
+              queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
+            }
+            break;
+
+          case 'comment_liked':
+          case 'comment_unliked':
+            // Real-time comment like updates - refresh comments for the post
+            if (message.data.postId) {
+              queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
+            }
+            // Also refresh posts to update comment counts if needed
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            break;
+
+          case 'comment_updated':
+          case 'comment_deleted':
+            // Refresh comments when they are updated or deleted
+            if (message.data.postId) {
+              queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
+            }
             queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
             break;
             
