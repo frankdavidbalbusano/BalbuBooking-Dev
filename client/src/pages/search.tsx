@@ -373,7 +373,7 @@ export default function Search() {
 
         {/* Results Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-[#ffffff]">
             {searchTerm ? `Resultados para "${searchTerm}"` : locationGranted ? "Cerca de ti" : "Resultados disponibles"} 
             {!isLoading && ` (${displayResults.length})`}
           </h2>
