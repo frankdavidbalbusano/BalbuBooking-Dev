@@ -76,6 +76,7 @@ Comprehensive relational schema including:
 - **Booking**: Service-specific with duration/pricing, barber availability via JSON scheduling.
 - **Enhancements**: Optional notes field (200 char), confirmation dialogs.
 - **Notifications**: Automatic notification creation with SMS integration.
+- **Chat Creation**: Chat is ONLY created after appointment confirmation (automatic if autoConfirmBookings: true, or manual confirmation).
 - **Timeline UI**: Active appointments (during service time) show green background with animated "EN CURSO" badge, automatically updating every minute.
 - **Real-Time Dial**: Moving red dial indicator shows current time position on timeline, updating live every minute with precise positioning.
 
