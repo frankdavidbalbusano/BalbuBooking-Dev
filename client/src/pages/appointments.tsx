@@ -20,7 +20,7 @@ import { useLocation } from "wouter";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, isBefore, isAfter } from "date-fns";
 import { es } from "date-fns/locale";
 import DynamicHeader, { usePageTitle } from "@/components/dynamic-header";
-// import CalendarTimeline from "@/components/calendar-timeline";
+import CalendarTimeline from "@/components/calendar-timeline";
 
 interface Appointment {
   id: string;
@@ -711,7 +711,13 @@ export default function Appointments() {
           </TabsList>
 
           <TabsContent value="calendar" className="mt-6">
-            {renderCalendarView()}
+            <CalendarTimeline 
+              appointments={appointments}
+              onSelectDay={setSelectedDate}
+              onContactUser={handleContactUser}
+              onConfirmAppointment={handleConfirmAppointment}
+              onRejectAppointment={handleRejectAppointment}
+            />
           </TabsContent>
 
           <TabsContent value={activeTab} className="mt-6">

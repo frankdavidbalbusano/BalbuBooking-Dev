@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Clock, User, Check, AlertCircle, MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, User, Check, AlertCircle, MessageCircle, X } from "lucide-react";
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, isBefore, addHours, isAfter } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -51,11 +51,14 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
 
-  // Update current time every minute
+  // Update current time every 5 seconds for testing
   useEffect(() => {
+    console.log('⚡ CalendarTimeline: Setting up time update interval');
     const interval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
+      const newTime = new Date();
+      console.log(`⏰ CalendarTimeline: Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
+      setCurrentTime(newTime);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -108,6 +111,36 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       hasAppointments: true
     };
   }, [dayAppointments, currentTime]);
+
+  // Generate time slots from 6:00 AM to 11:00 PM in 30-minute intervals
+  const generateTimeSlots = () => {
+    const slots = [];
+    for (let hour = 6; hour <= 23; hour++) {
+      slots.push(`${hour.toString().padStart(2, '0')}:00`);
+      if (hour < 23) {
+        slots.push(`${hour.toString().padStart(2, '0')}:30`);
+      }
+    }
+    console.log(`📋 CalendarTimeline: Generated ${slots.length} time slots`);
+    return slots;
+  };
+
+  // Calculate position for current time dial
+  const getCurrentTimePosition = () => {
+    const now = currentTime;
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    
+    // Timeline starts at 6:00 AM
+    if (currentHour < 6 || currentHour > 23) return -1;
+    
+    const totalMinutesSince6AM = (currentHour - 6) * 60 + currentMinute;
+    const slotHeight = 68; // Height of each slot including spacing
+    const position = (totalMinutesSince6AM / 30) * slotHeight;
+    
+    console.log(`🎯 CalendarTimeline: Current time ${currentHour}:${currentMinute.toString().padStart(2, '0')}, position: ${position}`);
+    return position;
+  };
 
   const handleDayClick = (date: Date) => {
     setSelectedDate(date);
@@ -220,225 +253,186 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         </h3>
         
         {/* Timeline with Current Time Dial */}
-        <div className="max-h-96 overflow-y-auto">
-          {timelineData.hasAppointments ? (
-            <div className="space-y-4">
-              {/* Last Past Appointment Only (for cleaner timeline view) */}
-              {timelineData.pastAppointments.map((appointment) => {
-                const startTime = new Date(appointment.fecha);
-                const endTime = calculateEndTime(startTime, appointment.serviceDuration);
-                
-                return (
-                  <div key={appointment.id} className="relative">
-                    {/* Past appointment indicator */}
-                    <div className="flex items-center mb-3">
-                      <div className="text-sm font-medium text-gray-400 w-20">
-                        {format(startTime, 'HH:mm')}
-                      </div>
-                      <div className="w-2 h-2 bg-gray-400 rounded-full mx-3"></div>
-                      <div className="h-px bg-gray-200/20 flex-1"></div>
+        <div className="max-h-96 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative" style={{ scrollBehavior: 'smooth' }} data-timeline-container>
+          {/* Current Time Dial - only show on today's date */}
+          {(() => {
+            const isToday = isSameDay(selectedDate, new Date());
+            const position = getCurrentTimePosition();
+            console.log(`🎯 CalendarTimeline Dial check: isToday=${isToday}, position=${position}`);
+            return isToday && position >= 0;
+          })() && (
+            <div 
+              className="absolute left-0 right-0 z-30 pointer-events-none"
+              style={{
+                top: `${getCurrentTimePosition()}px`
+              }}
+            >
+              <div className="flex items-center px-2">
+                <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse mr-2 shadow-lg border border-white"></div>
+                <div className="flex-1 h-0.5 bg-red-600 relative shadow-md">
+                  <div className="absolute right-0 top-1/2 transform -translate-y-1/2">
+                    <div className="bg-red-600 text-white text-xs px-2 py-1 rounded font-bold animate-pulse shadow-lg">
+                      {format(currentTime, 'HH:mm')}
                     </div>
-                    
-                    <div className="ml-8">
-                      <div
-                        className={`
-                          relative p-4 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl opacity-60
-                          ${getAppointmentStyle(appointment)}
-                        `}
-                      >
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-2 mb-1">
-                              {getAppointmentIcon(appointment.estado)}
-                              <h4 className="font-semibold text-base">
-                                {appointment.serviceName}
-                              </h4>
-                            </div>
-                            <p className="text-sm opacity-90 font-medium">
-                              {appointment.clientName}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-sm font-medium opacity-95">
-                              {format(startTime, 'HH:mm')} - {format(endTime, 'HH:mm')}
-                            </div>
-                            <div className="text-xs opacity-75 mt-1">
-                              S/ {appointment.totalPrice}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="text-xs opacity-75">
-                            {appointment.serviceDuration} min
-                          </div>
-                          <div className="flex space-x-2">
-                            {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
-                              <>
-                                <Button
-                                  onClick={() => onConfirmAppointment(appointment.id)}
-                                  size="sm"
-                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
-                                >
-                                  Confirmar
-                                </Button>
-                                <Button
-                                  onClick={() => onRejectAppointment(appointment.id)}
-                                  size="sm"
-                                  variant="destructive"
-                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
-                                >
-                                  Rechazar
-                                </Button>
-                              </>
-                            )}
-                            {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
-                              <button
-                                onClick={() => onContactUser(appointment)}
-                                className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
-                              >
-                                <MessageCircle className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        {appointment.notes && (
-                          <div className="mt-3 p-2 rounded bg-white/10 backdrop-blur-sm">
-                            <p className="text-xs opacity-80 italic">
-                              "{appointment.notes}"
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Current Time Line - Only show on today */}
-              {isToday(selectedDate) && (
-                <div className="relative my-6">
-                  <div className="flex items-center">
-                    <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
-                    <div className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-full shadow-lg mx-3">
-                      AHORA
-                    </div>
-                    <div className="flex-1 h-1 bg-red-600 rounded-full shadow-lg"></div>
-                  </div>
-                  <div className="text-center text-xs text-gray-400 mt-2">
-                    {timelineData.currentTime}
                   </div>
                 </div>
-              )}
-
-              {/* Future Appointments */}
-              {timelineData.futureAppointments.length > 0 ? (
-                timelineData.futureAppointments.map((appointment) => {
-                  const startTime = new Date(appointment.fecha);
-                  const endTime = calculateEndTime(startTime, appointment.serviceDuration);
-                  
-                  return (
-                    <div key={appointment.id} className="relative">
-                      <div className="flex items-center mb-3">
-                        <div className="text-sm font-medium text-green-600 w-20">
-                          {format(startTime, 'HH:mm')}
-                        </div>
-                        <div className="w-2 h-2 bg-green-500 rounded-full mx-3"></div>
-                        <div className="h-px bg-green-200/40 flex-1"></div>
-                      </div>
-                      
-                      <div className="ml-8">
-                        <div
-                          className={`
-                            relative p-4 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl
-                            ${getAppointmentStyle(appointment)}
-                          `}
-                        >
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex-1">
-                              <div className="flex items-center space-x-2 mb-1">
-                                {getAppointmentIcon(appointment.estado)}
-                                <h4 className="font-semibold text-base">
-                                  {appointment.serviceName}
-                                </h4>
-                              </div>
-                              <p className="text-sm opacity-90 font-medium">
-                                {appointment.clientName}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-sm font-medium opacity-95">
-                                {format(startTime, 'HH:mm')} - {format(endTime, 'HH:mm')}
-                              </div>
-                              <div className="text-xs opacity-75 mt-1">
-                                S/ {appointment.totalPrice}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <div className="text-xs opacity-75">
-                              {appointment.serviceDuration} min
-                            </div>
-                            <div className="flex space-x-2">
-                              {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
-                                <>
-                                  <Button
-                                    onClick={() => onConfirmAppointment(appointment.id)}
-                                    size="sm"
-                                    className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
-                                  >
-                                    Confirmar
-                                  </Button>
-                                  <Button
-                                    onClick={() => onRejectAppointment(appointment.id)}
-                                    size="sm"
-                                    variant="destructive"
-                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
-                                  >
-                                    Rechazar
-                                  </Button>
-                                </>
-                              )}
-                              {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && onContactUser && (
-                                <button
-                                  onClick={() => onContactUser(appointment)}
-                                  className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
-                                >
-                                  <MessageCircle className="w-4 h-4" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                          {appointment.notes && (
-                            <div className="mt-3 p-2 rounded bg-white/10 backdrop-blur-sm">
-                              <p className="text-xs opacity-80 italic">
-                                "{appointment.notes}"
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="text-center py-8">
-                  <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-500 text-sm">
-                    No tienes más citas para hoy por el momento
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-sm">
-                No hay citas programadas para {format(selectedDate, 'EEEE, d MMMM', { locale: es })}
-              </p>
+              </div>
             </div>
           )}
+          
+          {/* Timeline with all slots from 6:00 AM to 11:00 PM */}
+          {generateTimeSlots().map((timeSlot, index) => {
+            console.log(`🕐 CalendarTimeline: Processing time slot: ${timeSlot} (index: ${index})`);
+            const appointmentAtTime = dayAppointments.find(apt => 
+              format(new Date(apt.fecha), 'HH:mm') === timeSlot
+            );
+            console.log(`📋 CalendarTimeline: Slot ${timeSlot} has appointment:`, !!appointmentAtTime);
+            
+            const isCurrentTimeSlot = () => {
+              if (!isSameDay(selectedDate, new Date())) return false;
+              const now = currentTime;
+              const currentHour = now.getHours();
+              const currentMinute = now.getMinutes();
+              
+              const [slotHour, slotMinute] = timeSlot.split(':').map(Number);
+              
+              // Check if current time falls within this 30-minute slot
+              const slotStart = slotHour * 60 + slotMinute;
+              const slotEnd = slotStart + 30;
+              const currentTotalMinutes = currentHour * 60 + currentMinute;
+              
+              return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
+            };
+            
+            // Show empty time slots - always visible
+            if (!appointmentAtTime) {
+              return (
+                <div
+                  key={timeSlot}
+                  data-time-slot={timeSlot}
+                  className={`p-3 rounded-lg border border-dashed transition-all relative ${
+                    isCurrentTimeSlot()
+                      ? 'border-red-400/50 bg-red-600/10'
+                      : 'border-gray-600/30 bg-gray-100/10 hover:bg-gray-600/20'
+                  }`}
+                  style={{ minHeight: '68px' }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
+                    <span className="text-xs text-gray-500">Disponible</span>
+                  </div>
+                </div>
+              );
+            }
+            
+            // Show appointment slot
+            const appointmentTime = new Date(appointmentAtTime.fecha);
+            const isPast = isBefore(appointmentTime, new Date());
+            const isPending = appointmentAtTime.estado === 'pendiente';
+            const isActive = isCurrentTimeSlot() && !isPast;
+            const endTime = calculateEndTime(appointmentTime, appointmentAtTime.serviceDuration);
+            
+            return (
+              <div
+                key={appointmentAtTime.id}
+                data-time-slot={timeSlot}
+                className={`relative p-4 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl ${
+                  isActive 
+                    ? 'bg-green-500 animate-pulse ring-2 ring-green-400'
+                    : getAppointmentStyle(appointmentAtTime)
+                }`}
+                style={{ minHeight: '68px' }}
+              >
+                {isActive && (
+                  <div className="absolute top-2 right-2">
+                    <div className="bg-green-600 text-white text-xs px-2 py-1 rounded-full font-bold animate-bounce">
+                      EN CURSO
+                    </div>
+                  </div>
+                )}
+                
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2 mb-1">
+                      {getAppointmentIcon(appointmentAtTime.estado)}
+                      <h4 className="font-semibold text-base">
+                        {appointmentAtTime.serviceName}
+                      </h4>
+                    </div>
+                    <p className="text-sm opacity-90 font-medium">
+                      {appointmentAtTime.clientName}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm font-medium opacity-95">
+                      {format(appointmentTime, 'HH:mm')} - {format(endTime, 'HH:mm')}
+                    </div>
+                    <div className="text-xs opacity-75 mt-1">
+                      S/ {appointmentAtTime.totalPrice}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="text-xs opacity-75">
+                    {appointmentAtTime.serviceDuration} min
+                  </div>
+                  <div className="flex space-x-2">
+                    {appointmentAtTime.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
+                      <>
+                        <Button
+                          onClick={() => onConfirmAppointment(appointmentAtTime.id)}
+                          size="sm"
+                          className="bg-green-500 hover:bg-green-600 text-white"
+                        >
+                          <Check className="w-4 h-4 mr-1" />
+                          Confirmar
+                        </Button>
+                        <Button
+                          onClick={() => onRejectAppointment(appointmentAtTime.id)}
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 border-red-600 hover:bg-red-50"
+                        >
+                          <X className="w-4 h-4 mr-1" />
+                          Rechazar
+                        </Button>
+                      </>
+                    )}
+                    
+                    {(appointmentAtTime.estado === "confirmada" || appointmentAtTime.estado === "próxima" || appointmentAtTime.estado === "completada") && (
+                      <Button
+                        onClick={() => onContactUser(appointmentAtTime)}
+                        size="sm"
+                        variant="outline"
+                        className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                      >
+                        <MessageCircle className="w-4 h-4 mr-1" />
+                        Contactar
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {appointmentAtTime.notes && (
+                  <div className="mt-4 p-3 bg-white/10 rounded-lg">
+                    <p className="text-sm">
+                      <strong>Notas:</strong> {appointmentAtTime.notes}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
   );
+
+  const calculateEndTime = (startTime: Date, durationMinutes: number) => {
+    const endTime = new Date(startTime);
+    endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+    return endTime;
+  };
 }
+
+export default CalendarTimeline;
