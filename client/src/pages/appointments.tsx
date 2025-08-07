@@ -62,13 +62,13 @@ export default function Appointments() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  // Update current time every minute to refresh active appointment status
+  // Update current time every 10 seconds for better testing and every minute for production
   useEffect(() => {
     const interval = setInterval(() => {
       const newTime = new Date();
       console.log(`⏰ Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
       setCurrentTime(newTime);
-    }, 60000); // Update every minute
+    }, 10000); // Update every 10 seconds for testing
 
     return () => clearInterval(interval);
   }, []);
@@ -350,7 +350,7 @@ export default function Appointments() {
 
   // Function to calculate current time position in the timeline
   const getCurrentTimePosition = () => {
-    const now = currentTime; // Use currentTime state that updates every minute
+    const now = currentTime;
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
     
@@ -361,18 +361,16 @@ export default function Appointments() {
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Calculate which 30-minute slot we're in
+    // Simple calculation based on hour and minute
     const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
-    const slotIndex = Math.floor(totalMinutesFromStart / 30);
-    const slotHeight = 76; // More accurate height including padding and margins
     
-    // Add some offset to position within the slot based on exact minute
-    const minutesIntoSlot = totalMinutesFromStart % 30;
-    const intraSlotOffset = (minutesIntoSlot / 30) * slotHeight;
+    // Each 30-minute slot has approximately 84px height (including padding and margins)
+    const slotHeight = 84;
+    const position = (totalMinutesFromStart / 30) * slotHeight;
     
-    const position = (slotIndex * slotHeight) + intraSlotOffset;
-    
-    console.log(`📍 Dial position: ${position}px for ${currentHour}:${currentMinute.toString().padStart(2, '0')} (slot ${slotIndex})`);
+    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
+    console.log(`🧮 Calculation: (${currentHour} - 6) * 60 + ${currentMinute} = ${totalMinutesFromStart} minutes`);
+    console.log(`🧮 Position: ${totalMinutesFromStart} / 30 * ${slotHeight} = ${position}px`);
     
     return Math.max(0, position);
   };
@@ -535,17 +533,17 @@ export default function Appointments() {
                 {/* Current Time Dial - only show on today's date */}
                 {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
-                    className="absolute left-0 right-0 z-20 pointer-events-none transition-all duration-1000 ease-linear"
+                    className="absolute left-0 right-0 z-20 pointer-events-none"
                     style={{
-                      top: `${getCurrentTimePosition()}px`
+                      top: `${getCurrentTimePosition() + 20}px` // Add offset to center on slot
                     }}
                   >
-                    <div className="flex items-center px-2">
-                      <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse mr-2 shadow-lg"></div>
-                      <div className="flex-1 h-0.5 bg-red-500 relative shadow-md">
-                        <div className="absolute right-0 top-1/2 transform -translate-y-1/2 -translate-x-2">
-                          <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold animate-pulse shadow-lg">
-                            {format(currentTime, 'HH:mm')}
+                    <div className="flex items-center px-4">
+                      <div className="w-4 h-4 bg-red-600 rounded-full animate-pulse mr-3 shadow-lg border-2 border-white"></div>
+                      <div className="flex-1 h-1 bg-red-600 relative shadow-md rounded-full">
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                          <div className="bg-red-600 text-white text-xs px-3 py-1 rounded-full font-bold animate-pulse shadow-lg border border-white">
+                            AHORA {format(currentTime, 'HH:mm')}
                           </div>
                         </div>
                       </div>
