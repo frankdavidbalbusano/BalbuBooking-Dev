@@ -227,6 +227,53 @@ export default function Appointments() {
     }
   };
 
+  const handleContactUser = async (appointment: Appointment) => {
+    try {
+      const sessionId = localStorage.getItem('sessionId');
+      
+      // Determine who to contact based on user role
+      const otherUserId = user?.rol === "cliente" 
+        ? appointment.barberId // Client wants to contact barber - but we need barber's userId
+        : appointment.clienteId; // Barber wants to contact client
+
+      // For barber contact, we need to get the actual user ID from barber ID
+      let targetUserId = otherUserId;
+      if (user?.rol === "cliente") {
+        // Get barber user ID from appointment's barber info
+        const barberResponse = await fetch(`/api/barbers/${appointment.barberId}`, {
+          headers: { 'X-Session-Id': sessionId || '' }
+        });
+        if (barberResponse.ok) {
+          const barberData = await barberResponse.json();
+          targetUserId = barberData.userId;
+        }
+      }
+
+      const response = await fetch('/api/chat/create-conversation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Id': sessionId || ''
+        },
+        body: JSON.stringify({
+          otherUserId: targetUserId
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        // Navigate to chat page
+        setLocation(`/chat/${data.conversationId}`);
+      } else {
+        console.error("Failed to create conversation");
+        alert("Error al iniciar conversación");
+      }
+    } catch (error) {
+      console.error("Error creating conversation:", error);
+      alert("Error al iniciar conversación");
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "confirmada":
@@ -577,6 +624,7 @@ export default function Appointments() {
                           
                           {(appointment.estado === "confirmada" || appointment.estado === "próxima" || appointment.estado === "completada") && (
                             <Button
+                              onClick={() => handleContactUser(appointment)}
                               size="sm"
                               variant="outline"
                               className="text-blue-600 border-blue-600 hover:bg-blue-50"

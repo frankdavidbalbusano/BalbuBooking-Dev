@@ -340,7 +340,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const welcomeMessageData = {
             conversationId: conversation.id,
             senderId: barber.userId, // Message from barber
-            content: `¡Hola! Tu cita para ${new Date(appointmentData.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+            message: `¡Hola! Tu cita para ${new Date(appointmentData.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
             messageType: 'text' as const
           };
           
@@ -507,7 +507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const welcomeMessageData = {
               conversationId: conversation.id,
               senderId: barber.userId,
-              content: `¡Hola! Tu cita para ${new Date(appointment.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
+              message: `¡Hola! Tu cita para ${new Date(appointment.fecha).toLocaleDateString()} ha sido confirmada. Aquí puedes contactarme para cualquier consulta.`,
               messageType: 'text' as const
             };
             
@@ -1426,6 +1426,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedBusiness);
     } catch (error) {
       console.error("Error updating business:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get barber by ID
+  app.get("/api/barbers/:id", async (req, res) => {
+    try {
+      const barberId = req.params.id;
+      const barber = await storage.getBarber(barberId);
+      
+      if (!barber) {
+        return res.status(404).json({ message: "Barber not found" });
+      }
+      
+      res.json(barber);
+    } catch (error) {
+      console.error("Error getting barber:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -2945,6 +2962,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "All notifications marked as read" });
     } catch (error) {
       console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Create or get chat conversation for contacting barber/client
+  app.post("/api/chat/create-conversation", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { otherUserId } = req.body;
+      const currentUserId = req.user!.id;
+      
+      if (!otherUserId) {
+        return res.status(400).json({ message: "otherUserId is required" });
+      }
+
+      // Check if conversation already exists
+      let conversation = await storage.getChatConversation(currentUserId, otherUserId);
+      
+      if (!conversation) {
+        // Create new conversation
+        const conversationData = {
+          user1Id: currentUserId,
+          user2Id: otherUserId,
+          lastMessageAt: new Date(),
+          isActive: true
+        };
+        conversation = await storage.createChatConversation(conversationData);
+      } else {
+        // Activate existing conversation if it was inactive
+        await storage.updateChatConversationStatus(conversation.id, true);
+      }
+
+      // Broadcast conversation creation/activation
+      broadcastUpdate("chat_conversation_created", {
+        conversation,
+        user1Id: currentUserId,
+        user2Id: otherUserId
+      });
+
+      res.json({ 
+        conversationId: conversation.id,
+        message: "Conversación lista" 
+      });
+    } catch (error) {
+      console.error("Error creating chat conversation:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
