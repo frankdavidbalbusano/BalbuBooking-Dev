@@ -6,7 +6,7 @@ import { useAuthRequired } from "@/hooks/useAuthRequired";
 import { useLocation } from "wouter";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import PostCard from "@/components/post-card";
-import CommentsModal from "@/components/comments-modal";
+import InstagramCommentsPanel from "@/components/instagram-comments-panel";
 import AuthRequiredModal from "@/components/auth-required-modal";
 import { Button } from "@/components/ui/button";
 import { Plus, RefreshCw } from "lucide-react";
@@ -549,9 +549,9 @@ export default function Home() {
         </div>
       )}
 
-      {/* Comments Modal */}
+      {/* Instagram Comments Panel */}
       {selectedPost && (
-        <CommentsModal
+        <InstagramCommentsPanel
           isOpen={!!selectedPost}
           onClose={() => setSelectedPost(null)}
           postId={selectedPost}

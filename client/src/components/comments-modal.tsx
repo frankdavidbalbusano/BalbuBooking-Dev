@@ -169,7 +169,7 @@ export default function CommentsModal({
                   type="submit" 
                   size="sm"
                   disabled={!newComment.trim() || isSubmitting}
-                  className="bg-blue-500 hover:bg-blue-600 text-white"
+                  className="bg-red-600 hover:bg-red-700 text-white"
                 >
                   <Send className="w-4 h-4" />
                 </Button>

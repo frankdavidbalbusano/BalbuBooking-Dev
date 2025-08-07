@@ -78,6 +78,8 @@ Comprehensive relational schema including:
 - **Real-Time**: Updates for likes, follows, comments.
 - **Likes**: Instagram-style instant likes with optimistic updates and animations.
 - **Feed**: Pull-to-refresh functionality.
+- **Comments**: Instagram-style comments panel with slide-up animation, swipe-to-close, and hidden navigation.
+- **UI Consistency**: All submit buttons use red color scheme (bg-red-600/hover:bg-red-700) for brand consistency.
 
 #### Business Management
 - **Suite**: Dedicated pages for Business Management (info, hours, services), Business Locations (multi-location), and Services Management (CRUD).

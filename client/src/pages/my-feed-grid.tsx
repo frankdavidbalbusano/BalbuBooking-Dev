@@ -48,7 +48,7 @@ export default function MyFeedGrid() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const pageTitle = "Mi Feed";
-  usePageTitle(pageTitle);
+  usePageTitle();
 
   // Fetch user's posts
   const { data: userPosts = [], isLoading } = useQuery({
@@ -62,9 +62,7 @@ export default function MyFeedGrid() {
   // Delete post mutation
   const deletePostMutation = useMutation({
     mutationFn: async (postId: string) => {
-      return apiRequest(`/api/posts/${postId}`, {
-        method: "DELETE"
-      });
+      return apiRequest("DELETE", `/api/posts/${postId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
