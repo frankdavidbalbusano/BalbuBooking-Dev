@@ -124,54 +124,36 @@ export default function ProfileNew() {
   const isBarberOrOwner = user.rol === "barbero" || user.rol === "duenno";
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
-        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t("profile.profile") || "Profile"}</h1>
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 sticky top-0 z-10">
+        <div className="max-w-md mx-auto px-6 py-4 flex items-center justify-between">
+          <h1 className="text-xl font-bold text-white">Profile</h1>
           <Dialog open={showSettingsModal} onOpenChange={setShowSettingsModal}>
             <DialogTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 p-2"
+                className="text-white/80 hover:text-white hover:bg-white/10 p-2 rounded-full"
               >
-                <Settings className="w-5 h-5" />
+                <Settings className="w-6 h-6" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md bg-white dark:bg-gray-800">
+            <DialogContent className="max-w-md bg-gray-900/95 backdrop-blur-xl border border-white/20">
               <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2 text-gray-900 dark:text-gray-100">
+                <DialogTitle className="flex items-center space-x-2 text-white">
                   <Settings className="w-5 h-5" />
-                  <span>{t("profile.settings")}</span>
+                  <span>Settings</span>
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-6">
-                {/* Dark Mode Toggle - Disabled */}
-                <div className="flex items-center justify-between opacity-50">
-                  <div className="flex items-center space-x-3">
-                    <Sun className="w-5 h-5 text-yellow-600" />
-                    <div>
-                      <h4 className="font-medium text-gray-900">{t("profile.darkMode")}</h4>
-                      <p className="text-sm text-gray-500">
-                        Modo claro (próximamente modo oscuro)
-                      </p>
-                    </div>
-                  </div>
-                  <Switch 
-                    checked={false} 
-                    disabled={true}
-                    onCheckedChange={() => {}}
-                  />
-                </div>
-
                 {/* Language Toggle */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <Globe className="w-5 h-5 text-green-600" />
+                    <Globe className="w-5 h-5 text-green-400" />
                     <div>
-                      <h4 className="font-medium text-gray-900 dark:text-gray-100">{t("profile.language")}</h4>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <h4 className="font-medium text-white">Language</h4>
+                      <p className="text-sm text-gray-400">
                         {language === "es" ? "Español" : "English"}
                       </p>
                     </div>
@@ -187,71 +169,72 @@ export default function ProfileNew() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto p-4 pb-32 space-y-6">
-        {/* User Profile Section */}
-        <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-4">
-              <Avatar className="w-16 h-16">
+      <div className="max-w-md mx-auto p-6 pb-32 space-y-6">
+        {/* Profile Header with Cover */}
+        <div className="relative">
+          {/* Cover Image */}
+          <div className="h-32 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-black/20"></div>
+          </div>
+          
+          {/* Profile Info */}
+          <div className="relative -mt-16 px-6">
+            <div className="flex items-end space-x-4">
+              <Avatar className="w-24 h-24 border-4 border-white/20 shadow-xl">
                 <AvatarImage src={user.profileImageUrl} alt={user.nombre} />
-                <AvatarFallback className="bg-gray-200 dark:bg-gray-600">
-                  <User className="w-8 h-8 text-gray-400 dark:text-gray-300" />
+                <AvatarFallback className="bg-gray-700 text-white">
+                  <User className="w-12 h-12" />
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{user.nombre}</h2>
-                    <p className="text-gray-600 dark:text-gray-400">{user.email}</p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <span className="text-blue-600 font-medium">
-                        {user.rol === "barbero" ? "Barber" : 
-                         user.rol === "duenno" ? "Business Owner" : "Cliente"}
-                      </span>
-                      {isBarberOrOwner && (
-                        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                          Gratuito
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setLocation("/edit-profile")}
-                    className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <Edit3 className="w-5 h-5" />
-                  </Button>
-                </div>
+              <div className="flex-1 pb-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLocation("/edit-profile")}
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm rounded-full px-6"
+                >
+                  Edit Profile
+                </Button>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            
+            <div className="mt-4 space-y-2">
+              <h2 className="text-2xl font-bold text-white">{user.nombre}</h2>
+              <p className="text-gray-300">{user.email}</p>
+              <div className="flex items-center space-x-2">
+                <span className="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-sm font-medium">
+                  {user.rol === "barbero" ? "Barber" : 
+                   user.rol === "duenno" ? "Business Owner" : "Client"}
+                </span>
+                {isBarberOrOwner && (
+                  <span className="bg-green-500/20 text-green-300 px-3 py-1 rounded-full text-sm">
+                    Free Plan
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
 
-        {/* Followers/Following Section */}
+        {/* Stats Section */}
         <div className="grid grid-cols-2 gap-4">
           {/* Followers */}
-          <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
+          <div 
+            className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
             onClick={() => setShowFollowersModal(true)}
           >
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900">{followers.length}</p>
-              <p className="text-sm text-gray-600">Seguidores</p>
-            </CardContent>
-          </Card>
+            <p className="text-3xl font-bold text-white">{followers.length}</p>
+            <p className="text-gray-300 text-sm mt-1">Followers</p>
+          </div>
 
           {/* Following */}
-          <Card 
-            className="cursor-pointer hover:bg-gray-50 transition-colors"
+          <div 
+            className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-center cursor-pointer hover:bg-white/15 transition-all duration-300"
             onClick={() => setShowFollowingModal(true)}
           >
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900">{following.length}</p>
-              <p className="text-sm text-gray-600">Siguiendo</p>
-            </CardContent>
-          </Card>
+            <p className="text-3xl font-bold text-white">{following.length}</p>
+            <p className="text-gray-300 text-sm mt-1">Following</p>
+          </div>
         </div>
 
         {/* Followers Modal */}
@@ -276,194 +259,198 @@ export default function ProfileNew() {
 
         {/* Account Section */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Cuenta</h3>
-          <Card>
-            <CardContent className="p-0">
+          <h3 className="text-xl font-bold text-white mb-4">Account</h3>
+          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+            <button 
+              onClick={() => setLocation("/personal-info")}
+              className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+            >
+              <div className="flex items-center space-x-3">
+                <User className="w-5 h-5 text-white/80" />
+                <span className="text-white">Personal Information</span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-white/60" />
+            </button>
+            <div className="border-t border-white/10">
               <button 
-                onClick={() => setLocation("/personal-info")}
-                className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                onClick={() => setLocation("/change-password")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
               >
-                <span className="text-gray-900">Información Personal</span>
-                <ChevronRight className="w-5 h-5 text-gray-400" />
+                <div className="flex items-center space-x-3">
+                  <Lock className="w-5 h-5 text-white/80" />
+                  <span className="text-white">Change Password</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
               </button>
-              <div className="border-t border-gray-100">
-                <button 
-                  onClick={() => setLocation("/change-password")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <span className="text-gray-900">Cambiar Contraseña</span>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </div>
-              <div className="border-t border-gray-100">
-                <button 
-                  onClick={() => setLocation("/payment-methods")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <span className="text-gray-900">Métodos de Pago</span>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </div>
-              <div className="border-t border-gray-100">
-                <button 
-                  onClick={() => setLocation("/notifications")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <span className="text-gray-900">Notificaciones</span>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </div>
-              <div className="border-t border-gray-100">
-                <button 
-                  onClick={() => setLocation("/achievements")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex items-center space-x-3">
-                    <Trophy className="w-5 h-5 text-yellow-600" />
-                    <span className="text-gray-900">Logros</span>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <div className="border-t border-white/10">
+              <button 
+                onClick={() => setLocation("/payment-methods")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <CreditCard className="w-5 h-5 text-white/80" />
+                  <span className="text-white">Payment Methods</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+            </div>
+            <div className="border-t border-white/10">
+              <button 
+                onClick={() => setLocation("/notifications")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <Bell className="w-5 h-5 text-white/80" />
+                  <span className="text-white">Notifications</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+            </div>
+            <div className="border-t border-white/10">
+              <button 
+                onClick={() => setLocation("/achievements")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <Trophy className="w-5 h-5 text-yellow-400" />
+                  <span className="text-white">Achievements</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Business Management Row - Only for barbers and owners */}
         {isBarberOrOwner && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Negocio</h3>
-            <Card>
-              <CardContent className="p-0">
-                <button 
-                  onClick={() => setLocation('/business-management')}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <Building className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div className="text-left">
-                      <span className="text-gray-900 font-medium">Mi Negocio</span>
-                      <p className="text-sm text-gray-500">{userBusiness?.nombre || "Gestionar negocio"}</p>
-                    </div>
+            <h3 className="text-xl font-bold text-white mb-4">Business</h3>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+              <button 
+                onClick={() => setLocation('/business-management')}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                    <Building className="w-5 h-5 text-blue-400" />
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </CardContent>
-            </Card>
+                  <div className="text-left">
+                    <span className="text-white font-medium">My Business</span>
+                    <p className="text-sm text-gray-300">{userBusiness?.nombre || "Manage business"}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+            </div>
           </div>
         )}
 
         {/* Provider Panel - Only for barbers and owners */}
         {isBarberOrOwner && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Panel de Proveedor</h3>
-            <Card>
-              <CardContent className="p-0">
+            <h3 className="text-xl font-bold text-white mb-4">Provider Panel</h3>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+              <button 
+                onClick={() => setLocation("/subscription")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <Crown className="w-5 h-5 text-yellow-400" />
+                  <span className="text-white">Subscription</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-300">Free</span>
+                  <ChevronRight className="w-5 h-5 text-white/60" />
+                </div>
+              </button>
+              <div className="border-t border-white/10">
                 <button 
-                  onClick={() => setLocation("/subscription")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                  onClick={() => setLocation("/dashboard")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
                 >
                   <div className="flex items-center space-x-3">
-                    <Crown className="w-5 h-5 text-blue-600" />
-                    <span className="text-gray-900">Suscripción</span>
+                    <BarChart3 className="w-5 h-5 text-white/80" />
+                    <span className="text-white">Dashboard</span>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-500">Gratuito</span>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </div>
+                  <ChevronRight className="w-5 h-5 text-white/60" />
                 </button>
-                <div className="border-t border-gray-100">
-                  <button 
-                    onClick={() => setLocation("/dashboard")}
-                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <BarChart3 className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-900">Dashboard</span>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </button>
-                </div>
-                <div className="border-t border-gray-100">
-                  <button 
-                    onClick={() => setLocation("/")}
-                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <Grid3X3 className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-900">Mi Feed</span>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="border-t border-white/10">
+                <button 
+                  onClick={() => setLocation("/")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Grid3X3 className="w-5 h-5 text-white/80" />
+                    <span className="text-white">My Feed</span>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-white/60" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
         {/* Barber Configuration - Only for barbers and owners */}
         {isBarberOrOwner && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Configuración de Barbero</h3>
-            <Card>
-              <CardContent className="p-0">
+            <h3 className="text-xl font-bold text-white mb-4">Barber Settings</h3>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl overflow-hidden">
+              <button 
+                onClick={() => setLocation("/my-services")}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center space-x-3">
+                  <Scissors className="w-5 h-5 text-white/80" />
+                  <span className="text-white">My Services</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/60" />
+              </button>
+              <div className="border-t border-white/10">
                 <button 
-                  onClick={() => setLocation("/my-services")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+                  onClick={() => setLocation("/availability")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
                 >
                   <div className="flex items-center space-x-3">
-                    <Scissors className="w-5 h-5 text-blue-600" />
-                    <span className="text-gray-900">Mis Servicios</span>
+                    <Calendar className="w-5 h-5 text-white/80" />
+                    <span className="text-white">Availability</span>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-white/60" />
                 </button>
-                <div className="border-t border-gray-100">
-                  <button 
-                    onClick={() => setLocation("/availability")}
-                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <Calendar className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-900">Disponibilidad</span>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </button>
-                </div>
-                <div className="border-t border-gray-100">
-                  <button 
-                    onClick={() => setLocation("/reviews")}
-                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <Star className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-900">Reseñas</span>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="border-t border-white/10">
+                <button 
+                  onClick={() => setLocation("/reviews")}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/10 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <Star className="w-5 h-5 text-white/80" />
+                    <span className="text-white">Reviews</span>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-white/60" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
         {/* Footer Links */}
-        <div className="text-center space-y-3 pt-6">
-          <p className="text-sm text-gray-500">Términos de Servicio</p>
-          <p className="text-sm text-gray-500">Centro de Ayuda</p>
-          <p className="text-sm text-gray-500">Política de Privacidad</p>
-          <p className="text-sm text-gray-500">Contáctanos</p>
+        <div className="text-center space-y-4 pt-6">
+          <div className="space-y-2">
+            <p className="text-sm text-gray-400">Terms of Service</p>
+            <p className="text-sm text-gray-400">Help Center</p>
+            <p className="text-sm text-gray-400">Privacy Policy</p>
+            <p className="text-sm text-gray-400">Contact Us</p>
+          </div>
+          <Button
+            variant="destructive"
+            onClick={handleLogout}
+            className="w-full bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 backdrop-blur-sm rounded-xl py-3"
+          >
+            Log Out
+          </Button>
         </div>
-
-        {/* Logout Button */}
-        <Button 
-          onClick={handleLogout}
-          variant="outline"
-          className="w-full text-red-600 border-red-200 hover:bg-red-50 mt-6"
-        >
-          Cerrar Sesión
-        </Button>
 
         {/* Extra bottom padding */}
         <div className="h-32"></div>
