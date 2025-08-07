@@ -121,7 +121,12 @@ export default function Appointments() {
         
         if (response.ok) {
           const data = await response.json();
+          console.log(`🔥 APPOINTMENTS FETCH: Received ${data.length} appointments from server`);
+          console.log(`🔥 APPOINTMENTS FETCH: Data:`, data);
           setAppointments(data);
+          console.log(`🔥 APPOINTMENTS FETCH: State updated with appointments`);
+        } else {
+          console.error(`🔥 APPOINTMENTS FETCH: Response not OK: ${response.status}`);
         }
       } catch (error) {
         console.error('Error fetching appointments:', error);
@@ -473,6 +478,7 @@ export default function Appointments() {
     console.log(`📅 CALENDAR DEBUG: Total appointments loaded: ${appointments.length}`);
     console.log(`📅 CALENDAR DEBUG: Appointments for selected date: ${appointmentsForSelectedDate.length}`);
     console.log(`📅 CALENDAR DEBUG: Appointments data:`, appointmentsForSelectedDate);
+    console.log(`📅 CALENDAR DEBUG: Raw appointments array:`, appointments);
     
     return (
       <div className="space-y-4">
