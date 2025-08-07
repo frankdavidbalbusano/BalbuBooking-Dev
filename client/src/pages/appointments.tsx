@@ -64,12 +64,11 @@ export default function Appointments() {
 
   // Update current time every 10 seconds for better testing and every minute for production
   useEffect(() => {
-    console.log('⚡ Setting up time update interval');
     const interval = setInterval(() => {
       const newTime = new Date();
       console.log(`⏰ Updating current time: ${newTime.getHours()}:${newTime.getMinutes().toString().padStart(2, '0')}`);
       setCurrentTime(newTime);
-    }, 5000); // Update every 5 seconds for faster testing
+    }, 10000); // Update every 10 seconds for testing
 
     return () => clearInterval(interval);
   }, []);
@@ -162,11 +161,9 @@ export default function Appointments() {
 
   // Get appointments for selected date
   const getAppointmentsForDate = (date: Date) => {
-    const filtered = appointments.filter(appointment => 
+    return appointments.filter(appointment => 
       isSameDay(new Date(appointment.fecha), date)
     );
-    console.log(`📋 getAppointmentsForDate for ${format(date, 'yyyy-MM-dd')}: ${filtered.length} appointments`, filtered.map(apt => format(new Date(apt.fecha), 'HH:mm')));
-    return filtered;
   };
 
   // Get days in current month with appointment indicators
@@ -201,7 +198,6 @@ export default function Appointments() {
         slots.push(`${hour.toString().padStart(2, '0')}:30`);
       }
     }
-    console.log(`📋 Generated ${slots.length} time slots from generateTimeSlots:`, slots.slice(0, 8));
     return slots;
   };
 
@@ -365,15 +361,16 @@ export default function Appointments() {
     // If after 11 PM, position at the end
     if (currentHour >= 23) return 2000;
     
-    // Calculate based on 30-minute slots starting at 6:00 AM
+    // Simple calculation based on hour and minute
     const totalMinutesFromStart = (currentHour - 6) * 60 + currentMinute;
-    const slotIndex = Math.floor(totalMinutesFromStart / 30);
     
-    // Each slot has approximately 76px height (68px min-height + spacing)
-    const slotHeight = 76;
-    const position = slotIndex * slotHeight + 34; // Center on slot
+    // Each 30-minute slot has approximately 84px height (including padding and margins)
+    const slotHeight = 84;
+    const position = (totalMinutesFromStart / 30) * slotHeight;
     
-    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Slot ${slotIndex} → Position: ${position}px`);
+    console.log(`📍 DIAL: ${currentHour}:${currentMinute.toString().padStart(2, '0')} → Position: ${position}px`);
+    console.log(`🧮 Calculation: (${currentHour} - 6) * 60 + ${currentMinute} = ${totalMinutesFromStart} minutes`);
+    console.log(`🧮 Position: ${totalMinutesFromStart} / 30 * ${slotHeight} = ${position}px`);
     
     return Math.max(0, position);
   };
@@ -441,12 +438,10 @@ export default function Appointments() {
 
   // Calendar view for barbers
   const renderCalendarView = () => {
-    console.log('🔥 renderCalendarView called!');
     const today = new Date();
     const daysInMonth = getDaysInMonth();
     const timeSlots = generateTimeSlots();
     const appointmentsForSelectedDate = getAppointmentsForDate(selectedDate);
-    console.log(`📋 Calendar view - Selected date: ${format(selectedDate, 'yyyy-MM-dd')}, appointments: ${appointmentsForSelectedDate.length}`);
     
     return (
       <div className="space-y-4">
@@ -529,29 +524,26 @@ export default function Appointments() {
             <h3 className="text-lg font-semibold text-white mb-2">
               {format(selectedDate, 'EEEE, d MMMM yyyy', { locale: es })}
             </h3>
-            <div 
-              className="h-96 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative"
-              style={{ scrollBehavior: 'smooth' }}
-              data-timeline-container>
+            {appointmentsForSelectedDate.length === 0 ? (
+              <p className="text-gray-300 text-center py-8">
+                No hay citas programadas para este día
+              </p>
+            ) : (
+              <div className="h-96 overflow-y-auto space-y-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent relative">
                 {/* Current Time Dial - only show on today's date */}
-                {(() => {
-                  const isToday = isSameDay(selectedDate, new Date());
-                  const position = getCurrentTimePosition();
-                  console.log(`🎯 Dial check: isToday=${isToday}, position=${position}`);
-                  return isToday && position >= 0;
-                })() && (
+                {isSameDay(selectedDate, new Date()) && getCurrentTimePosition() >= 0 && (
                   <div 
-                    className="absolute left-0 right-0 z-30 pointer-events-none"
+                    className="absolute left-0 right-0 z-20 pointer-events-none"
                     style={{
-                      top: `${getCurrentTimePosition()}px`
+                      top: `${getCurrentTimePosition() + 20}px` // Add offset to center on slot
                     }}
                   >
-                    <div className="flex items-center px-2">
-                      <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse mr-2 shadow-lg border border-white"></div>
-                      <div className="flex-1 h-0.5 bg-red-600 relative shadow-md">
-                        <div className="absolute right-0 top-1/2 transform -translate-y-1/2">
-                          <div className="bg-red-600 text-white text-xs px-2 py-1 rounded font-bold animate-pulse shadow-lg">
-                            {format(currentTime, 'HH:mm')}
+                    <div className="flex items-center px-4">
+                      <div className="w-4 h-4 bg-red-600 rounded-full animate-pulse mr-3 shadow-lg border-2 border-white"></div>
+                      <div className="flex-1 h-1 bg-red-600 relative shadow-md rounded-full">
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                          <div className="bg-red-600 text-white text-xs px-3 py-1 rounded-full font-bold animate-pulse shadow-lg border border-white">
+                            AHORA {format(currentTime, 'HH:mm')}
                           </div>
                         </div>
                       </div>
@@ -559,17 +551,14 @@ export default function Appointments() {
                   </div>
                 )}
                 
-                {/* Timeline with all slots from 6:00 AM to 11:00 PM */}
-                {generateTimeSlots().map((timeSlot, index) => {
-                  console.log(`🕐 Processing time slot: ${timeSlot} (index: ${index})`);
+                {timeSlots.map((timeSlot, index) => {
                   const appointmentAtTime = appointmentsForSelectedDate.find(apt => 
                     format(new Date(apt.fecha), 'HH:mm') === timeSlot
                   );
-                  console.log(`📋 Slot ${timeSlot} has appointment:`, !!appointmentAtTime);
                   
                   const isCurrentTimeSlot = () => {
                     if (!isSameDay(selectedDate, new Date())) return false;
-                    const now = currentTime;
+                    const now = new Date();
                     const currentHour = now.getHours();
                     const currentMinute = now.getMinutes();
                     
@@ -583,18 +572,17 @@ export default function Appointments() {
                     return currentTotalMinutes >= slotStart && currentTotalMinutes < slotEnd;
                   };
                   
-                  // Show empty time slots - always visible
+                  // Always show all time slots - whether they have appointments or not
                   if (!appointmentAtTime) {
                     return (
                       <div
                         key={timeSlot}
                         data-time-slot={timeSlot}
-                        className={`p-3 rounded-lg border border-dashed transition-all relative ${
+                        className={`p-3 rounded-lg border border-dashed transition-all relative min-h-[60px] ${
                           isCurrentTimeSlot()
                             ? 'border-red-400/50 bg-red-600/10'
-                            : 'border-gray-600/30 bg-gray-700/10 hover:bg-gray-600/20'
+                            : 'border-gray-600/30 bg-gray-600/5 hover:bg-gray-600/10'
                         }`}
-                        style={{ minHeight: '68px' }}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-400 font-mono">{timeSlot}</span>
@@ -678,6 +666,7 @@ export default function Appointments() {
                   );
                 })}
               </div>
+            )}
           </div>
         </div>
       </div>
