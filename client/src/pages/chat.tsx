@@ -733,24 +733,41 @@ export default function Chat() {
             <Plus className="w-6 h-6 text-white" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-md bg-[#1a1a1a] border border-[#2a2a2a] animate-in slide-in-from-top-4 duration-300">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2 text-white">
-              <MessageCircle className="w-5 h-5" />
-              <span>Nuevo Chat</span>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
-              <Input
-                placeholder="Buscar usuarios..."
-                value={newChatSearch}
-                onChange={(e) => setNewChatSearch(e.target.value)}
-                className="pl-10 pr-4 py-3 w-full bg-[#2a2a2a] border-[#3a3a3a] text-white placeholder-gray-500"
-              />
-            </div>
-            <div className="max-h-60 overflow-y-auto space-y-2">
+        <DialogContent className="w-full h-full max-w-none max-h-none bg-[#1a1a1a] border-none animate-in slide-in-from-top-4 duration-300 rounded-none m-0 p-0">
+          <div className="flex flex-col h-full">
+            {/* Header */}
+            <DialogHeader className="flex-shrink-0 p-6 pb-4 border-b border-[#2a2a2a]">
+              <DialogTitle className="flex items-center justify-between text-white">
+                <div className="flex items-center space-x-2">
+                  <MessageCircle className="w-5 h-5" />
+                  <span>Nuevo Chat</span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowNewChatModal(false)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  ×
+                </Button>
+              </DialogTitle>
+            </DialogHeader>
+            
+            {/* Content Area */}
+            <div className="flex-1 flex flex-col p-6 space-y-4 overflow-hidden">
+              {/* Search */}
+              <div className="relative flex-shrink-0">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <Input
+                  placeholder="Buscar usuarios..."
+                  value={newChatSearch}
+                  onChange={(e) => setNewChatSearch(e.target.value)}
+                  className="pl-10 pr-4 py-3 w-full bg-[#2a2a2a] border-[#3a3a3a] text-white placeholder-gray-500"
+                />
+              </div>
+              
+              {/* Users List */}
+              <div className="flex-1 overflow-y-auto space-y-2">
               {filteredUsers.length === 0 ? (
                 <p className="text-center text-gray-400 py-4">
                   {newChatSearch ? "No se encontraron usuarios" : "No hay usuarios disponibles"}
@@ -783,22 +800,22 @@ export default function Chat() {
                       <div
                         key={targetUser.id}
                         onClick={() => handleStartChat(targetUser.id, targetUser.nombre, isDirect)}
-                        className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors"
+                        className="flex items-center space-x-3 p-4 hover:bg-[#2a2a2a] rounded-lg cursor-pointer transition-colors"
                       >
-                        <Avatar className="w-10 h-10">
+                        <Avatar className="w-12 h-12">
                           <AvatarImage src={targetUser.profileImageUrl} alt={targetUser.nombre} />
-                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900">
-                            <User className="w-4 h-4" />
+                          <AvatarFallback className="bg-[#3a3a3a]">
+                            <User className="w-5 h-5 text-gray-400" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
-                          <h4 className="font-medium text-gray-900 dark:text-gray-100">{targetUser.nombre}</h4>
+                          <h4 className="font-medium text-white">{targetUser.nombre}</h4>
                           <div className="flex items-center justify-between">
-                            <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{targetUser.rol}</p>
+                            <p className="text-sm text-gray-400 capitalize">{targetUser.rol}</p>
                             <span className={`text-xs px-2 py-1 rounded-full ${
                               isDirect 
-                                ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
-                                : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+                                ? 'bg-green-500/20 text-green-400 border border-green-500/30' 
+                                : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
                             }`}>
                               {isDirect ? 'Directo' : 'Solicitud'}
                             </span>
@@ -808,6 +825,7 @@ export default function Chat() {
                     );
                   })
               )}
+              </div>
             </div>
           </div>
         </DialogContent>
