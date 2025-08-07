@@ -508,7 +508,6 @@ export default function Home() {
                   Nuevas publicaciones aparecerán aquí
                 </p>
               </div>
-              
             </>
           ) : (
             <div className="text-center py-16 premium-post-card">

@@ -280,7 +280,7 @@ export default function Search() {
   };
 
   return (
-    <div className="px-6 py-6 premium-gradient min-h-screen">
+    <div className="min-h-screen premium-gradient px-6 py-6">
       {/* Search Bar */}
       <div className="relative mb-4">
         <SearchIcon className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
@@ -292,15 +292,15 @@ export default function Search() {
         />
       </div>
       {/* Service type toggle */}
-      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg mb-6">
+      <div className="flex items-center justify-between p-3 glass-card-premium mb-6">
         <div className="flex items-center gap-2">
-          <Building2 className={`h-4 w-4 ${serviceType === 'fisico' ? 'text-blue-600' : 'text-gray-400'}`} />
-          <Label htmlFor="service-toggle" className="text-sm font-medium">
+          <Building2 className={`h-4 w-4 ${serviceType === 'fisico' ? 'text-blue-400' : 'text-gray-400'}`} />
+          <Label htmlFor="service-toggle" className="text-sm font-medium text-white">
             {serviceType === 'fisico' ? 'Barberías Físicas' : 'Servicios a Domicilio'}
           </Label>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-xs ${serviceType === 'fisico' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+          <span className={`text-xs ${serviceType === 'fisico' ? 'font-medium text-blue-400' : 'text-gray-400'}`}>
             Físico
           </span>
           <Switch
@@ -308,10 +308,10 @@ export default function Search() {
             checked={serviceType === 'domicilio'}
             onCheckedChange={(checked) => setServiceType(checked ? 'domicilio' : 'fisico')}
           />
-          <span className={`text-xs ${serviceType === 'domicilio' ? 'font-medium text-blue-600' : 'text-gray-500'}`}>
+          <span className={`text-xs ${serviceType === 'domicilio' ? 'font-medium text-blue-400' : 'text-gray-400'}`}>
             Domicilio
           </span>
-          <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-600' : 'text-gray-400'}`} />
+          <Home className={`h-4 w-4 ${serviceType === 'domicilio' ? 'text-blue-400' : 'text-gray-400'}`} />
         </div>
       </div>
       <div>
@@ -383,12 +383,12 @@ export default function Search() {
         {isLoading && (
           <div className="grid grid-cols-1 gap-4 mb-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div className="h-48 bg-gray-200 animate-pulse" />
+              <div key={i} className="glass-card-premium overflow-hidden">
+                <div className="h-48 bg-gray-600/30 animate-pulse" />
                 <div className="p-4">
-                  <div className="h-6 bg-gray-200 rounded animate-pulse mb-2" />
-                  <div className="h-4 bg-gray-200 rounded animate-pulse mb-2 w-3/4" />
-                  <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2" />
+                  <div className="h-6 bg-gray-500/40 rounded animate-pulse mb-2" />
+                  <div className="h-4 bg-gray-500/30 rounded animate-pulse mb-2 w-3/4" />
+                  <div className="h-4 bg-gray-500/30 rounded animate-pulse w-1/2" />
                 </div>
               </div>
             ))}
@@ -404,19 +404,20 @@ export default function Search() {
 
         {/* No Results */}
         {!isLoading && displayResults.length === 0 && searchTerm && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 glass-card-premium">
             <div className="text-gray-400 mb-4">
               <SearchIcon className="w-12 h-12 mx-auto" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-white mb-2">
               No se encontraron resultados
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-300 mb-4">
               Intenta con otros términos de búsqueda o cambia los filtros
             </p>
             <Button
               onClick={() => setSearchTerm("")}
               variant="outline"
+              className="border-white/20 text-white hover:bg-white/10"
             >
               Ver todas las opciones disponibles
             </Button>
@@ -425,14 +426,14 @@ export default function Search() {
 
         {/* No Location No Search */}
         {!isLoading && !searchTerm && !locationGranted && displayResults.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 glass-card-premium">
             <div className="text-gray-400 mb-4">
               <MapPin className="w-12 h-12 mx-auto" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-white mb-2">
               Habilita la ubicación para mejores resultados
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-300 mb-4">
               O comienza escribiendo en la barra de búsqueda para encontrar barberías
             </p>
           </div>

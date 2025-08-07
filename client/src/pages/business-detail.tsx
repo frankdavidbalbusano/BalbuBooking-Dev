@@ -83,19 +83,19 @@ export default function BusinessDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen premium-gradient">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 sticky top-0 z-10">
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/10 px-4 py-3 sticky top-0 z-10">
         <div className="flex items-center">
           <Button 
             variant="ghost" 
             size="sm"
             onClick={() => setLocation("/")}
-            className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 p-2 mr-2"
+            className="text-white/80 hover:text-white hover:bg-white/10 p-2 mr-2 rounded-full"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">
+          <h1 className="text-lg font-semibold text-white truncate">
             {(business as any)?.nombre || "Negocio"}
           </h1>
         </div>
