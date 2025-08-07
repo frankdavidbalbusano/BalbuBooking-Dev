@@ -182,10 +182,10 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
     
     switch (appointment.estado) {
       case "pendiente":
-        return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-white border-yellow-600 shadow-xl backdrop-blur-md";
+        return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-yellow-600 shadow-xl backdrop-blur-md";
       case "confirmada":
       case "próxima":
-        return "bg-gradient-to-br from-red-700 to-red-800 text-white border-red-800 shadow-xl backdrop-blur-md";
+        return "bg-gradient-to-br from-red-600 to-red-700 text-white border-red-700 shadow-xl backdrop-blur-md";
       case "completada":
         return "bg-gray-100/80 text-gray-600 border-gray-300 backdrop-blur-sm";
       case "cancelada":
@@ -342,7 +342,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                                   onClick={() => onRejectAppointment(appointment.id)}
                                   size="sm"
                                   variant="destructive"
-                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs font-medium"
                                 >
                                   Rechazar
                                 </Button>
@@ -449,7 +449,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                                     onClick={() => onRejectAppointment(appointment.id)}
                                     size="sm"
                                     variant="destructive"
-                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs font-medium"
                                   >
                                     Rechazar
                                   </Button>
