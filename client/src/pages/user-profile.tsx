@@ -66,8 +66,7 @@ export default function UserProfile() {
   const { data: isFollowingData, refetch: refetchFollowing } = useQuery<boolean>({
     queryKey: ["/api/users", userId, "is-following"],
     queryFn: async () => {
-      console.log('🔍 Making is-following request for userId:', userId);
-      if (!user?.id || user.id === userId) return false;
+      console.log('🔍 Making is-following request for userId:', userId, 'currentUser:', user?.id);
       
       try {
         const response = await fetch(`/api/users/${userId}/is-following`);
@@ -86,7 +85,7 @@ export default function UserProfile() {
         return false;
       }
     },
-    enabled: !!userId && !!user?.id && user.id !== userId,
+    enabled: !!userId && !!user?.id,
     staleTime: 0, // Always consider data stale to force refresh
     gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes (v5 syntax)
     refetchOnMount: "always", // Always refetch when component mounts
@@ -98,8 +97,9 @@ export default function UserProfile() {
     userId, 
     currentUserId: user?.id, 
     isFollowingData,
-    queryEnabled: !!userId && !!user?.id && user.id !== userId,
-    shouldQuery: !!userId && !!user?.id,
+    queryEnabled: !!userId && !!user?.id,
+    userExists: !!user?.id,
+    userIdExists: !!userId,
     differentUsers: user?.id !== userId
   });
 
