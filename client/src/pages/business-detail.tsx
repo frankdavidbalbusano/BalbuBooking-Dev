@@ -1,4 +1,4 @@
-import { useParams } from "wouter";
+import { useParams, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -51,7 +51,8 @@ interface Barber {
 }
 
 export default function BusinessDetail() {
-  const { id } = useParams();
+  const [match, params] = useRoute("/business/:businessId");
+  const id = params?.businessId;
   const [, setLocation] = useLocation();
 
   const { data: business, isLoading, error } = useQuery<Business>({
