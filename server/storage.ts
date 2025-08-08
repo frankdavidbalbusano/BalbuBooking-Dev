@@ -860,7 +860,7 @@ export class DatabaseStorage implements IStorage {
     // Check for time conflicts and suggest alternatives
     for (const existing of existingAppointments) {
       const existingStart = new Date(existing.fecha).getTime();
-      const existingDuration = existing.totalDuration || 30; // Default to 30 minutes instead of 60
+      const existingDuration = existing.total_duration || existing.totalDuration || 30; // Use underscore version from DB
       const existingEnd = existingStart + existingDuration * 60000;
       
       // Check if there's any overlap

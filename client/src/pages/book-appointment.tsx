@@ -196,7 +196,7 @@ export default function BookAppointment() {
 
   // Helper function to get available times for a specific date considering multiple services duration
   const getAvailableTimesForDate = (dateString: string) => {
-    const times = [];
+    const times: string[] = [];
     const workingHours = getBarberWorkingHours();
     const totalDuration = getTotalDuration() || 30; // Use 30 minutes as default if no services selected
     
@@ -271,15 +271,15 @@ export default function BookAppointment() {
         .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
           
-          // Get appointment duration - use totalDuration from existing appointment or default to 30
-          const aptDuration = apt.totalDuration || apt.serviceDuration || 30;
+          // Get appointment duration - use total_duration (DB format) or totalDuration (API format)
+          const aptDuration = apt.total_duration || apt.totalDuration || apt.serviceDuration || 30;
           
           // Mark all time slots that would conflict with this appointment
           const aptStartTime = aptDate.getHours() * 60 + aptDate.getMinutes();
           const aptEndTime = aptStartTime + aptDuration;
           
           // Check each potential start time to see if it conflicts
-          times.forEach(timeSlot => {
+          times.forEach((timeSlot: string) => {
             const [hour, minute] = timeSlot.split(':').map(Number);
             const slotStartTime = hour * 60 + minute;
             const slotEndTime = slotStartTime + totalDuration;
@@ -371,7 +371,7 @@ export default function BookAppointment() {
         const aptDate = new Date(apt.fecha);
         
         // Use the total_duration from the appointment if available, otherwise calculate from service
-        const serviceDuration = apt.totalDuration || (barberProfile?.services?.find(s => s.id === apt.serviceId)?.duracionMin) || 30;
+        const serviceDuration = apt.total_duration || apt.totalDuration || (barberProfile?.services?.find(s => s.id === apt.serviceId)?.duracionMin) || 30;
         
         // Mark all time slots within the service duration as booked
         const aptDateTime = new Date(apt.fecha);
@@ -439,6 +439,8 @@ export default function BookAppointment() {
     
     // Date logging for debugging timezone issues
     console.log(`🔍 Creating appointment: ${selectedDate} at ${selectedTime} -> ${fechaHora.toISOString()}`);
+    console.log(`🔍 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
+    console.log(`🔍 Selected services:`, selectedServices.map(s => `${s.nombre} (${s.duracionMin}min)`));
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
