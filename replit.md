@@ -8,6 +8,29 @@ This is a comprehensive barbershop booking platform connecting clients with barb
 
 Preferred communication style: Simple, everyday language.
 UI Requirements: No simulated phone system elements (status bars, home indicators, etc.) - the real phone will show its own system UI.
+Design System: Instagram-style premium mobile design with exact glassmorphism specifications, floating navigation with auto-hide, dark theme with premium gradients.
+
+## Premium Design System Specifications
+
+### CSS Variables (Exact)
+```css
+--premium-gradient: linear-gradient(135deg, rgb(17, 24, 39) 0%, rgb(31, 41, 55) 50%, rgb(0, 0, 0) 100%);
+--glass-card: rgba(255, 255, 255, 0.1);
+--glass-border: rgba(255, 255, 255, 0.2);
+--instagram-post-bg-dark: rgba(255, 255, 255, 0.05);
+--bg-primary: #0a0d12;
+--text-primary: #f8fafc;
+--accent-blue: #3b82f6;
+```
+
+### Navigation Behavior (Exact)
+- Position: `fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999]`
+- Auto-hide on scroll down: `translate-y-full opacity-0`
+- Show on scroll up: `translate-y-0 opacity-100`
+- Scale: `scale-85` default, hover `scale-110`
+- Background: `rgba(255, 255, 255, 0.95)` with `backdrop-filter: blur(20px)`
+- Items: Home, Appointments, Dashboard, Chat (with badge), Profile
+- Responsive: 3 items (no auth) → 5 items (auth), adaptive sizing
 
 ## System Architecture
 
@@ -15,10 +38,12 @@ UI Requirements: No simulated phone system elements (status bars, home indicator
 - **Framework**: React with TypeScript using Vite
 - **Routing**: Wouter
 - **UI Components**: Shadcn/UI (on Radix UI)
-- **Styling**: Tailwind CSS with CSS variables
+- **Styling**: Tailwind CSS with CSS variables + Premium Design System
 - **State Management**: TanStack Query (React Query)
-- **Design**: Mobile-first, responsive, optimized bottom navigation, dynamic header
-- **Navigation**: Search integrated into Home header button
+- **Design**: Instagram-style mobile-first with glassmorphism
+- **Navigation**: Floating bottom nav with auto-hide, responsive 3-5 items
+- **Theme**: Dark premium gradient with exact color variables
+- **Interactions**: Pull-to-refresh, infinite scroll, touch optimized
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js
@@ -67,6 +92,7 @@ Comprehensive relational schema including:
 - **Booking Flow Redesign (Aug 8, 2025)**: Implemented new consecutive slots logic - users must select services FIRST, then system calculates and shows only available time slots that can accommodate the complete service duration. For 45-min services, system requires 2 consecutive 30-min slots. Fixed frontend-backend data mismatch by using both total_duration (DB) and totalDuration (API) formats. Added comprehensive logging for slot calculations and debugging.
 - **Timezone Fix Complete (Aug 8, 2025)**: Resolved critical timezone offset issue causing appointments to be booked one day later than selected. Created getLocalDateString() helper function to replace all toISOString().split('T')[0] patterns that were causing UTC conversion. Fixed 6 specific instances in book-appointment.tsx (lines 245, 348, 453, 581, 582, 607). Appointments now save to exact selected dates without timezone displacement.
 - **Mobile App Conversion Complete (Aug 8, 2025)**: Successfully converted BalbuConnect PWA to native mobile applications using Capacitor. Configured iOS and Android platforms with 11 plugins (Camera, Geolocation, Haptics, Keyboard, Network, Push Notifications, Splash Screen, Status Bar, Filesystem, Device, App). Implemented mobile optimizations including haptic feedback, safe areas, network detection, and platform-specific UI adaptations. Fixed all console errors by adding proper 'enabled' conditions to TanStack Query hooks. Created mobile-specific components for enhanced touch interface and performance.
+- **Premium Mobile Design System (Aug 8, 2025)**: Implemented exact Instagram-style design system with glassmorphism navigation, floating bottom menu with auto-hide on scroll, premium gradients (`--premium-gradient`), dark theme with exact color variables, pull-to-refresh functionality, infinite scroll, timeline-based appointment calendar, and responsive navigation (3-5 items). All styling follows exact specifications with backdrop-blur, rounded-full buttons, and scale transforms.
 
 #### Multi-Role User System
 - **Cliente**: Search, book services, leave reviews, follow barbers.
