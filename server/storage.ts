@@ -881,6 +881,9 @@ export class DatabaseStorage implements IStorage {
           minute: '2-digit' 
         });
         
+        console.log(`❌ CONFLICT DETECTED:`);
+        console.log(`❌ New appointment: ${new Date(newStart).toLocaleString()} - ${new Date(newEnd).toLocaleString()} (${totalDuration}min)`);
+        console.log(`❌ Existing appointment: ${new Date(existingStart).toLocaleString()} - ${new Date(existingEnd).toLocaleString()} (${existingDuration}min)`);
         throw new Error(`Este horario se solapa con una cita existente el ${conflictDate} a las ${conflictTime} (${existing.notes || 'Sin detalles'}). Intenta después de las ${suggestedTime}.`);
       }
     }

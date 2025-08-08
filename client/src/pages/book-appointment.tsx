@@ -387,6 +387,7 @@ export default function BookAppointment() {
     console.log(`🎯 Total duration: ${totalDuration} min, Slots needed: ${slotsNeeded}`);
     console.log(`🎯 All slots (${allSlots.length}):`, allSlots);
     console.log(`🎯 Booked slots (${bookedSlots.size}):`, Array.from(bookedSlots));
+    console.log(`🎯 Working hours: ${workingHours.start} - ${workingHours.end}`);
     
     for (let i = 0; i <= allSlots.length - slotsNeeded; i++) {
       const startSlot = allSlots[i];
@@ -570,12 +571,14 @@ export default function BookAppointment() {
     };
 
     try {
+      console.log(`🔍 Appointment data being sent:`, appointmentData);
       await bookAppointmentMutation.mutateAsync(appointmentData);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error creating appointment:', error);
+      const errorMessage = error?.message || error?.response?.data?.message || "Hubo un problema al crear tu cita. Inténtalo de nuevo.";
       toast({
         title: "Error al crear la cita",
-        description: "Hubo un problema al crear tu cita. Inténtalo de nuevo.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
