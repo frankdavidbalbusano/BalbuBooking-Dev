@@ -2426,8 +2426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.unhidePost(userId, postId);
       
       // Broadcast update to refresh feeds
-      broadcastUpdate({
-        type: 'post_unhidden',
+      broadcastUpdate('post_unhidden', {
         postId,
         userId
       });
@@ -2448,8 +2447,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.undoReportPost(userId, postId);
       
       // Broadcast update to refresh feeds
-      broadcastUpdate({
-        type: 'post_report_undone',
+      broadcastUpdate('post_report_undone', {
         postId,
         userId
       });

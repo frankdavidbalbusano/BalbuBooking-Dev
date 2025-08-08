@@ -52,10 +52,19 @@
   --accent-blue-hover: #2563eb;
 }
 
-/* Global app background */
+/* Global app background - Fixed Safari red background issue */
+html, body {
+  background: var(--premium-gradient) !important;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
 .app-background {
-  background-color: var(--bg-primary);
+  background: var(--premium-gradient) !important;
   color: var(--text-primary);
+  min-height: 100vh;
 }
 
 /* Global card styling */
