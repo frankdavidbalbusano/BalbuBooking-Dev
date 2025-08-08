@@ -83,7 +83,7 @@ export default function UserProfile() {
 
   const handleCall = () => {
     if (!userProfile) return;
-    const phone = userProfile.telefono || userProfile.business?.telefono;
+    const phone = userProfile.phone || userProfile.business?.phone;
     if (phone) {
       window.location.href = `tel:${phone}`;
     }
