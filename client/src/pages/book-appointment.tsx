@@ -576,6 +576,9 @@ export default function BookAppointment() {
 
     try {
       console.log(`🔍 Appointment data being sent:`, appointmentData);
+      console.log(`🚨🚨🚨 CRITICAL DEBUG - Date object:`, appointmentData.fecha);
+      console.log(`🚨🚨🚨 CRITICAL DEBUG - Date ISO:`, appointmentData.fecha.toISOString());
+      console.log(`🚨🚨🚨 CRITICAL DEBUG - JSON stringify result:`, JSON.stringify(appointmentData));
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
       console.log(`✅ Appointment created successfully:`, result);
     } catch (error: any) {
