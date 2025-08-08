@@ -160,30 +160,30 @@ export default function BusinessManagement() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-red-600 border-t-transparent rounded-full" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-black">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+      <div className="bg-black/90 backdrop-blur-xl border-b border-white/10 sticky top-0 z-10">
         <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => window.history.back()}
-            className="p-2 hover:bg-gray-100"
+            className="p-2 hover:bg-white/10 text-white"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-lg font-semibold text-gray-900">Gestión de Negocio</h1>
+          <h1 className="text-lg font-semibold text-white">Gestión de Negocio</h1>
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-lg"
+            className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-lg"
             size="sm"
           >
             <Save className="w-4 h-4 mr-1" />
@@ -192,29 +192,27 @@ export default function BusinessManagement() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto p-4 pb-32 space-y-4">
+      <div className="max-w-md mx-auto p-4 pb-32 space-y-6">
         {/* Business Image Upload */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center">
-              <Camera className="w-5 h-5 mr-2" />
-              Imagen del Negocio
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+            <Camera className="w-5 h-5 mr-2 text-red-400" />
+            Imagen del Negocio
+          </h3>
+          <div className="space-y-4">
             <div className="flex flex-col items-center space-y-4">
               {/* Image Preview */}
-              <div className="w-32 h-32 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
+              <div className="w-32 h-32 bg-white/5 rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden">
                 {formData.logoUrl ? (
                   <img
                     src={formData.logoUrl}
                     alt="Logo del negocio"
-                    className="w-full h-full object-cover rounded-lg"
+                    className="w-full h-full object-cover rounded-2xl"
                   />
                 ) : (
                   <div className="text-center">
-                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-500">Sin imagen</p>
+                    <Camera className="w-8 h-8 text-white/40 mx-auto mb-2" />
+                    <p className="text-sm text-white/60">Sin imagen</p>
                   </div>
                 )}
               </div>
@@ -226,7 +224,7 @@ export default function BusinessManagement() {
                   variant="outline"
                   size="sm"
                   onClick={() => document.getElementById('image-upload')?.click()}
-                  className="flex items-center"
+                  className="bg-white/10 hover:bg-white/20 text-white border-white/20"
                 >
                   <Upload className="w-4 h-4 mr-2" />
                   Subir Imagen
@@ -237,7 +235,7 @@ export default function BusinessManagement() {
                     variant="outline"
                     size="sm"
                     onClick={() => setFormData(prev => ({ ...prev, logoUrl: '' }))}
-                    className="text-red-600 hover:text-red-700"
+                    className="bg-red-600/20 hover:bg-red-600/30 text-red-400 border-red-400/20"
                   >
                     Eliminar
                   </Button>
@@ -252,107 +250,113 @@ export default function BusinessManagement() {
                 className="hidden"
               />
               
-              <p className="text-xs text-gray-500 text-center">
+              <p className="text-xs text-white/60 text-center">
                 Formatos: JPG, PNG. Máximo 5MB.
               </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Basic Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Información Básica</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+            <Users className="w-5 h-5 mr-2 text-blue-400" />
+            Información Básica
+          </h3>
+          <div className="space-y-4">
             <div>
-              <Label htmlFor="name">Nombre del Negocio</Label>
+              <Label htmlFor="name" className="text-white/70">Nombre del Negocio</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="Ej: Barbería El Corte"
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
             
             <div>
-              <Label htmlFor="description">Descripción</Label>
+              <Label htmlFor="description" className="text-white/70">Descripción</Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Describe tu negocio..."
                 rows={3}
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Contact Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center">
-              <Phone className="w-5 h-5 mr-2" />
-              Información de Contacto
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+            <Phone className="w-5 h-5 mr-2 text-green-400" />
+            Información de Contacto
+          </h3>
+          <div className="space-y-4">
             <div>
-              <Label htmlFor="address">Dirección</Label>
+              <Label htmlFor="address" className="text-white/70 flex items-center">
+                <MapPin className="w-4 h-4 mr-1" />
+                Dirección
+              </Label>
               <Input
                 id="address"
                 value={formData.address}
                 onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
                 placeholder="Calle Principal 123"
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
             
             <div>
-              <Label htmlFor="phone">Teléfono</Label>
+              <Label htmlFor="phone" className="text-white/70">Teléfono</Label>
               <Input
                 id="phone"
                 value={formData.phone}
                 onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                 placeholder="+1 234 567 8900"
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
             
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-white/70">Email</Label>
               <Input
                 id="email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                 placeholder="contacto@barberia.com"
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
             
             <div>
-              <Label htmlFor="website">Sitio Web</Label>
+              <Label htmlFor="website" className="text-white/70">Sitio Web</Label>
               <Input
                 id="website"
                 value={formData.website}
                 onChange={(e) => setFormData(prev => ({ ...prev, website: e.target.value }))}
                 placeholder="www.mibarberia.com"
+                className="bg-white/5 border-white/20 text-white placeholder:text-white/50"
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Working Hours */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center">
-              <Clock className="w-5 h-5 mr-2" />
-              Horarios de Trabajo
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+            <Clock className="w-5 h-5 mr-2 text-purple-400" />
+            Horarios de Trabajo
+          </h3>
+          <div className="space-y-4">
             {Object.entries(formData.workingHours).map(([day, hours]) => (
-              <div key={day} className="flex items-center justify-between space-x-4">
+              <div key={day} className="flex items-center justify-between space-x-4 bg-white/5 rounded-2xl p-3">
                 <div className="flex items-center space-x-3 min-w-0 flex-1">
-                  <span className="font-medium capitalize w-20 text-sm">
+                  <span className="font-medium capitalize w-20 text-sm text-white">
                     {day === 'monday' ? 'Lunes' :
                      day === 'tuesday' ? 'Martes' :
                      day === 'wednesday' ? 'Miércoles' :
@@ -367,18 +371,18 @@ export default function BusinessManagement() {
                         type="time"
                         value={hours.open}
                         onChange={(e) => updateWorkingHours(day, 'open', e.target.value)}
-                        className="text-xs h-8"
+                        className="text-xs h-8 bg-white/10 border-white/20 text-white"
                       />
-                      <span className="text-gray-500 text-xs">-</span>
+                      <span className="text-white/50 text-xs">-</span>
                       <Input
                         type="time"
                         value={hours.close}
                         onChange={(e) => updateWorkingHours(day, 'close', e.target.value)}
-                        className="text-xs h-8"
+                        className="text-xs h-8 bg-white/10 border-white/20 text-white"
                       />
                     </div>
                   ) : (
-                    <span className="text-gray-500 text-sm">Cerrado</span>
+                    <span className="text-white/50 text-sm">Cerrado</span>
                   )}
                 </div>
                 
@@ -388,22 +392,20 @@ export default function BusinessManagement() {
                 />
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Service Options */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center">
-              <Users className="w-5 h-5 mr-2" />
-              Opciones de Servicio
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
+        <div className="bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10 p-6">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+            <Users className="w-5 h-5 mr-2 text-orange-400" />
+            Opciones de Servicio
+          </h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between bg-white/5 rounded-2xl p-4">
               <div>
-                <Label>Acepta Citas</Label>
-                <p className="text-sm text-gray-500">Los clientes pueden agendar citas</p>
+                <Label className="text-white font-medium">Acepta Citas</Label>
+                <p className="text-sm text-white/60">Los clientes pueden agendar citas</p>
               </div>
               <Switch
                 checked={formData.acceptsAppointments}
@@ -411,10 +413,10 @@ export default function BusinessManagement() {
               />
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between bg-white/5 rounded-2xl p-4">
               <div>
-                <Label>Acepta Walk-ins</Label>
-                <p className="text-sm text-gray-500">Clientes sin cita previa</p>
+                <Label className="text-white font-medium">Acepta Walk-ins</Label>
+                <p className="text-sm text-white/60">Clientes sin cita previa</p>
               </div>
               <Switch
                 checked={formData.allowsWalkIns}
@@ -422,26 +424,26 @@ export default function BusinessManagement() {
               />
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between bg-white/5 rounded-2xl p-4">
               <div>
-                <Label>Servicios a Domicilio</Label>
-                <p className="text-sm text-gray-500">Ofreces servicios en casa del cliente</p>
+                <Label className="text-white font-medium">Servicios a Domicilio</Label>
+                <p className="text-sm text-white/60">Ofreces servicios en casa del cliente</p>
               </div>
               <Switch
                 checked={formData.homeServices}
                 onCheckedChange={(checked) => setFormData(prev => ({ ...prev, homeServices: checked }))}
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
         
         {/* Save Button - Made more prominent */}
-        <div className="mt-8 mb-8 p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
-          <h3 className="text-lg font-bold text-blue-900 mb-3 text-center">¿Terminaste de editar?</h3>
+        <div className="mt-8 mb-8 p-6 bg-gradient-to-r from-red-600/20 to-red-700/20 rounded-3xl border border-red-500/30 backdrop-blur-xl">
+          <h3 className="text-lg font-bold text-white mb-3 text-center">¿Terminaste de editar?</h3>
           <Button
             onClick={handleSave}
             disabled={updateBusinessMutation.isPending}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 rounded-xl font-bold text-xl shadow-xl transform hover:scale-105 transition-all"
+            className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-6 rounded-2xl font-bold text-xl shadow-xl transform hover:scale-105 transition-all"
           >
             {updateBusinessMutation.isPending ? (
               <>
@@ -455,7 +457,7 @@ export default function BusinessManagement() {
               </>
             )}
           </Button>
-          <p className="text-sm text-blue-700 text-center mt-2">Toca aquí para guardar toda tu información</p>
+          <p className="text-sm text-white/70 text-center mt-2">Toca aquí para guardar toda tu información</p>
         </div>
         
         {/* Extra bottom padding to ensure content is visible above navigation */}
