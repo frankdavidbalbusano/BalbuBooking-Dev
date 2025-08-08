@@ -766,7 +766,7 @@ export class DatabaseStorage implements IStorage {
         businessAddress: businesses.direccion,
       })
       .from(appointments)
-      .innerJoin(services, eq(appointments.serviceId, services.id))
+      .leftJoin(services, eq(appointments.serviceId, services.id))
       .innerJoin(sql`users AS client_user`, sql`client_user.id = appointments.cliente_id`)
       .innerJoin(barbers, eq(appointments.barberId, barbers.id))
       .innerJoin(sql`users AS barber_user`, sql`barber_user.id = barbers.user_id`)
@@ -802,7 +802,7 @@ export class DatabaseStorage implements IStorage {
         barberName: sql<string>`barber_user.nombre`,
       })
       .from(appointments)
-      .innerJoin(services, eq(appointments.serviceId, services.id))
+      .leftJoin(services, eq(appointments.serviceId, services.id))
       .innerJoin(sql`users AS client_user`, sql`client_user.id = appointments.cliente_id`)
       .innerJoin(barbers, eq(appointments.barberId, barbers.id))
       .innerJoin(sql`users AS barber_user`, sql`barber_user.id = barbers.user_id`)

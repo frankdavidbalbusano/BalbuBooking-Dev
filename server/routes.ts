@@ -297,10 +297,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clienteId: req.user!.id,
         fecha: new Date(req.body.fecha), // Ensure fecha is a Date object
         totalPrice: parseFloat(req.body.totalPrice), // Ensure totalPrice is a number
-        estado: autoConfirm ? 'confirmada' : 'pendiente'
+        estado: autoConfirm ? 'confirmada' : 'pendiente',
+        // For multiple services, use the first service ID as primary, or null
+        serviceId: req.body.services && req.body.services.length > 0 ? req.body.services[0].serviceId : null
       };
       
-      const appointment = await storage.createAppointment(appointmentData);
+      let appointment;
+      try {
+        appointment = await storage.createAppointment(appointmentData);
+      } catch (error: any) {
+        console.error("❌ Error creating appointment:", error.message);
+        return res.status(400).json({ message: error.message });
+      }
       
       // Create appropriate notification based on auto-confirm
       const notificationTitle = autoConfirm ? "Nueva Cita (Auto-confirmada)" : "Nueva Cita Pendiente";
