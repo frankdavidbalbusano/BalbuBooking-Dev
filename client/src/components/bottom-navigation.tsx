@@ -6,8 +6,7 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   
-  // Debug logging  
-  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user });
+
 
   // Define all navigation items - orden específico según especificaciones
   const allNavItems = [
@@ -69,8 +68,7 @@ export default function BottomNavigation() {
     // Default: don't show the item
     return false;
   });
-  
-  console.log("🔍 Visible nav items:", visibleNavItems.length, visibleNavItems.map(i => i.label));
+
 
   return (
     <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">

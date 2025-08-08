@@ -60,7 +60,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = userData as User | undefined;
 
   const login = (userData: Partial<User>) => {
-    console.log("🔐 useAuth.login called with:", userData);
     setIsAuthenticated(true);
     localStorage.setItem("user", JSON.stringify(userData));
     // Force immediate refetch of user data

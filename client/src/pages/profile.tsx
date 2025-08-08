@@ -87,7 +87,7 @@ export default function Profile() {
   }
   
   // Debug: Log user and render state
-  console.log("Profile render - User:", user, "ShowModerationModal:", showModerationModal);
+
 
   if (!user) {
     return (
