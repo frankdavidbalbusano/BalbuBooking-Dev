@@ -835,7 +835,8 @@ export class DatabaseStorage implements IStorage {
     const { services: servicesArray, ...appointmentDetails } = appointmentData;
     
     // Check for double-booking prevention - consider total duration if multiple services
-    const totalDuration = appointmentData.totalDuration || 60; // Default to 60 minutes
+    const totalDuration = appointmentData.totalDuration || 30; // Default to 30 minutes
+    console.log(`🔍 Creating appointment with totalDuration: ${totalDuration} minutes`);
     const appointmentEndTime = new Date(appointmentDetails.fecha.getTime() + totalDuration * 60000);
     
     // Check for any overlapping appointments
@@ -888,8 +889,14 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    // Create the appointment
-    const [newAppointment] = await db.insert(appointments).values(appointmentDetails).returning();
+    // Create the appointment with proper field mapping
+    const appointmentToInsert = {
+      ...appointmentDetails,
+      totalDuration: totalDuration // Ensure totalDuration is correctly set
+    };
+    
+    console.log(`🔍 Inserting appointment with data:`, appointmentToInsert);
+    const [newAppointment] = await db.insert(appointments).values(appointmentToInsert).returning();
     
     // If services array is provided, create appointment service entries
     if (servicesArray && Array.isArray(servicesArray)) {

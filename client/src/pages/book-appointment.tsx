@@ -539,12 +539,12 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // Combine date and time into proper UTC timestamp to avoid timezone issues
+    // Combine date and time into LOCAL timestamp (not UTC to avoid timezone issues)
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
     
-    // Create date in UTC to avoid timezone shifts
-    const fechaHora = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+    // Create date in LOCAL time to match what user expects
+    const fechaHora = new Date(year, month - 1, day, hour, minute, 0);
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
