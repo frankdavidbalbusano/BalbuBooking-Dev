@@ -84,6 +84,18 @@ html, body {
   }
 }
 
+/* Additional Safari viewport fix for status bar area */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  html {
+    background-color: #0a0d12 !important;
+  }
+  
+  body {
+    background-color: #0a0d12 !important;
+    background: var(--premium-gradient) !important;
+  }
+}
+
 .app-background {
   background: var(--premium-gradient) !important;
   color: var(--text-primary);
