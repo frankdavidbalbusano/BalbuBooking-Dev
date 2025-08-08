@@ -7,7 +7,7 @@ export default function BottomNavigation() {
   const { isAuthenticated, user } = useAuth();
   
   // Debug logging
-  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol });
+  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user });
 
   // Define all navigation items - orden específico según especificaciones
   const allNavItems = [
@@ -56,7 +56,9 @@ export default function BottomNavigation() {
       
       // Only show role-restricted items if authenticated and has correct role
       if (item.restrictedRoles && isAuthenticated) {
-        return item.restrictedRoles.includes(user?.rol || "");
+        // If user data is still loading, don't show role-restricted items yet
+        if (!user) return false;
+        return item.restrictedRoles.includes(user.rol);
       }
       
       // For authenticated users, show items that require auth but have no role restrictions
