@@ -174,48 +174,71 @@ export default function UserProfile() {
       </div>
 
       <div className="pb-32">
-        {/* Main Profile Card with Business Info */}
+        {/* Main Profile Card */}
         <div className="px-4 py-6">
           <div className="glass-card p-6">
-            {/* Header Section */}
-            <div className="flex items-start justify-between mb-6">
-              <div className="flex-1">
-                <h1 className="text-2xl font-bold text-white mb-1">
-                  {userProfile.business?.nombre || userProfile.nombre}
-                </h1>
-                <p className="text-white/70 text-sm mb-2">
-                  {userProfile.business?.direccion || "Dirección no disponible"}
-                </p>
-                <div className="flex items-center space-x-1 mb-3">
-                  {renderStars(Math.floor(userProfile.rating || 4.5))}
-                  <span className="ml-2 text-sm font-medium text-white/80">
-                    {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reseñas)
-                  </span>
-                </div>
-              </div>
+            {/* Header Section with Avatar and Info */}
+            <div className="flex items-start space-x-4 mb-6">
               <Avatar className="w-16 h-16 border-2 border-white/20">
                 <AvatarImage 
-                  src={userProfile.business?.logoUrl || userProfile.profileImageUrl} 
-                  alt={userProfile.business?.nombre || userProfile.nombre} 
+                  src={userProfile.profileImageUrl || userProfile.business?.logoUrl} 
+                  alt={userProfile.nombre} 
                   className="object-cover"
                 />
-                <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
-                  {(userProfile.business?.nombre || userProfile.nombre)?.charAt(0)?.toUpperCase() || 'U'}
+                <AvatarFallback className="bg-red-600 text-white text-xl font-bold">
+                  {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
+              <div className="flex-1">
+                <h1 className="text-xl font-bold text-white mb-1">
+                  {userProfile.nombre}
+                </h1>
+                <p className="text-white/70 text-sm mb-3">
+                  {userProfile.email}
+                </p>
+                <div className="flex space-x-2">
+                  {userProfile.rol !== "cliente" && (
+                    <Badge className="bg-red-600 hover:bg-red-700 text-white px-3 py-1">
+                      {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
+                    </Badge>
+                  )}
+                  <Badge className="bg-green-600 hover:bg-green-700 text-white px-3 py-1">
+                    Plan Gratis
+                  </Badge>
+                </div>
+              </div>
             </div>
 
-            {/* Status Indicators */}
-            <div className="flex space-x-2 mb-4">
-              <Badge variant="secondary" className="bg-green-600/20 text-green-400 border-green-600/30">
-                Abierto ahora
-              </Badge>
-              {userProfile.rol !== "cliente" && (
-                <Badge variant="secondary" className="bg-blue-600/20 text-blue-400 border-blue-600/30">
-                  {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
-                </Badge>
-              )}
+            {/* Stats Section */}
+            <div className="flex justify-center space-x-12 mb-6">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">{userProfile.followersCount || 0}</div>
+                <div className="text-sm text-white/70">Seguidores</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">{userProfile.followingCount || 0}</div>
+                <div className="text-sm text-white/70">Siguiendo</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">{userProfile.reviewsCount || 0}</div>
+                <div className="text-sm text-white/70">Reseñas</div>
+              </div>
             </div>
+
+            {/* Rating */}
+            <div className="flex items-center justify-center space-x-1 mb-6">
+              {renderStars(Math.floor(userProfile.rating || 4.5))}
+              <span className="ml-2 text-lg font-medium text-white">
+                {userProfile.rating || "4.5"}
+              </span>
+            </div>
+
+            {/* Description */}
+            <p className="text-white/80 text-center leading-relaxed">
+              {userProfile.business?.description || 
+               userProfile.especialidades || 
+               "Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia."}
+            </p>
           </div>
         </div>
 
@@ -257,37 +280,12 @@ export default function UserProfile() {
           </div>
         )}
 
-        {/* Action Buttons - Fixed Position at Bottom */}
-        {canBookAppointment && (
-          <div className="fixed bottom-20 left-0 right-0 p-4 z-10">
-            <div className="flex space-x-3">
-              <Button 
-                onClick={handleBookAppointment}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium rounded-full flex items-center justify-center"
-              >
-                <span className="mr-2">📅</span>
-                Reservar Cita
-              </Button>
-              <Button 
-                onClick={handleMessage}
-                variant="outline"
-                className="flex-1 py-4 border-white/20 text-white hover:bg-white/10 rounded-full flex items-center justify-center"
-              >
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Mensaje
-              </Button>
-            </div>
-          </div>
-        )}
-
         {/* Reviews Section */}
         <div className="px-4 pb-6">
           <div className="glass-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white flex items-center">
-                <MessageCircle className="w-5 h-5 mr-2" />
-                Reseñas
-              </h3>
+            <div className="flex items-center space-x-2 mb-4">
+              <MessageCircle className="w-5 h-5 text-white/70" />
+              <h3 className="text-lg font-semibold text-white">Reseñas</h3>
             </div>
             
             {/* No Reviews State */}
@@ -329,15 +327,14 @@ export default function UserProfile() {
             <div className="flex space-x-3">
               <Button 
                 onClick={handleBookAppointment}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium rounded-full flex items-center justify-center"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 text-base font-medium rounded-lg flex items-center justify-center"
               >
                 <span className="mr-2">📅</span>
                 Reservar Cita
               </Button>
               <Button 
                 onClick={handleMessage}
-                variant="outline"
-                className="flex-1 py-4 border-white/20 text-white hover:bg-white/10 rounded-full flex items-center justify-center"
+                className="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 text-base font-medium rounded-lg flex items-center justify-center"
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Mensaje
