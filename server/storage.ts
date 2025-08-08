@@ -2112,18 +2112,93 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Missing methods implementation
-  async getUserAppointments(userId: string): Promise<Appointment[]> {
-    // Get appointments where user is either client or barber
-    return await db
-      .select()
+  async getUserAppointments(userId: string): Promise<any[]> {
+    console.log('🔍 Getting ALL appointments for user ID:', userId);
+    
+    // Get barber record for this user (if they are a barber)
+    const barber = await this.getBarberByUserId(userId);
+    
+    // Query for appointments where user is client
+    const clientAppointments = await db
+      .select({
+        id: appointments.id,
+        fecha: appointments.fecha,
+        estado: appointments.estado,
+        notes: appointments.notes,
+        totalPrice: appointments.totalPrice,
+        clienteId: appointments.clienteId,
+        barberId: appointments.barberId,
+        serviceId: appointments.serviceId,
+        creadoEn: appointments.creadoEn,
+        // Service info
+        serviceName: services.nombre,
+        serviceDuration: services.duracionMin,
+        servicePrice: services.precio,
+        // Barber info (person providing service)
+        barberName: sql<string>`barber_user.nombre`,
+        barberPhone: sql<string>`barber_user.phone`,
+        // Mark this as client appointment
+        userRole: sql<string>`'client'`,
+        // Business info
+        businessName: businesses.nombre,
+        businessAddress: businesses.direccion,
+      })
       .from(appointments)
-      .where(
-        or(
-          eq(appointments.clienteId, userId),
-          eq(appointments.barberId, userId)
-        )
-      )
+      .innerJoin(services, eq(appointments.serviceId, services.id))
+      .innerJoin(barbers, eq(appointments.barberId, barbers.id))
+      .innerJoin(sql`users AS barber_user`, sql`barber_user.id = barbers.user_id`)
+      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
+      .where(eq(appointments.clienteId, userId))
       .orderBy(desc(appointments.fecha));
+
+    let barberAppointments: any[] = [];
+    
+    // If user is also a barber, get appointments where they are the barber
+    if (barber) {
+      console.log('✅ User is also a barber, getting barber appointments for barber ID:', barber.id);
+      barberAppointments = await db
+        .select({
+          id: appointments.id,
+          fecha: appointments.fecha,
+          estado: appointments.estado,
+          notes: appointments.notes,
+          totalPrice: appointments.totalPrice,
+          clienteId: appointments.clienteId,
+          barberId: appointments.barberId,
+          serviceId: appointments.serviceId,
+          creadoEn: appointments.creadoEn,
+          // Service info
+          serviceName: services.nombre,
+          serviceDuration: services.duracionMin,
+          servicePrice: services.precio,
+          // Client info (person receiving service)
+          clientName: sql<string>`client_user.nombre`,
+          clientPhone: sql<string>`client_user.phone`,
+          clientEmail: sql<string>`client_user.email`,
+          // Mark this as barber appointment
+          userRole: sql<string>`'barber'`,
+          // Business info
+          businessName: businesses.nombre,
+          businessAddress: businesses.direccion,
+        })
+        .from(appointments)
+        .innerJoin(services, eq(appointments.serviceId, services.id))
+        .innerJoin(sql`users AS client_user`, sql`client_user.id = appointments.cliente_id`)
+        .innerJoin(barbers, eq(appointments.barberId, barbers.id))
+        .leftJoin(businesses, eq(barbers.businessId, businesses.id))
+        .where(eq(appointments.barberId, barber.id))
+        .orderBy(desc(appointments.fecha));
+    }
+    
+    // Combine both arrays and sort by date
+    const allAppointments = [...clientAppointments, ...barberAppointments];
+    allAppointments.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    
+    console.log('📋 Found total appointments:', allAppointments.length, 
+                '(client:', clientAppointments.length, 
+                'barber:', barberAppointments.length, ')');
+    
+    return allAppointments;
   }
 
   async getBusinessesByBarber(barberId: string): Promise<Business[]> {

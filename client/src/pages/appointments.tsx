@@ -36,16 +36,18 @@ interface Appointment {
   serviceName: string;
   serviceDuration: number;
   servicePrice: number;
-  // Client info
-  clientName: string;
+  // Client info (when user is barber)
+  clientName?: string;
   clientPhone?: string;
   clientEmail?: string;
-  // Barber info
-  barberName: string;
+  // Barber info (when user is client)
+  barberName?: string;
   barberPhone?: string;
   // Business info
   businessName?: string;
   businessAddress?: string;
+  // User role in this appointment
+  userRole?: 'client' | 'barber';
 }
 
 export default function Appointments() {
@@ -105,12 +107,8 @@ export default function Appointments() {
           return;
         }
         
+        // Always use the unified endpoint that gets ALL user appointments (client AND barber)
         let endpoint = '/api/appointments';
-        
-        // If user is a barber, get their specific appointments
-        if (user?.rol === 'barbero' || user?.rol === 'duenno') {
-          endpoint = `/api/appointments/barber/${user.id}`;
-        }
         
         const response = await fetch(endpoint, {
           headers: {
@@ -594,7 +592,9 @@ export default function Appointments() {
                             <User className="w-4 h-4 text-gray-300" />
                             <div>
                               <p className="text-white font-medium">
-                                {appointment.clientName}
+                                {appointment.userRole === 'barber' 
+                                  ? appointment.clientName 
+                                  : appointment.barberName}
                               </p>
                               <p className="text-gray-300 text-sm">
                                 {appointment.serviceName}
@@ -720,7 +720,9 @@ export default function Appointments() {
                           </div>
                           <div>
                             <h3 className="font-semibold text-white">
-                              {user?.rol === "cliente" ? appointment.barberName : appointment.clientName}
+                              {appointment.userRole === 'barber' 
+                                ? appointment.clientName 
+                                : appointment.barberName}
                             </h3>
                             <p className="text-sm text-white/90">{appointment.serviceName}</p>
                             {user?.rol === "cliente" && (

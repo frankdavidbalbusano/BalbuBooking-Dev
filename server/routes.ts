@@ -456,8 +456,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Session expired or invalid" });
       }
 
-      const appointments = await storage.getAppointmentsByClient(session.id);
-      res.json(appointments);
+      // Get all appointments where user is either client or barber
+      const allAppointments = await storage.getUserAppointments(session.id);
+      res.json(allAppointments);
     } catch (error) {
       console.error("Error fetching appointments:", error);
       res.status(500).json({ message: "Internal server error" });
