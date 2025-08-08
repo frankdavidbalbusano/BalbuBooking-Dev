@@ -84,11 +84,24 @@ export const appointments = pgTable("appointments", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   clienteId: uuid("cliente_id").references(() => users.id).notNull(),
   barberId: uuid("barber_id").references(() => barbers.id).notNull(),
-  serviceId: uuid("service_id").references(() => services.id).notNull(),
+  serviceId: uuid("service_id").references(() => services.id), // Made optional for multi-service support
   fecha: timestamp("fecha").notNull(),
   estado: appointmentStatusEnum("estado").default("pendiente").notNull(),
   notes: text("notes"),
   totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
+  totalDuration: integer("total_duration").notNull(), // Total duration in minutes for all services
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
+
+// Junction table for multiple services per appointment
+export const appointmentServices = pgTable("appointment_services", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  appointmentId: uuid("appointment_id").references(() => appointments.id).notNull(),
+  serviceId: uuid("service_id").references(() => services.id).notNull(),
+  serviceName: text("service_name").notNull(), // Store service name at time of booking
+  servicePrice: decimal("service_price", { precision: 10, scale: 2 }).notNull(), // Store price at time of booking
+  serviceDuration: integer("service_duration").notNull(), // Store duration at time of booking
+  orderIndex: integer("order_index").notNull().default(0), // Order of services within appointment
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 
@@ -422,7 +435,7 @@ export const barbersRelations = relations(barbers, ({ one, many }) => ({
   posts: many(posts),
 }));
 
-export const appointmentsRelations = relations(appointments, ({ one }) => ({
+export const appointmentsRelations = relations(appointments, ({ one, many }) => ({
   cliente: one(users, {
     fields: [appointments.clienteId],
     references: [users.id],
@@ -435,6 +448,7 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
     fields: [appointments.serviceId],
     references: [services.id],
   }),
+  appointmentServices: many(appointmentServices), // Multiple services per appointment
   review: one(reviews, {
     fields: [appointments.id],
     references: [reviews.appointmentId],
@@ -442,6 +456,17 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
   conversation: one(chatConversations, {
     fields: [appointments.id],
     references: [chatConversations.appointmentId],
+  }),
+}));
+
+export const appointmentServicesRelations = relations(appointmentServices, ({ one }) => ({
+  appointment: one(appointments, {
+    fields: [appointmentServices.appointmentId],
+    references: [appointments.id],
+  }),
+  service: one(services, {
+    fields: [appointmentServices.serviceId],
+    references: [services.id],
   }),
 }));
 
@@ -544,6 +569,11 @@ export const insertBarberSchema = createInsertSchema(barbers).omit({
 });
 
 export const insertAppointmentSchema = createInsertSchema(appointments).omit({
+  id: true,
+  creadoEn: true,
+});
+
+export const insertAppointmentServiceSchema = createInsertSchema(appointmentServices).omit({
   id: true,
   creadoEn: true,
 });
@@ -653,6 +683,8 @@ export type Barber = typeof barbers.$inferSelect;
 export type InsertBarber = z.infer<typeof insertBarberSchema>;
 export type Appointment = typeof appointments.$inferSelect;
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
+export type AppointmentService = typeof appointmentServices.$inferSelect;
+export type InsertAppointmentService = z.infer<typeof insertAppointmentServiceSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Review = typeof reviews.$inferSelect;

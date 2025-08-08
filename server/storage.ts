@@ -4,6 +4,7 @@ import {
   services,
   barbers,
   appointments,
+  appointmentServices,
   posts,
   postLikes,
   postComments,
@@ -37,6 +38,8 @@ import {
   type InsertBarber,
   type Appointment,
   type InsertAppointment,
+  type AppointmentService,
+  type InsertAppointmentService,
   type Post,
   type InsertPost,
   type Review,
@@ -826,29 +829,55 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(appointments.fecha));
   }
 
-  async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
-    // Check for double-booking prevention
-    const existingAppointment = await db
+  async createAppointment(appointmentData: any): Promise<Appointment> {
+    // Extract services array if provided
+    const { services: servicesArray, ...appointmentDetails } = appointmentData;
+    
+    // Check for double-booking prevention - consider total duration if multiple services
+    const totalDuration = appointmentData.totalDuration || 60; // Default to 60 minutes
+    const appointmentEndTime = new Date(appointmentDetails.fecha.getTime() + totalDuration * 60000);
+    
+    // Check for any overlapping appointments
+    const existingAppointments = await db
       .select()
       .from(appointments)
       .where(
         and(
-          eq(appointments.barberId, appointment.barberId),
-          eq(appointments.fecha, appointment.fecha),
+          eq(appointments.barberId, appointmentDetails.barberId),
           or(
             eq(appointments.estado, "pendiente"),
             eq(appointments.estado, "confirmada"),
             eq(appointments.estado, "próxima")
+          ),
+          // Check for time overlap - PostgreSQL syntax
+          and(
+            lte(appointments.fecha, appointmentEndTime),
+            gte(sql`${appointments.fecha} + INTERVAL '1 minute' * COALESCE(${appointments.totalDuration}, 60)`, appointmentDetails.fecha)
           )
         )
-      )
-      .limit(1);
+      );
 
-    if (existingAppointment.length > 0) {
+    if (existingAppointments.length > 0) {
       throw new Error("Este horario ya está reservado. Por favor selecciona otro horario.");
     }
 
-    const [newAppointment] = await db.insert(appointments).values(appointment).returning();
+    // Create the appointment
+    const [newAppointment] = await db.insert(appointments).values(appointmentDetails).returning();
+    
+    // If services array is provided, create appointment service entries
+    if (servicesArray && Array.isArray(servicesArray)) {
+      const serviceEntries = servicesArray.map((service: any, index: number) => ({
+        appointmentId: newAppointment.id,
+        serviceId: service.serviceId,
+        serviceName: service.serviceName,
+        servicePrice: service.servicePrice,
+        serviceDuration: service.serviceDuration,
+        orderIndex: index
+      }));
+      
+      await db.insert(appointmentServices).values(serviceEntries);
+    }
+    
     return newAppointment;
   }
 

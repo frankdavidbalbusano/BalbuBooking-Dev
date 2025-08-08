@@ -47,7 +47,7 @@ export default function BookAppointment() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"digital" | "in_person">("in_person");
@@ -91,6 +91,26 @@ export default function BookAppointment() {
       // Data loaded successfully
     }
   });
+
+  // Helper functions for multiple services
+  const getTotalDuration = () => {
+    return selectedServices.reduce((total, service) => total + service.duracionMin, 0);
+  };
+
+  const getTotalPrice = () => {
+    return selectedServices.reduce((total, service) => total + service.precio, 0);
+  };
+
+  const toggleServiceSelection = (service: Service) => {
+    setSelectedServices(prev => {
+      const isSelected = prev.some(s => s.id === service.id);
+      if (isSelected) {
+        return prev.filter(s => s.id !== service.id);
+      } else {
+        return [...prev, service];
+      }
+    });
+  };
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData: any) => {
@@ -177,10 +197,16 @@ export default function BookAppointment() {
     return dates;
   };
 
-  // Helper function to get available times for a specific date
+  // Helper function to get available times for a specific date considering multiple services duration
   const getAvailableTimesForDate = (dateString: string) => {
     const times = [];
     const workingHours = getBarberWorkingHours();
+    const totalDuration = getTotalDuration(); // Get total duration of selected services
+    
+    // If no services selected, return empty array
+    if (totalDuration === 0) {
+      return [];
+    }
     
     // Parse start and end times from barber's working hours
     const [startHour, startMinute] = workingHours.start.split(':').map(Number);
@@ -216,8 +242,16 @@ export default function BookAppointment() {
       currentMinute = nextAvailableTime % 60;
     }
     
+    // Only include times where the total service duration fits before end of working hours
+    const endTime = endHour * 60 + endMinute;
+    
     while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
-      times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      const currentTime = currentHour * 60 + currentMinute;
+      
+      // Check if there's enough time for all selected services before end of working day
+      if (currentTime + totalDuration <= endTime) {
+        times.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      }
       
       // Increment by 30 minutes
       currentMinute += 30;
@@ -227,9 +261,9 @@ export default function BookAppointment() {
       }
     }
     
-    // Filter out booked times for this date, considering service duration
+    // Filter out booked times for this date, considering total duration of selected services
     if (existingAppointments.length > 0) {
-      const bookedTimeSlots = new Set();
+      const conflictingTimes = new Set();
       
       existingAppointments
         .filter((apt: any) => {
@@ -241,22 +275,29 @@ export default function BookAppointment() {
         })
         .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
-          const startTime = `${aptDate.getHours().toString().padStart(2, '0')}:${aptDate.getMinutes().toString().padStart(2, '0')}`;
           
           // Find the service to get duration
           const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
-          const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          const aptDuration = service ? service.duracionMin : 60; // Default to 60 minutes
           
-          // Mark all time slots within the service duration as booked
-          const aptDateTime = new Date(apt.fecha);
-          for (let i = 0; i < serviceDuration; i += 30) {
-            const slotTime = new Date(aptDateTime.getTime() + i * 60000);
-            const slotTimeStr = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
-            bookedTimeSlots.add(slotTimeStr);
-          }
+          // Mark all time slots that would conflict with this appointment
+          const aptStartTime = aptDate.getHours() * 60 + aptDate.getMinutes();
+          const aptEndTime = aptStartTime + aptDuration;
+          
+          // Check each potential start time to see if it conflicts
+          times.forEach(timeSlot => {
+            const [hour, minute] = timeSlot.split(':').map(Number);
+            const slotStartTime = hour * 60 + minute;
+            const slotEndTime = slotStartTime + totalDuration;
+            
+            // Check if there's any overlap between the slot and existing appointment
+            if ((slotStartTime < aptEndTime && slotEndTime > aptStartTime)) {
+              conflictingTimes.add(timeSlot);
+            }
+          });
         });
       
-      return times.filter(time => !bookedTimeSlots.has(time));
+      return times.filter(time => !conflictingTimes.has(time));
     }
     
     return times;
@@ -380,10 +421,10 @@ export default function BookAppointment() {
   };
 
   const handleContinue = async () => {
-    if (!selectedService || !selectedDate || !selectedTime) {
+    if (selectedServices.length === 0 || !selectedDate || !selectedTime) {
       toast({
         title: "Información incompleta",
-        description: "Por favor selecciona servicio, fecha y hora",
+        description: "Por favor selecciona al menos un servicio, fecha y hora",
         variant: "destructive",
       });
       return;
@@ -394,13 +435,23 @@ export default function BookAppointment() {
     // Combine date and time into proper timestamp
     const fechaHora = new Date(`${selectedDate}T${selectedTime}:00`);
     
+    const serviceNames = selectedServices.map(s => s.nombre).join(", ");
+    const totalDuration = getTotalDuration();
+    const totalPrice = getTotalPrice();
+    
     const appointmentData = {
       barberId: userId,
-      serviceId: selectedService.id,
+      services: selectedServices.map(service => ({
+        serviceId: service.id,
+        serviceName: service.nombre,
+        servicePrice: service.precio,
+        serviceDuration: service.duracionMin
+      })),
       fecha: fechaHora,
       estado: "pendiente",
-      notes: appointmentNotes.trim() || `Servicio: ${selectedService.nombre}`,
-      totalPrice: selectedService.precio
+      notes: appointmentNotes.trim() || `Servicios: ${serviceNames}`,
+      totalPrice: totalPrice,
+      totalDuration: totalDuration
     };
 
     bookAppointmentMutation.mutate(appointmentData);
@@ -485,47 +536,76 @@ export default function BookAppointment() {
           </div>
         </div>
 
-        {/* Select Service */}
+        {/* Select Services */}
         <div>
-          <h3 className="text-lg font-semibold text-white mb-4">Seleccionar Servicio</h3>
-          <div className="space-y-3">
-            {activeServices.map((service) => (
-              <div 
-                key={service.id} 
-                className={`glass-card-premium cursor-pointer transition-all ${
-                  selectedService?.id === service.id 
-                    ? "ring-2 ring-white/30 bg-white/10" 
-                    : "hover:bg-white/5"
-                }`}
-                onClick={() => setSelectedService(service)}
-              >
-                <div className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
-                      <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
-                      <div className="flex items-center text-sm text-gray-400">
-                        <Clock className="w-4 h-4 mr-1" />
-                        <span>{service.duracionMin} min</span>
-                      </div>
+          <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Servicios</h3>
+          <p className="text-sm text-gray-300 mb-4">Puedes seleccionar múltiples servicios para tu cita</p>
+          
+          {/* Selected Services Summary */}
+          {selectedServices.length > 0 && (
+            <div className="glass-card-premium mb-4">
+              <div className="p-4">
+                <h4 className="font-semibold text-white mb-2">Servicios Seleccionados</h4>
+                <div className="space-y-2">
+                  {selectedServices.map((service, index) => (
+                    <div key={service.id} className="flex items-center justify-between text-sm">
+                      <span className="text-gray-300">{index + 1}. {service.nombre}</span>
+                      <span className="text-white">${service.precio}</span>
                     </div>
-                    <div className="text-right">
-                      <span className="text-xl font-bold text-white">${service.precio}</span>
-                      {selectedService?.id === service.id && (
-                        <div className="mt-1">
-                          <Check className="w-5 h-5 text-white ml-auto" />
-                        </div>
-                      )}
+                  ))}
+                  <div className="border-t border-white/20 mt-3 pt-3 flex items-center justify-between">
+                    <div className="flex items-center text-sm text-gray-400">
+                      <Clock className="w-4 h-4 mr-1" />
+                      <span>Total: {getTotalDuration()} min</span>
                     </div>
+                    <span className="text-xl font-bold text-white">${getTotalPrice()}</span>
                   </div>
                 </div>
               </div>
-            ))}
+            </div>
+          )}
+          
+          <div className="space-y-3">
+            {activeServices.map((service) => {
+              const isSelected = selectedServices.some(s => s.id === service.id);
+              return (
+                <div 
+                  key={service.id} 
+                  className={`glass-card-premium cursor-pointer transition-all ${
+                    isSelected 
+                      ? "ring-2 ring-white/30 bg-white/10" 
+                      : "hover:bg-white/5"
+                  }`}
+                  onClick={() => toggleServiceSelection(service)}
+                >
+                  <div className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                        <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
+                        <div className="flex items-center text-sm text-gray-400">
+                          <Clock className="w-4 h-4 mr-1" />
+                          <span>{service.duracionMin} min</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-xl font-bold text-white">${service.precio}</span>
+                        {isSelected && (
+                          <div className="mt-1">
+                            <Check className="w-5 h-5 text-white ml-auto" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         {/* Select Date */}
-        {selectedService && (
+        {selectedServices.length > 0 && (
           <div>
             <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Fecha</h3>
             <p className="text-sm text-gray-300 mb-4">Los días en gris no están disponibles o no son días laborables</p>
@@ -644,7 +724,7 @@ export default function BookAppointment() {
         )}
 
         {/* Continue Button */}
-        {selectedService && selectedDate && selectedTime && (
+        {selectedServices.length > 0 && selectedDate && selectedTime && (
           <div className="pt-4">
             <Button
               onClick={handleContinue}
