@@ -30,10 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check authentication status from localStorage only
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
     const sessionId = localStorage.getItem("sessionId");
     
-    if (savedUser && sessionId) {
+    if (sessionId) {
       setIsAuthenticated(true);
     } else {
       setIsAuthenticated(false);

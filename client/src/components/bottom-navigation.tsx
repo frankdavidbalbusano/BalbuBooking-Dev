@@ -6,8 +6,12 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   
-  // Debug logging
-  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user });
+  // Only show navigation if we have determined auth state
+  // For authenticated users, wait for user data to load before showing role-specific items
+  const showNavigation = !isAuthenticated || (isAuthenticated && user);
+  
+  // Debug logging  
+  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user, showNavigation });
 
   // Define all navigation items - orden específico según especificaciones
   const allNavItems = [
