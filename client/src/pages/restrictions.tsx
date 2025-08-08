@@ -73,16 +73,11 @@ export default function Restrictions() {
     },
   });
 
-  const handleUndoRestriction = (userId: string, restrictionType: string) => {
-    const actionMap: { [key: string]: string } = {
-      "blocked": "unblock",
-      "restricted": "unrestrict", 
-      "reported": "unreport"
-    };
-    
+  const handleUndoRestriction = (userId: string, restrictionType?: string) => {
+    // Always assume "unblock" for blocked users list since that's where this button appears
     undoRestrictionMutation.mutate({
       userId,
-      action: actionMap[restrictionType]
+      action: "unblock"
     });
   };
 
@@ -170,7 +165,7 @@ export default function Restrictions() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleUndoRestriction(restrictedUser.id, restrictedUser.restrictionType)}
+                onClick={() => handleUndoRestriction(restrictedUser.id)}
                 disabled={undoRestrictionMutation.isPending}
                 className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
               >
