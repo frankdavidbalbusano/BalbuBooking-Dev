@@ -273,7 +273,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
               {/* Last Past Appointment Only (for cleaner timeline view) */}
               {timelineData.pastAppointments.map((appointment) => {
                 const startTime = new Date(appointment.fecha);
-                const endTime = calculateEndTime(startTime, appointment.serviceDuration);
+                const endTime = calculateEndTime(startTime, appointment.totalDuration || appointment.serviceDuration || 30);
                 
                 return (
                   <div key={appointment.id} className="relative">
@@ -381,7 +381,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
               {timelineData.futureAppointments.length > 0 ? (
                 timelineData.futureAppointments.map((appointment) => {
                   const startTime = new Date(appointment.fecha);
-                  const endTime = calculateEndTime(startTime, appointment.serviceDuration);
+                  const endTime = calculateEndTime(startTime, appointment.totalDuration || appointment.serviceDuration || 30);
                   
                   return (
                     <div key={appointment.id} className="relative">

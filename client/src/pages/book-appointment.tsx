@@ -86,10 +86,7 @@ export default function BookAppointment() {
   const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
     queryKey: ["/api/appointments/barber", userId],
     enabled: !!userId,
-    refetchInterval: 3000, // Refetch every 3 seconds to show real-time updates
-    onSuccess: (data) => {
-      // Data loaded successfully
-    }
+    refetchInterval: 3000 // Refetch every 3 seconds to show real-time updates
   });
 
   // Helper functions for multiple services
@@ -375,9 +372,8 @@ export default function BookAppointment() {
       appointmentsForDate.forEach((apt: any) => {
         const aptDate = new Date(apt.fecha);
         
-        // Find the service to get duration
-        const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
-        const serviceDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+        // Use the total_duration from the appointment if available, otherwise calculate from service
+        const serviceDuration = apt.totalDuration || (barberProfile?.services?.find(s => s.id === apt.serviceId)?.duracionMin) || 30;
         
         // Mark all time slots within the service duration as booked
         const aptDateTime = new Date(apt.fecha);
@@ -436,8 +432,10 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // Combine date and time into proper timestamp
-    const fechaHora = new Date(`${selectedDate}T${selectedTime}:00`);
+    // Combine date and time into proper timestamp (avoid timezone issues)
+    const [year, month, day] = selectedDate.split('-').map(Number);
+    const [hour, minute] = selectedTime.split(':').map(Number);
+    const fechaHora = new Date(year, month - 1, day, hour, minute, 0);
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
