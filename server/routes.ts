@@ -279,10 +279,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Appointments - Add here to have access to app
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      console.log(`🔍 APPOINTMENT REQUEST RECEIVED:`, req.body);
-      console.log(`🔍 BACKEND Date received: ${req.body.fecha}`);
-      console.log(`🔍 BACKEND Date parsed: ${new Date(req.body.fecha)}`);
-      console.log(`🔍 BACKEND Date ISO: ${new Date(req.body.fecha).toISOString()}`);
+      console.log(`🚨 APPOINTMENT REQUEST RECEIVED:`, req.body);
+      console.log(`🚨 BACKEND Date received: ${req.body.fecha}`);
+      console.log(`🚨 BACKEND Date received type: ${typeof req.body.fecha}`);
+      console.log(`🚨 BACKEND Date as ISO string: ${req.body.fecha}`);
       
       // Convert userId to barberId - need to get the barber record first
       const barberUserId = req.body.barberId; // This is actually the user ID
@@ -296,11 +296,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const barberUser = await storage.getUser(barber.userId);
       const autoConfirm = barberUser?.autoConfirmBookings || false;
       
+      // Keep the fecha as-is if it's already a Date object or valid ISO string
+      const fechaForDB = req.body.fecha instanceof Date ? req.body.fecha : new Date(req.body.fecha);
+      console.log(`🚨 BACKEND Final date for DB: ${fechaForDB.toISOString()}`);
+      console.log(`🚨 BACKEND Date check - Expected day: should match input, Actual: ${fechaForDB.toISOString().split('T')[0]}`);
+      
       const appointmentData = {
         ...req.body,
         barberId: barber.id, // Use the actual barber ID, not user ID
         clienteId: req.user!.id,
-        fecha: new Date(req.body.fecha), // Ensure fecha is a Date object
+        fecha: fechaForDB,
         totalPrice: parseFloat(req.body.totalPrice), // Ensure totalPrice is a number
         estado: autoConfirm ? 'confirmada' : 'pendiente',
         // For multiple services, use the first service ID as primary, or null
