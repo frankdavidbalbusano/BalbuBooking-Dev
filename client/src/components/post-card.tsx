@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useActionLoader } from "@/hooks/useActionLoader";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,7 +22,8 @@ import {
   UserMinus,
   X,
   Edit,
-  Trash2
+  Trash2,
+  Undo2
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -68,6 +70,20 @@ export default function PostCard({
 
   const isOwnPost = user?.id === post.userId;
   const canFollow = user?.rol === "cliente" && (post.userRole === "barbero" || post.userRole === "duenno");
+
+  // Check if user is blocked or restricted
+  const { data: blockedUsers } = useQuery<any[]>({
+    queryKey: ["/api/moderation/blocks"],
+    enabled: !!user && !isOwnPost,
+  });
+
+  const { data: restrictedUsers } = useQuery<any[]>({
+    queryKey: ["/api/moderation/restrictions"],
+    enabled: !!user && !isOwnPost,
+  });
+
+  const isUserBlocked = blockedUsers?.some(blocked => blocked.id === post.userId) || false;
+  const isUserRestricted = restrictedUsers?.some(restricted => restricted.id === post.userId) || false;
 
   // Limit images to maximum 3
   const displayImages = post.imageUrls?.slice(0, 3) || [];
@@ -351,23 +367,78 @@ export default function PostCard({
                         <span className="text-warning font-medium">Reportar Post</span>
                       </button>
                       
-                      {/* Restrict User - NEW MODERATION FEATURE */}
-                      <button
-                        onClick={handleRestrictUser}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
-                      >
-                        <UserMinus className="w-5 h-5 text-warning" />
-                        <span className="text-warning font-medium">Restringir {post.userName}</span>
-                      </button>
+                      {/* Restrict/Unrestrict User - NEW MODERATION FEATURE */}
+                      {isUserRestricted ? (
+                        <button
+                          onClick={async () => {
+                            setShowOptionsModal(false);
+                            try {
+                              await apiRequest("DELETE", `/api/moderation/restrictions/${post.userId}`);
+                              toast({
+                                title: "Usuario sin restricciones",
+                                description: `${post.userName} ya no está restringido`,
+                                variant: "default",
+                              });
+                              queryClient.invalidateQueries({ queryKey: ["/api/moderation/restrictions"] });
+                            } catch (error) {
+                              toast({
+                                title: "Error",
+                                description: "No se pudo quitar la restricción",
+                                variant: "destructive",
+                              });
+                            }
+                          }}
+                          className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
+                        >
+                          <Undo2 className="w-5 h-5 text-green-500" />
+                          <span className="text-green-500 font-medium">Quitar restricción a {post.userName}</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleRestrictUser}
+                          className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
+                        >
+                          <UserMinus className="w-5 h-5 text-warning" />
+                          <span className="text-warning font-medium">Restringir {post.userName}</span>
+                        </button>
+                      )}
                       
-                      {/* Block User */}
-                      <button
-                        onClick={handleBlockUser}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
-                      >
-                        <UserX className="w-5 h-5 text-destructive" />
-                        <span className="text-destructive font-medium">Bloquear {post.userName}</span>
-                      </button>
+                      {/* Block/Unblock User */}
+                      {isUserBlocked ? (
+                        <button
+                          onClick={async () => {
+                            setShowOptionsModal(false);
+                            try {
+                              await apiRequest("DELETE", `/api/moderation/blocks/${post.userId}`);
+                              toast({
+                                title: "Usuario desbloqueado",
+                                description: `${post.userName} ya no está bloqueado`,
+                                variant: "default",
+                              });
+                              queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
+                              queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+                            } catch (error) {
+                              toast({
+                                title: "Error",
+                                description: "No se pudo desbloquear el usuario",
+                                variant: "destructive",
+                              });
+                            }
+                          }}
+                          className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
+                        >
+                          <Undo2 className="w-5 h-5 text-green-500" />
+                          <span className="text-green-500 font-medium">Desbloquear {post.userName}</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleBlockUser}
+                          className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-muted rounded-xl transition-colors premium-button"
+                        >
+                          <UserX className="w-5 h-5 text-destructive" />
+                          <span className="text-destructive font-medium">Bloquear {post.userName}</span>
+                        </button>
+                      )}
                     </>
                   )}
                 </div>

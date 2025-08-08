@@ -3735,6 +3735,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Cannot block yourself" });
       }
       
+      // Check if already blocked to prevent duplicate key error
+      const isAlreadyBlocked = await storage.isBlocked(blockerId, blockedId);
+      if (isAlreadyBlocked) {
+        return res.status(400).json({ message: "User is already blocked" });
+      }
+      
       const block = await storage.createBlock(blockerId, blockedId);
       res.json({ message: "User blocked successfully", block });
     } catch (error) {
