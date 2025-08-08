@@ -19,6 +19,7 @@ interface Appointment {
   serviceName: string;
   serviceDuration: number;
   servicePrice: number;
+  totalDuration?: number;
   // Client info
   clientName?: string;
   clientPhone?: string;
@@ -29,6 +30,8 @@ interface Appointment {
   // Business info
   businessName?: string;
   businessAddress?: string;
+  // User role in this appointment
+  userRole?: 'client' | 'barber';
 }
 
 interface CalendarTimelineProps {
@@ -136,7 +139,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
           // Alternative scroll method for better compatibility
           const container = timelineRef.current;
           if (container) {
-            const elementTop = currentTimeElement.offsetTop;
+            const elementTop = (currentTimeElement as HTMLElement).offsetTop;
             const containerHeight = container.clientHeight;
             const scrollPosition = elementTop - (containerHeight / 2);
             

@@ -1,4 +1,4 @@
-import { Home, Search, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
+import { Home, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -6,18 +6,12 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
 
-  // Define all navigation items - NOTA: orden importante para layout
+  // Define all navigation items - orden específico según especificaciones
   const allNavItems = [
     {
       icon: Home,
       label: "Inicio",
       path: "/",
-      showAlways: true,
-    },
-    {
-      icon: Search, // AÑADIDO: Buscar siempre visible
-      label: "Buscar",
-      path: "/search",
       showAlways: true,
     },
     {
