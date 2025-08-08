@@ -572,9 +572,17 @@ export default function BookAppointment() {
 
     try {
       console.log(`🔍 Appointment data being sent:`, appointmentData);
-      await bookAppointmentMutation.mutateAsync(appointmentData);
+      const result = await bookAppointmentMutation.mutateAsync(appointmentData);
+      console.log(`✅ Appointment created successfully:`, result);
     } catch (error: any) {
       console.error('❌ Error creating appointment:', error);
+      console.error('❌ Error details:', {
+        message: error?.message,
+        status: error?.status,
+        response: error?.response?.data,
+        stack: error?.stack
+      });
+      
       const errorMessage = error?.message || error?.response?.data?.message || "Hubo un problema al crear tu cita. Inténtalo de nuevo.";
       toast({
         title: "Error al crear la cita",
