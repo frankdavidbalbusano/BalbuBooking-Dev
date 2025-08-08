@@ -271,8 +271,8 @@ export default function BookAppointment() {
         .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
           
-          // Get appointment duration - use totalDuration from existing appointment or default to 60
-          const aptDuration = apt.totalDuration || 60; // Use stored total duration
+          // Get appointment duration - use totalDuration from existing appointment or default to 30
+          const aptDuration = apt.totalDuration || apt.serviceDuration || 30;
           
           // Mark all time slots that would conflict with this appointment
           const aptStartTime = aptDate.getHours() * 60 + aptDate.getMinutes();
@@ -395,7 +395,14 @@ export default function BookAppointment() {
     
     const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
     
-    // Time slot calculation complete
+    // Debug logging to understand availability issues
+    if (dateString === '2025-08-10') {
+      console.log(`🔍 DEBUG for ${dateString}:`);
+      console.log(`- All times: ${allTimes.length} slots`, allTimes);
+      console.log(`- Appointments for date: ${appointmentsForDate.length}`);
+      console.log(`- Booked slots: ${Array.from(bookedTimeSlots).length}`, Array.from(bookedTimeSlots));
+      console.log(`- Available times: ${availableTimes.length}`, availableTimes);
+    }
     
     return {
       availableTimes,
