@@ -32,19 +32,19 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
   const { data: blockedUsers = [], isLoading: loadingBlocked } = useQuery({
     queryKey: ["/api/users/blocked"],
     enabled: isOpen,
-  });
+  }) as { data: any[], isLoading: boolean };
 
   // Fetch hidden posts
   const { data: hiddenPosts = [], isLoading: loadingHidden } = useQuery({
     queryKey: ["/api/posts/hidden"],
     enabled: isOpen,
-  });
+  }) as { data: any[], isLoading: boolean };
 
   // Fetch reported posts
   const { data: reportedPosts = [], isLoading: loadingReported } = useQuery({
     queryKey: ["/api/posts/reported"],
     enabled: isOpen,
-  });
+  }) as { data: any[], isLoading: boolean };
 
   // Unblock user mutation
   const unblockUserMutation = useMutation({

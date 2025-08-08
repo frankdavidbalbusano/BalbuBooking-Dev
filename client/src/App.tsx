@@ -53,6 +53,7 @@ import Restrictions from "./pages/restrictions";
 // Import components
 import BottomNavigation from "./components/bottom-navigation";
 import MobileContainer from "./components/mobile-container";
+import { MobileOptimization } from "./components/mobile-optimization";
 import ProtectedRoute from "./components/protected-route";
 
 // Create a client with better error handling
@@ -346,7 +347,13 @@ function AppContent() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AppContent />
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <MobileOptimization>
+            <AppContent />
+          </MobileOptimization>
+        </AuthProvider>
+      </QueryClientProvider>
     </ErrorBoundary>
   );
 }

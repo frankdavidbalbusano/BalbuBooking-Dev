@@ -29,12 +29,12 @@ const config: CapacitorConfig = {
       backgroundColor: '#0a0d12'
     },
     Keyboard: {
-      resize: 'body',
-      style: 'DARK',
+      resize: 'body' as any,
+      style: 'dark' as any,
       resizeOnFullScreen: true
     },
     App: {
-      statusBarStyle: 'DARK'
+      statusBarStyle: 'dark' as any
     }
   }
 };

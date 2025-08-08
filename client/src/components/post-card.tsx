@@ -74,12 +74,12 @@ export default function PostCard({
   // Check if user is blocked or restricted
   const { data: blockedUsers } = useQuery<any[]>({
     queryKey: ["/api/moderation/blocks"],
-    enabled: !!user && !isOwnPost,
+    enabled: !!user?.id && !isOwnPost,
   });
 
   const { data: restrictedUsers } = useQuery<any[]>({
     queryKey: ["/api/moderation/restrictions"],
-    enabled: !!user && !isOwnPost,
+    enabled: !!user?.id && !isOwnPost,
   });
 
   const isUserBlocked = blockedUsers?.some(blocked => blocked.id === post.userId) || false;

@@ -2497,15 +2497,7 @@ export class DatabaseStorage implements IStorage {
     console.log(`User ${blockerId} blocked user ${blockedId}`);
   }
 
-  // Comment management functions
-  async deleteComment(commentId: string): Promise<void> {
-    // Delete all replies to this comment first
-    await db.delete(postComments).where(eq(postComments.parentCommentId, commentId));
-    // Delete comment likes
-    await db.delete(commentLikes).where(eq(commentLikes.commentId, commentId));
-    // Delete the comment itself
-    await db.delete(postComments).where(eq(postComments.id, commentId));
-  }
+  // Comment management functions (duplicate removed - using first implementation)
 
   async likeComment(commentId: string, userId: string): Promise<void> {
     // Check if already liked
@@ -2796,83 +2788,9 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async acceptChatRequest(conversationId: string, userId: string): Promise<any> {
-    console.log('✅ STORAGE: Accepting chat request:', conversationId, 'for user:', userId);
-    
-    try {
-      // First verify this is a pending conversation where the user is the receiver
-      const conversation = await db
-        .select()
-        .from(chatConversations)
-        .where(
-          and(
-            eq(chatConversations.id, conversationId),
-            eq(chatConversations.receiverId, userId),
-            eq(chatConversations.status, "pending")
-          )
-        )
-        .limit(1);
+  // Duplicate method removed - using first implementation
 
-      if (conversation.length === 0) {
-        console.log('✅ STORAGE: Conversation not found or not authorized');
-        return null;
-      }
-
-      // Update conversation status to "active"
-      await db
-        .update(chatConversations)
-        .set({ 
-          status: "active",
-          lastMessageAt: new Date()
-        })
-        .where(eq(chatConversations.id, conversationId));
-
-      console.log('✅ STORAGE: Chat request accepted successfully');
-      return conversation[0];
-    } catch (error) {
-      console.error('✅ STORAGE ERROR accepting chat request:', error);
-      throw error;
-    }
-  }
-
-  async rejectChatRequest(conversationId: string, userId: string): Promise<boolean> {
-    console.log('❌ STORAGE: Rejecting chat request:', conversationId, 'for user:', userId);
-    
-    try {
-      // First verify this is a pending conversation where the user is the receiver
-      const conversation = await db
-        .select()
-        .from(chatConversations)
-        .where(
-          and(
-            eq(chatConversations.id, conversationId),
-            eq(chatConversations.receiverId, userId),
-            eq(chatConversations.status, "pending")
-          )
-        )
-        .limit(1);
-
-      if (conversation.length === 0) {
-        console.log('❌ STORAGE: Conversation not found or not authorized');
-        return false;
-      }
-
-      // Delete the conversation and all associated messages
-      await db
-        .delete(chatMessages)
-        .where(eq(chatMessages.conversationId, conversationId));
-
-      await db
-        .delete(chatConversations)
-        .where(eq(chatConversations.id, conversationId));
-
-      console.log('❌ STORAGE: Chat request rejected successfully');
-      return true;
-    } catch (error) {
-      console.error('❌ STORAGE ERROR rejecting chat request:', error);
-      throw error;
-    }
-  }
+  // Duplicate method removed - using first implementation
 
   async deleteConversationForUser(conversationId: string, userId: string): Promise<boolean> {
     console.log('🗑️ STORAGE: Deleting conversation for user:', conversationId, 'userId:', userId);
@@ -2954,20 +2872,7 @@ export class DatabaseStorage implements IStorage {
     console.log(`User ${userId} reported post ${postId} for: ${reason}`);
   }
 
-  async getCommentById(commentId: string): Promise<any> {
-    const [comment] = await db
-      .select({
-        id: postComments.id,
-        postId: postComments.postId,
-        userId: postComments.userId,
-        content: postComments.content,
-        creadoEn: postComments.creadoEn,
-      })
-      .from(postComments)
-      .where(eq(postComments.id, commentId));
-    
-    return comment;
-  }
+  // Duplicate method removed - using first implementation at line 2478
 
   async getBlockedUsers(userId: string): Promise<any[]> {
     const result = await db.select({

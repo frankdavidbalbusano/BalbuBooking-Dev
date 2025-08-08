@@ -26,19 +26,19 @@ export default function Restrictions() {
   // Fetch blocked users - NEW MODERATION API
   const { data: blockedUsers, isLoading: loadingBlocked } = useQuery<RestrictedUser[]>({
     queryKey: ["/api/moderation/blocks"],
-    enabled: !!user,
+    enabled: !!user?.id,
   });
 
   // Fetch restricted users - NEW MODERATION API
   const { data: restrictedUsers, isLoading: loadingRestricted } = useQuery<RestrictedUser[]>({
     queryKey: ["/api/moderation/restrictions"],
-    enabled: !!user,
+    enabled: !!user?.id,
   });
 
   // Fetch my reports - NEW MODERATION API
   const { data: myReports, isLoading: loadingReports } = useQuery<any[]>({
     queryKey: ["/api/moderation/reports/my"],
-    enabled: !!user,
+    enabled: !!user?.id,
   });
 
   // Unblock/unrestrict mutation - NEW MODERATION API
