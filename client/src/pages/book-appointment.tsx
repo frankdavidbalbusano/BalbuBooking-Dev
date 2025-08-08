@@ -547,30 +547,26 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // FINAL TIMEZONE FIX: Create date object manually without timezone conversion
+    // ABSOLUTE FINAL TIMEZONE FIX: Create Date object using local timezone
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
     
-    // Create ISO string WITHOUT the Z suffix to avoid UTC interpretation
-    const paddedMonth = month.toString().padStart(2, '0');
-    const paddedDay = day.toString().padStart(2, '0');
-    const paddedHour = hour.toString().padStart(2, '0');
-    const paddedMinute = minute.toString().padStart(2, '0');
-    
-    // Send as ISO string WITHOUT Z to preserve local interpretation
-    const fechaHora = `${year}-${paddedMonth}-${paddedDay}T${paddedHour}:${paddedMinute}:00`;
+    // Create Date object in local timezone using the exact values
+    const localDate = new Date(year, month - 1, day, hour, minute, 0, 0);
+    const fechaHora = localDate;
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
     const totalPrice = getTotalPrice();
     
     // Enhanced debugging for timezone issue
-    console.log(`🚨 TIMEZONE FIX V4 (NO Z) - Selected: ${selectedDate} at ${selectedTime}`);
+    console.log(`🚨 TIMEZONE FIX V5 (NATIVE DATE) - Selected: ${selectedDate} at ${selectedTime}`);
     console.log(`🚨 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
-    console.log(`🚨 Manual ISO String WITHOUT Z: ${fechaHora}`);
+    console.log(`🚨 Native Date Object: ${fechaHora}`);
+    console.log(`🚨 Date ISO: ${fechaHora.toISOString()}`);
     console.log(`🚨 Expected date in result: ${selectedDate}`);
-    console.log(`🚨 Actual date in result: ${fechaHora.split('T')[0]}`);
-    console.log(`🚨 Match: ${fechaHora.split('T')[0] === selectedDate ? 'YES - NO MORE UTC CONVERSION!' : 'NO - STILL BROKEN!'}`);
+    console.log(`🚨 Actual date in result: ${fechaHora.toISOString().split('T')[0]}`);
+    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES - FINALLY FIXED WITH NATIVE DATE!' : 'NO - STILL BROKEN!'}`);
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
@@ -594,6 +590,8 @@ export default function BookAppointment() {
       console.log("Selected date:", selectedDate);
       console.log("Selected time:", selectedTime);  
       console.log("Date object:", appointmentData.fecha);
+      console.log("Date ISO:", appointmentData.fecha.toISOString());
+      console.log("Date day match:", appointmentData.fecha.toISOString().split('T')[0] === selectedDate);
       console.log("=== TIMEZONE DEBUG END ===");
       
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
