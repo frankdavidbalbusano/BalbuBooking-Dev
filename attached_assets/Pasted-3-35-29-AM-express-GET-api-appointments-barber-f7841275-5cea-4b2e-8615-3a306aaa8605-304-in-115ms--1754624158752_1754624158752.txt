@@ -1,0 +1,170 @@
+3:35:29 AM [express] GET /api/appointments/barber/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 115ms …
+3:35:31 AM [express] GET /api/appointments/barber/f7841275-5cea-4b2e-8615-3a306aaa8605 401 in 1ms ::…
+🔍 Getting appointments for barber user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for user: f7841275-5cea-4b2e-8615-3a306aaa8605
+📋 Found appointments for barber: 43
+📅 Appointment: {
+  id: '5d656a5b-3f6d-4c90-9595-cc7624267035',
+  fecha: 2025-08-26T15:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/26/2025, 3:00:00 PM'
+}
+📅 Appointment: {
+  id: '73d133ad-8bd6-4a99-a3f2-731edfce26f8',
+  fecha: 2025-08-26T14:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/26/2025, 2:30:00 PM'
+}
+📅 Appointment: {
+  id: 'c44e7eef-8f0a-4084-9fa3-cd203396ac50',
+  fecha: 2025-08-26T12:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/26/2025, 12:30:00 PM'
+}
+📅 Appointment: {
+  id: 'd131bd47-fc0e-42dd-abe9-1ea029088fa8',
+  fecha: 2025-08-26T12:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/26/2025, 12:00:00 PM'
+}
+📅 Appointment: {
+  id: 'fa39f683-f9f2-409a-9bd2-f466fed0187b',
+  fecha: 2025-08-22T16:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/22/2025, 4:30:00 PM'
+}
+📅 Appointment: {
+  id: 'd242f55f-24af-4c9a-8031-639c46cdbf8a',
+  fecha: 2025-08-22T15:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/22/2025, 3:30:00 PM'
+}
+📅 Appointment: {
+  id: '400acda8-5f6c-41a2-9dff-30d466c02bfc',
+  fecha: 2025-08-22T14:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/22/2025, 2:00:00 PM'
+}
+📅 Appointment: {
+  id: 'a8f11bbe-a60b-4ece-b8d9-5ab65bc6ca8e',
+  fecha: 2025-08-22T09:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/22/2025, 9:30:00 AM'
+}
+📅 Appointment: {
+  id: '34127525-a251-4bf4-83b2-aa65d4457b40',
+  fecha: 2025-08-21T16:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/21/2025, 4:30:00 PM'
+}
+📅 Appointment: {
+  id: 'f4579503-c08d-41a0-b034-499f823260e5',
+  fecha: 2025-08-20T14:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/20/2025, 2:00:00 PM'
+}
+📅 Appointment: {
+  id: '7543bb32-3273-44d4-a1fd-ee5c14c339f9',
+  fecha: 2025-08-19T16:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/19/2025, 4:00:00 PM'
+}
+📅 Appointment: {
+  id: '1ac76ac6-bc2f-43b9-8a60-4bfda60230c9',
+  fecha: 2025-08-16T19:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/16/2025, 7:30:00 PM'
+}
+📅 Appointment: {
+  id: 'e1713f5e-148f-4f28-b496-fd10d8991719',
+  fecha: 2025-08-16T17:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/16/2025, 5:30:00 PM'
+}
+📅 Appointment: {
+  id: '37c08b8f-c908-4ddc-b303-beaf588c02f3',
+  fecha: 2025-08-16T16:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/16/2025, 4:30:00 PM'
+}
+📅 Appointment: {
+  id: '0a4aa74f-81eb-4813-a1c4-ed71eba9a27c',
+  fecha: 2025-08-16T15:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/16/2025, 3:00:00 PM'
+}
+📅 Appointment: {
+  id: 'a935191d-50f0-4361-b9de-a01d9cee0db6',
+  fecha: 2025-08-15T14:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/15/2025, 2:00:00 PM'
+}
+📅 Appointment: {
+  id: '994e86d8-780f-4297-bcab-3837b605d9c7',
+  fecha: 2025-08-14T16:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/14/2025, 4:30:00 PM'
+}
+📅 Appointment: {
+  id: '96f88368-7213-4b24-8f5d-09d70d28a7e3',
+  fecha: 2025-08-12T19:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/12/2025, 7:00:00 PM'
+}
+📅 Appointment: {
+  id: 'c3f85f83-9205-4abf-9852-5b54c9ea5933',
+  fecha: 2025-08-12T18:00:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/12/2025, 6:00:00 PM'
+}
+📅 Appointment: {
+  id: 'dfddef27-b626-47a6-b386-a7e647082072',
+  fecha: 2025-08-12T17:00:00.000Z,
+  estado: 'confirmada',
+  formatted: '8/12/2025, 5:00:00 PM'
+}
+📅 Appointment: {
+  id: 'bd64a8bd-c0b9-46f3-9ce3-75aaace731dd',
+  fecha: 2025-08-12T16:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/12/2025, 4:30:00 PM'
+}
+📅 Appointment: {
+  id: 'e7c3eb1c-d28d-46e8-8f79-d3d696f414b4',
+  fecha: 2025-08-12T15:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/12/2025, 3:30:00 PM'
+}
+📅 Appointment: {
+  id: 'a3d6d6fb-74de-48fe-9b67-a7ada5adc938',
+  fecha: 2025-08-12T15:00:00.000Z,
+  estado: 'confirmada',
+  formatted: '8/12/2025, 3:00:00 PM'
+}
+📅 Appointment: {
+  id: '9bb1b4e2-1586-4f9e-8d1a-1f7f46efaa80',
+  fecha: 2025-08-09T21:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/9/2025, 9:30:00 PM'
+}
+📅 Appointment: {
+  id: '9d9b903c-cd93-40ab-bfd8-a8bc69af73eb',
+  fecha: 2025-08-09T20:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/9/2025, 8:30:00 PM'
+}
+📅 Appointment: {
+  id: 'bf7f6215-c549-4477-9b4a-c2d29fc816f3',
+  fecha: 2025-08-09T19:30:00.000Z,
+  estado: 'pendiente',
+  formatted: '8/9/2025, 7:30:00 PM'
+}
+📅 Appointment: {
+  id: '550b1511-776a-4a01-b4d3-a33dc4e14d5f',
+  fecha: 2025-08-09T18:00:00.000Z,
+  estado: 'confirmada',
+  formatted: '8/9/2025, 6:00:00 PM'
+}
+📅 Appointment: {
+  id: 'c05f87ba-2160-45ab-9803-8a4ddf2e2573',
+  fecha: 2025-08-09T17:30:00.000Z,

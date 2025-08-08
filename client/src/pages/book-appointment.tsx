@@ -594,9 +594,6 @@ export default function BookAppointment() {
       console.log("Selected date:", selectedDate);
       console.log("Selected time:", selectedTime);  
       console.log("Date object:", appointmentData.fecha);
-      console.log("Date ISO:", appointmentData.fecha.toISOString());
-      console.log("Date day match:", appointmentData.fecha.toISOString().split('T')[0] === selectedDate);
-      console.log("JSON version:", JSON.stringify(appointmentData.fecha));
       console.log("=== TIMEZONE DEBUG END ===");
       
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
