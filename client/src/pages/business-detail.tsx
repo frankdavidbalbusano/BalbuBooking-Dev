@@ -54,10 +54,16 @@ export default function BusinessDetail() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
 
-  const { data: business, isLoading } = useQuery<Business>({
+  const { data: business, isLoading, error } = useQuery<Business>({
     queryKey: [`/api/businesses/${id}`],
     enabled: !!id,
   });
+
+  // Debug logging
+  console.log('BusinessDetail - ID:', id);
+  console.log('BusinessDetail - Business:', business);
+  console.log('BusinessDetail - Loading:', isLoading);
+  console.log('BusinessDetail - Error:', error);
 
   const { data: barbers = [] } = useQuery<Barber[]>({
     queryKey: [`/api/businesses/${id}/barbers`],

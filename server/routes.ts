@@ -1526,7 +1526,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/businesses/:id", async (req, res) => {
     try {
+      console.log("🔍 Getting business with ID:", req.params.id);
       const business = await storage.getBusiness(req.params.id);
+      console.log("📋 Business result:", business ? `Found: ${business.nombre}` : "Not found");
       if (!business) {
         return res.status(404).json({ message: "Business not found" });
       }
