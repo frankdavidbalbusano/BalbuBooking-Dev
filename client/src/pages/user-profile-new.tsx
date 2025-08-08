@@ -91,10 +91,12 @@ export default function UserProfile() {
   };
 
   const handleMessage = () => {
+    // Redirect to chat with the specific user
     setLocation(`/chat/${userId}`);
   };
 
   const handleBookAppointment = () => {
+    // Redirect to book appointment with this barber/business
     setLocation(`/book/${userId}`);
   };
 
@@ -191,7 +193,7 @@ export default function UserProfile() {
         </div>
       </div>
 
-      <div className="pb-20">
+      <div className="pb-32">
         {/* Business Info Header */}
         {userProfile.business && (
           <div className="px-4 py-6">
@@ -270,89 +272,67 @@ export default function UserProfile() {
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="px-4 pb-6">
-          <div className="space-y-3">
-            {canBookAppointment && (
+        {/* Action Buttons - Fixed Position at Bottom */}
+        {canBookAppointment && (
+          <div className="fixed bottom-20 left-0 right-0 p-4 z-10">
+            <div className="flex space-x-3">
               <Button 
                 onClick={handleBookAppointment}
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium rounded-full flex items-center justify-center"
               >
+                <span className="mr-2">📅</span>
                 Reservar Cita
-              </Button>
-            )}
-            
-            <div className="grid grid-cols-2 gap-3">
-              <Button 
-                onClick={handleCall}
-                variant="outline"
-                className="flex items-center justify-center py-3 border-white/20 text-white hover:bg-white/10"
-              >
-                <Phone className="w-4 h-4 mr-2" />
-                Llamar
               </Button>
               <Button 
                 onClick={handleMessage}
                 variant="outline"
-                className="flex items-center justify-center py-3 border-white/20 text-white hover:bg-white/10"
+                className="flex-1 py-4 border-white/20 text-white hover:bg-white/10 rounded-full flex items-center justify-center"
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Mensaje
               </Button>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Reviews Section */}
         <div className="px-4 pb-6">
           <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">
-                Reseñas ({userProfile.reviewsCount || 2})
+              <h3 className="text-lg font-semibold text-white flex items-center">
+                <MessageCircle className="w-5 h-5 mr-2" />
+                Reseñas
               </h3>
-              {!isOwnProfile && (
-                <Button variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
-                  Agregar Reseña
-                </Button>
-              )}
             </div>
             
-            {/* Sample Reviews */}
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <Avatar className="w-10 h-10">
-                  <AvatarFallback className="bg-white/20 text-white">C1</AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-medium text-white">Carlos M.</span>
-                    <div className="flex">
-                      {renderStars(5)}
-                    </div>
-                  </div>
-                  <p className="text-sm text-white/70">
-                    Excelente servicio, muy profesional y el corte quedó perfecto. Lo recomiendo.
-                  </p>
-                  <span className="text-xs text-white/50">Hace 2 días</span>
-                </div>
+            {/* No Reviews State */}
+            <div className="text-center py-8">
+              <MessageCircle className="w-12 h-12 text-white/30 mx-auto mb-4" />
+              <p className="text-white/60">No hay reseñas todavía</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Schedule Section */}
+        <div className="px-4 pb-6">
+          <div className="glass-card p-6">
+            <div className="flex items-center space-x-2 mb-4">
+              <Clock className="w-5 h-5 text-white/70" />
+              <h3 className="text-lg font-semibold text-white">Horarios</h3>
+            </div>
+            
+            <div className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-white/80">Lunes - Viernes</span>
+                <span className="text-white font-medium">9:00 AM - 7:00 PM</span>
               </div>
-              
-              <div className="flex items-start space-x-3">
-                <Avatar className="w-10 h-10">
-                  <AvatarFallback className="bg-white/20 text-white">M2</AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-medium text-white">María G.</span>
-                    <div className="flex">
-                      {renderStars(4)}
-                    </div>
-                  </div>
-                  <p className="text-sm text-white/70">
-                    Muy buena atención, ambiente agradable y precio justo.
-                  </p>
-                  <span className="text-xs text-white/50">Hace 1 semana</span>
-                </div>
+              <div className="flex justify-between items-center">
+                <span className="text-white/80">Sábado</span>
+                <span className="text-white font-medium">9:00 AM - 6:00 PM</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-white/80">Domingo</span>
+                <span className="text-white font-medium">10:00 AM - 4:00 PM</span>
               </div>
             </div>
           </div>
