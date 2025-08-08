@@ -118,6 +118,8 @@ export default function Appointments() {
         
         if (response.ok) {
           const data = await response.json();
+          console.log('🔥 APPOINTMENTS DATA RECEIVED:', data);
+          console.log('🔥 FIRST APPOINTMENT userRole:', data[0]?.userRole);
           setAppointments(data);
         } else {
           console.error(`🔥 APPOINTMENTS FETCH: Response not OK: ${response.status}`);
@@ -567,6 +569,8 @@ export default function Appointments() {
                   // Color logic: Verde for client appointments, Rojo/Amarillo for barber appointments
                   const isClientAppointment = appointment.userRole === 'client';
                   const isBarberAppointment = appointment.userRole === 'barber';
+                  
+                  console.log(`🔥 TIMELINE: Processing appointment ${appointment.id}, userRole: ${appointment.userRole}, isClient: ${isClientAppointment}, isBarber: ${isBarberAppointment}`);
                   
                   console.log(`📋 CalendarTimeline: Processing appointment at ${timeSlot} - isPast: ${isPast}, estado: ${appointment.estado}`);
                   console.log(`🕐 CalendarTimeline: Appointment data:`, appointment);
