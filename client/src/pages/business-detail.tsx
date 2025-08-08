@@ -108,9 +108,9 @@ export default function BusinessDetail() {
         {/* Hero Section with Business Image */}
         <div className="p-4">
           <div className="aspect-video w-full bg-gradient-to-br from-gray-600 to-gray-800 relative overflow-hidden rounded-2xl mb-4">
-            {(business as any)?.logo_url ? (
+            {(business as any)?.logoUrl ? (
               <img 
-                src={(business as any).logo_url} 
+                src={(business as any).logoUrl} 
                 alt={(business as any)?.nombre}
                 className="w-full h-full object-cover"
               />
@@ -124,7 +124,7 @@ export default function BusinessDetail() {
           {/* Business Main Info */}
           <div className="flex items-start space-x-3 mb-4">
             <Avatar className="w-16 h-16 border-2 border-white/20">
-              <AvatarImage src={(business as any)?.logo_url} />
+              <AvatarImage src={(business as any)?.logoUrl} />
               <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
                 {((business as any)?.nombre || "N")[0]}
               </AvatarFallback>
@@ -141,7 +141,7 @@ export default function BusinessDetail() {
                   <Home className="w-3 h-3 mr-1" />
                   Físico
                 </Badge>
-                {(business as any)?.ofrece_servicio_domicilio && (
+                {(business as any)?.ofreceServicioDomicilio && (
                   <Badge variant="outline" className="text-xs border-white/20 text-white/80">
                     <Truck className="w-3 h-3 mr-1" />
                     A Domicilio
@@ -169,10 +169,10 @@ export default function BusinessDetail() {
             </div>
             <div className="space-y-1">
               <div className="text-white/80">
-                <span className="font-medium">Horario:</span> {formatWorkingHours((business as any)?.working_hours)}
+                <span className="font-medium">Horario:</span> {formatWorkingHours((business as any)?.workingHours)}
               </div>
               <div className="text-white/80">
-                <span className="font-medium">Días:</span> {formatWorkingDays((business as any)?.working_days)?.join(', ') || 'No especificado'}
+                <span className="font-medium">Días:</span> {formatWorkingDays((business as any)?.workingDays)?.join(', ') || 'No especificado'}
               </div>
             </div>
           </div>
