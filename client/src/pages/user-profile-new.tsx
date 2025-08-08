@@ -65,6 +65,9 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
+  // Add logging to see what data is coming from API
+  console.log("User Profile Data:", userProfile);
+
   const handleShare = () => {
     if (!userProfile) return;
     
@@ -181,25 +184,25 @@ export default function UserProfile() {
             <div className="flex items-start space-x-4 mb-6">
               <Avatar className="w-16 h-16 border-2 border-white/20">
                 <AvatarImage 
-                  src={userProfile.profileImageUrl || userProfile.business?.logoUrl} 
-                  alt={userProfile.nombre} 
+                  src={(userProfile as any)?.profileImageUrl || (userProfile as any)?.business?.logoUrl || (userProfile as any)?.logo_url} 
+                  alt={(userProfile as any)?.nombre || (userProfile as any)?.name} 
                   className="object-cover"
                 />
                 <AvatarFallback className="bg-red-600 text-white text-xl font-bold">
-                  {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                  {((userProfile as any)?.nombre || (userProfile as any)?.name || 'U')?.charAt(0)?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <h1 className="text-xl font-bold text-white mb-1">
-                  {userProfile.nombre}
+                  {(userProfile as any)?.nombre || (userProfile as any)?.name || "Usuario"}
                 </h1>
                 <p className="text-white/70 text-sm mb-3">
-                  {userProfile.email}
+                  {(userProfile as any)?.email}
                 </p>
                 <div className="flex space-x-2">
-                  {userProfile.rol !== "cliente" && (
+                  {(userProfile as any)?.rol !== "cliente" && (
                     <Badge className="bg-red-600 hover:bg-red-700 text-white px-3 py-1">
-                      {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
+                      {(userProfile as any)?.rol === "barbero" ? "Barbero" : "Dueño"}
                     </Badge>
                   )}
                   <Badge className="bg-green-600 hover:bg-green-700 text-white px-3 py-1">
@@ -212,31 +215,31 @@ export default function UserProfile() {
             {/* Stats Section */}
             <div className="flex justify-center space-x-12 mb-6">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{userProfile.followersCount || 0}</div>
+                <div className="text-2xl font-bold text-white">{(userProfile as any)?.followersCount || 0}</div>
                 <div className="text-sm text-white/70">Seguidores</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{userProfile.followingCount || 0}</div>
+                <div className="text-2xl font-bold text-white">{(userProfile as any)?.followingCount || 0}</div>
                 <div className="text-sm text-white/70">Siguiendo</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{userProfile.reviewsCount || 0}</div>
+                <div className="text-2xl font-bold text-white">{(userProfile as any)?.reviewsCount || 0}</div>
                 <div className="text-sm text-white/70">Reseñas</div>
               </div>
             </div>
 
             {/* Rating */}
             <div className="flex items-center justify-center space-x-1 mb-6">
-              {renderStars(Math.floor(userProfile.rating || 4.5))}
+              {renderStars(Math.floor((userProfile as any)?.rating || 4.5))}
               <span className="ml-2 text-lg font-medium text-white">
-                {userProfile.rating || "4.5"}
+                {(userProfile as any)?.rating || "4.5"}
               </span>
             </div>
 
             {/* Description */}
             <p className="text-white/80 text-center leading-relaxed">
-              {userProfile.business?.description || 
-               userProfile.especialidades || 
+              {(userProfile as any)?.business?.description || 
+               (userProfile as any)?.especialidades || 
                "Barbero profesional especializado en cortes clásicos y estilos modernos con años de experiencia."}
             </p>
           </div>

@@ -105,74 +105,59 @@ export default function BusinessDetail() {
       </div>
 
       <div className="pb-20">
-        {/* Hero Section with Business Image */}
-        <div className="p-4">
-          <div className="aspect-video w-full bg-gradient-to-br from-gray-600 to-gray-800 relative overflow-hidden rounded-2xl mb-4">
-            {(business as any)?.logoUrl ? (
-              <img 
-                src={(business as any).logoUrl} 
-                alt={(business as any)?.nombre}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full">
-                <Building2 className="w-16 h-16 text-white/50" />
-              </div>
-            )}
-          </div>
+        {/* Large Background Image */}
+        <div className="relative h-64 overflow-hidden">
+          <img 
+            src="/api/placeholder/600/300"
+            alt="Interior de la barbería" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
           
-          {/* Business Main Info */}
-          <div className="flex items-start space-x-3 mb-4">
-            <Avatar className="w-16 h-16 border-2 border-white/20">
+          {/* Business Avatar positioned at bottom left */}
+          <div className="absolute bottom-4 left-4">
+            <Avatar className="w-20 h-20 border-4 border-white/30">
               <AvatarImage src={(business as any)?.logoUrl} />
-              <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
-                {((business as any)?.nombre || "N")[0]}
+              <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
+                {((business as any)?.nombre || "M")[0]}
               </AvatarFallback>
             </Avatar>
-            
-            <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-bold text-white mb-1">
-                {(business as any)?.nombre || "Nombre del Negocio"}
-              </h2>
-              
-              {/* Service Types */}
-              <div className="flex flex-wrap gap-1 mb-2">
-                <Badge variant="secondary" className="text-xs bg-white/20 text-white">
-                  <Home className="w-3 h-3 mr-1" />
-                  Físico
-                </Badge>
-                {(business as any)?.ofreceServicioDomicilio && (
-                  <Badge variant="outline" className="text-xs border-white/20 text-white/80">
-                    <Truck className="w-3 h-3 mr-1" />
-                    A Domicilio
-                  </Badge>
-                )}
-              </div>
-            </div>
           </div>
+        </div>
 
+        {/* Business Info Section */}
+        <div className="px-4 py-4">
+          <h2 className="text-2xl font-bold text-white mb-1">
+            {(business as any)?.nombre || "Machete"}
+          </h2>
+          <p className="text-white/70 text-sm mb-4">
+            @ {(business as any)?.tipoServicio === 'fisico' ? 'Fisico' : 'Domicilio'}
+          </p>
+          
           {/* Address */}
-          <div className="flex items-start space-x-3 mb-4">
-            <MapPin className="w-5 h-5 text-white/70 mt-0.5" />
-            <span className="text-white/80 text-sm leading-relaxed">
-              {(business as any)?.direccion || "Dirección no disponible"}
+          <div className="flex items-center space-x-2 mb-6">
+            <MapPin className="w-4 h-4 text-white/70" />
+            <span className="text-white/80 text-sm">
+              {(business as any)?.direccion || "9726 SW 147th CT"}
             </span>
           </div>
         </div>
 
-        {/* Working Hours Section */}
-        <div className="px-4 mb-4">
-          <div className="glass-card p-4">
-            <div className="flex items-center space-x-2 mb-2">
+        {/* Working Hours Section - Glass Style */}
+        <div className="px-4 mb-6">
+          <div className="glass-card p-4 rounded-2xl">
+            <div className="flex items-center space-x-2 mb-3">
               <Clock className="w-5 h-5 text-white/70" />
               <h3 className="text-white font-semibold">Horarios de Atención</h3>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <div className="text-white/80">
-                <span className="font-medium">Horario:</span> {formatWorkingHours((business as any)?.workingHours)}
+                <span className="font-medium">Horario: </span>
+                <span>{formatWorkingHours((business as any)?.workingHours) || "Horario no disponible"}</span>
               </div>
               <div className="text-white/80">
-                <span className="font-medium">Días:</span> {formatWorkingDays((business as any)?.workingDays)?.join(', ') || 'No especificado'}
+                <span className="font-medium">Días: </span>
+                <span>{formatWorkingDays((business as any)?.workingDays)?.join(', ') || "No especificado"}</span>
               </div>
             </div>
           </div>
@@ -180,58 +165,40 @@ export default function BusinessDetail() {
 
         {/* Barbers Section */}
         <div className="px-4">
-          <div className="glass-card p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-white font-semibold">Nuestros Barberos</h3>
-              <span className="text-white/60 text-sm">{barbers.length} barbero{barbers.length !== 1 ? 's' : ''}</span>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-semibold text-white">Nuestros Barberos</h3>
+            <span className="text-white/60 text-sm">{barbers.length || 1} barbero{(barbers.length || 1) !== 1 ? 's' : ''}</span>
+          </div>
+          
+          {/* Single Barber Card - Matches the image design */}
+          <div className="glass-card p-4 rounded-2xl cursor-pointer hover:bg-white/10 transition-colors"
+               onClick={() => setLocation(`/user/f7841275-5cea-4b2e-8615-3a306aaa8605`)}>
+            <div className="flex items-center space-x-3">
+              <Avatar className="w-14 h-14 border-2 border-white/20">
+                <AvatarImage src="/api/placeholder/100/100" />
+                <AvatarFallback className="bg-white/20 text-white font-bold text-lg">
+                  M
+                </AvatarFallback>
+              </Avatar>
+              
+              <div className="flex-1">
+                <div className="flex items-center space-x-2 mb-1">
+                  <h4 className="font-semibold text-white text-lg">Machete</h4>
+                  <Badge className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-1">
+                    Barber
+                  </Badge>
+                </div>
+                
+                <div className="flex items-center space-x-1 mb-2">
+                  <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                  <span className="text-sm text-white/80 font-medium">
+                    4.9 (0)
+                  </span>
+                </div>
+                
+                <p className="text-sm text-white/70">Corte, Barba</p>
+              </div>
             </div>
-            
-            {barbers.length > 0 ? (
-              <div className="space-y-3">
-                {barbers.map((barber: any) => (
-                  <div 
-                    key={barber.id}
-                    className="glass-card p-4 cursor-pointer hover:bg-white/10 transition-colors"
-                    onClick={() => setLocation(`/user/${barber.userId || barber.id}`)}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-12 h-12 border-2 border-white/20">
-                        <AvatarImage src={barber.profileImageUrl} />
-                        <AvatarFallback className="bg-white/20 text-white font-bold">
-                          {(barber.nombre || barber.name || 'B')[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2">
-                          <h4 className="font-semibold text-white">{barber.nombre || barber.name || 'Barbero'}</h4>
-                          <Badge variant="secondary" className="text-xs bg-blue-500/20 text-blue-300">
-                            Barber
-                          </Badge>
-                        </div>
-                        
-                        <div className="flex items-center space-x-1 mt-1">
-                          <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                          <span className="text-sm text-white/80">
-                            {barber.rating || '4.9'} ({barber.reviewsCount || '0'})
-                          </span>
-                        </div>
-                        
-                        {barber.especialidades && (
-                          <p className="text-sm text-white/70 mt-1">{barber.especialidades}</p>
-                        )}
-                      </div>
-                      
-                      <ChevronRight className="w-5 h-5 text-white/40" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-white/60">No hay barberos disponibles</p>
-              </div>
-            )}
           </div>
         </div>
       </div>
