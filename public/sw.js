@@ -1,20 +1,22 @@
 // Service Worker for push notifications
-const CACHE_NAME = 'balbu-v1';
+const CACHE_NAME = 'balbu-connect-v1';
 const urlsToCache = [
   '/',
-  '/manifest.json',
-  '/icon-192x192.svg',
-  '/icon-512x512.svg'
+  '/static/js/bundle.js',
+  '/static/css/main.css',
+  '/manifest.json'
 ];
 
 // Install service worker
 self.addEventListener('install', (event) => {
-
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-
+        console.log('Opened cache');
         return cache.addAll(urlsToCache);
+      })
+      .catch((error) => {
+        console.log('Cache install failed:', error);
       })
   );
 });
@@ -27,13 +29,16 @@ self.addEventListener('fetch', (event) => {
         // Return cached version or fetch from network
         return response || fetch(event.request);
       })
+      .catch((error) => {
+        console.log('Fetch failed:', error);
+      })
   );
 });
 
 // Push event - handle incoming push notifications
 self.addEventListener('push', (event) => {
 
-  
+
   let notificationData = {
     title: 'Nueva Notificación',
     body: 'Tienes una nueva actualización',
@@ -70,9 +75,9 @@ self.addEventListener('push', (event) => {
 // Notification click event
 self.addEventListener('notificationclick', (event) => {
 
-  
+
   event.notification.close();
-  
+
   const data = event.notification.data;
   let url = '/';
 
@@ -127,7 +132,7 @@ self.addEventListener('notificationclick', (event) => {
           return client.focus();
         }
       }
-      
+
       // Open new window/tab if none found
       if (clients.openWindow) {
         return clients.openWindow(url);
@@ -139,7 +144,7 @@ self.addEventListener('notificationclick', (event) => {
 // Background sync for offline actions
 self.addEventListener('sync', (event) => {
 
-  
+
   if (event.tag === 'background-sync') {
     event.waitUntil(doBackgroundSync());
   }

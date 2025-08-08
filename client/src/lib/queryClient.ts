@@ -1,67 +1,72 @@
-import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-async function throwIfResNotOk(res: Response) {
-  if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
-  }
-}
+import { QueryClient } from '@tanstack/react-query';
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
-  const sessionId = localStorage.getItem('sessionId') || 'default-session';
+// Default query function that handles API calls
+const defaultQueryFn = async ({ queryKey }: { queryKey: any[] }) => {
+  const [url, params] = queryKey;
   
-  const res = await fetch(url, {
-    method,
-    headers: {
-      ...(data ? { "Content-Type": "application/json" } : {}),
-      'x-session-id': sessionId,
-    },
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
+  // Handle different query key formats
+  let endpoint: string;
+  if (typeof url === 'string') {
+    endpoint = url;
+  } else if (Array.isArray(url)) {
+    endpoint = url[0];
+  } else {
+    throw new Error('Invalid query key format');
+  }
+
+  // Build URL with parameters
+  const baseUrl = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const fullUrl = params ? `${baseUrl}?${new URLSearchParams(params)}` : baseUrl;
+
+  // Get session from localStorage
+  const sessionId = localStorage.getItem('sessionId');
+  
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  
+  if (sessionId) {
+    headers['x-session-id'] = sessionId;
+  }
+
+  const response = await fetch(fullUrl, {
+    method: 'GET',
+    headers,
   });
 
-  await throwIfResNotOk(res);
-  return res;
-}
-
-type UnauthorizedBehavior = "returnNull" | "throw";
-export const getQueryFn: <T>(options: {
-  on401: UnauthorizedBehavior;
-}) => QueryFunction<T> =
-  ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
-    const sessionId = localStorage.getItem('sessionId') || 'default-session';
-    
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-      headers: {
-        'x-session-id': sessionId,
-      },
-    });
-
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+  if (!response.ok) {
+    if (response.status === 401) {
+      // Clear invalid session
+      localStorage.removeItem('sessionId');
+      localStorage.removeItem('user');
+      throw new Error('Session expired');
     }
+    
+    const errorText = await response.text();
+    throw new Error(`HTTP ${response.status}: ${errorText}`);
+  }
 
-    await throwIfResNotOk(res);
-    return await res.json();
-  };
+  return response.json();
+};
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "returnNull" }),
-      refetchInterval: false,
+      queryFn: defaultQueryFn,
+      retry: (failureCount, error: any) => {
+        // Don't retry on 401/403 errors
+        if (error?.message?.includes('401') || error?.message?.includes('403')) {
+          return false;
+        }
+        return failureCount < 2;
+      },
       refetchOnWindowFocus: false,
-      staleTime: 30000, // 30 seconds
-      retry: 1,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (renamed from cacheTime)
     },
     mutations: {
-      retry: false,
+      retry: 1,
     },
   },
 });

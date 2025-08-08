@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Router, Route } from "wouter";
 import { AuthProvider } from "./hooks/useAuth";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { useCapacitor } from "./hooks/useCapacitor";
+import { queryClient } from "./lib/queryClient";
+
 
 // Import pages
 import Home from "./pages/home";
@@ -55,20 +57,6 @@ import BottomNavigation from "./components/bottom-navigation";
 import MobileContainer from "./components/mobile-container";
 import { MobileOptimization } from "./components/mobile-optimization";
 import ProtectedRoute from "./components/protected-route";
-
-// Create a client with better error handling
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    },
-    mutations: {
-      retry: 1,
-    },
-  },
-});
 
 // Error Boundary Component
 class ErrorBoundary extends React.Component<
@@ -132,198 +120,198 @@ function AppContent() {
                   <Route path="/login" component={Login} />
                   <Route path="/register" component={Register} />
                   <Route path="/signup" component={Signup} />
-                  
+
                   {/* Public feed and search - como estaba originalmente */}
                   <Route path="/" component={Home} />
                   <Route path="/search" component={Search} />
-                  
+
                   {/* Protected routes - solo con autenticación */}
                   <Route path="/profile" component={() => (
                     <ProtectedRoute>
                       <Profile />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/dashboard" component={() => (
                     <ProtectedRoute>
                       <Dashboard />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/appointments" component={() => (
                     <ProtectedRoute>
                       <Appointments />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/chat" component={() => (
                     <ProtectedRoute>
                       <Chat />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/chat/:userId" component={() => (
                     <ProtectedRoute>
                       <ChatConversation />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/book/:barberId" component={() => (
                     <ProtectedRoute>
                       <BookAppointment />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/user/:userId" component={() => (
                     <ProtectedRoute>
                       <UserProfileNew />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/edit-profile" component={() => (
                     <ProtectedRoute>
                       <EditProfile />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/business-setup" component={() => (
                     <ProtectedRoute>
                       <BusinessSetupNew />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/business/:businessId" component={() => (
                     <ProtectedRoute>
                       <BusinessDetail />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/business-profile-edit" component={() => (
                     <ProtectedRoute>
                       <BusinessProfileEdit />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/business-management" component={() => (
                     <ProtectedRoute>
                       <BusinessManagement />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/services-management" component={() => (
                     <ProtectedRoute>
                       <ServicesManagement />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/my-services" component={() => (
                     <ProtectedRoute>
                       <MyServices />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/select-barber/:businessId" component={() => (
                     <ProtectedRoute>
                       <SelectBarber />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/barber/:barberId" component={() => (
                     <ProtectedRoute>
                       <BarberDetail />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/schedule-config" component={() => (
                     <ProtectedRoute>
                       <ScheduleConfig />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/availability" component={() => (
                     <ProtectedRoute>
                       <Availability />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/profile-setup" component={() => (
                     <ProtectedRoute>
                       <ProfileSetup />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/create-post" component={() => (
                     <ProtectedRoute>
                       <CreatePost />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/edit-post/:postId" component={() => (
                     <ProtectedRoute>
                       <EditPost />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/my-feed" component={() => (
                     <ProtectedRoute>
                       <MyFeed />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/notifications" component={() => (
                     <ProtectedRoute>
                       <Notifications />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/notification-settings" component={() => (
                     <ProtectedRoute>
                       <NotificationSettings />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/favorites" component={() => (
                     <ProtectedRoute>
                       <Favorites />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/achievements" component={() => (
                     <ProtectedRoute>
                       <Achievements />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/add-review/:appointmentId" component={() => (
                     <ProtectedRoute>
                       <AddReview />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/change-password" component={() => (
                     <ProtectedRoute>
                       <ChangePassword />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/business-locations" component={() => (
                     <ProtectedRoute>
                       <BusinessLocations />
                     </ProtectedRoute>
                   )} />
-                  
+
                   <Route path="/restrictions" component={() => (
                     <ProtectedRoute>
                       <Restrictions />
                     </ProtectedRoute>
                   )} />
-                  
+
                   {/* Catch all route */}
                   <Route component={NotFound} />
-                  
+
                   <BottomNavigation />
                 </MobileContainer>
-                
+
                 <Toaster />
               </div>
             </Router>
