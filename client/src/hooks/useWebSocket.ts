@@ -37,6 +37,8 @@ export function useWebSocket() {
         
 
         
+
+        
         // Handle different message types for real-time updates
         switch (message.type) {
           case 'post_liked':
@@ -54,7 +56,7 @@ export function useWebSocket() {
                     ...page,
                     posts: page.posts?.map((post: any) => 
                       post.id === message.data.postId 
-                        ? { ...post, likesCount: message.data.post.likesCount, isLiked: message.data.isLiked }
+                        ? { ...post, likesCount: message.data.post.likesCount, isLikedByUser: message.data.isLiked }
                         : post
                     ) || []
                   }))
@@ -65,7 +67,7 @@ export function useWebSocket() {
               if (Array.isArray(oldData)) {
                 return oldData.map(post => 
                   post.id === message.data.postId 
-                    ? { ...post, likesCount: message.data.post.likesCount, isLiked: message.data.isLiked }
+                    ? { ...post, likesCount: message.data.post.likesCount, isLikedByUser: message.data.isLiked }
                     : post
                 );
               }
