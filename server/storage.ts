@@ -857,41 +857,31 @@ export class DatabaseStorage implements IStorage {
     const newStart = appointmentDetails.fecha.getTime();
     const newEnd = newStart + totalDuration * 60000;
     
-    console.log(`⏰ Checking overlap for NEW appointment:`, {
-      newStartTime: new Date(newStart).toISOString(),
-      newEndTime: new Date(newEnd).toISOString(),
-      totalDuration
-    });
-    
+    // Check for time conflicts and suggest alternatives
     for (const existing of existingAppointments) {
       const existingStart = new Date(existing.fecha).getTime();
-      const existingDuration = existing.totalDuration || 60; // Default to 60 minutes
+      const existingDuration = existing.totalDuration || 30; // Default to 30 minutes instead of 60
       const existingEnd = existingStart + existingDuration * 60000;
-      
-      console.log(`⏰ Comparing with EXISTING appointment:`, {
-        existingId: existing.id,
-        existingStartTime: new Date(existingStart).toISOString(),
-        existingEndTime: new Date(existingEnd).toISOString(),
-        existingDuration,
-        estado: existing.estado
-      });
       
       // Check if there's any overlap
       const hasOverlap = (newStart < existingEnd && newEnd > existingStart);
       
-      console.log(`⏰ Overlap check result:`, {
-        hasOverlap,
-        newStartLessThanExistingEnd: newStart < existingEnd,
-        newEndGreaterThanExistingStart: newEnd > existingStart
-      });
-      
       if (hasOverlap) {
+        // Find next available slot after this conflict
+        const nextAvailableStart = new Date(existingEnd);
+        const nextAvailableEnd = new Date(existingEnd + totalDuration * 60000);
+        
         const conflictTime = new Date(existing.fecha).toLocaleTimeString('es-ES', { 
           hour: '2-digit', 
           minute: '2-digit' 
         });
         const conflictDate = new Date(existing.fecha).toLocaleDateString('es-ES');
-        throw new Error(`Este horario se solapa con una cita existente el ${conflictDate} a las ${conflictTime} (duración: ${existingDuration} min). Tu servicio de ${totalDuration} minutos requiere un espacio libre completo.`);
+        const suggestedTime = nextAvailableStart.toLocaleTimeString('es-ES', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+        
+        throw new Error(`Este horario se solapa con una cita existente el ${conflictDate} a las ${conflictTime} (${existing.notes || 'Sin detalles'}). Intenta después de las ${suggestedTime}.`);
       }
     }
 
