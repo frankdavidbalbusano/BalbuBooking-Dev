@@ -98,6 +98,14 @@ export default function BookAppointment() {
     return selectedServices.reduce((total, service) => total + parseFloat(service.precio.toString()), 0);
   };
 
+  // Helper function to get local date string without timezone conversion
+  const getLocalDateString = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const toggleServiceSelection = (service: Service) => {
     setSelectedServices(prev => {
       const isSelected = prev.some(s => s.id === service.id);
@@ -156,7 +164,7 @@ export default function BookAppointment() {
     },
   });
 
-  // Generate available dates starting from today with availability status
+  // Generate available dates starting from today with availability status - TIMEZONE FIX
   const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
@@ -174,16 +182,21 @@ export default function BookAppointment() {
       // Check if this day is a working day
       const isWorkingDay = workingDays.includes(dayOfWeek);
       
+      // CRITICAL FIX: Use local date formatting to avoid timezone conversion
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const localDateString = `${year}-${month}-${day}`;
+      
       // Check if this day has any available time slots
       let hasAvailableSlots = false;
       if (isWorkingDay) {
-        const dateString = date.toISOString().split('T')[0];
-        const availableTimesForDate = getAvailableTimesForDate(dateString);
+        const availableTimesForDate = getAvailableTimesForDate(localDateString);
         hasAvailableSlots = availableTimesForDate.length > 0;
       }
       
       dates.push({
-        date: date.toISOString().split('T')[0],
+        date: localDateString,
         dayName: dayNames[date.getDay()],
         dayNumber: date.getDate(),
         month: monthNames[date.getMonth()],
@@ -229,7 +242,7 @@ export default function BookAppointment() {
     
     // If this is today, start from current time or later
     const now = new Date();
-    const isToday = dateString === now.toISOString().split('T')[0];
+    const isToday = dateString === getLocalDateString(now);
     
     if (isToday) {
       const currentTime = now.getHours() * 60 + now.getMinutes();
@@ -332,7 +345,7 @@ export default function BookAppointment() {
     
     // If this is today, start from current time or later
     const now = new Date();
-    const isToday = dateString === now.toISOString().split('T')[0];
+    const isToday = dateString === getLocalDateString(now);
     
     if (isToday) {
       const currentTime = now.getHours() * 60 + now.getMinutes();
@@ -437,7 +450,7 @@ export default function BookAppointment() {
     
     // If this is today, start from current time or later
     const now = new Date();
-    const isToday = dateString === now.toISOString().split('T')[0];
+    const isToday = dateString === getLocalDateString(now);
     
     if (isToday) {
       const currentTime = now.getHours() * 60 + now.getMinutes();
@@ -565,8 +578,8 @@ export default function BookAppointment() {
     console.log(`🚨 Native Date Object: ${fechaHora}`);
     console.log(`🚨 Date ISO: ${fechaHora.toISOString()}`);
     console.log(`🚨 Expected date in result: ${selectedDate}`);
-    console.log(`🚨 Actual date in result: ${fechaHora.toISOString().split('T')[0]}`);
-    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES - FINALLY FIXED WITH NATIVE DATE!' : 'NO - STILL BROKEN!'}`);
+    console.log(`🚨 Actual date in result: ${getLocalDateString(fechaHora)}`);
+    console.log(`🚨 Match: ${getLocalDateString(fechaHora) === selectedDate ? 'YES - FINALLY FIXED WITH LOCAL DATES!' : 'NO - STILL BROKEN!'}`);
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
@@ -591,7 +604,7 @@ export default function BookAppointment() {
       console.log("Selected time:", selectedTime);  
       console.log("Date object:", appointmentData.fecha);
       console.log("Date ISO:", appointmentData.fecha.toISOString());
-      console.log("Date day match:", appointmentData.fecha.toISOString().split('T')[0] === selectedDate);
+      console.log("Date day match:", getLocalDateString(appointmentData.fecha) === selectedDate);
       console.log("=== TIMEZONE DEBUG END ===");
       
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
