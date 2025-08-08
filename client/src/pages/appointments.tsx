@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +60,9 @@ export default function Appointments() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pageTitle = usePageTitle();
   
+  // Initialize WebSocket for real-time updates
+  const { isConnected } = useWebSocket();
+  
   // Calendar state
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -97,44 +101,63 @@ export default function Appointments() {
   }, [selectedDate]);
 
   // Fetch appointments data based on user role
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      try {
-        const sessionId = localStorage.getItem('sessionId');
-        
-        if (!sessionId) {
-          setLoading(false);
-          return;
-        }
-        
-        // Always use the unified endpoint that gets ALL user appointments (client AND barber)
-        let endpoint = '/api/appointments';
-        
-        const response = await fetch(endpoint, {
-          headers: {
-            'X-Session-Id': sessionId
-          }
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          console.log('🔥 APPOINTMENTS DATA RECEIVED:', data);
-          console.log('🔥 FIRST APPOINTMENT userRole:', data[0]?.userRole);
-          setAppointments(data);
-        } else {
-          console.error(`🔥 APPOINTMENTS FETCH: Response not OK: ${response.status}`);
-        }
-      } catch (error) {
-        console.error('Error fetching appointments:', error);
-      } finally {
+  const fetchAppointments = async () => {
+    try {
+      const sessionId = localStorage.getItem('sessionId');
+      
+      if (!sessionId) {
         setLoading(false);
+        return;
       }
-    };
+      
+      // Always use the unified endpoint that gets ALL user appointments (client AND barber)
+      let endpoint = '/api/appointments';
+      
+      const response = await fetch(endpoint, {
+        headers: {
+          'X-Session-Id': sessionId
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('🔥 APPOINTMENTS DATA RECEIVED:', data);
+        console.log('🔥 FIRST APPOINTMENT userRole:', data[0]?.userRole);
+        setAppointments(data);
+      } else {
+        console.error(`🔥 APPOINTMENTS FETCH: Response not OK: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error fetching appointments:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     if (user) {
       fetchAppointments();
     }
   }, [user]);
+
+  // Listen for real-time appointment updates
+  useEffect(() => {
+    // Set up a polling mechanism to refresh appointments every few seconds when WebSocket is connected
+    let intervalId: NodeJS.Timeout;
+    
+    if (isConnected && user) {
+      // Poll every 3 seconds when WebSocket is connected to catch real-time updates
+      intervalId = setInterval(() => {
+        fetchAppointments();
+      }, 3000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [isConnected, user]);
 
   // No mock data - using real appointment data only
 
@@ -594,8 +617,8 @@ export default function Appointments() {
                           ? (isPending
                             ? 'bg-yellow-500/30 border border-yellow-400/50'
                             : isConfirmed
-                            ? 'bg-red-600/30 border border-red-400/50'
-                            : 'bg-red-400/20')
+                            ? 'bg-green-600/30 border border-green-400/50'
+                            : 'bg-green-400/20')
                           : 'bg-white/10'
                       }`}
                     >
@@ -644,11 +667,7 @@ export default function Appointments() {
                             🟢 EN CURSO
                           </Badge>
                         ) : isConfirmed ? (
-                          <Badge className={`text-white ${
-                            isClientAppointment 
-                              ? 'bg-green-600' 
-                              : 'bg-red-600'
-                          }`}>
+                          <Badge className="bg-green-600 text-white">
                             Confirmada
                           </Badge>
                         ) : isPending ? (
@@ -736,18 +755,12 @@ export default function Appointments() {
                     key={appointment.id} 
                     className={`
                       relative overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl backdrop-blur-md border-0
-                      ${isClientAppointment
-                        ? (appointment.estado === "pendiente" 
-                          ? "bg-gradient-to-br from-green-500/90 to-green-600/90 text-white" 
-                          : appointment.estado === "confirmada" || appointment.estado === "próxima"
-                            ? "bg-gradient-to-br from-green-600/90 to-green-700/90 text-white"
-                            : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white")
-                        : isBarberAppointment
-                        ? (appointment.estado === "pendiente" 
-                          ? "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white" 
-                          : appointment.estado === "confirmada" || appointment.estado === "próxima"
-                            ? "bg-gradient-to-br from-red-600/90 to-red-700/90 text-white"
-                            : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white")
+                      ${appointment.estado === "pendiente" 
+                        ? (isClientAppointment 
+                          ? "bg-gradient-to-br from-green-500/90 to-green-600/90 text-white"
+                          : "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white")
+                        : appointment.estado === "confirmada" || appointment.estado === "próxima"
+                        ? "bg-gradient-to-br from-green-600/90 to-green-700/90 text-white"
                         : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white"
                       }
                     `}
