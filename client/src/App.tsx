@@ -299,7 +299,34 @@ function AppContent() {
           )} />
 
           {/* Catch all route - MUST BE LAST */}
-          <Route path="*" component={NotFound} />
+          <Route path="/:path*">
+            {(params) => {
+              // Only show NotFound for actual unmatched routes
+              const pathname = window.location.pathname;
+              const isKnownRoute = [
+                '/', '/welcome', '/login', '/register', '/signup', '/search',
+                '/profile', '/dashboard', '/appointments', '/chat', '/edit-profile',
+                '/business-setup', '/business-profile-edit', '/business-management',
+                '/services-management', '/my-services', '/schedule-config',
+                '/availability', '/profile-setup', '/create-post', '/my-feed',
+                '/notifications', '/notification-settings', '/favorites',
+                '/achievements', '/change-password', '/business-locations', '/restrictions'
+              ].some(route => pathname === route) ||
+              pathname.startsWith('/chat/') ||
+              pathname.startsWith('/book/') ||
+              pathname.startsWith('/user/') ||
+              pathname.startsWith('/business/') ||
+              pathname.startsWith('/select-barber/') ||
+              pathname.startsWith('/barber/') ||
+              pathname.startsWith('/edit-post/') ||
+              pathname.startsWith('/add-review/');
+              
+              if (!isKnownRoute) {
+                return <NotFound />;
+              }
+              return null;
+            }}
+          </Route>
         </Router>
 
         <BottomNavigation />
