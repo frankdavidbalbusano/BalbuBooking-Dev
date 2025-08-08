@@ -162,7 +162,7 @@ export default function BookAppointment() {
     const today = new Date();
     const workingDays = getBarberWorkingDays();
     
-    for (let i = 0; i <= 14; i++) { // Start from today (i = 0) and show next 14 days
+    for (let i = 0; i <= 30; i++) { // Start from today (i = 0) and show next 30 days
       const date = new Date(today);
       date.setDate(today.getDate() + i);
       
@@ -575,10 +575,16 @@ export default function BookAppointment() {
     };
 
     try {
-      console.log(`🔍 Appointment data being sent:`, appointmentData);
-      console.log(`🚨🚨🚨 CRITICAL DEBUG - Date object:`, appointmentData.fecha);
-      console.log(`🚨🚨🚨 CRITICAL DEBUG - Date ISO:`, appointmentData.fecha.toISOString());
-      console.log(`🚨🚨🚨 CRITICAL DEBUG - JSON stringify result:`, JSON.stringify(appointmentData));
+      // Direct debugging before sending
+      console.log("=== TIMEZONE DEBUG START ===");
+      console.log("Selected date:", selectedDate);
+      console.log("Selected time:", selectedTime);  
+      console.log("Date object:", appointmentData.fecha);
+      console.log("Date ISO:", appointmentData.fecha.toISOString());
+      console.log("Date day match:", appointmentData.fecha.toISOString().split('T')[0] === selectedDate);
+      console.log("JSON version:", JSON.stringify(appointmentData.fecha));
+      console.log("=== TIMEZONE DEBUG END ===");
+      
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
       console.log(`✅ Appointment created successfully:`, result);
     } catch (error: any) {
