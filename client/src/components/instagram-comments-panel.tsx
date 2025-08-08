@@ -512,7 +512,7 @@ export default function InstagramCommentsPanel({
                                               reply.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
                                             }`}
                                           >
-                                            <Heart className={`w-3 h-3 ${reply.isLiked ? 'fill-current' : ''}`} />
+                                            <Heart className={`w-3 h-3 ${reply.isLiked ? 'fill-red-500' : ''}`} />
                                           </button>
                                           {(reply.likesCount || 0) > 0 && (
                                             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
@@ -537,7 +537,7 @@ export default function InstagramCommentsPanel({
                                     comment.isLiked ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'
                                   }`}
                                 >
-                                  <Heart className={`w-4 h-4 ${comment.isLiked ? 'fill-current' : ''}`} />
+                                  <Heart className={`w-4 h-4 ${comment.isLiked ? 'fill-red-500' : ''}`} />
                                 </button>
                                 {(comment.likesCount || 0) > 0 && (
                                   <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
