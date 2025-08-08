@@ -61,9 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = userData as User | undefined;
 
   const login = (userData: Partial<User>) => {
+    console.log("🔐 useAuth.login called with:", userData);
     setIsAuthenticated(true);
     localStorage.setItem("user", JSON.stringify(userData));
-    // SessionId should already be set by the login mutation
+    // Force immediate refetch of user data
+    if (refetch) {
+      refetch();
+    }
   };
 
   const logout = async () => {

@@ -1,4 +1,4 @@
-import { Home, Search, Calendar, User, BarChart3 } from "lucide-react";
+import { Home, Search, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -6,69 +6,57 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
 
-  // Navigation items - showing based on authentication status
-  const navItems = isAuthenticated ? [
-    // Authenticated navigation - full app
+  // Define all navigation items - NOTA: orden importante para layout
+  const allNavItems = [
     {
       icon: Home,
       label: "Inicio",
       path: "/",
-      showForAll: true,
+      showAlways: true,
     },
     {
-      icon: Search,
-      label: "Buscar", 
+      icon: Search, // AÑADIDO: Buscar siempre visible
+      label: "Buscar",
       path: "/search",
-      showForAll: true,
+      showAlways: true,
     },
     {
       icon: Calendar,
       label: "Citas",
       path: "/appointments",
-      showForAll: false,
+      requiresAuth: true,
     },
     {
       icon: BarChart3,
       label: "Dashboard",
       path: "/dashboard",
-      showForAll: false,
+      requiresAuth: true,
       restrictedRoles: ["barbero", "duenno"],
     },
     {
-      icon: User,
-      label: "Perfil",
-      path: "/profile",
-      showForAll: true,
-    },
-  ] : [
-    // Non-authenticated navigation - limited app
-    {
-      icon: Home,
-      label: "Inicio",
-      path: "/",
-      showForAll: true,
-    },
-    {
-      icon: Search,
-      label: "Buscar",
-      path: "/search", 
-      showForAll: true,
+      icon: MessageCircle,
+      label: "Chat",
+      path: "/chat",
+      requiresAuth: true,
     },
     {
       icon: User,
-      label: "Ingresar",
-      path: "/login",
-      showForAll: true,
+      label: isAuthenticated ? "Perfil" : "Ingresar",
+      path: isAuthenticated ? "/profile" : "/login",
+      showAlways: true,
     },
   ];
 
   // Filter nav items based on authentication and role
-  const visibleNavItems = navItems.filter(item => {
-    if (item.showForAll) return true;
+  const visibleNavItems = allNavItems.filter(item => {
+    // Always show items marked as showAlways
+    if (item.showAlways) return true;
     
-    if (!isAuthenticated) return false;
+    // Skip items that require auth when not authenticated
+    if (item.requiresAuth && !isAuthenticated) return false;
     
-    if (item.restrictedRoles) {
+    // Check role restrictions
+    if (item.restrictedRoles && isAuthenticated) {
       return item.restrictedRoles.includes(user?.rol || "");
     }
     
@@ -76,29 +64,42 @@ export default function BottomNavigation() {
   });
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 bg-white/90 backdrop-blur-lg border border-gray-200/50 rounded-2xl px-4 py-3 z-50 shadow-xl">
-      <div className="flex items-center justify-around max-w-md mx-auto">
-        {visibleNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location === item.path;
-          
-          return (
-            <button
-              key={item.path}
-              onClick={() => setLocation(item.path)}
-              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 rounded-xl transition-all duration-200 ${
-                isActive
-                  ? "text-red-600 bg-red-50 scale-105"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <Icon className={`w-6 h-6 mb-1 transition-transform duration-200 ${isActive ? "text-red-600 scale-110" : ""}`} />
-              <span className={`text-xs font-medium transition-colors duration-200 ${isActive ? "text-red-600 font-semibold" : ""}`}>
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
+    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">
+      <div className="bg-white/95 backdrop-blur-[20px] border border-black/10 rounded-full shadow-2xl px-4 py-3 transition-all duration-300 ease-out">
+        <div className={`flex items-center justify-center space-x-2 ${
+          visibleNavItems.length <= 3 ? 'max-w-48' : 
+          visibleNavItems.length === 4 ? 'max-w-64' : 'max-w-80'
+        }`}>
+          {visibleNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location === item.path;
+            
+            return (
+              <button
+                key={item.path}
+                onClick={() => setLocation(item.path)}
+                className={`relative p-3 rounded-full transition-all duration-300 ease-out ${
+                  isActive
+                    ? "scale-110 bg-black/10"
+                    : "hover:scale-110 hover:bg-black/5"
+                }`}
+              >
+                <Icon className={`${
+                  visibleNavItems.length >= 5 ? 'w-6 h-6' : 'w-7 h-7'
+                } transition-transform duration-200 ${
+                  isActive ? "text-red-600" : "text-gray-700"
+                }`} />
+                
+                {/* Badge para chat (ejemplo - se puede conectar con datos reales) */}
+                {item.path === "/chat" && isAuthenticated && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 flex items-center justify-center font-bold px-1 border-2 border-white shadow-lg animate-pulse">
+                    3
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Router, Route } from "wouter";
 import { AuthProvider } from "./hooks/useAuth";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "./components/ui/toaster";
@@ -127,201 +127,199 @@ function AppContent() {
             <Router>
               <div className="App">
                 <MobileContainer>
-                  <Routes>
-                    {/* Public routes - accessible to all */}
-                    <Route path="/welcome" element={<Welcome />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
-                    <Route path="/signup" element={<Signup />} />
-                    
-                    {/* Public feed and search - como estaba originalmente */}
-                    <Route path="/" element={<Home />} />
-                    <Route path="/search" element={<Search />} />
-                    
-                    {/* Protected routes - solo con autenticación */}
-                    <Route path="/profile" element={
-                      <ProtectedRoute>
-                        <Profile />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/dashboard" element={
-                      <ProtectedRoute>
-                        <Dashboard />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/appointments" element={
-                      <ProtectedRoute>
-                        <Appointments />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/chat" element={
-                      <ProtectedRoute>
-                        <Chat />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/chat/:userId" element={
-                      <ProtectedRoute>
-                        <ChatConversation />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/book/:barberId" element={
-                      <ProtectedRoute>
-                        <BookAppointment />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/user/:userId" element={
-                      <ProtectedRoute>
-                        <UserProfileNew />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/edit-profile" element={
-                      <ProtectedRoute>
-                        <EditProfile />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/business-setup" element={
-                      <ProtectedRoute>
-                        <BusinessSetupNew />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/business/:businessId" element={
-                      <ProtectedRoute>
-                        <BusinessDetail />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/business-profile-edit" element={
-                      <ProtectedRoute>
-                        <BusinessProfileEdit />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/business-management" element={
-                      <ProtectedRoute>
-                        <BusinessManagement />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/services-management" element={
-                      <ProtectedRoute>
-                        <ServicesManagement />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/my-services" element={
-                      <ProtectedRoute>
-                        <MyServices />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/select-barber/:businessId" element={
-                      <ProtectedRoute>
-                        <SelectBarber />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/barber/:barberId" element={
-                      <ProtectedRoute>
-                        <BarberDetail />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/schedule-config" element={
-                      <ProtectedRoute>
-                        <ScheduleConfig />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/availability" element={
-                      <ProtectedRoute>
-                        <Availability />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/profile-setup" element={
-                      <ProtectedRoute>
-                        <ProfileSetup />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/create-post" element={
-                      <ProtectedRoute>
-                        <CreatePost />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/edit-post/:postId" element={
-                      <ProtectedRoute>
-                        <EditPost />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/my-feed" element={
-                      <ProtectedRoute>
-                        <MyFeed />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/notifications" element={
-                      <ProtectedRoute>
-                        <Notifications />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/notification-settings" element={
-                      <ProtectedRoute>
-                        <NotificationSettings />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/favorites" element={
-                      <ProtectedRoute>
-                        <Favorites />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/achievements" element={
-                      <ProtectedRoute>
-                        <Achievements />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/add-review/:appointmentId" element={
-                      <ProtectedRoute>
-                        <AddReview />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/change-password" element={
-                      <ProtectedRoute>
-                        <ChangePassword />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/business-locations" element={
-                      <ProtectedRoute>
-                        <BusinessLocations />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/restrictions" element={
-                      <ProtectedRoute>
-                        <Restrictions />
-                      </ProtectedRoute>
-                    } />
-                    
-                    {/* Catch all route */}
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
+                  {/* Public routes - accessible to all */}
+                  <Route path="/welcome" component={Welcome} />
+                  <Route path="/login" component={Login} />
+                  <Route path="/register" component={Register} />
+                  <Route path="/signup" component={Signup} />
+                  
+                  {/* Public feed and search - como estaba originalmente */}
+                  <Route path="/" component={Home} />
+                  <Route path="/search" component={Search} />
+                  
+                  {/* Protected routes - solo con autenticación */}
+                  <Route path="/profile" component={() => (
+                    <ProtectedRoute>
+                      <Profile />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/dashboard" component={() => (
+                    <ProtectedRoute>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/appointments" component={() => (
+                    <ProtectedRoute>
+                      <Appointments />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/chat" component={() => (
+                    <ProtectedRoute>
+                      <Chat />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/chat/:userId" component={() => (
+                    <ProtectedRoute>
+                      <ChatConversation />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/book/:barberId" component={() => (
+                    <ProtectedRoute>
+                      <BookAppointment />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/user/:userId" component={() => (
+                    <ProtectedRoute>
+                      <UserProfileNew />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/edit-profile" component={() => (
+                    <ProtectedRoute>
+                      <EditProfile />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/business-setup" component={() => (
+                    <ProtectedRoute>
+                      <BusinessSetupNew />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/business/:businessId" component={() => (
+                    <ProtectedRoute>
+                      <BusinessDetail />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/business-profile-edit" component={() => (
+                    <ProtectedRoute>
+                      <BusinessProfileEdit />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/business-management" component={() => (
+                    <ProtectedRoute>
+                      <BusinessManagement />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/services-management" component={() => (
+                    <ProtectedRoute>
+                      <ServicesManagement />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/my-services" component={() => (
+                    <ProtectedRoute>
+                      <MyServices />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/select-barber/:businessId" component={() => (
+                    <ProtectedRoute>
+                      <SelectBarber />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/barber/:barberId" component={() => (
+                    <ProtectedRoute>
+                      <BarberDetail />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/schedule-config" component={() => (
+                    <ProtectedRoute>
+                      <ScheduleConfig />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/availability" component={() => (
+                    <ProtectedRoute>
+                      <Availability />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/profile-setup" component={() => (
+                    <ProtectedRoute>
+                      <ProfileSetup />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/create-post" component={() => (
+                    <ProtectedRoute>
+                      <CreatePost />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/edit-post/:postId" component={() => (
+                    <ProtectedRoute>
+                      <EditPost />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/my-feed" component={() => (
+                    <ProtectedRoute>
+                      <MyFeed />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/notifications" component={() => (
+                    <ProtectedRoute>
+                      <Notifications />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/notification-settings" component={() => (
+                    <ProtectedRoute>
+                      <NotificationSettings />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/favorites" component={() => (
+                    <ProtectedRoute>
+                      <Favorites />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/achievements" component={() => (
+                    <ProtectedRoute>
+                      <Achievements />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/add-review/:appointmentId" component={() => (
+                    <ProtectedRoute>
+                      <AddReview />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/change-password" component={() => (
+                    <ProtectedRoute>
+                      <ChangePassword />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/business-locations" component={() => (
+                    <ProtectedRoute>
+                      <BusinessLocations />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  <Route path="/restrictions" component={() => (
+                    <ProtectedRoute>
+                      <Restrictions />
+                    </ProtectedRoute>
+                  )} />
+                  
+                  {/* Catch all route */}
+                  <Route component={NotFound} />
                   
                   <BottomNavigation />
                 </MobileContainer>
