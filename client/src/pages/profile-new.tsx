@@ -177,7 +177,6 @@ export default function ProfileNew() {
         <div className="relative">
           {/* Cover Image */}
           <div className="h-32 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl relative overflow-hidden">
-            <div className="absolute inset-0 bg-black/20"></div>
           </div>
           
           {/* Profile Info */}
