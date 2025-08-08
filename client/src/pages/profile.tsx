@@ -82,8 +82,51 @@ export default function Profile() {
   }) as { data: any[] };
 
   if (!isAuthenticated) {
-    setLocation("/login");
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center premium-gradient p-4">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">Balbu</h1>
+            <p className="text-white/80">Tu perfil te está esperando</p>
+          </div>
+          
+          <div className="glass-card p-6 space-y-4">
+            <h2 className="text-xl font-semibold text-center text-white mb-4">
+              Inicia sesión para ver tu perfil
+            </h2>
+            <p className="text-white/80 text-center mb-6">
+              Accede a tu cuenta para gestionar tu perfil, citas y preferencias.
+            </p>
+            
+            <div className="space-y-3">
+              <Button 
+                onClick={() => setLocation("/login")}
+                className="w-full premium-button-primary"
+              >
+                Iniciar Sesión
+              </Button>
+              <Button 
+                onClick={() => setLocation("/register")}
+                variant="outline" 
+                className="w-full border-white/20 text-white hover:bg-white/10"
+              >
+                Crear Cuenta
+              </Button>
+            </div>
+            
+            <div className="text-center pt-4">
+              <Button 
+                onClick={() => setLocation("/")}
+                variant="ghost" 
+                className="text-white/60 hover:text-white"
+              >
+                Volver al inicio
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
   
   // Debug: Log user and render state
