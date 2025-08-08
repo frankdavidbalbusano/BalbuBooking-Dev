@@ -236,7 +236,9 @@ export default function UserProfile() {
   }
 
   const isBarberOrOwner = userProfile.rol === "barbero" || userProfile.rol === "duenno";
-  const canBook = user?.rol === "cliente" && isBarberOrOwner;
+  const isOwnProfile = user?.id === userProfile.id;
+  // Allow booking if viewing another barber/owner profile (not own profile)
+  const canBook = !isOwnProfile && isBarberOrOwner;
 
   return (
     <div className="min-h-screen bg-black">
@@ -589,7 +591,7 @@ export default function UserProfile() {
         )}
 
         {/* Action Buttons */}
-        {user && user.id !== userProfile.id && user.rol === "cliente" && (userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
+        {canBook && (
           <div className="grid grid-cols-2 gap-4 mb-6">
             <Button 
               className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 text-base font-semibold rounded-2xl"
@@ -612,8 +614,8 @@ export default function UserProfile() {
         <div className="pb-6"></div>
       </div>
       
-      {/* Floating Booking Button for barberos/dueños when viewed by clients */}
-      {user && user.id !== userProfile.id && user.rol === "cliente" && (userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
+      {/* Floating Booking Button for barberos/dueños when viewed by other users */}
+      {canBook && (
         <div className="fixed bottom-24 right-6 z-50">
           <Button 
             onClick={handleBookAppointment}
