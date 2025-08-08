@@ -1,0 +1,84 @@
+tengo toda la información necesaria sobre la página /user/[id] y sus fuentes de datos. Te explico en detalle:
+
+📱 Vista de Usuario /user/[id] - Detalles Completos
+🔄 Fuentes de Datos y Llamadas API:
+1. Información Principal del Usuario:
+// API: GET /api/users/:userId (línea 1040 en routes.ts)
+queryKey: ["/api/users", userId]
+Datos que incluye:
+
+Información básica: nombre, email, telefono, rol, profileImageUrl
+Negocio asociado: business (si es barbero/dueño)
+Servicios: services filtrados por activos
+Rating calculado en tiempo real: rating, reviewsCount
+2. Estado de Seguimiento:
+// API: GET /api/users/:id/is-following (línea 2410 en routes.ts)
+queryKey: ["/api/users", userId, "is-following"]
+Funcionalidad:
+
+Verifica si el usuario actual sigue al perfil visitado
+Retorna: { isFollowing: boolean }
+Solo disponible para usuarios autenticados
+3. Seguidores y Siguiendo:
+// API: GET /api/users/:id/followers (línea 2387 en routes.ts)
+queryKey: ["/api/users", userId, "followers"]
+// API: GET /api/users/:id/following (línea 2398 en routes.ts)  
+queryKey: ["/api/users", userId, "following"]
+4. Reseñas del Usuario:
+// API: GET /api/users/:id/reviews (línea 1339 en routes.ts)
+queryKey: [`/api/users/${userId}/reviews`]
+Solo para barberos/dueños
+
+5. Detalles del Barbero:
+// API: GET /api/barbers/user/:userId (línea 1323 en routes.ts)
+queryKey: [`/api/barbers/user/${userId}`]
+Para obtener barberId y disponibilidad
+
+6. Estado de Disponibilidad:
+// API: GET /api/barbers/:barberId/availability-status
+queryKey: [`/api/barbers/${barberDetails?.id}/availability-status`]
+Actualización cada minuto
+
+🎨 Diseño Actual (Glassmorphism Premium):
+Header Hero Section (280px):
+Fondo: Imagen del negocio o gradient rojo
+Overlay: Gradiente negro con opacidad
+Controles: Back, Share, Edit (solo propietario)
+Info Negocio: Nombre, dirección con ícono MapPin
+Tarjeta de Perfil (-mt-20):
+bg-black/90 backdrop-blur-xl rounded-3xl border border-white/10
+Avatar: 80x80px con border blanco/20
+Nombre: text-2xl font-bold text-white
+Email: text-white/70
+Badge de Rol: Gradient rojo para barbero/propietario
+Stats Grid (3 columnas):
+Seguidores: followersData?.length || 0
+Siguiendo: followingData?.length || 0
+Reseñas: userProfile.reviewsCount || 0
+Rating Display:
+Estrellas: 5 estrellas con fill amarillo
+Valor: userProfile.rating || "4.5"
+Contenedor: bg-white/10 rounded-full
+🔧 Problemas Identificados:
+1. Carga de Datos:
+Los logs muestran problemas con isOwnProfile logic
+Múltiples queries ejecutándose sin optimización
+Estado de seguimiento confuso
+2. Funcionalidad Follow/Unfollow:
+// Mutation con optimistic updates
+followMutation.mutate(userId)
+// Invalida múltiples queries después del éxito
+🚀 Acciones Disponibles:
+Según el Tipo de Usuario:
+Perfil Propio: Botón "Editar Perfil"
+Barbero/Dueño Ajeno: Botón "Reservar Cita"
+Cualquier Otro: Botón "Seguir/Dejar de Seguir"
+Navegación:
+Reservar Cita: /book-appointment/${userId}
+Editar Perfil: /business-profile-edit
+Chat: Solo disponible después de cita confirmada
+📱 Responsive Design:
+Mobile-first con padding lateral 6
+Cards glassmorphism con backdrop-blur
+Bottom navigation safe area
+Pull-to-refresh no implementado en esta vista
