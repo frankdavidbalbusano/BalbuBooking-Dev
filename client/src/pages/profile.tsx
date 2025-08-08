@@ -375,7 +375,7 @@ export default function Profile() {
                 <ChevronRight className="w-5 h-5 ml-auto text-white/70" />
               </div>
               <p className="text-white/70 text-left">
-                {userBusiness?.nombre || "BarberShop"}
+                {(userBusiness as any)?.nombre || "BarberShop"}
               </p>
             </Button>
           </div>
@@ -486,14 +486,14 @@ export default function Profile() {
       <FollowersModal 
         isOpen={showFollowersModal}
         onClose={() => setShowFollowersModal(false)}
-        followers={followers}
+        users={followers}
         title="Seguidores"
       />
       
       <FollowersModal 
         isOpen={showFollowingModal}
         onClose={() => setShowFollowingModal(false)}
-        followers={following}
+        users={following}
         title="Siguiendo"
       />
       

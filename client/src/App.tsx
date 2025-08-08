@@ -168,11 +168,7 @@ function AppContent() {
             </ProtectedRoute>
           )} />
 
-          <Route path="/business/:businessId" component={() => (
-            <ProtectedRoute>
-              <BusinessDetail />
-            </ProtectedRoute>
-          )} />
+          <Route path="/business/:businessId" component={BusinessDetail} />
 
           <Route path="/business-profile-edit" component={() => (
             <ProtectedRoute>
