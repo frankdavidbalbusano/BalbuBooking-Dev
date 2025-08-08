@@ -1,0 +1,120 @@
+tengo toda la información necesaria sobre la página /business/[id]. Te detallo completamente:
+
+📱 Vista de Negocio /business/[id] - Detalles Completos
+🔄 Fuentes de Datos y Llamadas API:
+1. Información Principal del Negocio:
+// API: GET /api/businesses/:id (línea 1527 en routes.ts)
+queryKey: ["/api/businesses", id]
+Datos que incluye:
+
+Información básica: nombre, descripcion, direccion, phone, email, website
+Configuración: tipoServicio, servicioADomicilio, radioCobertura
+Imágenes: logoUrl, imagen
+Horarios: workingHours, workingDays
+Ubicación: latitude, longitude
+Propietario: duennoId
+2. Barberos del Negocio:
+// API: GET /api/businesses/:id/barbers (línea 1541 en routes.ts)
+queryKey: ["/api/businesses", id, "barbers"]
+Lógica especial:
+
+Si el propietario es barbero: Retorna solo al dueño como barbero
+Si el propietario es dueño: Retorna lista de barberos asociados
+Datos de cada barbero:
+{
+  id: string,
+  userId: string,
+  businessId: string,
+  userName: string,
+  userAvatar: string,
+  rating: number, // Default 4.9
+  totalReviews: number,
+  isAvailable: boolean
+}
+🎨 Diseño Actual:
+Header Sticky (top-0 z-10):
+bg-black/20 backdrop-blur-sm border-b border-white/10
+Fondo: Premium gradient
+Back button: Ghost variant con hover effect
+Título: Nombre del negocio truncado
+Hero Section (aspect-video):
+Imagen: logoUrl o placeholder con Building2 icon
+Contenedor: bg-white dark:bg-gray-800
+Fallback: Gradient gris con icono centrado
+Información Principal:
+Avatar: 64x64px con border blanco
+Nombre: text-xl font-bold
+Badges de Servicio:
+Físico: <Home /> Secondary badge
+A Domicilio: <Truck /> Outline badge
+Secciones de Información:
+1. Contacto:
+Dirección: Con <MapPin /> icon
+Teléfono: Con <Phone /> icon
+Email: Con <Mail /> icon
+Website: Con <Globe /> icon
+2. Horarios (bg-gray-50):
+formatWorkingHours(workingHours) // "09:00 - 18:00"
+formatWorkingDays(workingDays)   // ["Lun", "Mar", "Mié"]
+3. Servicio a Domicilio (bg-blue-50):
+Solo si servicioADomicilio: true
+Radio de cobertura en kilómetros
+4. Descripción:
+Solo si existe description
+Sección separada con título "Acerca de"
+5. Barberos:
+Título: "Nuestros Barberos" + contador
+Cards: Componente BarberCard con glassmorphism
+Estado vacío: Si no hay barberos
+🧩 Componente BarberCard:
+Props del BarberCard:
+interface BarberCardProps {
+  name: string;
+  role: "barber" | "shop_owner";
+  rating: number;
+  reviewCount: number;
+  specialties: string[];
+  location?: string;
+  imageUrl?: string;
+  isAvailable?: boolean;
+  onClick?: () => void;
+}
+Diseño BarberCard:
+glass-card-premium rounded-xl p-4 cursor-pointer hover:opacity-90
+Estructura:
+Avatar: 48x48px circular
+Nombre + Badge: Según el rol (barbero/propietario)
+Rating: Estrella amarilla + número + contador reseñas
+Disponibilidad: Indicador rojo si no disponible
+Especialidades: Lista separada por comas
+Ubicación: Con <MapPin /> icon (opcional)
+Interacción:
+onClick={() => setLocation(`/user/${barber.userId || barber.id}`)}
+🔧 Funciones Helper:
+formatWorkingHours:
+// Convierte { start: "09:00", end: "18:00" } → "09:00 - 18:00"
+// Fallback: "Horario no disponible"
+formatWorkingDays:
+// Convierte ["monday", "tuesday"] → ["Lun", "Mar"]
+// Mapeo completo de días en español
+📱 Responsive Design:
+Layout:
+Contenedor: max-w-md mx-auto
+Padding: 4 (16px) en todas las secciones
+Spacing: mb-4 entre secciones principales
+Estados:
+Loading: Spinner centrado
+Error: "Business not found" con botón "Go Back"
+Vacío: Estado específico para "No hay barberos"
+🚀 Navegación:
+Desde Business Detail:
+Barbero: → /user/{userId} (perfil del barbero)
+Back: → / (página principal)
+Datos en Logs:
+6:35:32 AM GET /api/businesses/137d4c91-19a8-47e2-a751-fb7e5acb87cc 200
+6:35:32 AM GET /api/businesses/137d4c91-19a8-47e2-a751-fb7e5acb87cc/barbers 200
+🎯 Problemas Potenciales:
+Type Safety: Uso de (business as any) en todo el componente
+Default Values: Rating hardcodeado a 4.9 para barberos
+Missing Data: Algunos campos opcionales pueden no existir
+Design Inconsistency: Mezcla de glassmorphism y diseño tradicional

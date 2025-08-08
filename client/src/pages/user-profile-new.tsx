@@ -53,6 +53,8 @@ interface UserProfile {
   rating?: number;
   reviewsCount?: number;
   reviews?: Review[];
+  followersCount?: number;
+  followingCount?: number;
 }
 
 export default function UserProfile() {
