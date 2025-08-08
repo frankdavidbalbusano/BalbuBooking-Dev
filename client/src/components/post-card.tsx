@@ -268,7 +268,7 @@ export default function PostCard({
   };
 
   return (
-    <div className="instagram-post-card cursor-pointer overflow-hidden" onClick={handlePostClick}>
+    <div className="instagram-post-card cursor-pointer overflow-hidden relative" onClick={handlePostClick}>
       <CardContent className="p-0">
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3">
@@ -565,20 +565,34 @@ export default function PostCard({
               </button>
             </div>
             
-            {/* Follow button moved to actions area */}
-            {!isOwnPost && canFollow && (
-              <Button
-                onClick={handleFollow}
-                variant={isFollowing ? "secondary" : "default"}
-                size="sm"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-8 px-4 text-sm rounded-xl font-medium transition-all hover:bg-gray-200 border border-gray-300 text-[#ffffff] bg-[#6b90e32e]"
-              >
-                {isFollowing ? "Siguiendo" : "Seguir"}
-              </Button>
-            )}
+
           </div>
         </div>
       </CardContent>
+      
+      {/* Follow button in bottom right corner */}
+      {!isOwnPost && canFollow && (
+        <div className="absolute bottom-4 right-4 z-10">
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleFollow();
+            }}
+            variant={isFollowing ? "secondary" : "default"}
+            size="sm"
+            className={`
+              rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 shadow-lg
+              ${isFollowing 
+                ? "bg-white/90 text-gray-800 border border-gray-300 hover:bg-white" 
+                : "bg-red-600 text-white hover:bg-red-700"
+              }
+            `}
+          >
+            {isFollowing ? "Siguiendo" : "Seguir"}
+          </Button>
+        </div>
+      )}
+      
       {/* Loading Overlay */}
       <LoadingOverlay
         isVisible={actionLoader.isVisible}

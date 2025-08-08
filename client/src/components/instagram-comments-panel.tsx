@@ -330,6 +330,7 @@ export default function InstagramCommentsPanel({
         await apiRequest("DELETE", `/api/comments/${commentId}`);
         queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
         queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+        return true;
       },
       {
         loading: "Eliminando comentario...",
@@ -346,7 +347,10 @@ export default function InstagramCommentsPanel({
     if (!newComment.trim() || isSubmitting) return;
 
     const result = await actionLoader.executeAction(
-      () => onAddComment(postId, newComment.trim()),
+      async () => {
+        await onAddComment(postId, newComment.trim());
+        return true;
+      },
       {
         loading: "Publicando comentario...",
         success: "¡Comentario publicado!",
