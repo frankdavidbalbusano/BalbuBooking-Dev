@@ -43,18 +43,22 @@ export default function BottomNavigation() {
 
   // Filter nav items based on authentication and role
   const visibleNavItems = allNavItems.filter(item => {
-    // Always show items marked as showAlways
+    // Always show items marked as showAlways (Home and Profile only)
     if (item.showAlways) return true;
     
     // Skip items that require auth when not authenticated
     if (item.requiresAuth && !isAuthenticated) return false;
     
-    // Check role restrictions
+    // Only show role-restricted items if authenticated and has correct role
     if (item.restrictedRoles && isAuthenticated) {
       return item.restrictedRoles.includes(user?.rol || "");
     }
     
-    return true;
+    // For authenticated users, show items that require auth but have no role restrictions
+    if (item.requiresAuth && isAuthenticated) return true;
+    
+    // Default: don't show the item
+    return false;
   });
 
   return (
