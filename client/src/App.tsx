@@ -154,11 +154,7 @@ function AppContent() {
             </ProtectedRoute>
           )} />
 
-          <Route path="/user/:userId" component={() => (
-            <ProtectedRoute>
-              <UserProfileNew />
-            </ProtectedRoute>
-          )} />
+          <Route path="/user/:userId" component={UserProfileNew} />
 
           <Route path="/edit-profile" component={() => (
             <ProtectedRoute>

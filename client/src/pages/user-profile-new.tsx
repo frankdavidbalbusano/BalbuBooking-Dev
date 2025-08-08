@@ -56,10 +56,9 @@ interface UserProfile {
 }
 
 export default function UserProfile() {
-  useAuthRequired();
   const { userId } = useParams<{ userId: string }>();
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const { data: userProfile, isLoading, error } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
@@ -91,11 +90,19 @@ export default function UserProfile() {
   };
 
   const handleMessage = () => {
+    if (!isAuthenticated) {
+      setLocation('/login');
+      return;
+    }
     // Redirect to chat with the specific user
     setLocation(`/chat/${userId}`);
   };
 
   const handleBookAppointment = () => {
+    if (!isAuthenticated) {
+      setLocation('/login');
+      return;
+    }
     // Redirect to book appointment with this barber/business
     setLocation(`/book/${userId}`);
   };
