@@ -20,7 +20,8 @@ window.addEventListener('unhandledrejection', (event) => {
   
   // Handle specific query errors gracefully
   if (event.reason?.message?.includes('No queryFn') || 
-      event.reason?.message?.includes('queryFn')) {
+      event.reason?.message?.includes('queryFn') ||
+      event.reason?.message?.includes('apiRequest')) {
     console.warn('Query function error handled gracefully');
     event.preventDefault();
     return;
@@ -28,8 +29,10 @@ window.addEventListener('unhandledrejection', (event) => {
   
   // Handle auth errors
   if (event.reason?.message?.includes('Session expired') || 
-      event.reason?.message?.includes('401')) {
-    console.warn('Auth error handled');
+      event.reason?.message?.includes('401') ||
+      event.reason?.message?.includes('Session ID required')) {
+    console.warn('Auth error handled - clearing session');
+    localStorage.removeItem('sessionId');
     event.preventDefault();
     return;
   }

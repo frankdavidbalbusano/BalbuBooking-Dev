@@ -1,13 +1,26 @@
+
 import { QueryClient } from '@tanstack/react-query';
 
-// API request function
+// Get session ID from localStorage or generate one
+function getSessionId(): string {
+  let sessionId = localStorage.getItem('sessionId');
+  if (!sessionId) {
+    sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    localStorage.setItem('sessionId', sessionId);
+  }
+  return sessionId;
+}
+
+// API request function with session handling
 export async function apiRequest(url: string, options: RequestInit = {}) {
   const baseUrl = import.meta.env.VITE_API_URL || '';
   const fullUrl = `${baseUrl}${url}`;
+  const sessionId = getSessionId();
 
   const response = await fetch(fullUrl, {
     headers: {
       'Content-Type': 'application/json',
+      'x-session-id': sessionId,
       ...options.headers,
     },
     credentials: 'include',
@@ -16,10 +29,24 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: 'Network error' }));
+    
+    // If session expired, clear it and redirect to login
+    if (response.status === 401 && errorData.message?.includes('Session expired')) {
+      localStorage.removeItem('sessionId');
+      window.location.href = '/login';
+      return;
+    }
+    
     throw new Error(errorData.message || `HTTP ${response.status}`);
   }
 
-  return response.json();
+  // Store session ID if returned from login/register
+  const data = await response.json();
+  if (data.sessionId) {
+    localStorage.setItem('sessionId', data.sessionId);
+  }
+
+  return data;
 }
 
 // Default query function

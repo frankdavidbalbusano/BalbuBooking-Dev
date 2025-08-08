@@ -4,15 +4,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "../lib/queryClient";
 
 interface User {
-  id: number;
-  username: string;
-  email: string;
+  id: string;
   nombre: string;
+  email: string;
   rol: string;
-  profileImage?: string;
-  estado?: string;
+  profileImageUrl?: string;
   telefono?: string;
-  fechaRegistro?: string;
+  followersCount?: number;
+  followingCount?: number;
 }
 
 interface AuthContextType {
@@ -38,11 +37,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const queryClient = useQueryClient();
 
-  // Query for current user
+  // Check if we have a session ID
+  const hasSession = () => {
+    return !!localStorage.getItem('sessionId');
+  };
+
+  // Query for current user - only if we have a session
   const { data: user, isLoading } = useQuery({
     queryKey: ["/api/auth/user"],
     queryFn: () => apiRequest("/api/auth/user"),
-    enabled: true,
+    enabled: hasSession(),
     retry: false,
     staleTime: 5 * 60 * 1000,
   });
@@ -55,6 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify(credentials),
       }),
     onSuccess: (data) => {
+      console.log("Login successful:", data);
       setIsAuthenticated(true);
       queryClient.setQueryData(["/api/auth/user"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -62,6 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     onError: (error) => {
       setIsAuthenticated(false);
       console.error("Login error:", error);
+      localStorage.removeItem('sessionId');
     },
   });
 
@@ -73,9 +79,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify(userData),
       }),
     onSuccess: (data) => {
+      console.log("Registration successful:", data);
       setIsAuthenticated(true);
       queryClient.setQueryData(["/api/auth/user"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+    onError: (error) => {
+      setIsAuthenticated(false);
+      console.error("Registration error:", error);
+      localStorage.removeItem('sessionId');
     },
   });
 
@@ -87,6 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.error("Logout error:", error);
     } finally {
       setIsAuthenticated(false);
+      localStorage.removeItem('sessionId');
       queryClient.clear();
       queryClient.removeQueries();
     }
