@@ -298,8 +298,8 @@ function AppContent() {
             </ProtectedRoute>
           )} />
 
-          {/* Catch all route */}
-          <Route component={NotFound} />
+          {/* Catch all route - MUST BE LAST */}
+          <Route path="*" component={NotFound} />
         </Router>
 
         <BottomNavigation />
