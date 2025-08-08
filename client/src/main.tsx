@@ -37,9 +37,11 @@ window.addEventListener('unhandledrejection', (event) => {
     return;
   }
   
-  // Handle SW registration errors
-  if (event.reason?.message?.includes('SW registration')) {
-    console.warn('Service Worker registration error handled');
+  // Handle SW registration errors (common in Replit)
+  if (event.reason?.message?.includes('SW registration') ||
+      event.reason?.message?.includes('ServiceWorker') ||
+      event.reason?.message?.includes('SecurityError')) {
+    console.warn('Service Worker registration error handled (Replit environment)');
     event.preventDefault();
     return;
   }
@@ -47,6 +49,19 @@ window.addEventListener('unhandledrejection', (event) => {
   // Prevent the default behavior for known errors
   event.preventDefault();
 });
+
+// Register Service Worker with better error handling
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then((registration) => {
+        console.log('SW registered: ', registration);
+      })
+      .catch((registrationError) => {
+        console.warn('SW registration failed (this is normal in development):', registrationError);
+      });
+  });
+}
 
 // Global error handler for other errors
 window.addEventListener('error', (event) => {

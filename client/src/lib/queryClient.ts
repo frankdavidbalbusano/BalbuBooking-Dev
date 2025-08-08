@@ -56,6 +56,9 @@ const defaultQueryFn = async ({ queryKey }: { queryKey: (string | null)[] }) => 
   return apiRequest(url);
 };
 
+// Export the apiRequest function for direct use
+export { apiRequest };
+
 // Create query client with proper configuration
 export const queryClient = new QueryClient({
   defaultOptions: {

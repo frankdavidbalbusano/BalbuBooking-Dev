@@ -43,12 +43,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Query for current user - only if we have a session
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, error } = useQuery({
     queryKey: ["/api/auth/user"],
     queryFn: () => apiRequest("/api/auth/user"),
     enabled: hasSession(),
-    retry: false,
+    retry: (failureCount, error: any) => {
+      // Don't retry on auth errors
+      if (error?.message?.includes('401') || 
+          error?.message?.includes('Session expired')) {
+        return false;
+      }
+      return failureCount < 2;
+    },
     staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 
   // Login mutation
@@ -60,6 +68,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }),
     onSuccess: (data) => {
       console.log("Login successful:", data);
+      if (data.sessionId) {
+        localStorage.setItem('sessionId', data.sessionId);
+      }
       setIsAuthenticated(true);
       queryClient.setQueryData(["/api/auth/user"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -68,6 +79,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsAuthenticated(false);
       console.error("Login error:", error);
       localStorage.removeItem('sessionId');
+      // Show user-friendly error
+      throw new Error(error instanceof Error ? error.message : 'Error de login. Verifica tus credenciales.');
     },
   });
 

@@ -142,12 +142,18 @@ export default function Login() {
                 </label>
               </div>
 
+              {loginMutation.error && (
+                <div className="text-red-400 text-sm text-center p-2 bg-red-900/20 rounded">
+                  {loginMutation.error.message || 'Error de login. Verifica tus credenciales.'}
+                </div>
+              )}
+
               <Button
                 type="submit"
                 className="w-full bg-black hover:bg-gray-900 text-white py-4 rounded-full text-lg font-semibold"
                 disabled={loginMutation.isPending}
               >
-                {loginMutation.isPending ? "Logging in..." : "Log In"}
+                {loginMutation.isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
               </Button>
 
               <Button
