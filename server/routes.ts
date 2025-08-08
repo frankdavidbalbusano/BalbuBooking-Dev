@@ -3185,10 +3185,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return res.json(testData);
   });
 
+  // HEALTH CHECK ENDPOINT (no auth required)
+  app.get("/api/health", async (req, res) => {
+    console.log("💚 Health check endpoint called");
+    res.json({ 
+      status: "healthy", 
+      timestamp: new Date().toISOString(),
+      server: "BalbuConnect API",
+      version: "1.0.0"
+    });
+  });
+
   // SIMPLE TEST ENDPOINT TO VERIFY LOGGING
   app.get("/api/simple-test", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     console.log("✨✨✨ SIMPLE TEST EXECUTING ✨✨✨");
-    res.json({ message: "Simple test works" });
+    res.json({ message: "Simple test works", authenticated: true });
   });
 
   // PRODUCTION MESSAGE REQUESTS ENDPOINT (WORKING VERSION - avoiding "chat" routing conflicts)

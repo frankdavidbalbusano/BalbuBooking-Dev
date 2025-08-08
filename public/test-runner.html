@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BalbuConnect - API Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .log-container {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 BalbuConnect API Test Suite</h1>
+        <p>Esta herramienta prueba todas las rutas de la API para verificar la comunicación frontend-backend.</p>
+        
+        <div>
+            <button class="button" onclick="runAllTests()">🚀 Ejecutar Todos los Tests</button>
+            <button class="button" onclick="runConnectivityTest()">🌐 Test de Conectividad</button>
+            <button class="button" onclick="runAuthTests()">🔐 Test de Autenticación</button>
+            <button class="button" onclick="clearLogs()">🧹 Limpiar Logs</button>
+        </div>
+
+        <div id="status"></div>
+        <div id="logs" class="log-container"></div>
+    </div>
+
+    <script>
+        // Redirect console.log to our log container
+        const logContainer = document.getElementById('logs');
+        const statusContainer = document.getElementById('status');
+        
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = (...args) => {
+            const message = args.join(' ');
+            logContainer.textContent += message + '\n';
+            logContainer.scrollTop = logContainer.scrollHeight;
+            originalLog(...args);
+        };
+        
+        console.error = (...args) => {
+            const message = '❌ ERROR: ' + args.join(' ');
+            logContainer.textContent += message + '\n';
+            logContainer.scrollTop = logContainer.scrollHeight;
+            originalError(...args);
+        };
+
+        function showStatus(message, isError = false) {
+            statusContainer.innerHTML = `<div class="status ${isError ? 'error' : 'success'}">${message}</div>`;
+        }
+
+        function clearLogs() {
+            logContainer.textContent = '';
+            statusContainer.innerHTML = '';
+        }
+
+        // API Tester class (inline for browser)
+        class APITester {
+            constructor(baseUrl = window.location.origin) {
+                this.baseUrl = baseUrl;
+                this.sessionId = null;
+                this.testUser = null;
+                this.results = [];
+            }
+
+            async request(endpoint, options = {}) {
+                const url = `${this.baseUrl}${endpoint}`;
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+
+                if (this.sessionId) {
+                    headers['x-session-id'] = this.sessionId;
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        ...options,
+                        headers
+                    });
+
+                    const data = await response.json();
+                    return { status: response.status, data, ok: response.ok };
+                } catch (error) {
+                    return { error: error.message, ok: false };
+                }
+            }
+
+            log(testName, result, details = '') {
+                const status = result ? '✅ PASS' : '❌ FAIL';
+                const message = `${status} ${testName}${details ? ' - ' + details : ''}`;
+                console.log(message);
+                this.results.push({ testName, result, details, message });
+                return result;
+            }
+
+            async testServerConnectivity() {
+                console.log('🌐 TESTING SERVER CONNECTIVITY');
+                try {
+                    const response = await fetch(this.baseUrl + '/api/simple-test');
+                    const data = await response.json();
+                    this.log('Server Reachable', response.ok, `Status: ${response.status}`);
+                    return response.ok;
+                } catch (error) {
+                    this.log('Server Reachable', false, `Error: ${error.message}`);
+                    return false;
+                }
+            }
+
+            async testAuthEndpoints() {
+                console.log('\n🔐 TESTING AUTHENTICATION ENDPOINTS');
+                
+                const registerData = {
+                    nombre: 'Test User',
+                    email: `test_${Date.now()}@example.com`,
+                    telefono: '1234567890',
+                    rol: 'cliente',
+                    password: 'testpass123'
+                };
+
+                const registerResult = await this.request('/api/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(registerData)
+                });
+
+                this.log('Register User', registerResult.ok, `Status: ${registerResult.status}`);
+                
+                if (registerResult.ok) {
+                    this.sessionId = registerResult.data.sessionId;
+                    this.testUser = registerResult.data.user;
+                }
+
+                const loginResult = await this.request('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: registerData.email,
+                        password: registerData.password
+                    })
+                });
+
+                this.log('Login User', loginResult.ok, `Status: ${loginResult.status}`);
+
+                const userResult = await this.request('/api/auth/user');
+                this.log('Get Current User', userResult.ok, `Status: ${userResult.status}`);
+            }
+
+            async runAllTests() {
+                console.log('🧪 STARTING COMPREHENSIVE API TESTS');
+                console.log('=====================================');
+
+                const serverReachable = await this.testServerConnectivity();
+                if (!serverReachable) {
+                    showStatus('❌ No se puede conectar al servidor. Tests abortados.', true);
+                    return;
+                }
+
+                await this.testAuthEndpoints();
+                this.printSummary();
+            }
+
+            printSummary() {
+                console.log('\n📊 TEST SUMMARY');
+                console.log('================');
+                
+                const totalTests = this.results.length;
+                const passedTests = this.results.filter(r => r.result).length;
+                const failedTests = totalTests - passedTests;
+                
+                console.log(`Total Tests: ${totalTests}`);
+                console.log(`✅ Passed: ${passedTests}`);
+                console.log(`❌ Failed: ${failedTests}`);
+                console.log(`Success Rate: ${((passedTests / totalTests) * 100).toFixed(1)}%`);
+
+                const successRate = (passedTests / totalTests) * 100;
+                if (successRate >= 80) {
+                    showStatus(`✅ Tests completados: ${successRate.toFixed(1)}% de éxito`);
+                } else {
+                    showStatus(`⚠️ Tests completados: ${successRate.toFixed(1)}% de éxito - Revisar errores`, true);
+                }
+            }
+        }
+
+        // Global functions for buttons
+        let tester = new APITester();
+
+        async function runAllTests() {
+            clearLogs();
+            showStatus('🚀 Ejecutando todos los tests...');
+            tester = new APITester();
+            await tester.runAllTests();
+        }
+
+        async function runConnectivityTest() {
+            clearLogs();
+            showStatus('🌐 Probando conectividad...');
+            tester = new APITester();
+            const result = await tester.testServerConnectivity();
+            if (result) {
+                showStatus('✅ Servidor conectado correctamente');
+            } else {
+                showStatus('❌ No se puede conectar al servidor', true);
+            }
+        }
+
+        async function runAuthTests() {
+            clearLogs();
+            showStatus('🔐 Probando autenticación...');
+            tester = new APITester();
+            await tester.testAuthEndpoints();
+            tester.printSummary();
+        }
+
+        // Initial connectivity test
+        window.addEventListener('load', async () => {
+            console.log('🚀 BalbuConnect API Test Suite cargado');
+            console.log('Haz clic en "Ejecutar Todos los Tests" para comenzar');
+        });
+    </script>
+</body>
+</html>

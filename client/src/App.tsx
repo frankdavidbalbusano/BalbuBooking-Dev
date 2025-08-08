@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
+import { useCapacitor } from "./hooks/useCapacitor";
 
 // Import pages
 import Home from "./pages/home";
@@ -54,17 +55,69 @@ import BottomNavigation from "./components/bottom-navigation";
 import MobileContainer from "./components/mobile-container";
 import ProtectedRoute from "./components/protected-route";
 
-// Create a client
+// Create a client with better error handling
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    },
+    mutations: {
+      retry: 1,
     },
   },
 });
 
-export default function App() {
+// Error Boundary Component
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; error?: Error }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('React Error Boundary caught an error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex items-center justify-center min-h-screen p-4">
+          <div className="text-center">
+            <h2 className="text-xl font-bold mb-2">Algo salió mal</h2>
+            <p className="text-gray-600 mb-4">La aplicación encontró un error inesperado</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="bg-blue-500 text-white px-4 py-2 rounded"
+            >
+              Recargar aplicación
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+function AppContent() {
+  const capacitorInfo = useCapacitor();
+
+  useEffect(() => {
+    if (!capacitorInfo.isLoading) {
+      console.log('✅ Capacitor initialized:', capacitorInfo);
+    }
+  }, [capacitorInfo]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
@@ -287,5 +340,13 @@ export default function App() {
         </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
   );
 }
