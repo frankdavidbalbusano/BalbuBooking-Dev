@@ -395,14 +395,7 @@ export default function BookAppointment() {
     
     const bookedTimesInWorkingHours = Array.from(bookedTimeSlots).filter(time => allTimes.includes(time));
     
-    // Debug logging to understand availability issues
-    if (dateString === '2025-08-10') {
-      console.log(`🔍 DEBUG for ${dateString}:`);
-      console.log(`- All times: ${allTimes.length} slots`, allTimes);
-      console.log(`- Appointments for date: ${appointmentsForDate.length}`);
-      console.log(`- Booked slots: ${Array.from(bookedTimeSlots).length}`, Array.from(bookedTimeSlots));
-      console.log(`- Available times: ${availableTimes.length}`, availableTimes);
-    }
+    // Remove debug logging since the problem is identified
     
     return {
       availableTimes,
@@ -437,10 +430,15 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // Combine date and time into proper timestamp (avoid timezone issues)
+    // Combine date and time into proper UTC timestamp to avoid timezone issues
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
-    const fechaHora = new Date(year, month - 1, day, hour, minute, 0);
+    
+    // Create date in UTC to avoid timezone shifts
+    const fechaHora = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+    
+    // Date logging for debugging timezone issues
+    console.log(`🔍 Creating appointment: ${selectedDate} at ${selectedTime} -> ${fechaHora.toISOString()}`);
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
