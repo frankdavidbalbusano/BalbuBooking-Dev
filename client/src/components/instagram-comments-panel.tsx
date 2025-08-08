@@ -325,7 +325,7 @@ export default function InstagramCommentsPanel({
       return;
     }
 
-    await actionLoader.executeAction(
+    const result = await actionLoader.executeAction(
       async () => {
         await apiRequest("DELETE", `/api/comments/${commentId}`);
         queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });

@@ -33,46 +33,31 @@ export function useWebSocket() {
       try {
         const message: WebSocketMessage = JSON.parse(event.data);
         
-
-        
-
-        
-
+        // Temporarily log all WebSocket messages for debugging
+        if (message.type !== 'pong') {
+          console.log('🔥 WebSocket message received:', message.type, message.data);
+        }
         
         // Handle different message types for real-time updates
         switch (message.type) {
           case 'post_liked':
           case 'post_unliked':
+            console.log('❤️ Processing like event:', message.type, 'PostID:', message.data.postId);
             // Update the specific post cache directly for instant feedback
-            // Update posts in all possible cache structures
             queryClient.setQueryData(['/api/posts'], (oldData: any) => {
-              if (!oldData) return oldData;
+              if (!oldData?.posts) return oldData;
               
-              // Handle paginated data structure
-              if (oldData.pages) {
-                return {
-                  ...oldData,
-                  pages: oldData.pages.map((page: any) => ({
-                    ...page,
-                    posts: page.posts?.map((post: any) => 
-                      post.id === message.data.postId 
-                        ? { ...post, likesCount: message.data.post.likesCount, isLikedByUser: message.data.isLiked }
-                        : post
-                    ) || []
-                  }))
-                };
-              }
+              const updatedPosts = oldData.posts.map((post: any) => 
+                post.id === message.data.postId 
+                  ? { 
+                      ...post, 
+                      likesCount: message.data.post?.likesCount || post.likesCount, 
+                      isLiked: message.data.isLiked 
+                    }
+                  : post
+              );
               
-              // Handle simple array structure
-              if (Array.isArray(oldData)) {
-                return oldData.map(post => 
-                  post.id === message.data.postId 
-                    ? { ...post, likesCount: message.data.post.likesCount, isLikedByUser: message.data.isLiked }
-                    : post
-                );
-              }
-              
-              return oldData;
+              return { ...oldData, posts: updatedPosts };
             });
             // Also invalidate to get fresh data from server
             queryClient.invalidateQueries({ queryKey: ['/api/posts'] });

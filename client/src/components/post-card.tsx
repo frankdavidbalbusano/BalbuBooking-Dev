@@ -289,6 +289,20 @@ export default function PostCard({
                 >
                   {post.userName}
                 </h3>
+                {/* Follow Button - Only show for clients viewing barber/owner posts */}
+                {canFollow && !isOwnPost && onFollow && (
+                  <Button
+                    variant={isFollowing ? "secondary" : "default"}
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFollow(post.userId);
+                    }}
+                    className="ml-2 h-6 px-3 text-xs"
+                  >
+                    {isFollowing ? "Siguiendo" : "Seguir"}
+                  </Button>
+                )}
               </div>
               {post.businessName && (
                 <p className="text-sm text-muted-foreground">{post.businessName}</p>
