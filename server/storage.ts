@@ -2809,7 +2809,7 @@ export class DatabaseStorage implements IStorage {
         postId: postComments.postId,
         userId: postComments.userId,
         content: postComments.content,
-        createdAt: postComments.createdAt,
+        creadoEn: postComments.creadoEn,
       })
       .from(postComments)
       .where(eq(postComments.id, commentId));

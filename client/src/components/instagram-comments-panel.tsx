@@ -232,7 +232,7 @@ export default function InstagramCommentsPanel({
       {
         loading: "",
         success: "",
-        error: "Error al procesar like"
+        error: "" // No mostrar toast de error para likes
       }
     );
 
