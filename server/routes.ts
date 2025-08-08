@@ -280,6 +280,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       console.log(`🔍 APPOINTMENT REQUEST RECEIVED:`, req.body);
+      console.log(`🔍 BACKEND Date received: ${req.body.fecha}`);
+      console.log(`🔍 BACKEND Date parsed: ${new Date(req.body.fecha)}`);
+      console.log(`🔍 BACKEND Date ISO: ${new Date(req.body.fecha).toISOString()}`);
       
       // Convert userId to barberId - need to get the barber record first
       const barberUserId = req.body.barberId; // This is actually the user ID
