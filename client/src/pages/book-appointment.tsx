@@ -547,24 +547,24 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // Create date as UTC to prevent timezone conversion issues when sending to backend
+    // Create date in local timezone first, then adjust to avoid timezone shift
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
     
-    // Create date in UTC to match exactly what user selects (no timezone conversion)
-    const fechaHora = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+    // Create date in local timezone to preserve the exact date/time user selected
+    const fechaHora = new Date(year, month - 1, day, hour, minute, 0);
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
     const totalPrice = getTotalPrice();
     
     // Enhanced debugging for timezone issue
-    console.log(`🚨 TIMEZONE DEBUG - Selected: ${selectedDate} at ${selectedTime}`);
+    console.log(`🚨 TIMEZONE FIX TEST - Selected: ${selectedDate} at ${selectedTime}`);
     console.log(`🚨 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
-    console.log(`🚨 Date.UTC result: ${fechaHora.toISOString()}`);
+    console.log(`🚨 Local Date result: ${fechaHora.toISOString()}`);
     console.log(`🚨 Expected date in result: ${selectedDate}`);
     console.log(`🚨 Actual date in result: ${fechaHora.toISOString().split('T')[0]}`);
-    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES' : 'NO - TIMEZONE ISSUE!'}`);
+    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES - FIXED!' : 'NO - STILL BROKEN!'}`);
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
