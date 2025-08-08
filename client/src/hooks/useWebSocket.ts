@@ -35,6 +35,8 @@ export function useWebSocket() {
         
 
         
+
+        
         // Handle different message types for real-time updates
         switch (message.type) {
           case 'post_liked':
@@ -77,12 +79,12 @@ export function useWebSocket() {
           case 'post_commented':
           case 'post_created':
           case 'comment_replied':
-            // Invalidate posts queries to refresh data
-            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-            // Also invalidate comments for the specific post
+            // Immediately invalidate comments for real-time update
             if (message.data.postId) {
               queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
             }
+            // Also invalidate posts queries to refresh comment counts
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
             break;
 
           case 'comment_liked':
