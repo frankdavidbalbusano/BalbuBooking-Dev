@@ -33,24 +33,42 @@ export function useWebSocket() {
       try {
         const message: WebSocketMessage = JSON.parse(event.data);
         
+
+        
         // Handle different message types for real-time updates
         switch (message.type) {
           case 'post_liked':
           case 'post_unliked':
             // Update the specific post cache directly for instant feedback
-            queryClient.setQueryData(['/api/posts'], (oldData: any[] | undefined) => {
-              if (!oldData || !message.data.post) return oldData;
+            // Update posts in all possible cache structures
+            queryClient.setQueryData(['/api/posts'], (oldData: any) => {
+              if (!oldData) return oldData;
               
-              return oldData.map(post => {
-                if (post.id === message.data.postId) {
-                  return {
-                    ...post,
-                    likesCount: message.data.post.likesCount,
-                    isLikedByUser: message.data.post.isLikedByUser
-                  };
-                }
-                return post;
-              });
+              // Handle paginated data structure
+              if (oldData.pages) {
+                return {
+                  ...oldData,
+                  pages: oldData.pages.map((page: any) => ({
+                    ...page,
+                    posts: page.posts?.map((post: any) => 
+                      post.id === message.data.postId 
+                        ? { ...post, likesCount: message.data.post.likesCount, isLiked: message.data.isLiked }
+                        : post
+                    ) || []
+                  }))
+                };
+              }
+              
+              // Handle simple array structure
+              if (Array.isArray(oldData)) {
+                return oldData.map(post => 
+                  post.id === message.data.postId 
+                    ? { ...post, likesCount: message.data.post.likesCount, isLiked: message.data.isLiked }
+                    : post
+                );
+              }
+              
+              return oldData;
             });
             // Also invalidate to get fresh data from server
             queryClient.invalidateQueries({ queryKey: ['/api/posts'] });

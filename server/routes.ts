@@ -1998,6 +1998,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Broadcast real-time update with correct event type
       const eventType = result.isLiked ? "post_liked" : "post_unliked";
+
       broadcastUpdate(eventType, { postId, userId, post, isLiked: result.isLiked });
       
       // Create notification only if not restricted
@@ -2077,6 +2078,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const shouldNotify = await storage.shouldNotifyUser(userId, post.userId, 'comment');
       
       // Broadcast comment event to all WebSocket clients
+
       broadcastUpdate("post_commented", { postId, userId, comment, visibility });
       
       // Create notification only if not restricted
