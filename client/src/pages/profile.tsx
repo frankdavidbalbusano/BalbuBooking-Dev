@@ -488,6 +488,8 @@ export default function Profile() {
         onClose={() => setShowFollowersModal(false)}
         users={followers}
         title="Seguidores"
+        type="followers"
+        currentUserId={user?.id}
       />
       
       <FollowersModal 
@@ -495,6 +497,8 @@ export default function Profile() {
         onClose={() => setShowFollowingModal(false)}
         users={following}
         title="Siguiendo"
+        type="following"
+        currentUserId={user?.id}
       />
       
       <ModerationModal
