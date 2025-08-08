@@ -750,6 +750,8 @@ export default function Appointments() {
                   const isClientAppointment = appointment.userRole === 'client';
                   const isBarberAppointment = appointment.userRole === 'barber';
                   
+
+                  
                   return (
                   <Card 
                     key={appointment.id} 

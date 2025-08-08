@@ -175,7 +175,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
         return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-yellow-600 shadow-xl backdrop-blur-md";
       case "confirmada":
       case "próxima":
-        return "bg-gradient-to-br from-red-600 to-red-700 text-white border-red-700 shadow-xl backdrop-blur-md";
+        return "bg-gradient-to-br from-green-600 to-green-700 text-white border-green-700 shadow-xl backdrop-blur-md";
       case "completada":
         return "bg-gray-100/80 text-gray-600 border-gray-300 backdrop-blur-sm";
       case "cancelada":
@@ -319,7 +319,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                             {appointment.serviceDuration} min
                           </div>
                           <div className="flex space-x-2">
-                            {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
+                            {appointment.estado === "pendiente" && appointment.userRole === 'barber' && onConfirmAppointment && onRejectAppointment && (
                               <>
                                 <Button
                                   onClick={() => onConfirmAppointment(appointment.id)}
@@ -426,7 +426,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                               {appointment.serviceDuration} min
                             </div>
                             <div className="flex space-x-2">
-                              {appointment.estado === "pendiente" && onConfirmAppointment && onRejectAppointment && (
+                              {appointment.estado === "pendiente" && appointment.userRole === 'barber' && onConfirmAppointment && onRejectAppointment && (
                                 <>
                                   <Button
                                     onClick={() => onConfirmAppointment(appointment.id)}
