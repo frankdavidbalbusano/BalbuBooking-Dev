@@ -171,7 +171,7 @@ export default function Home() {
   const handleLike = async (postId: string) => {
     // Check authentication first
     if (!isAuthenticated) {
-      requireAuth();
+      requireAuth(postId);
       return;
     }
     performLike(postId);
