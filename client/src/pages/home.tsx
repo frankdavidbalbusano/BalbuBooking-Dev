@@ -177,22 +177,28 @@ export default function Home() {
   const performLike = async (postId: string) => {
     try {
       // First, store the current state for potential rollback
-      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      const currentData = queryClient.getQueryData(["/api/posts"]) as any;
       
-      // Optimistic update - update UI immediately
+      // Optimistic update - update UI immediately for paginated structure
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-        if (!oldData) return oldData;
+        if (!oldData?.pages) return oldData;
         
-        return oldData.map((post: any) => {
-          if (post.id === postId) {
-            return {
-              ...post,
-              isLiked: !post.isLiked,
-              likesCount: post.isLiked ? post.likesCount - 1 : post.likesCount + 1
-            };
-          }
-          return post;
-        });
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page: any) => ({
+            ...page,
+            posts: page.posts.map((post: any) => {
+              if (post.id === postId) {
+                return {
+                  ...post,
+                  isLiked: !post.isLiked,
+                  likesCount: post.isLiked ? post.likesCount - 1 : post.likesCount + 1
+                };
+              }
+              return post;
+            })
+          }))
+        };
       });
 
       // Then make the API call
@@ -200,7 +206,7 @@ export default function Home() {
       
       if (!response.ok) {
         // Revert on error
-        queryClient.setQueryData(["/api/posts"], currentPosts);
+        queryClient.setQueryData(["/api/posts"], currentData);
         throw new Error("Failed to toggle like");
       }
       
@@ -208,18 +214,24 @@ export default function Home() {
       
       // Update with server response to ensure consistency
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-        if (!oldData) return oldData;
+        if (!oldData?.pages) return oldData;
         
-        return oldData.map((post: any) => {
-          if (post.id === postId) {
-            return {
-              ...post,
-              isLiked: result.isLiked,
-              likesCount: result.likesCount
-            };
-          }
-          return post;
-        });
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page: any) => ({
+            ...page,
+            posts: page.posts.map((post: any) => {
+              if (post.id === postId) {
+                return {
+                  ...post,
+                  isLiked: result.isLiked,
+                  likesCount: result.likesCount || post.likesCount
+                };
+              }
+              return post;
+            })
+          }))
+        };
       });
       
     } catch (error) {
@@ -250,7 +262,7 @@ export default function Home() {
   const performFollow = async (userId: string) => {
     try {
       // Store current state for potential rollback
-      const currentPosts = queryClient.getQueryData(["/api/posts"]) as any[];
+      const currentData = queryClient.getQueryData(["/api/posts"]) as any;
       const currentFollowingUsers = new Set(followingUsers);
       
       // Optimistic update - update follow status immediately
@@ -265,19 +277,25 @@ export default function Home() {
       
       setFollowingUsers(newFollowingState);
       
-      // Update posts cache immediately with new follow state
+      // Update posts cache immediately with new follow state for paginated structure
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-        if (!oldData) return oldData;
+        if (!oldData?.pages) return oldData;
         
-        return oldData.map((post: any) => {
-          if (post.userId === userId) {
-            return {
-              ...post,
-              isFollowing: !isCurrentlyFollowing
-            };
-          }
-          return post;
-        });
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page: any) => ({
+            ...page,
+            posts: page.posts.map((post: any) => {
+              if (post.userId === userId) {
+                return {
+                  ...post,
+                  isFollowing: !isCurrentlyFollowing
+                };
+              }
+              return post;
+            })
+          }))
+        };
       });
 
       // Make API call
@@ -287,7 +305,7 @@ export default function Home() {
       if (!response.ok) {
         // Revert on error
         setFollowingUsers(currentFollowingUsers);
-        queryClient.setQueryData(["/api/posts"], currentPosts);
+        queryClient.setQueryData(["/api/posts"], currentData);
         throw new Error("Failed to toggle follow");
       }
 
@@ -316,19 +334,25 @@ export default function Home() {
   };
 
   const performAddComment = async (postId: string, content: string) => {
-    // Optimistic update: immediately update the post's comment count
+    // Optimistic update: immediately update the post's comment count for paginated structure
     queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-      if (!oldData) return oldData;
+      if (!oldData?.pages) return oldData;
       
-      return oldData.map((post: any) => {
-        if (post.id === postId) {
-          return {
-            ...post,
-            commentsCount: post.commentsCount + 1
-          };
-        }
-        return post;
-      });
+      return {
+        ...oldData,
+        pages: oldData.pages.map((page: any) => ({
+          ...page,
+          posts: page.posts.map((post: any) => {
+            if (post.id === postId) {
+              return {
+                ...post,
+                commentsCount: post.commentsCount + 1
+              };
+            }
+            return post;
+          })
+        }))
+      };
     });
 
     await apiRequest("POST", `/api/posts/${postId}/comments`, {
