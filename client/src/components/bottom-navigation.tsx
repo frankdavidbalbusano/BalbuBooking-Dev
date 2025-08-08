@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Home, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -5,6 +6,8 @@ import { useAuth } from "@/hooks/useAuth";
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
   
 
 
@@ -43,6 +46,26 @@ export default function BottomNavigation() {
     },
   ];
 
+  // Scroll hide/show behavior
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      if (currentScrollY < lastScrollY || currentScrollY < 10) {
+        // Scrolling up or near top - show navigation
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        // Scrolling down and past threshold - hide navigation
+        setIsVisible(false);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
+
   // Filter nav items based on authentication and role
   const visibleNavItems = allNavItems.filter(item => {
     // Always show items marked as showAlways (Home and Profile/Login)
@@ -71,8 +94,10 @@ export default function BottomNavigation() {
 
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">
-      <div className="bg-white/95 backdrop-blur-[20px] border border-black/10 rounded-full shadow-2xl px-4 py-3 transition-all duration-300 ease-out">
+    <div className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85 transition-all duration-300 ease-out ${
+      isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+    }`}>
+      <div className="bg-white/95 backdrop-blur-[20px] border border-black/10 rounded-full shadow-2xl px-4 py-3 transition-all duration-300 ease-out hover:scale-110">
         <div className={`flex items-center justify-center space-x-2 ${
           visibleNavItems.length <= 3 ? 'max-w-48' : 
           visibleNavItems.length === 4 ? 'max-w-64' : 'max-w-80'
