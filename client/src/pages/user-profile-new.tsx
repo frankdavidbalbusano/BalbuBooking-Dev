@@ -153,93 +153,53 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--premium-gradient)' }}>
-      {/* Header */}
+      {/* Header with Back and Share */}
       <div className="glass-card border-b border-white/20 px-4 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation("/")}
-            className="text-white hover:bg-white/10"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <Avatar className="w-10 h-10 border-2 border-white/20">
-            <AvatarImage 
-              src={userProfile.profileImageUrl} 
-              alt={userProfile.nombre} 
-              className="object-cover"
-            />
-            <AvatarFallback className="bg-white/20 text-white font-bold">
-              {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
-            </AvatarFallback>
-          </Avatar>
-          <h1 className="font-semibold text-lg text-white">
-            {userProfile.nombre}
-          </h1>
-        </div>
-        <div className="flex items-center space-x-2">
-          {canEdit && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation("/business-profile-edit")}
-              className="text-white hover:bg-white/10"
-            >
-              <Edit className="w-5 h-5" />
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleShare}
-            className="text-white hover:bg-white/10"
-          >
-            <Share className="w-5 h-5" />
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation("/")}
+          className="text-white hover:bg-white/10"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleShare}
+          className="text-white hover:bg-white/10"
+        >
+          <Share className="w-5 h-5" />
+        </Button>
       </div>
 
       <div className="pb-32">
-        {/* Business Info Header */}
-        {userProfile.business && (
-          <div className="px-4 py-6">
-            <div className="glass-card p-6">
-              <div className="flex items-start space-x-4 mb-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage 
-                    src={userProfile.business.logoUrl} 
-                    alt={userProfile.business.nombre} 
-                    className="object-cover"
-                  />
-                  <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
-                    {userProfile.business.nombre?.substring(0, 2)?.toUpperCase() || 'B'}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <h2 className="text-xl font-bold text-white mb-1">
-                    {userProfile.business.nombre}
-                  </h2>
-                  {userProfile.rol !== "cliente" && (
-                    <Badge variant="secondary" className="mb-3">
-                      {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
-                    </Badge>
-                  )}
-                  <div className="flex items-center space-x-1 mb-2">
-                    {renderStars(Math.floor(userProfile.rating || 4.5))}
-                    <span className="ml-2 text-sm font-medium text-white/80">
-                      {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reseñas)
-                    </span>
-                  </div>
-                  <div className="flex items-center text-sm text-white/70">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span>{userProfile.business.direccion}</span>
-                  </div>
-                </div>
-              </div>
+        {/* Main Profile Card */}
+        <div className="px-4 py-6">
+          <div className="glass-card p-6">
+            {/* User Avatar and Name */}
+            <div className="flex flex-col items-center text-center mb-6">
+              <Avatar className="w-24 h-24 border-4 border-white/20 mb-4">
+                <AvatarImage 
+                  src={userProfile.profileImageUrl || userProfile.business?.logoUrl} 
+                  alt={userProfile.nombre} 
+                  className="object-cover"
+                />
+                <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
+                  {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                </AvatarFallback>
+              </Avatar>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                {userProfile.nombre}
+              </h1>
+              {userProfile.business && (
+                <p className="text-white/70 text-sm mb-2">
+                  @ {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
+                </p>
+              )}
             </div>
           </div>
-        )}
+        </div>
 
         {/* About Section */}
         <div className="px-4 pb-6">
@@ -248,7 +208,7 @@ export default function UserProfile() {
             <p className="text-white/80 leading-relaxed">
               {userProfile.business?.description || 
                userProfile.especialidades || 
-               `Especializado en cortes clásicos y estilos modernos con ${userProfile.experiencia || "más de 10"} años de experiencia.`}
+               `Especializado en cortes clásicos y estilos modernos con más de 10 años de experiencia.`}
             </p>
           </div>
         </div>
@@ -344,6 +304,29 @@ export default function UserProfile() {
             </div>
           </div>
         </div>
+
+        {/* Action Buttons - Fixed Position at Bottom */}
+        {canBookAppointment && (
+          <div className="fixed bottom-20 left-0 right-0 p-4 z-10">
+            <div className="flex space-x-3">
+              <Button 
+                onClick={handleBookAppointment}
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium rounded-full flex items-center justify-center"
+              >
+                <span className="mr-2">📅</span>
+                Reservar Cita
+              </Button>
+              <Button 
+                onClick={handleMessage}
+                variant="outline"
+                className="flex-1 py-4 border-white/20 text-white hover:bg-white/10 rounded-full flex items-center justify-center"
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Mensaje
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
