@@ -74,8 +74,15 @@ export default function CommentsModal({
 
     setIsSubmitting(true);
     try {
+      console.log("💬 Submitting comment from modal:", newComment.trim());
       await onAddComment(postId, newComment.trim());
       setNewComment("");
+      
+      // Force immediate refetch of comments to show the new comment
+      queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      
+    } catch (error) {
+      console.error("💬 Error submitting comment:", error);
     } finally {
       setIsSubmitting(false);
     }

@@ -337,34 +337,27 @@ export default function Home() {
   };
 
   const performAddComment = async (postId: string, content: string) => {
-    // Optimistic update: immediately update the post's comment count for paginated structure
-    queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-      if (!oldData?.pages) return oldData;
+    try {
+      console.log("💬 Adding comment to post:", postId, "Content:", content);
       
-      return {
-        ...oldData,
-        pages: oldData.pages.map((page: any) => ({
-          ...page,
-          posts: page.posts.map((post: any) => {
-            if (post.id === postId) {
-              return {
-                ...post,
-                commentsCount: post.commentsCount + 1
-              };
-            }
-            return post;
-          })
-        }))
-      };
-    });
-
-    await apiRequest("POST", `/api/posts/${postId}/comments`, {
-      content: content.trim()
-    });
-    
-    // Invalidate both comments and posts queries to refresh UI with server data
-    queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-    queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      // Make API call
+      const response = await apiRequest("POST", `/api/posts/${postId}/comments`, {
+        content: content.trim()
+      });
+      
+      console.log("💬 Comment added successfully:", response);
+      
+      // Force immediate refresh of comments to show new comment
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      
+      // Invalidate posts to refresh comment counts
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+    } catch (error) {
+      console.error("💬 Error adding comment:", error);
+      throw error;
+    }
   };
 
   const handleJoinNow = () => {
