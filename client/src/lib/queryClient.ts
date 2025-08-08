@@ -31,9 +31,12 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
     const errorData = await response.json().catch(() => ({ message: 'Network error' }));
     
     // If session expired, clear it and redirect to login
-    if (response.status === 401 && errorData.message?.includes('Session expired')) {
+    if (response.status === 401) {
       localStorage.removeItem('sessionId');
-      window.location.href = '/login';
+      // Only redirect if not already on login page
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
       return;
     }
     

@@ -16,7 +16,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
-  login: (credentials: { email: string; password: string }) => Promise<void>;
+  login: (user: User) => void;
   logout: () => void;
   register: (userData: any) => Promise<void>;
   isLoading: boolean;
@@ -59,30 +59,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     gcTime: 10 * 60 * 1000,
   });
 
-  // Login mutation
-  const loginMutation = useMutation({
-    mutationFn: (credentials: { email: string; password: string }) =>
-      apiRequest("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify(credentials),
-      }),
-    onSuccess: (data) => {
-      console.log("Login successful:", data);
-      if (data.sessionId) {
-        localStorage.setItem('sessionId', data.sessionId);
-      }
-      setIsAuthenticated(true);
-      queryClient.setQueryData(["/api/auth/user"], data.user);
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-    },
-    onError: (error) => {
-      setIsAuthenticated(false);
-      console.error("Login error:", error);
-      localStorage.removeItem('sessionId');
-      // Show user-friendly error
-      throw new Error(error instanceof Error ? error.message : 'Error de login. Verifica tus credenciales.');
-    },
-  });
+  // Simple login function to set user state
+  const login = (userData: User) => {
+    console.log("Setting user in auth context:", userData);
+    setIsAuthenticated(true);
+    queryClient.setQueryData(["/api/auth/user"], userData);
+  };
 
   // Register mutation
   const registerMutation = useMutation({
@@ -129,10 +111,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const value: AuthContextType = {
     user: user || null,
-    login: loginMutation.mutateAsync,
+    login,
     logout,
     register: registerMutation.mutateAsync,
-    isLoading: isLoading || loginMutation.isPending || registerMutation.isPending,
+    isLoading: isLoading || registerMutation.isPending,
     isAuthenticated,
   };
 
