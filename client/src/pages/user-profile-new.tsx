@@ -174,28 +174,46 @@ export default function UserProfile() {
       </div>
 
       <div className="pb-32">
-        {/* Main Profile Card */}
+        {/* Main Profile Card with Business Info */}
         <div className="px-4 py-6">
           <div className="glass-card p-6">
-            {/* User Avatar and Name */}
-            <div className="flex flex-col items-center text-center mb-6">
-              <Avatar className="w-24 h-24 border-4 border-white/20 mb-4">
+            {/* Header Section */}
+            <div className="flex items-start justify-between mb-6">
+              <div className="flex-1">
+                <h1 className="text-2xl font-bold text-white mb-1">
+                  {userProfile.business?.nombre || userProfile.nombre}
+                </h1>
+                <p className="text-white/70 text-sm mb-2">
+                  {userProfile.business?.direccion || "Dirección no disponible"}
+                </p>
+                <div className="flex items-center space-x-1 mb-3">
+                  {renderStars(Math.floor(userProfile.rating || 4.5))}
+                  <span className="ml-2 text-sm font-medium text-white/80">
+                    {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reseñas)
+                  </span>
+                </div>
+              </div>
+              <Avatar className="w-16 h-16 border-2 border-white/20">
                 <AvatarImage 
-                  src={userProfile.profileImageUrl || userProfile.business?.logoUrl} 
-                  alt={userProfile.nombre} 
+                  src={userProfile.business?.logoUrl || userProfile.profileImageUrl} 
+                  alt={userProfile.business?.nombre || userProfile.nombre} 
                   className="object-cover"
                 />
-                <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
-                  {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
+                  {(userProfile.business?.nombre || userProfile.nombre)?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <h1 className="text-2xl font-bold text-white mb-1">
-                {userProfile.nombre}
-              </h1>
-              {userProfile.business && (
-                <p className="text-white/70 text-sm mb-2">
-                  @ {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
-                </p>
+            </div>
+
+            {/* Status Indicators */}
+            <div className="flex space-x-2 mb-4">
+              <Badge variant="secondary" className="bg-green-600/20 text-green-400 border-green-600/30">
+                Abierto ahora
+              </Badge>
+              {userProfile.rol !== "cliente" && (
+                <Badge variant="secondary" className="bg-blue-600/20 text-blue-400 border-blue-600/30">
+                  {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
+                </Badge>
               )}
             </div>
           </div>
