@@ -1,0 +1,157 @@
+Vista de Perfil /profile - Detalles Completos
+🔄 Fuentes de Datos y Llamadas API:
+1. Usuario Actual (desde useAuth):
+const { user, logout, isAuthenticated } = useAuth();
+// Datos: id, nombre, email, telefono, rol, profileImageUrl, followersCount, followingCount
+2. Seguidores y Siguiendo:
+// API: GET /api/users/:id/followers (línea 2387 en routes.ts)
+queryKey: ["/api/users", user?.id, "followers"]
+// API: GET /api/users/:id/following (línea 2398 en routes.ts)  
+queryKey: ["/api/users", user?.id, "following"]
+3. Datos del Negocio (solo barberos/dueños):
+// API: GET /api/my-business (línea 2645 en routes.ts)
+queryKey: ["/api/my-business"]
+enabled: !!user?.id && (user?.rol === "barbero" || user?.rol === "duenno")
+4. Usuarios Bloqueados:
+// API: GET /api/users/blocked (línea 2434 en routes.ts)
+queryKey: ["/api/users/blocked"]
+🎨 Diseño y Estructura:
+Header Superior:
+premium-post-card border-b border-border px-6 py-4
+Título: "Mi Perfil"
+Botones:
+Moderación: bg-red-50 border-red-200 text-red-700 con Shield icon
+Editar: Ghost variant con Edit icon
+Hero Section con Glassmorphism:
+relative min-h-[300px] premium-post-card overflow-hidden
+Fondo Dinámico por Rol:
+Barberos/Dueños:
+// Imagen barbershop con overlay negro 50%
+src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da"
++ bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm
+Clientes:
+bg-gradient-to-br from-red-600 via-purple-600 to-blue-600
+Contenido del Hero:
+Edit Button: Top-right corner con glassmorphism
+Avatar: 96x96px con border blanco/20 y shadow-lg
+Nombre: Solo primer nombre + rol badge
+Crown Icon: Para barberos/dueños
+Stats: Solo para barberos/dueños (seguidores/siguiendo clickeables)
+Botón "Nuevo Post": Solo para barberos/dueños
+📊 Secciones de Contenido:
+1. Stats Adicionales (Solo Clientes):
+Grid 2 columnas:
+- Citas realizadas: profileStats.totalAppointments (23)
+- Siguiendo: following.length (clickeable)
+2. Bio Section:
+Card con User icon
+- Bio dinámica según rol
+- Cliente: "Cliente frecuente de barberías premium..."
+- Barbero: "Barbero profesional con 8 años de experiencia..."
+3. Especialidades (Solo Barberos/Dueños):
+Card con Star icon
+specialties: ["Fade", "Beard Trim", "Hot Towel Shave", "Classic Cuts"]
+// Badges outline con border-primary/20
+4. Panel de Proveedor (Solo Barberos/Dueños):
+Card con Crown icon
+- Suscripción: "Gratuito"
+- Dashboard: → /dashboard
+- Mi Feed: → /my-feed
+5. Configuración de Barbero (Solo Barberos/Dueños):
+Card tradicional
+- Mis Servicios: → /my-services
+- Disponibilidad: → /availability  
+- Reseñas: (sin funcionalidad)
+6. Mi Negocio (Solo Barberos/Dueños):
+Button card premium
+- Título: "Mi Negocio"
+- Subtitle: userBusiness?.nombre || businessForm.businessName
+- Navegación: → /business-management
+7. Acciones Generales:
+Card premium con botones ghost:
+- Citas: "Mis Citas" (cliente) / "Gestionar Citas" (barbero)
+- Configuración: → /settings
+- Moderación: con badge de contador si hay bloqueados
+- Cerrar Sesión: text-red-600
+8. Mis Publicaciones:
+Card premium con PostsGrid
+Props: {
+  maxPosts: null,
+  showCreateButton: false,
+  userId: user?.id,
+  gridCols: 3
+}
+9. Footer Links:
+Términos de Servicio, Centro de Ayuda, Política de Privacidad, Contáctanos
+🧩 Componentes Integrados:
+PostsGrid Component:
+Grid 3x3 de posts del usuario
+Hover effect con stats (likes, comments)
+Estado vacío con botón "Crear Post"
+Thumbnails de imágenes o gradients para texto
+FollowersModal Component:
+Dialog modal con scroll
+Lista de usuarios con avatares
+Acciones: Remover seguidor / Dejar de seguir
+Navegación: Click → /user/{userId}
+ModerationModal Component:
+Tabs system: Bloqueados, Ocultos, Reportados
+Queries:
+/api/users/blocked
+/api/posts/hidden  
+/api/posts/reported
+Mutations: Unblock, Unhide, Undo Report
+🔧 Funciones Helper:
+getFirstName:
+// "Juan Carlos" → "Juan"
+// Extrae solo el primer nombre
+getRoleLabel:
+'barbero' → 'Barbero'
+'duenno' → 'Dueño de Barbería'  
+'cliente' → 'Cliente'
+canCreatePosts:
+user.rol === 'barbero' || user.rol === 'duenno'
+🚀 Navegación desde Profile:
+Rutas Principales:
+Edit Profile: /edit-profile
+Create Post: /create-post
+Dashboard: /dashboard
+My Feed: /my-feed
+Services: /my-services
+Availability: /availability
+Business: /business-management
+Appointments: /appointments
+Settings: /settings
+📱 Estados y Modales:
+Estados Locales:
+[showFollowersModal, setShowFollowersModal] = useState(false)
+[showFollowingModal, setShowFollowingModal] = useState(false)
+[showModerationModal, setShowModerationModal] = useState(false)
+[isEditingBusiness, setIsEditingBusiness] = useState(false)
+Business Form:
+businessForm = {
+  businessName: "BarberShop",
+  physicalAddress: "9726 sw ave 1", 
+  businessImage: ""
+}
+🎯 Datos Mock/Dinámicos:
+Profile Stats:
+totalAppointments: user?.rol === "cliente" ? 23 : 142
+rating: user?.rol === "cliente" ? null : 4.8
+reviews: user?.rol === "cliente" ? null : 89
+joinedDate: "Enero 2024"
+Profile Data:
+phone: "(305) 123-4567"
+address: rol === "cliente" ? "Miami, FL" : "123 Ocean Drive, Miami Beach, FL"
+bio: Dinámico según rol
+specialties: Solo para barberos/dueños
+🔒 Protección y Validación:
+Auth Check:
+if (!isAuthenticated) {
+  setLocation("/login");
+  return null;
+}
+Role-based Rendering:
+Contenido diferente según user.rol
+Modales condicionados por rol
+Navegación específica por rol
