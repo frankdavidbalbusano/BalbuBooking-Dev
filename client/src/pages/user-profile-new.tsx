@@ -45,13 +45,11 @@ interface UserProfile {
   telefono: string;
   rol: "barbero" | "duenno" | "cliente";
   profileImageUrl?: string;
-  // Barber specific
   especialidades?: string;
   experiencia?: string;
   tarifa?: number;
   business?: Business;
   services?: Service[];
-  // Ratings
   rating?: number;
   reviewsCount?: number;
   reviews?: Review[];
@@ -63,13 +61,15 @@ export default function UserProfile() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
 
-  const { data: userProfile, isLoading, error } = useQuery({
+  const { data: userProfile, isLoading, error } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
   });
 
   const handleShare = () => {
-    if (navigator.share && userProfile) {
+    if (!userProfile) return;
+    
+    if (navigator.share) {
       navigator.share({
         title: userProfile.business?.nombre || `${userProfile.nombre}'s Profile`,
         text: `Check out ${userProfile.nombre} on Balbu`,
@@ -83,7 +83,8 @@ export default function UserProfile() {
   };
 
   const handleCall = () => {
-    const phone = userProfile?.telefono || userProfile?.business?.telefono;
+    if (!userProfile) return;
+    const phone = userProfile.telefono || userProfile.business?.telefono;
     if (phone) {
       window.location.href = `tel:${phone}`;
     }
@@ -94,7 +95,7 @@ export default function UserProfile() {
   };
 
   const handleBookAppointment = () => {
-    setLocation(`/book-appointment/${userId}`);
+    setLocation(`/book/${userId}`);
   };
 
   const renderStars = (rating: number) => {
@@ -110,7 +111,7 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen app-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--premium-gradient)' }}>
         <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
       </div>
     );
@@ -118,14 +119,21 @@ export default function UserProfile() {
 
   if (error || !userProfile) {
     return (
-      <div className="min-h-screen app-background flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold app-text-primary mb-2">Profile not found</h2>
-          <p className="app-text-secondary mb-4">The user profile you're looking for doesn't exist.</p>
-          <Button onClick={() => setLocation("/")} variant="outline">
-            Go Back
-          </Button>
-        </div>
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--premium-gradient)' }}>
+        <Card className="w-full max-w-md glass-card">
+          <CardContent className="pt-6">
+            <div className="text-center">
+              <h2 className="text-xl font-semibold text-white mb-2">Perfil no encontrado</h2>
+              <p className="text-white/80 mb-4">El perfil de usuario que buscas no existe.</p>
+              <Button 
+                onClick={() => setLocation("/")} 
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                Volver al inicio
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -135,15 +143,15 @@ export default function UserProfile() {
   const canBookAppointment = !isOwnProfile && (userProfile.rol === "barbero" || userProfile.rol === "duenno");
 
   return (
-    <div className="min-h-screen app-background">
+    <div className="min-h-screen" style={{ background: 'var(--premium-gradient)' }}>
       {/* Header */}
-      <div className="bg-blue-600 text-white px-4 py-4 flex items-center justify-between">
+      <div className="glass-card border-b border-white/20 px-4 py-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation("/")}
-            className="mr-1 p-0 text-white hover:bg-blue-700"
+            className="text-white hover:bg-white/10"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
@@ -154,10 +162,10 @@ export default function UserProfile() {
               className="object-cover"
             />
             <AvatarFallback className="bg-white/20 text-white font-bold">
-              {userProfile.nombre.charAt(0).toUpperCase()}
+              {userProfile.nombre?.charAt(0)?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
-          <h1 className="font-semibold text-lg">
+          <h1 className="font-semibold text-lg text-white">
             {userProfile.nombre}
           </h1>
         </div>
@@ -167,7 +175,7 @@ export default function UserProfile() {
               variant="ghost"
               size="sm"
               onClick={() => setLocation("/business-profile-edit")}
-              className="p-2 text-white hover:bg-blue-700"
+              className="text-white hover:bg-white/10"
             >
               <Edit className="w-5 h-5" />
             </Button>
@@ -176,46 +184,48 @@ export default function UserProfile() {
             variant="ghost"
             size="sm"
             onClick={handleShare}
-            className="p-2 text-white hover:bg-blue-700"
+            className="text-white hover:bg-white/10"
           >
             <Share className="w-5 h-5" />
           </Button>
         </div>
       </div>
 
-      <div className="app-background pb-20">
+      <div className="pb-20">
         {/* Business Info Header */}
         {userProfile.business && (
           <div className="px-4 py-6">
-            <div className="flex items-start space-x-4 mb-4">
-              <Avatar className="w-16 h-16">
-                <AvatarImage 
-                  src={userProfile.business.imagen} 
-                  alt={userProfile.business.nombre} 
-                  className="object-cover"
-                />
-                <AvatarFallback className="bg-muted text-xl font-bold text-muted-foreground">
-                  {userProfile.business.nombre.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <h2 className="text-xl font-bold app-text-primary mb-1">
-                  {userProfile.business.nombre}
-                </h2>
-                {userProfile.rol !== "cliente" && (
-                  <Badge variant="secondary" className="mb-3">
-                    {userProfile.rol === "barbero" ? "Barber" : "Business Owner"}
-                  </Badge>
-                )}
-                <div className="flex items-center space-x-1 mb-2">
-                  {renderStars(Math.floor(userProfile.rating || 4.5))}
-                  <span className="ml-2 text-sm font-medium app-text-secondary">
-                    {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reviews)
-                  </span>
-                </div>
-                <div className="flex items-center text-sm app-text-secondary">
-                  <MapPin className="w-4 h-4 mr-1" />
-                  <span>{userProfile.business.direccion}</span>
+            <div className="glass-card p-6">
+              <div className="flex items-start space-x-4 mb-4">
+                <Avatar className="w-16 h-16">
+                  <AvatarImage 
+                    src={userProfile.business.imagen} 
+                    alt={userProfile.business.nombre} 
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-white/20 text-white text-xl font-bold">
+                    {userProfile.business.nombre?.substring(0, 2)?.toUpperCase() || 'B'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold text-white mb-1">
+                    {userProfile.business.nombre}
+                  </h2>
+                  {userProfile.rol !== "cliente" && (
+                    <Badge variant="secondary" className="mb-3">
+                      {userProfile.rol === "barbero" ? "Barbero" : "Dueño"}
+                    </Badge>
+                  )}
+                  <div className="flex items-center space-x-1 mb-2">
+                    {renderStars(Math.floor(userProfile.rating || 4.5))}
+                    <span className="ml-2 text-sm font-medium text-white/80">
+                      {userProfile.rating || "4.5"} ({userProfile.reviewsCount || 2} reseñas)
+                    </span>
+                  </div>
+                  <div className="flex items-center text-sm text-white/70">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    <span>{userProfile.business.direccion}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -224,170 +234,129 @@ export default function UserProfile() {
 
         {/* About Section */}
         <div className="px-4 pb-6">
-          <h3 className="text-lg font-semibold app-text-primary mb-3">About</h3>
-          <p className="app-text-secondary leading-relaxed">
-            {userProfile.business?.descripcion || 
-             userProfile.especialidades || 
-             `Specializing in classic cuts and modern styles with ${userProfile.experiencia || "10+"} years of experience.`}
-          </p>
-        </div>
-
-        {/* Business Section */}
-        {userProfile.business && (
-          <div className="px-4 pb-6">
-            <h3 className="text-lg font-semibold app-text-primary mb-4">Business</h3>
-            <div className="flex items-center space-x-4 app-card-muted rounded-lg p-4">
-              <div className="w-12 h-12 app-background rounded-lg flex items-center justify-center overflow-hidden">
-                {userProfile.business.imagen ? (
-                  <img 
-                    src={userProfile.business.imagen} 
-                    alt={userProfile.business.nombre} 
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-bold app-text-muted text-lg">
-                    {userProfile.business.nombre.substring(0, 2).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div>
-                <h4 className="font-semibold app-text-primary">{userProfile.business.nombre}</h4>
-                <p className="text-sm app-text-secondary">{userProfile.business.direccion}</p>
-              </div>
-            </div>
+          <div className="glass-card p-6">
+            <h3 className="text-lg font-semibold text-white mb-3">Acerca de</h3>
+            <p className="text-white/80 leading-relaxed">
+              {userProfile.business?.descripcion || 
+               userProfile.especialidades || 
+               `Especializado en cortes clásicos y estilos modernos con ${userProfile.experiencia || "más de 10"} años de experiencia.`}
+            </p>
           </div>
-        )}
+        </div>
 
         {/* Services Section */}
         {userProfile.services && userProfile.services.length > 0 && (
           <div className="px-4 pb-6">
-            <h3 className="text-lg font-semibold app-text-primary mb-4">Services</h3>
-            <div className="space-y-4">
-              {userProfile.services.filter(s => s.isActive).map((service) => (
-                <div key={service.id} className="flex items-center justify-between py-4 border-b border-border last:border-b-0">
-                  <div className="flex-1">
-                    <h4 className="font-semibold app-text-primary mb-1">{service.nombre}</h4>
-                    <p className="text-sm app-text-secondary mb-2">{service.descripcion}</p>
-                    <div className="flex items-center text-sm app-text-secondary">
-                      <Clock className="w-4 h-4 mr-1" />
-                      <span>{service.duracionMin} min</span>
+            <div className="glass-card p-6">
+              <h3 className="text-lg font-semibold text-white mb-4">Servicios</h3>
+              <div className="space-y-4">
+                {userProfile.services.filter(s => s.isActive).map((service) => (
+                  <div key={service.id} className="flex items-center justify-between py-4 border-b border-white/10 last:border-b-0">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                      <p className="text-sm text-white/70 mb-2">{service.descripcion}</p>
+                      <div className="flex items-center text-sm text-white/60">
+                        <Clock className="w-4 h-4 mr-1" />
+                        <span>{service.duracionMin} min</span>
+                      </div>
+                    </div>
+                    <div className="text-right ml-4">
+                      <span className="text-lg font-bold text-blue-400">${service.precio}</span>
                     </div>
                   </div>
-                  <div className="text-right ml-4">
-                    <span className="text-lg font-bold text-blue-600">${service.precio}</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         )}
 
-        {/* Reviews Section */}
-        <div className="px-4 pb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold app-text-primary">
-              Reviews ({userProfile.reviewsCount || 2})
-            </h3>
-            {!isOwnProfile && (
-              <Button variant="outline" size="sm" className="text-blue-600">
-                Add Review
-              </Button>
-            )}
-          </div>
-          
-          {/* Sample Reviews */}
-          <div className="space-y-4">
-            <div className="flex items-start space-x-3">
-              <Avatar className="w-10 h-10">
-                <AvatarFallback className="bg-muted app-text-muted">C1</AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-1">
-                  <span className="font-medium app-text-primary">Client 1</span>
-                  <span className="text-sm app-text-secondary">Jul 14, 2025</span>
-                </div>
-                <div className="flex items-center space-x-1 mb-2">
-                  {renderStars(5)}
-                </div>
-                <p className="text-sm app-text-secondary">
-                  {userProfile.business?.nombre ? `${userProfile.business.nombre.split(' ')[0]} gave me the best haircut I've ever had! Highly recommend their services.` 
-                   : "Great service, very professional and skilled. Will definitely come back."}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-3">
-              <Avatar className="w-10 h-10">
-                <AvatarFallback className="bg-muted app-text-muted">C2</AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-1">
-                  <span className="font-medium app-text-primary">Client 2</span>
-                  <span className="text-sm app-text-secondary">Jul 19, 2025</span>
-                </div>
-                <div className="flex items-center space-x-1 mb-2">
-                  {renderStars(4)}
-                </div>
-                <p className="text-sm app-text-secondary">
-                  Great service, very professional and skilled. Will definitely come back.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Information */}
-        <div className="px-4 pb-6">
-          <h3 className="text-lg font-semibold app-text-primary mb-4">Contact</h3>
-          <div className="space-y-3">
-            {(userProfile.telefono || userProfile.business?.telefono) && (
-              <div className="flex items-center justify-between">
-                <span className="app-text-secondary">Phone</span>
-                <span className="font-medium app-text-primary">{userProfile.telefono || userProfile.business?.telefono}</span>
-              </div>
-            )}
-            {userProfile.business?.ofreceServicioDomicilio && (
-              <div className="flex items-center justify-between">
-                <span className="app-text-secondary">Home Service</span>
-                <span className="font-medium text-green-600">Available</span>
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* Action Buttons */}
-        {!isOwnProfile && (
-          <div className="px-4 pb-6">
+        <div className="px-4 pb-6">
+          <div className="space-y-3">
             {canBookAppointment && (
               <Button 
                 onClick={handleBookAppointment}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white mb-4"
-                size="lg"
+                className="w-full bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium"
               >
-                Book Appointment
+                Reservar Cita
               </Button>
             )}
+            
             <div className="grid grid-cols-2 gap-3">
               <Button 
                 onClick={handleCall}
-                variant="outline" 
-                className="flex items-center justify-center space-x-2"
-                disabled={!userProfile.telefono && !userProfile.business?.telefono}
+                variant="outline"
+                className="flex items-center justify-center py-3 border-white/20 text-white hover:bg-white/10"
               >
-                <Phone className="w-4 h-4" />
-                <span>Call</span>
+                <Phone className="w-4 h-4 mr-2" />
+                Llamar
               </Button>
               <Button 
                 onClick={handleMessage}
-                variant="outline" 
-                className="flex items-center justify-center space-x-2"
+                variant="outline"
+                className="flex items-center justify-center py-3 border-white/20 text-white hover:bg-white/10"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>Message</span>
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Mensaje
               </Button>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Reviews Section */}
+        <div className="px-4 pb-6">
+          <div className="glass-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">
+                Reseñas ({userProfile.reviewsCount || 2})
+              </h3>
+              {!isOwnProfile && (
+                <Button variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
+                  Agregar Reseña
+                </Button>
+              )}
+            </div>
+            
+            {/* Sample Reviews */}
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <Avatar className="w-10 h-10">
+                  <AvatarFallback className="bg-white/20 text-white">C1</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-medium text-white">Carlos M.</span>
+                    <div className="flex">
+                      {renderStars(5)}
+                    </div>
+                  </div>
+                  <p className="text-sm text-white/70">
+                    Excelente servicio, muy profesional y el corte quedó perfecto. Lo recomiendo.
+                  </p>
+                  <span className="text-xs text-white/50">Hace 2 días</span>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-3">
+                <Avatar className="w-10 h-10">
+                  <AvatarFallback className="bg-white/20 text-white">M2</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-medium text-white">María G.</span>
+                    <div className="flex">
+                      {renderStars(4)}
+                    </div>
+                  </div>
+                  <p className="text-sm text-white/70">
+                    Muy buena atención, ambiente agradable y precio justo.
+                  </p>
+                  <span className="text-xs text-white/50">Hace 1 semana</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
