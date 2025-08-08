@@ -640,6 +640,10 @@ export default function BookAppointment() {
   const availableDates = getAvailableDates();
   const availableTimes = getAvailableTimes();
   const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
+  
+  // Debug: log important values
+  console.log("BASIC DEBUG: availableDates length:", availableDates.length);
+  console.log("BASIC DEBUG: last available date:", availableDates[availableDates.length - 1]?.date);
 
   // Reset selected date if it becomes unavailable
   useEffect(() => {
@@ -908,7 +912,10 @@ export default function BookAppointment() {
         {selectedServices.length > 0 && selectedDate && selectedTime && (
           <div className="pt-4">
             <Button
-              onClick={handleContinue}
+              onClick={() => {
+                console.log("BUTTON CLICKED! About to call handleContinue");
+                handleContinue();
+              }}
               disabled={isLoading}
               className="w-full bg-red-600 hover:bg-red-700 text-white py-3 text-lg"
             >
