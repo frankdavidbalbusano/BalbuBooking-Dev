@@ -352,278 +352,219 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Additional Stats - Only for clients */}
-        {user?.rol === "cliente" && (
-          <div className="grid grid-cols-2 gap-4">
-            <div className="glass-card p-4 text-center">
-              <div className="flex items-center justify-center mb-2">
-                <Calendar className="w-5 h-5 text-blue-400 mr-2" />
-              </div>
-              <p className="text-2xl font-bold text-white">{profileStats.totalAppointments}</p>
-              <p className="text-sm text-white/70">Citas realizadas</p>
-            </div>
-            
-            <div 
-              className="glass-card cursor-pointer hover:bg-white/10 transition-colors p-4 text-center"
-              onClick={() => setShowFollowingModal(true)}
-            >
-              <div className="flex items-center justify-center mb-2">
-                <Users className="w-5 h-5 text-blue-400 mr-2" />
-              </div>
-              <p className="text-2xl font-bold text-white">{following.length}</p>
-              <p className="text-sm text-white/70">Siguiendo</p>
+        {/* Account Section */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold text-white">Account</h2>
+          <div className="glass-card p-0 overflow-hidden">
+            <div className="space-y-0">
+              <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10 last:border-b-0">
+                <div className="flex items-center space-x-3">
+                  <User className="w-5 h-5 text-white/70" />
+                  <span className="text-white font-medium">Personal Information</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10 last:border-b-0">
+                <div className="flex items-center space-x-3">
+                  <Settings className="w-5 h-5 text-white/70" />
+                  <span className="text-white font-medium">Change Password</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10 last:border-b-0">
+                <div className="flex items-center space-x-3">
+                  <Calendar className="w-5 h-5 text-white/70" />
+                  <span className="text-white font-medium">Payment Methods</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10 last:border-b-0">
+                <div className="flex items-center space-x-3">
+                  <MessageSquare className="w-5 h-5 text-white/70" />
+                  <span className="text-white font-medium">Notifications</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <button 
+                onClick={() => setShowModerationModal(true)}
+                className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10 last:border-b-0"
+              >
+                <div className="flex items-center space-x-3">
+                  <Shield className="w-5 h-5 text-red-400" />
+                  <span className="text-white font-medium">Restricciones</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
+                <div className="flex items-center space-x-3">
+                  <Star className="w-5 h-5 text-yellow-400" />
+                  <span className="text-white font-medium">Achievements</span>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
             </div>
           </div>
-        )}
-
-
-
-        {/* Bio */}
-        <div className="glass-card p-6">
-          <h3 className="flex items-center space-x-2 text-lg font-semibold text-white mb-4">
-            <User className="w-5 h-5 text-blue-400" />
-            <span>Acerca de mí</span>
-          </h3>
-          <p className="text-white/80">{profileData.bio}</p>
         </div>
 
-        {/* Specialties - Only for barbers and owners */}
-        {user?.rol !== "cliente" && profileData.specialties.length > 0 && (
-          <div className="glass-card p-6">
-            <h3 className="flex items-center space-x-2 text-lg font-semibold text-white mb-4">
-              <Star className="w-5 h-5 text-yellow-400" />
-              <span>Especialidades</span>
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {profileData.specialties.map((specialty, index) => (
-                <Badge key={index} variant="outline" className="border-white/20 text-white bg-white/10">
-                  {specialty}
-                </Badge>
-              ))}
+
+
+        {/* Business Section - Only for barbers and owners */}
+        {(user?.rol === "barbero" || user?.rol === "duenno") && (
+          <div className="space-y-4">
+            <h2 className="text-xl font-bold text-white">Business</h2>
+            <div className="glass-card p-4">
+              <button 
+                onClick={() => setLocation('/business-management')}
+                className="w-full flex items-center justify-between hover:bg-white/5 transition-colors rounded-lg p-2"
+              >
+                <div className="flex items-center space-x-3">
+                  <Home className="w-5 h-5 text-blue-400" />
+                  <div className="text-left">
+                    <div className="text-white font-medium">My Business</div>
+                    <div className="text-white/60 text-sm">{(userBusiness as any)?.nombre || "Machete"}</div>
+                  </div>
+                </div>
+                <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
             </div>
           </div>
         )}
 
-        {/* Panel de Proveedor - Only for barbers and business owners */}
+        {/* Provider Panel - Only for barbers and owners */}
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
-          <Card className="premium-post-card">
-            <CardContent className="p-6">
-              <h3 className="font-bold text-lg mb-4 text-foreground flex items-center space-x-2">
-                <Crown className="w-5 h-5 text-primary" />
-                <span>Panel de Proveedor</span>
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between py-3 border-b border-gray-100">
+          <div className="space-y-4">
+            <h2 className="text-xl font-bold text-white">Provider Panel</h2>
+            <div className="glass-card p-0 overflow-hidden">
+              <div className="space-y-0">
+                <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10">
                   <div className="flex items-center space-x-3">
-                    <Crown className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-gray-700">Suscripción</span>
+                    <Crown className="w-5 h-5 text-yellow-400" />
+                    <span className="text-white font-medium">Subscription</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-500">Gratuito</span>
-                    <div className="w-4 h-4 text-gray-400">
-                      <svg fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
+                    <span className="text-white/60 text-sm">Free</span>
+                    <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
                   </div>
-                </div>
+                </button>
                 
                 <button 
                   onClick={() => setLocation("/dashboard")}
-                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10"
                 >
                   <div className="flex items-center space-x-3">
-                    <TrendingUp className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-gray-700">Dashboard</span>
+                    <BarChart3 className="w-5 h-5 text-white/70" />
+                    <span className="text-white font-medium">Dashboard</span>
                   </div>
-                  <div className="w-4 h-4 text-gray-400">
-                    <svg fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
                 </button>
                 
-                <button 
-                  onClick={() => setLocation('/my-feed')}
-                  className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors"
-                >
+                <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
                   <div className="flex items-center space-x-3">
-                    <Grid3X3 className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-gray-700">Mi Feed</span>
+                    <Grid3X3 className="w-5 h-5 text-white/70" />
+                    <span className="text-white font-medium">My Feed</span>
                   </div>
-                  <div className="w-4 h-4 text-gray-400">
-                    <svg fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
                 </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
 
-        {/* Configuración de Barbero - Only for barbers and business owners */}
+        {/* Barber Settings - Only for barbers and owners */}
         {(user?.rol === "barbero" || user?.rol === "duenno") && (
-          <Card>
-            <CardContent className="p-6">
-              <h3 className="font-bold text-lg mb-4 text-gray-800">Configuración de Barbero</h3>
-              <div className="space-y-4">
+          <div className="space-y-4">
+            <h2 className="text-xl font-bold text-white">Barber Settings</h2>
+            <div className="glass-card p-0 overflow-hidden">
+              <div className="space-y-0">
                 <button 
                   onClick={() => setLocation('/my-services')}
-                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10"
                 >
                   <div className="flex items-center space-x-3">
-                    <Settings className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-gray-700">Mis Servicios</span>
+                    <Settings className="w-5 h-5 text-white/70" />
+                    <span className="text-white font-medium">My Services</span>
                   </div>
-                  <div className="w-4 h-4 text-gray-400">
-                    <svg fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
                 </button>
                 
                 <button 
                   onClick={() => setLocation('/availability')}
-                  className="w-full flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors border-b border-white/10"
                 >
                   <div className="flex items-center space-x-3">
-                    <Calendar className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-gray-700">Disponibilidad</span>
+                    <Calendar className="w-5 h-5 text-white/70" />
+                    <span className="text-white font-medium">Availability</span>
                   </div>
-                  <div className="w-4 h-4 text-gray-400">
-                    <svg fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
                 </button>
                 
-                <button className="w-full flex items-center justify-between py-3 hover:bg-gray-50 rounded-lg transition-colors">
+                <button className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
                   <div className="flex items-center space-x-3">
-                    <span className="font-medium text-gray-700 ml-8">Reseñas</span>
+                    <Star className="w-5 h-5 text-white/70" />
+                    <span className="text-white font-medium">Reviews</span>
                   </div>
-                  <div className="w-4 h-4 text-gray-400">
-                    <svg fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <svg className="w-4 h-4 text-white/50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
                 </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
-
-        {/* Business Profile Row - Only for barbers and business owners */}
-        {(user?.rol === "barbero" || user?.rol === "duenno") && (
-          <button 
-            onClick={() => setLocation('/business-management')}
-            className="w-full flex items-center justify-between p-4 premium-post-card hover:bg-muted transition-colors"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Home className="w-5 h-5 text-primary" />
-              </div>
-              <div className="text-left">
-                <h4 className="font-medium text-foreground">Mi Negocio</h4>
-                <p className="text-sm text-muted-foreground">{(userBusiness as any)?.nombre || businessForm.businessName || "Gestionar información"}</p>
-              </div>
-            </div>
-            <div className="w-4 h-4 text-muted-foreground">
-              <svg fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-          </button>
-        )}
-
-        {/* General Actions - for all users */}
-        <Card className="premium-post-card">
-          <CardContent className="p-4 space-y-3">
-            <Button 
-              onClick={() => setLocation("/appointments")}
-              variant="ghost" 
-              className="w-full justify-start hover:bg-muted"
-            >
-              <Calendar className="w-4 h-4 mr-3" />
-              {user?.rol === "cliente" ? "Mis Citas" : "Gestionar Citas"}
-            </Button>
-            
-            <Button 
-              onClick={() => setLocation("/settings")}
-              variant="ghost" 
-              className="w-full justify-start hover:bg-muted"
-            >
-              <Settings className="w-4 h-4 mr-3" />
-              Configuración
-            </Button>
-            
-            <Button 
-              onClick={() => setShowModerationModal(true)}
-              variant="ghost" 
-              className="w-full justify-start hover:bg-muted"
-            >
-              <Shield className="w-4 h-4 mr-3" />
-              Moderación de Contenido
-              {blockedUsers.length > 0 && (
-                <Badge variant="destructive" className="ml-auto">
-                  {blockedUsers.length}
-                </Badge>
-              )}
-            </Button>
-            
-            <Button 
-              onClick={handleLogout}
-              variant="ghost" 
-              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-            >
-              <LogOut className="w-4 h-4 mr-3" />
-              Cerrar Sesión
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* My Posts Grid - For all users */}
-        <Card className="premium-post-card">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-lg text-foreground flex items-center space-x-2">
-                <Grid3X3 className="w-5 h-5 text-primary" />
-                <span>Mis Publicaciones</span>
-              </h3>
-              {(user?.rol === "barbero" || user?.rol === "duenno") && (
-                <Button
-                  onClick={handleCreatePost}
-                  size="sm"
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Crear
-                </Button>
-              )}
-            </div>
-            <PostsGrid 
-              maxPosts={null}
-              showCreateButton={false}
-              userId={user?.id}
-              gridCols={3}
-            />
-          </CardContent>
-        </Card>
 
         {/* Footer Links */}
-        <div className="space-y-3 text-center pb-4">
-          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
-            Términos de Servicio
+        <div className="space-y-3 pt-4">
+          <button className="block text-center text-white/60 text-sm hover:text-white/80 transition-colors w-full">
+            Terms of Service
           </button>
-          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
-            Centro de Ayuda
+          <button className="block text-center text-white/60 text-sm hover:text-white/80 transition-colors w-full">
+            Help Center
           </button>
-          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
-            Política de Privacidad
+          <button className="block text-center text-white/60 text-sm hover:text-white/80 transition-colors w-full">
+            Privacy Policy
           </button>
-          <button className="text-gray-500 text-sm hover:text-blue-600 transition-colors block w-full">
-            Contáctanos
+          <button className="block text-center text-white/60 text-sm hover:text-white/80 transition-colors w-full">
+            Contact Us
           </button>
+        </div>
+
+        {/* Log Out Button */}
+        <div className="pt-4">
+          <Button 
+            onClick={handleLogout}
+            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg"
+          >
+            Log Out
+          </Button>
         </div>
       </div>
       
