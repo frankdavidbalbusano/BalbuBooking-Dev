@@ -1801,7 +1801,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // MODERATION APPLIED: Block filtering enforced
   app.get("/api/posts", async (req: any, res) => {
     try {
-      const { barberId, limit = 10, page = 0 } = req.query;
+      const { barberId, userId, limit = 10, page = 0 } = req.query;
       const currentUserId = req.user?.id;
       const limitNum = parseInt(limit as string);
       const pageNum = parseInt(page as string);
@@ -1809,8 +1809,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let posts: any[];
       
-      if (barberId) {
-        posts = await storage.getPostsByBarber(barberId as string, currentUserId);
+      if (barberId || userId) {
+        const targetUserId = barberId || userId; // Support both parameters for backwards compatibility
+        posts = await storage.getPostsByBarber(targetUserId as string, currentUserId);
         
         // Apply moderation filtering if user is authenticated
         if (currentUserId) {

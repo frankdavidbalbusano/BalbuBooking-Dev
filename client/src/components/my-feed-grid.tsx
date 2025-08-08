@@ -32,9 +32,9 @@ export default function MyFeedGrid({ userId }: MyFeedGridProps) {
 
   const targetUserId = userId || user?.id;
 
-  // Fetch user's posts
+  // Fetch user's posts - using userId parameter instead of barberId
   const { data: postsData, isLoading } = useQuery<{ posts: Post[] }>({
-    queryKey: ["/api/posts", { barberId: targetUserId }],
+    queryKey: ["/api/posts", { userId: targetUserId }],
     enabled: !!targetUserId,
   });
 
