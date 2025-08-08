@@ -6,12 +6,8 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   
-  // Only show navigation if we have determined auth state
-  // For authenticated users, wait for user data to load before showing role-specific items
-  const showNavigation = !isAuthenticated || (isAuthenticated && user);
-  
   // Debug logging  
-  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user, showNavigation });
+  console.log("🔍 BottomNavigation Debug:", { isAuthenticated, userRole: user?.rol, userLoaded: !!user });
 
   // Define all navigation items - orden específico según especificaciones
   const allNavItems = [
@@ -50,40 +46,31 @@ export default function BottomNavigation() {
 
   // Filter nav items based on authentication and role
   const visibleNavItems = allNavItems.filter(item => {
-    // Debug each item
-    const shouldShow = (() => {
-      // Always show items marked as showAlways (Home and Profile only)
-      if (item.showAlways) return true;
+    // Always show items marked as showAlways (Home and Profile/Login)
+    if (item.showAlways) return true;
+    
+    // IMPORTANT: Only show authenticated items when user is authenticated AND user data is loaded
+    if (item.requiresAuth) {
+      // Must be authenticated
+      if (!isAuthenticated) return false;
       
-      // Skip items that require auth when not authenticated
-      if (item.requiresAuth && !isAuthenticated) return false;
+      // If user data hasn't loaded yet, don't show any auth-required items
+      if (!user) return false;
       
-      // Only show role-restricted items if authenticated and has correct role
-      if (item.restrictedRoles && isAuthenticated) {
-        // If user data is still loading, don't show role-restricted items yet
-        if (!user) return false;
+      // Check role restrictions if any
+      if (item.restrictedRoles) {
         return item.restrictedRoles.includes(user.rol);
       }
       
-      // For authenticated users, show items that require auth but have no role restrictions
-      if (item.requiresAuth && isAuthenticated) return true;
-      
-      // Default: don't show the item
-      return false;
-    })();
+      // Show auth-required items without role restrictions
+      return true;
+    }
     
-    console.log(`🔍 Nav Item: ${item.label} - Show: ${shouldShow}`, {
-      showAlways: item.showAlways,
-      requiresAuth: item.requiresAuth,
-      restrictedRoles: item.restrictedRoles,
-      isAuthenticated,
-      userRole: user?.rol
-    });
-    
-    return shouldShow;
+    // Default: don't show the item
+    return false;
   });
   
-  console.log("🔍 Visible nav items count:", visibleNavItems.length);
+  console.log("🔍 Visible nav items:", visibleNavItems.length, visibleNavItems.map(i => i.label));
 
   return (
     <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[9999] scale-85">
