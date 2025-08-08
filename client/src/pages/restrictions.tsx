@@ -73,11 +73,15 @@ export default function Restrictions() {
     },
   });
 
-  const handleUndoRestriction = (userId: string, restrictionType?: string) => {
-    // Always assume "unblock" for blocked users list since that's where this button appears
+  const handleUndoRestriction = (userId: string, tab: string = "blocked") => {
+    let action = "unblock";
+    if (tab === "restricted") {
+      action = "unrestrict";
+    }
+    
     undoRestrictionMutation.mutate({
       userId,
-      action: "unblock"
+      action
     });
   };
 
@@ -127,7 +131,7 @@ export default function Restrictions() {
     );
   };
 
-  const renderUserList = (users: RestrictedUser[] | undefined, isLoading: boolean, emptyMessage: string) => {
+  const renderUserList = (users: RestrictedUser[] | undefined, isLoading: boolean, emptyMessage: string, tab: string = "blocked") => {
     if (isLoading) {
       return (
         <div className="flex items-center justify-center py-8">
@@ -165,7 +169,7 @@ export default function Restrictions() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleUndoRestriction(restrictedUser.id)}
+                onClick={() => handleUndoRestriction(restrictedUser.id, tab)}
                 disabled={undoRestrictionMutation.isPending}
                 className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
               >
@@ -240,7 +244,7 @@ export default function Restrictions() {
               <p className="text-white/70 text-sm mb-6">
                 Los usuarios bloqueados no pueden contactarte ni ver tu contenido
               </p>
-              {renderUserList(blockedUsers, loadingBlocked, "No has bloqueado a ningún usuario")}
+              {renderUserList(blockedUsers, loadingBlocked, "No has bloqueado a ningún usuario", "blocked")}
             </div>
           </TabsContent>
 
@@ -253,7 +257,7 @@ export default function Restrictions() {
               <p className="text-white/70 text-sm mb-6">
                 Los comentarios de estos usuarios requieren tu aprobación
               </p>
-              {renderUserList(restrictedUsers, loadingRestricted, "No has restringido a ningún usuario")}
+              {renderUserList(restrictedUsers, loadingRestricted, "No has restringido a ningún usuario", "restricted")}
             </div>
           </TabsContent>
 
