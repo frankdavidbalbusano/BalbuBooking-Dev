@@ -61,7 +61,17 @@
   "categories": ["business", "lifestyle", "productivity"],
   "lang": "es",
   "dir": "ltr",
-  "prefer_related_applications": false,
+  "prefer_related_applications": true,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.balbuconnect.app"
+    },
+    {
+      "platform": "itunes",
+      "id": "com.balbuconnect.app"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Mis Citas",

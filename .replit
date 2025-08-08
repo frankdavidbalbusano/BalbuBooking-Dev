@@ -42,5 +42,52 @@ task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
 
+[[workflows.workflow]]
+name = "Build Mobile"
+author = 45991476
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx cap sync"
+
+[[workflows.workflow]]
+name = "iOS Dev"
+author = 45991476
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx cap sync ios"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx cap open ios"
+
+[[workflows.workflow]]
+name = "Android Dev"
+author = 45991476
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx cap sync android"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx cap open android"
+
 [agent]
 integrations = ["javascript_websocket==1.0.0", "javascript_database==1.0.0"]
