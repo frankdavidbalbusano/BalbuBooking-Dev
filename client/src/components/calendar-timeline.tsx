@@ -20,11 +20,11 @@ interface Appointment {
   serviceDuration: number;
   servicePrice: number;
   // Client info
-  clientName: string;
+  clientName?: string;
   clientPhone?: string;
   clientEmail?: string;
   // Barber info
-  barberName: string;
+  barberName?: string;
   barberPhone?: string;
   // Business info
   businessName?: string;
