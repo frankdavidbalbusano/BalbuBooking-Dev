@@ -785,6 +785,7 @@ export class DatabaseStorage implements IStorage {
         estado: appointments.estado,
         notes: appointments.notes,
         totalPrice: appointments.totalPrice,
+        totalDuration: appointments.totalDuration,
         clienteId: appointments.clienteId,
         barberId: appointments.barberId,
         serviceId: appointments.serviceId,

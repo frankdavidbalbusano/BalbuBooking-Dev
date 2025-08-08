@@ -98,7 +98,7 @@ export default function BookAppointment() {
   };
 
   const getTotalPrice = () => {
-    return selectedServices.reduce((total, service) => total + service.precio, 0);
+    return selectedServices.reduce((total, service) => total + parseFloat(service.precio.toString()), 0);
   };
 
   const toggleServiceSelection = (service: Service) => {
@@ -276,9 +276,8 @@ export default function BookAppointment() {
         .forEach((apt: any) => {
           const aptDate = new Date(apt.fecha);
           
-          // Find the service to get duration
-          const service = barberProfile?.services?.find(s => s.id === apt.serviceId);
-          const aptDuration = service ? service.duracionMin : 60; // Default to 60 minutes
+          // Get appointment duration - use totalDuration from existing appointment or default to 60
+          const aptDuration = apt.totalDuration || 60; // Use stored total duration
           
           // Mark all time slots that would conflict with this appointment
           const aptStartTime = aptDate.getHours() * 60 + aptDate.getMinutes();
@@ -291,6 +290,11 @@ export default function BookAppointment() {
             const slotEndTime = slotStartTime + totalDuration;
             
             // Check if there's any overlap between the slot and existing appointment
+            // This covers all overlap scenarios:
+            // 1. New appointment starts during existing appointment
+            // 2. New appointment ends during existing appointment  
+            // 3. New appointment completely contains existing appointment
+            // 4. Existing appointment completely contains new appointment
             if ((slotStartTime < aptEndTime && slotEndTime > aptStartTime)) {
               conflictingTimes.add(timeSlot);
             }
@@ -641,7 +645,10 @@ export default function BookAppointment() {
         {/* Select Time */}
         {selectedDate && (
           <div>
-            <h3 className="text-lg font-semibold text-white mb-4">Seleccionar Hora</h3>
+            <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Hora</h3>
+            <p className="text-sm text-gray-300 mb-4">
+              Duración total: {getTotalDuration()} minutos. Los horarios mostrados consideran el tiempo completo necesario.
+            </p>
             
             {/* Color legend */}
             <div className="flex items-center gap-4 mb-4 text-sm">
@@ -694,11 +701,29 @@ export default function BookAppointment() {
             
             {(() => {
               const timeData = getTimesForDate(selectedDate);
+              const availableTimesWithoutFiltering = getTimesForDate(selectedDate).allTimes || [];
+              const totalDuration = getTotalDuration();
+              
               if (!timeData.allTimes || timeData.allTimes.length === 0) {
                 return <p className="text-gray-300 text-center mt-4">No hay horarios de trabajo para este día</p>;
               }
-              if (timeData.availableTimes?.length === 0 && timeData.bookedTimes && timeData.bookedTimes.length > 0) {
-                return <p className="text-gray-300 text-center mt-4">Todos los horarios están reservados para este día</p>;
+              
+              if (timeData.availableTimes?.length === 0) {
+                if (totalDuration > 60) {
+                  return (
+                    <div className="text-center mt-4 p-4 bg-orange-500/20 border border-orange-500/30 rounded-lg">
+                      <p className="text-orange-200 text-sm">
+                        No hay horarios disponibles para servicios de {totalDuration} minutos. 
+                        Los horarios existentes no tienen suficiente tiempo libre o están muy cerca del horario de cierre.
+                      </p>
+                      <p className="text-orange-300 text-xs mt-2">
+                        Intenta seleccionar otro día o menos servicios.
+                      </p>
+                    </div>
+                  );
+                } else {
+                  return <p className="text-gray-300 text-center mt-4">Todos los horarios están reservados para este día</p>;
+                }
               }
               return null;
             })()}
