@@ -198,12 +198,10 @@ export default function BookAppointment() {
   const getAvailableTimesForDate = (dateString: string) => {
     const times = [];
     const workingHours = getBarberWorkingHours();
-    const totalDuration = getTotalDuration(); // Get total duration of selected services
+    const totalDuration = getTotalDuration() || 30; // Use 30 minutes as default if no services selected
     
-    // If no services selected, return empty array
-    if (totalDuration === 0) {
-      return [];
-    }
+    // Always show available times, even if no services selected yet
+    // This allows users to see availability before selecting services
     
     // Parse start and end times from barber's working hours
     const [startHour, startMinute] = workingHours.start.split(':').map(Number);
@@ -607,10 +605,14 @@ export default function BookAppointment() {
         </div>
 
         {/* Select Date */}
-        {selectedServices.length > 0 && (
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Fecha</h3>
-            <p className="text-sm text-gray-300 mb-4">Los días en gris no están disponibles o no son días laborables</p>
+        <div>
+          <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Fecha</h3>
+          <p className="text-sm text-gray-300 mb-4">
+            {selectedServices.length === 0 
+              ? "Primero selecciona un servicio para ver la disponibilidad exacta"
+              : "Los días en gris no están disponibles o no son días laborables"
+            }
+          </p>
             <div className="flex space-x-3 overflow-x-auto pb-2">
               {availableDates.map((dateInfo) => (
                 <button
@@ -637,8 +639,7 @@ export default function BookAppointment() {
                 </button>
               ))}
             </div>
-          </div>
-        )}
+        </div>
 
         {/* Select Time */}
         {selectedDate && (
