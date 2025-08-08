@@ -161,6 +161,7 @@ export default function BookAppointment() {
     const dates = [];
     const today = new Date();
     const workingDays = getBarberWorkingDays();
+    console.log("📅 Generating dates - showing next 30 days from today");
     
     for (let i = 0; i <= 30; i++) { // Start from today (i = 0) and show next 30 days
       const date = new Date(today);
@@ -191,6 +192,7 @@ export default function BookAppointment() {
       });
     }
     
+    console.log(`📅 Generated ${dates.length} dates, last date: ${dates[dates.length - 1]?.date}`);
     return dates;
   };
 
@@ -528,7 +530,13 @@ export default function BookAppointment() {
   };
 
   const handleContinue = async () => {
+    console.log("🚀 FUNCTION START: handleContinue called");
+    console.log("🚀 Selected date:", selectedDate);
+    console.log("🚀 Selected time:", selectedTime);
+    console.log("🚀 Selected services:", selectedServices.length);
+    
     if (selectedServices.length === 0 || !selectedDate || !selectedTime) {
+      console.log("❌ VALIDATION FAILED - missing data");
       toast({
         title: "Información incompleta",
         description: "Por favor selecciona al menos un servicio, fecha y hora",
