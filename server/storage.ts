@@ -2358,7 +2358,9 @@ export class DatabaseStorage implements IStorage {
   async likeComment(commentId: string, userId: string): Promise<void> {
     // Check if already liked
     const existingLike = await db
-      .select()
+      .select({
+        id: commentLikes.id
+      })
       .from(commentLikes)
       .where(and(
         eq(commentLikes.commentId, commentId),
@@ -2401,9 +2403,14 @@ export class DatabaseStorage implements IStorage {
   async toggleCommentLike(commentId: string, userId: string): Promise<{ isLiked: boolean }> {
     // Check if user already liked the comment
     const [existingLike] = await db
-      .select()
+      .select({
+        id: commentLikes.id,
+        commentId: commentLikes.commentId,
+        userId: commentLikes.userId
+      })
       .from(commentLikes)
-      .where(and(eq(commentLikes.commentId, commentId), eq(commentLikes.userId, userId)));
+      .where(and(eq(commentLikes.commentId, commentId), eq(commentLikes.userId, userId)))
+      .limit(1);
 
     if (existingLike) {
       // Unlike the comment
