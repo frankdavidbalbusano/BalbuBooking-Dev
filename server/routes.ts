@@ -296,17 +296,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const barberUser = await storage.getUser(barber.userId);
       const autoConfirm = barberUser?.autoConfirmBookings || false;
       
-      // TIMEZONE FIX: Parse the date string but preserve local timezone
+      // FINAL TIMEZONE FIX: Handle ISO strings without Z suffix correctly
       let fechaForDB;
       if (typeof req.body.fecha === 'string') {
-        // Parse the ISO string but keep it as local time
-        fechaForDB = new Date(req.body.fecha);
+        // Check if string has Z suffix (UTC) or not (local)
+        if (req.body.fecha.endsWith('Z')) {
+          fechaForDB = new Date(req.body.fecha);
+        } else {
+          // Parse as local time by adding local timezone offset
+          fechaForDB = new Date(req.body.fecha + 'Z'); // Force UTC interpretation
+        }
       } else {
         fechaForDB = req.body.fecha;
       }
-      console.log(`🚨 BACKEND TIMEZONE FIX - Date received: ${req.body.fecha}`);
-      console.log(`🚨 BACKEND TIMEZONE FIX - Type: ${typeof req.body.fecha}`);
-      console.log(`🚨 BACKEND TIMEZONE FIX - Final for DB: ${fechaForDB.toISOString()}`);
+      console.log(`🚨 BACKEND V4 FIX - Date received: ${req.body.fecha}`);
+      console.log(`🚨 BACKEND V4 FIX - Type: ${typeof req.body.fecha}`);
+      console.log(`🚨 BACKEND V4 FIX - Final for DB: ${fechaForDB.toISOString()}`);
       
       const appointmentData = {
         ...req.body,

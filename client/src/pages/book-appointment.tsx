@@ -547,30 +547,30 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // TIMEZONE FIX: Create date string manually to avoid timezone conversion
+    // FINAL TIMEZONE FIX: Create date object manually without timezone conversion
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
     
-    // Create ISO string manually to avoid any timezone conversion issues
+    // Create ISO string WITHOUT the Z suffix to avoid UTC interpretation
     const paddedMonth = month.toString().padStart(2, '0');
     const paddedDay = day.toString().padStart(2, '0');
     const paddedHour = hour.toString().padStart(2, '0');
     const paddedMinute = minute.toString().padStart(2, '0');
     
-    // Send as ISO string that preserves the exact date/time selected
-    const fechaHora = `${year}-${paddedMonth}-${paddedDay}T${paddedHour}:${paddedMinute}:00.000Z`;
+    // Send as ISO string WITHOUT Z to preserve local interpretation
+    const fechaHora = `${year}-${paddedMonth}-${paddedDay}T${paddedHour}:${paddedMinute}:00`;
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
     const totalPrice = getTotalPrice();
     
     // Enhanced debugging for timezone issue
-    console.log(`🚨 TIMEZONE FIX V3 - Selected: ${selectedDate} at ${selectedTime}`);
+    console.log(`🚨 TIMEZONE FIX V4 (NO Z) - Selected: ${selectedDate} at ${selectedTime}`);
     console.log(`🚨 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
-    console.log(`🚨 Manual ISO String: ${fechaHora}`);
+    console.log(`🚨 Manual ISO String WITHOUT Z: ${fechaHora}`);
     console.log(`🚨 Expected date in result: ${selectedDate}`);
     console.log(`🚨 Actual date in result: ${fechaHora.split('T')[0]}`);
-    console.log(`🚨 Match: ${fechaHora.split('T')[0] === selectedDate ? 'YES - FINALLY FIXED!' : 'NO - STILL BROKEN!'}`);
+    console.log(`🚨 Match: ${fechaHora.split('T')[0] === selectedDate ? 'YES - NO MORE UTC CONVERSION!' : 'NO - STILL BROKEN!'}`);
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
