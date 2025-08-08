@@ -642,7 +642,7 @@ export default function Appointments() {
                           </div>
                         </div>
                         
-                        {isPending && !isPast && isBarberAppointment && (
+                        {isPending && !isPast && appointment.userRole === 'barber' && (
                           <div className="flex space-x-2">
                             <Button
                               onClick={() => handleConfirmAppointment(appointment.id)}
@@ -822,7 +822,7 @@ export default function Appointments() {
                         </div>
                         
                         <div className="flex space-x-2">
-                          {appointment.estado === "pendiente" && isBarberAppointment && (
+                          {appointment.estado === "pendiente" && appointment.userRole === 'barber' && (
                             <>
                               <Button
                                 onClick={() => handleConfirmAppointment(appointment.id)}
