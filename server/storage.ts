@@ -849,17 +849,29 @@ export class DatabaseStorage implements IStorage {
             eq(appointments.estado, "pendiente"),
             eq(appointments.estado, "confirmada"),
             eq(appointments.estado, "próxima")
-          ),
-          // Check for time overlap - PostgreSQL syntax
-          and(
-            lte(appointments.fecha, appointmentEndTime),
-            gte(sql`${appointments.fecha} + INTERVAL '1 minute' * COALESCE(${appointments.totalDuration}, 60)`, appointmentDetails.fecha)
           )
         )
       );
 
-    if (existingAppointments.length > 0) {
-      throw new Error("Este horario ya está reservado. Por favor selecciona otro horario.");
+    // Check for time conflicts manually since SQL interval syntax is complex
+    const newStart = appointmentDetails.fecha.getTime();
+    const newEnd = newStart + totalDuration * 60000;
+    
+    for (const existing of existingAppointments) {
+      const existingStart = new Date(existing.fecha).getTime();
+      const existingDuration = existing.totalDuration || 60; // Default to 60 minutes
+      const existingEnd = existingStart + existingDuration * 60000;
+      
+      // Check if there's any overlap
+      const hasOverlap = (newStart < existingEnd && newEnd > existingStart);
+      
+      if (hasOverlap) {
+        const conflictTime = new Date(existing.fecha).toLocaleTimeString('es-ES', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+        throw new Error(`Este horario se solapa con una cita existente a las ${conflictTime}. Tu servicio de ${totalDuration} minutos requiere un espacio libre completo.`);
+      }
     }
 
     // Create the appointment
