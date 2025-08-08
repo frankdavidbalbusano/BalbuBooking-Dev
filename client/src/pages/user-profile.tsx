@@ -610,6 +610,7 @@ export default function UserProfile() {
         
         {/* Extra space for bottom navigation */}
         <div className="pb-6"></div>
+      </div>
       
       {/* Floating Booking Button for barberos/dueños when viewed by clients */}
       {user && user.id !== userProfile.id && user.rol === "cliente" && (userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
