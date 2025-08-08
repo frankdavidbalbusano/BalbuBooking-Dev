@@ -7,7 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
-import FollowButton from "@/components/follow-button";
+
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMemo } from "react";
 
@@ -271,42 +271,6 @@ export default function UserProfile() {
             </Button>
             
             <div className="flex items-center space-x-2">
-              {/* Follow Button - only show for other users when authenticated */}
-              {user && userProfile && user.id !== userProfile.id && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    console.log('🔄 Follow button clicked:', { 
-                      currentUser: user.id, 
-                      profileUser: userProfile.id, 
-                      isFollowing: isFollowingData 
-                    });
-                    try {
-                      requireAuth(() => {
-                        followMutation.mutate(userProfile.id);
-                      });
-                    } catch (error) {
-                      console.log("Authentication required");
-                    }
-                  }}
-                  disabled={followMutation.isPending}
-                  className={`p-2 rounded-full backdrop-blur-sm transition-colors hover:bg-white/20 ${
-                    isFollowingData 
-                      ? 'text-blue-400 hover:text-blue-300' 
-                      : 'text-white hover:text-white/80'
-                  }`}
-                >
-                  {followMutation.isPending ? (
-                    <div className="w-5 h-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  ) : isFollowingData ? (
-                    <UserMinus className="w-5 h-5" />
-                  ) : (
-                    <UserPlus className="w-5 h-5" />
-                  )}
-                </Button>
-              )}
-              
               <Button
                 variant="ghost"
                 size="sm"
@@ -625,52 +589,39 @@ export default function UserProfile() {
         )}
 
         {/* Action Buttons */}
-        {user && user.id !== userProfile.id && (
+        {user && user.id !== userProfile.id && user.rol === "cliente" && (userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
           <div className="grid grid-cols-2 gap-4 mb-6">
-            {user.rol === "cliente" && userProfile.rol === "barbero" ? (
-              // Client viewing barber profile - show booking and messaging
-              <>
-                <Button 
-                  className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 text-base font-semibold rounded-2xl"
-                  onClick={() => setLocation(`/book-appointment/${userId}`)}
-                >
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Reservar Cita
-                </Button>
-                <Button 
-                  className="bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
-                  onClick={() => setLocation(`/messages?userId=${userId}`)}
-                >
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  Mensaje
-                </Button>
-              </>
-            ) : (
-              // Any user viewing any other user - show follow button and message
-              <>
-                <FollowButton
-                  userId={userProfile.id}
-                  isFollowing={isFollowingData || false}
-                  onFollow={() => followMutation.mutate(userProfile.id)}
-                  disabled={followMutation.isPending}
-                  size="default"
-                  className="py-4 text-base font-semibold rounded-2xl"
-                />
-                <Button 
-                  className="bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
-                  onClick={() => setLocation(`/messages?userId=${userId}`)}
-                >
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  Mensaje
-                </Button>
-              </>
-            )}
+            <Button 
+              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 text-base font-semibold rounded-2xl"
+              onClick={() => setLocation(`/book-appointment/${userId}`)}
+            >
+              <Calendar className="w-5 h-5 mr-2" />
+              Reservar Cita
+            </Button>
+            <Button 
+              className="bg-white/10 hover:bg-white/20 text-white py-4 text-base font-semibold rounded-2xl backdrop-blur-xl border border-white/10"
+              onClick={() => setLocation(`/messages?userId=${userId}`)}
+            >
+              <MessageCircle className="w-5 h-5 mr-2" />
+              Mensaje
+            </Button>
           </div>
         )}
         
         {/* Extra space for bottom navigation */}
         <div className="pb-6"></div>
-      </div>
+      
+      {/* Floating Booking Button for barberos/dueños when viewed by clients */}
+      {user && user.id !== userProfile.id && user.rol === "cliente" && (userProfile.rol === "barbero" || userProfile.rol === "duenno") && (
+        <div className="fixed bottom-24 right-6 z-50">
+          <Button 
+            onClick={handleBookAppointment}
+            className="w-16 h-16 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white shadow-2xl hover:shadow-red-500/25 transition-all duration-300 hover:scale-110 border-2 border-white/20"
+          >
+            <Calendar className="w-8 h-8" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
