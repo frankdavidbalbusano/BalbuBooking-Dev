@@ -21,12 +21,12 @@ interface Business {
   id: string;
   nombre: string;
   direccion: string;
-  descripcion: string;
-  telefono: string;
+  description: string;
+  phone: string;
   tipoServicio: string;
   ofreceServicioDomicilio: boolean;
-  radioDomicilio: number;
-  imagen?: string;
+  radioCobertura: number;
+  logoUrl?: string;
 }
 
 interface Review {
@@ -42,7 +42,7 @@ interface UserProfile {
   id: string;
   nombre: string;
   email: string;
-  telefono: string;
+  phone: string;
   rol: "barbero" | "duenno" | "cliente";
   profileImageUrl?: string;
   especialidades?: string;
@@ -208,7 +208,7 @@ export default function UserProfile() {
               <div className="flex items-start space-x-4 mb-4">
                 <Avatar className="w-16 h-16">
                   <AvatarImage 
-                    src={userProfile.business.imagen} 
+                    src={userProfile.business.logoUrl} 
                     alt={userProfile.business.nombre} 
                     className="object-cover"
                   />
@@ -246,7 +246,7 @@ export default function UserProfile() {
           <div className="glass-card p-6">
             <h3 className="text-lg font-semibold text-white mb-3">Acerca de</h3>
             <p className="text-white/80 leading-relaxed">
-              {userProfile.business?.descripcion || 
+              {userProfile.business?.description || 
                userProfile.especialidades || 
                `Especializado en cortes clásicos y estilos modernos con ${userProfile.experiencia || "más de 10"} años de experiencia.`}
             </p>
