@@ -18,18 +18,51 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 
+interface Business {
+  id: string;
+  nombre: string;
+  descripcion?: string;
+  direccion?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  logoUrl?: string;
+  imagen?: string;
+  tipoServicio?: string;
+  servicioADomicilio?: boolean;
+  radioCobertura?: number;
+  workingHours?: { start: string; end: string };
+  workingDays?: string[];
+  latitude?: number;
+  longitude?: number;
+  duennoId?: string;
+}
+
+interface Barber {
+  id: string;
+  userId: string;
+  businessId: string;
+  userName: string;
+  userAvatar?: string;
+  rating: number;
+  totalReviews: number;
+  isAvailable: boolean;
+  especialidades?: string;
+}
+
 export default function BusinessDetail() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
 
-  const { data: business, isLoading } = useQuery({
-    queryKey: ["/api/businesses", id],
+  const { data: business, isLoading } = useQuery<Business>({
+    queryKey: [`/api/businesses/${id}`],
+    enabled: !!id,
   });
 
-  const { data: barbers = [] } = useQuery({
-    queryKey: ["/api/businesses", id, "barbers"],
-    enabled: !!id,
-  }) as { data: any[] };
+  const { data: barbers = [] } = useQuery<Barber[]>({
+    queryKey: [`/api/businesses/${id}/barbers`],
+    enabled: !!id && !!business,
+  });
 
   // Format working hours display
   const formatWorkingHours = (workingHours: any) => {
@@ -100,7 +133,7 @@ export default function BusinessDetail() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="text-lg font-semibold text-white">
-          {(business as any)?.nombre || "Negocio"}
+          {business?.nombre || "Negocio"}
         </h1>
       </div>
 
@@ -183,7 +216,7 @@ export default function BusinessDetail() {
           
           {barbers.length > 0 ? (
             <div className="space-y-3">
-              {barbers.map((barber: any) => (
+              {barbers.map((barber) => (
                 <div 
                   key={barber.id}
                   className="glass-card p-4 rounded-2xl cursor-pointer hover:bg-white/10 transition-colors"
@@ -215,7 +248,7 @@ export default function BusinessDetail() {
                       </div>
                       
                       <p className="text-sm text-white/70">
-                        {barber.especialidades || 'Corte, Barba'}
+                        {barber.especialidades || barber.specialties?.join(', ') || 'Corte, Barba'}
                       </p>
                     </div>
                   </div>
