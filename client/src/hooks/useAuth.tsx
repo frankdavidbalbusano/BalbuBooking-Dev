@@ -1,226 +1,114 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useToast } from "./use-toast";
+import { apiRequest } from "../lib/queryClient";
 
 interface User {
-  id: string;
-  nombre: string;
+  id: number;
+  username: string;
   email: string;
-  telefono?: string;
+  nombre: string;
   rol: string;
-  profileImageUrl?: string;
-  followersCount?: number;
-  followingCount?: number;
+  profileImage?: string;
+  estado?: string;
+  telefono?: string;
+  fechaRegistro?: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (userData: any) => Promise<void>;
+  login: (credentials: { email: string; password: string }) => Promise<void>;
   logout: () => void;
-  isAuthenticated: boolean;
+  register: (userData: any) => Promise<void>;
   isLoading: boolean;
+  isAuthenticated: boolean;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | null>(null);
 
-// API functions
-const authApi = {
-  getCurrentUser: async (): Promise<User | null> => {
-    const sessionId = localStorage.getItem('sessionId');
-    if (!sessionId) return null;
-    
-    const response = await fetch('/api/auth/user', {
-      headers: {
-        'x-session-id': sessionId,
-        'Content-Type': 'application/json',
-      },
-    });
-    
-    if (!response.ok) {
-      if (response.status === 401) {
-        localStorage.removeItem('sessionId');
-        localStorage.removeItem('user');
-        return null;
-      }
-      throw new Error('Failed to fetch user');
-    }
-    
-    return response.json();
-  },
-
-  login: async (email: string, password: string) => {
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Login failed');
-    }
-    
-    return response.json();
-  },
-
-  register: async (userData: any) => {
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData),
-    });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Registration failed');
-    }
-    
-    return response.json();
-  },
-
-  logout: async () => {
-    const sessionId = localStorage.getItem('sessionId');
-    if (sessionId) {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: {
-          'x-session-id': sessionId,
-          'Content-Type': 'application/json',
-        },
-      });
-    }
-  },
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 };
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
-  // Check for existing session on mount
-  useEffect(() => {
-    const sessionId = localStorage.getItem('sessionId');
-    const savedUser = localStorage.getItem('user');
-    
-    if (sessionId && savedUser) {
-      try {
-        setIsAuthenticated(true);
-      } catch (error) {
-        console.error('Error parsing saved user:', error);
-        localStorage.removeItem('sessionId');
-        localStorage.removeItem('user');
-      }
-    }
-  }, []);
-
-  // Get current user query
-  const { 
-    data: user, 
-    isLoading, 
-    error 
-  } = useQuery({
-    queryKey: ['/api/auth/user'],
-    enabled: isAuthenticated,
+  // Query for current user
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["/api/auth/user"],
+    queryFn: () => apiRequest("/api/auth/user"),
+    enabled: true,
     retry: false,
+    staleTime: 5 * 60 * 1000,
   });
-
-  // Handle auth errors
-  useEffect(() => {
-    if (error) {
-      console.error('Auth error:', error);
-      setIsAuthenticated(false);
-      localStorage.removeItem('sessionId');
-      localStorage.removeItem('user');
-    }
-  }, [error]);
 
   // Login mutation
   const loginMutation = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) =>
-      authApi.login(email, password),
+    mutationFn: (credentials: { email: string; password: string }) =>
+      apiRequest("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(credentials),
+      }),
     onSuccess: (data) => {
-      localStorage.setItem('sessionId', data.sessionId);
-      localStorage.setItem('user', JSON.stringify(data.user));
       setIsAuthenticated(true);
-      queryClient.invalidateQueries();
-      toast({
-        title: "¡Bienvenido!",
-        description: "Has iniciado sesión correctamente",
-      });
+      queryClient.setQueryData(["/api/auth/user"], data.user);
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     },
-    onError: (error: Error) => {
-      toast({
-        title: "Error al iniciar sesión",
-        description: error.message,
-        variant: "destructive",
-      });
+    onError: (error) => {
+      setIsAuthenticated(false);
+      console.error("Login error:", error);
     },
   });
 
   // Register mutation
   const registerMutation = useMutation({
-    mutationFn: authApi.register,
+    mutationFn: (userData: any) =>
+      apiRequest("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(userData),
+      }),
     onSuccess: (data) => {
-      localStorage.setItem('sessionId', data.sessionId);
-      localStorage.setItem('user', JSON.stringify(data.user));
       setIsAuthenticated(true);
-      queryClient.invalidateQueries();
-      toast({
-        title: "¡Cuenta creada!",
-        description: "Te has registrado exitosamente",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error al registrarse",
-        description: error.message,
-        variant: "destructive",
-      });
+      queryClient.setQueryData(["/api/auth/user"], data.user);
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     },
   });
 
-  const login = async (email: string, password: string) => {
-    await loginMutation.mutateAsync({ email, password });
+  // Logout function
+  const logout = async () => {
+    try {
+      await apiRequest("/api/auth/logout", { method: "POST" });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setIsAuthenticated(false);
+      queryClient.clear();
+      queryClient.removeQueries();
+    }
   };
 
-  const register = async (userData: any) => {
-    await registerMutation.mutateAsync(userData);
-  };
+  // Update authentication state when user data changes
+  useEffect(() => {
+    if (user && user.id) {
+      setIsAuthenticated(true);
+    } else {
+      setIsAuthenticated(false);
+    }
+  }, [user]);
 
-  const logout = () => {
-    authApi.logout().catch(console.error);
-    localStorage.removeItem('sessionId');
-    localStorage.removeItem('user');
-    setIsAuthenticated(false);
-    queryClient.clear();
-    toast({
-      title: "Sesión cerrada",
-      description: "Has cerrado sesión correctamente",
-    });
-  };
-
-  const contextValue: AuthContextType = {
+  const value: AuthContextType = {
     user: user || null,
-    login,
-    register,
+    login: loginMutation.mutateAsync,
     logout,
-    isAuthenticated,
+    register: registerMutation.mutateAsync,
     isLoading: isLoading || loginMutation.isPending || registerMutation.isPending,
+    isAuthenticated,
   };
 
-  return (
-    <AuthContext.Provider value={contextValue}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
-}
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};

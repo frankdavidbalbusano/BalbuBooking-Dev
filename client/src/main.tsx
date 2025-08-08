@@ -6,30 +6,22 @@ import './index.css';
 
 // Capacitor initialization with proper error handling
 import { Capacitor } from '@capacitor/core';
-import { initializeMobileUtils, cleanupMobileUtils } from './utils/mobile';
 
 // Initialize Capacitor only if in native app
 if (Capacitor.isNativePlatform()) {
   console.log('🚀 Running in native platform:', Capacitor.getPlatform());
-  initializeMobileUtils();
 } else {
   console.log('🌐 Running in web platform');
 }
-
-// Cleanup on page unload
-window.addEventListener('beforeunload', () => {
-  if (Capacitor.isNativePlatform()) {
-    cleanupMobileUtils();
-  }
-});
 
 // Global error handler for unhandled promise rejections
 window.addEventListener('unhandledrejection', (event) => {
   console.error('Unhandled promise rejection:', event.reason);
   
   // Handle specific query errors gracefully
-  if (event.reason?.message?.includes('No queryFn')) {
-    console.warn('Query function missing - this will be handled by the default queryFn');
+  if (event.reason?.message?.includes('No queryFn') || 
+      event.reason?.message?.includes('queryFn')) {
+    console.warn('Query function error handled gracefully');
     event.preventDefault();
     return;
   }
@@ -38,6 +30,13 @@ window.addEventListener('unhandledrejection', (event) => {
   if (event.reason?.message?.includes('Session expired') || 
       event.reason?.message?.includes('401')) {
     console.warn('Auth error handled');
+    event.preventDefault();
+    return;
+  }
+  
+  // Handle SW registration errors
+  if (event.reason?.message?.includes('SW registration')) {
+    console.warn('Service Worker registration error handled');
     event.preventDefault();
     return;
   }
@@ -52,7 +51,8 @@ window.addEventListener('error', (event) => {
   
   // Don't crash the app for known issues
   if (event.error?.message?.includes('queryFn') || 
-      event.error?.message?.includes('SW registration')) {
+      event.error?.message?.includes('SW registration') ||
+      event.error?.message?.includes('apiRequest')) {
     event.preventDefault();
   }
 });
