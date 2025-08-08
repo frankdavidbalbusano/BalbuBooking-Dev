@@ -117,37 +117,8 @@ export default function InstagramCommentsPanel({
     };
   }, [isOpen]);
 
-  // WebSocket listener for real-time comment updates
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleCommentUpdate = (data: any) => {
-      if (data.postId === postId) {
-        // Refresh comments when a new comment is added/updated
-        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      }
-    };
-
-    // Listen for WebSocket messages about comments
-    const handleMessage = (event: MessageEvent) => {
-      const message = JSON.parse(event.data);
-      if (message.type === 'post_commented' || message.type === 'comment_liked' || message.type === 'comment_unliked' || message.type === 'comment_replied' || message.type === 'comment_updated') {
-        handleCommentUpdate(message.data);
-      }
-    };
-
-    // Add event listener if WebSocket exists
-    if (typeof window !== 'undefined' && window.WebSocket) {
-      window.addEventListener('message', handleMessage);
-    }
-
-    return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('message', handleMessage);
-      }
-    };
-  }, [isOpen, postId, queryClient]);
+  // The WebSocket updates are handled automatically by the useWebSocket hook
+  // in the main App component and will invalidate queries when comments are added
 
   const handleTouchStart = (e: React.TouchEvent) => {
     // Don't handle touch events on input/form elements

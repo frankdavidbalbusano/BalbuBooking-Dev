@@ -81,6 +81,7 @@ export function useWebSocket() {
           case 'post_commented':
           case 'post_created':
           case 'comment_replied':
+
             // Immediately invalidate comments for real-time update
             if (message.data.postId) {
               queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
@@ -91,6 +92,7 @@ export function useWebSocket() {
 
           case 'comment_liked':
           case 'comment_unliked':
+
             // Real-time comment like updates - refresh comments for the post
             if (message.data.postId) {
               queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
