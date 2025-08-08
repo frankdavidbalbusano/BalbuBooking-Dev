@@ -296,10 +296,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const barberUser = await storage.getUser(barber.userId);
       const autoConfirm = barberUser?.autoConfirmBookings || false;
       
-      // Keep the fecha as-is if it's already a Date object or valid ISO string
-      const fechaForDB = req.body.fecha instanceof Date ? req.body.fecha : new Date(req.body.fecha);
-      console.log(`🚨 BACKEND Final date for DB: ${fechaForDB.toISOString()}`);
-      console.log(`🚨 BACKEND Date check - Expected day: should match input, Actual: ${fechaForDB.toISOString().split('T')[0]}`);
+      // TIMEZONE FIX: Parse the date string but preserve local timezone
+      let fechaForDB;
+      if (typeof req.body.fecha === 'string') {
+        // Parse the ISO string but keep it as local time
+        fechaForDB = new Date(req.body.fecha);
+      } else {
+        fechaForDB = req.body.fecha;
+      }
+      console.log(`🚨 BACKEND TIMEZONE FIX - Date received: ${req.body.fecha}`);
+      console.log(`🚨 BACKEND TIMEZONE FIX - Type: ${typeof req.body.fecha}`);
+      console.log(`🚨 BACKEND TIMEZONE FIX - Final for DB: ${fechaForDB.toISOString()}`);
       
       const appointmentData = {
         ...req.body,

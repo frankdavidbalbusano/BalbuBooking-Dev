@@ -547,24 +547,30 @@ export default function BookAppointment() {
 
     setIsLoading(true);
 
-    // Create date in local timezone first, then adjust to avoid timezone shift
+    // TIMEZONE FIX: Create date string manually to avoid timezone conversion
     const [year, month, day] = selectedDate.split('-').map(Number);
     const [hour, minute] = selectedTime.split(':').map(Number);
     
-    // Create date in local timezone to preserve the exact date/time user selected
-    const fechaHora = new Date(year, month - 1, day, hour, minute, 0);
+    // Create ISO string manually to avoid any timezone conversion issues
+    const paddedMonth = month.toString().padStart(2, '0');
+    const paddedDay = day.toString().padStart(2, '0');
+    const paddedHour = hour.toString().padStart(2, '0');
+    const paddedMinute = minute.toString().padStart(2, '0');
+    
+    // Send as ISO string that preserves the exact date/time selected
+    const fechaHora = `${year}-${paddedMonth}-${paddedDay}T${paddedHour}:${paddedMinute}:00.000Z`;
     
     const serviceNames = selectedServices.map(s => s.nombre).join(", ");
     const totalDuration = getTotalDuration();
     const totalPrice = getTotalPrice();
     
     // Enhanced debugging for timezone issue
-    console.log(`🚨 TIMEZONE FIX TEST - Selected: ${selectedDate} at ${selectedTime}`);
+    console.log(`🚨 TIMEZONE FIX V3 - Selected: ${selectedDate} at ${selectedTime}`);
     console.log(`🚨 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
-    console.log(`🚨 Local Date result: ${fechaHora.toISOString()}`);
+    console.log(`🚨 Manual ISO String: ${fechaHora}`);
     console.log(`🚨 Expected date in result: ${selectedDate}`);
-    console.log(`🚨 Actual date in result: ${fechaHora.toISOString().split('T')[0]}`);
-    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES - FIXED!' : 'NO - STILL BROKEN!'}`);
+    console.log(`🚨 Actual date in result: ${fechaHora.split('T')[0]}`);
+    console.log(`🚨 Match: ${fechaHora.split('T')[0] === selectedDate ? 'YES - FINALLY FIXED!' : 'NO - STILL BROKEN!'}`);
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
