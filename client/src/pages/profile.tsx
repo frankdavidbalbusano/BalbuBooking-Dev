@@ -224,15 +224,14 @@ export default function Profile() {
   };
 
   return (
-    <div className="pb-20">
+    <div className="min-h-screen premium-gradient pb-20">
       {/* Header */}
-      <div className="premium-post-card border-b border-border px-6 py-4">
+      <div className="glass-card border-b border-white/10 px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="font-semibold text-lg text-foreground">Mi Perfil</h1>
+          <h1 className="font-semibold text-lg text-white">Mi Perfil</h1>
           <div className="flex items-center space-x-2">
             <Button 
               onClick={() => {
-                console.log("Moderación button clicked");
                 setShowModerationModal(true);
               }}
               variant="outline" 
@@ -250,13 +249,22 @@ export default function Profile() {
               <Edit className="w-4 h-4 mr-2" />
               Editar
             </Button>
+            <Button 
+              onClick={handleLogout}
+              variant="outline" 
+              size="sm"
+              className="bg-red-600 border-red-600 text-white hover:bg-red-700"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Salir
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="px-6 py-6 space-y-6">
+      <div className="p-6 space-y-6">
         {/* Profile Header with Background */}
-        <div className="relative min-h-[300px] premium-post-card overflow-hidden">
+        <div className="relative min-h-[300px] glass-card overflow-hidden">
           {/* Background Image for Barbers/Owners */}
           {(user?.rol === "barbero" || user?.rol === "duenno") ? (
             <>
@@ -347,65 +355,53 @@ export default function Profile() {
         {/* Additional Stats - Only for clients */}
         {user?.rol === "cliente" && (
           <div className="grid grid-cols-2 gap-4">
-            <Card className="premium-post-card">
-              <CardContent className="p-4 text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <Calendar className="w-5 h-5 text-primary mr-2" />
-                </div>
-                <p className="text-2xl font-bold text-foreground">{profileStats.totalAppointments}</p>
-                <p className="text-sm text-muted-foreground">Citas realizadas</p>
-              </CardContent>
-            </Card>
+            <div className="glass-card p-4 text-center">
+              <div className="flex items-center justify-center mb-2">
+                <Calendar className="w-5 h-5 text-blue-400 mr-2" />
+              </div>
+              <p className="text-2xl font-bold text-white">{profileStats.totalAppointments}</p>
+              <p className="text-sm text-white/70">Citas realizadas</p>
+            </div>
             
-            <Card 
-              className="premium-post-card cursor-pointer hover:bg-muted transition-colors"
+            <div 
+              className="glass-card cursor-pointer hover:bg-white/10 transition-colors p-4 text-center"
               onClick={() => setShowFollowingModal(true)}
             >
-              <CardContent className="p-4 text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <Users className="w-5 h-5 text-primary mr-2" />
-                </div>
-                <p className="text-2xl font-bold text-foreground">{following.length}</p>
-                <p className="text-sm text-muted-foreground">Siguiendo</p>
-              </CardContent>
-            </Card>
+              <div className="flex items-center justify-center mb-2">
+                <Users className="w-5 h-5 text-blue-400 mr-2" />
+              </div>
+              <p className="text-2xl font-bold text-white">{following.length}</p>
+              <p className="text-sm text-white/70">Siguiendo</p>
+            </div>
           </div>
         )}
 
 
 
         {/* Bio */}
-        <Card className="premium-post-card">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <User className="w-5 h-5 text-primary" />
-              <span>Acerca de mí</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-foreground">{profileData.bio}</p>
-          </CardContent>
-        </Card>
+        <div className="glass-card p-6">
+          <h3 className="flex items-center space-x-2 text-lg font-semibold text-white mb-4">
+            <User className="w-5 h-5 text-blue-400" />
+            <span>Acerca de mí</span>
+          </h3>
+          <p className="text-white/80">{profileData.bio}</p>
+        </div>
 
         {/* Specialties - Only for barbers and owners */}
         {user?.rol !== "cliente" && profileData.specialties.length > 0 && (
-          <Card className="premium-post-card">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Star className="w-5 h-5 text-primary" />
-                <span>Especialidades</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {profileData.specialties.map((specialty, index) => (
-                  <Badge key={index} variant="outline" className="border-primary/20 text-primary">
-                    {specialty}
-                  </Badge>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="glass-card p-6">
+            <h3 className="flex items-center space-x-2 text-lg font-semibold text-white mb-4">
+              <Star className="w-5 h-5 text-yellow-400" />
+              <span>Especialidades</span>
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {profileData.specialties.map((specialty, index) => (
+                <Badge key={index} variant="outline" className="border-white/20 text-white bg-white/10">
+                  {specialty}
+                </Badge>
+              ))}
+            </div>
+          </div>
         )}
 
         {/* Panel de Proveedor - Only for barbers and business owners */}
