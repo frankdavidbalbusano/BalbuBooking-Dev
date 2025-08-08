@@ -545,14 +545,14 @@ export default function BookAppointment() {
     // Create date in UTC to avoid timezone shifts
     const fechaHora = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
     
+    const serviceNames = selectedServices.map(s => s.nombre).join(", ");
+    const totalDuration = getTotalDuration();
+    const totalPrice = getTotalPrice();
+    
     // Date logging for debugging timezone issues
     console.log(`🔍 Creating appointment: ${selectedDate} at ${selectedTime} -> ${fechaHora.toISOString()}`);
     console.log(`🔍 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     console.log(`🔍 Selected services:`, selectedServices.map(s => `${s.nombre} (${s.duracionMin}min)`));
-    
-    const serviceNames = selectedServices.map(s => s.nombre).join(", ");
-    const totalDuration = getTotalDuration();
-    const totalPrice = getTotalPrice();
     
     const appointmentData = {
       barberId: userId,
@@ -569,8 +569,18 @@ export default function BookAppointment() {
       totalDuration: totalDuration
     };
 
-    bookAppointmentMutation.mutate(appointmentData);
-    setIsLoading(false);
+    try {
+      await bookAppointmentMutation.mutateAsync(appointmentData);
+    } catch (error) {
+      console.error('❌ Error creating appointment:', error);
+      toast({
+        title: "Error al crear la cita",
+        description: "Hubo un problema al crear tu cita. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (barberLoading) {
