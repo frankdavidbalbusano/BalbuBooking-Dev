@@ -550,13 +550,14 @@ export default function BookAppointment() {
     const totalDuration = getTotalDuration();
     const totalPrice = getTotalPrice();
     
-    // Date logging for debugging timezone issues
-    console.log(`🔍 Creating appointment: ${selectedDate} at ${selectedTime} -> ${fechaHora.toISOString()}`);
-    console.log(`🔍 Date details: Local=${fechaHora.toLocaleString()}, UTC=${fechaHora.toISOString()}`);
-    console.log(`🔍 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
-    console.log(`🔍 Timezone offset: ${fechaHora.getTimezoneOffset()} minutes`);
-    console.log(`🔍 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
-    console.log(`🔍 Selected services:`, selectedServices.map(s => `${s.nombre} (${s.duracionMin}min)`));
+    // Enhanced debugging for timezone issue
+    console.log(`🚨 TIMEZONE DEBUG - Selected: ${selectedDate} at ${selectedTime}`);
+    console.log(`🚨 Date components: year=${year}, month=${month}, day=${day}, hour=${hour}, minute=${minute}`);
+    console.log(`🚨 Date.UTC result: ${fechaHora.toISOString()}`);
+    console.log(`🚨 Expected date in result: ${selectedDate}`);
+    console.log(`🚨 Actual date in result: ${fechaHora.toISOString().split('T')[0]}`);
+    console.log(`🚨 Match: ${fechaHora.toISOString().split('T')[0] === selectedDate ? 'YES' : 'NO - TIMEZONE ISSUE!'}`);
+    console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
       barberId: userId,
