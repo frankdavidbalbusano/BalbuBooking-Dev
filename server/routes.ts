@@ -1829,8 +1829,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const targetUserId = barberId || userId; // Support both parameters for backwards compatibility
         posts = await storage.getPostsByBarber(targetUserId as string, currentUserId);
         
-        // Apply moderation filtering if user is authenticated
-        if (currentUserId) {
+        // Only apply moderation filtering for general browsing, NOT for MyFeed (user's own posts)
+        if (currentUserId && targetUserId !== currentUserId) {
           posts = await storage.getFilteredPosts(currentUserId, posts);
         }
         
@@ -3765,6 +3765,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const block = await storage.createBlock(blockerId, blockedId);
+      
+      // Broadcast block event for real-time updates
+      broadcastUpdate("user_blocked", { blockerId, blockedId });
+      
       res.json({ message: "User blocked successfully", block });
     } catch (error) {
       console.error("Error blocking user:", error);
@@ -3778,6 +3782,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const blockerId = req.user!.id;
       
       await storage.removeBlock(blockerId, blockedId);
+      
+      // Broadcast unblock event for real-time updates
+      broadcastUpdate("user_unblocked", { blockerId, blockedId });
+      
       res.json({ message: "User unblocked successfully" });
     } catch (error) {
       console.error("Error unblocking user:", error);

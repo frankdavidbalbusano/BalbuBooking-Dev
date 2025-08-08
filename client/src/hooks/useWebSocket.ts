@@ -104,6 +104,14 @@ export function useWebSocket() {
             }
             break;
             
+          case 'user_blocked':
+          case 'user_unblocked':
+            // Update posts feed immediately when user is blocked/unblocked
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/moderation/blocks'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/moderation/restrictions'] });
+            break;
+            
           case 'message_sent':
             // Add new message directly to cache for instant display
             if (message.data.conversationId) {
