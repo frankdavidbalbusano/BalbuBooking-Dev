@@ -64,6 +64,7 @@ Comprehensive relational schema including:
 - **Moderation System**: Complete implementation with modal tabs (Bloqueados, Ocultos, Reportados), red moderation button in profile, undo functionality, and cache invalidation after user actions
 - **Chat Logic Confirmed**: Chat creation occurs ONLY after appointment confirmation (automatic if autoConfirmBookings: true, or manual confirmation by barber) - USER REPEATEDLY CONFIRMED THIS UNDERSTANDING
 - **Critical Security Fix (Aug 8, 2025)**: Fixed appointment button visibility logic in both appointments.tsx and calendar-timeline.tsx - confirm/reject buttons now ONLY appear when userRole === 'barber', preventing clients from accessing barber-only actions. Also corrected confirmed appointment colors to green across all components.
+- **Booking Flow Redesign (Aug 8, 2025)**: Implemented new consecutive slots logic - users must select services FIRST, then system calculates and shows only available time slots that can accommodate the complete service duration. For 45-min services, system requires 2 consecutive 30-min slots. Fixed frontend-backend data mismatch by using both total_duration (DB) and totalDuration (API) formats. Added comprehensive logging for slot calculations and debugging.
 
 #### Multi-Role User System
 - **Cliente**: Search, book services, leave reviews, follow barbers.

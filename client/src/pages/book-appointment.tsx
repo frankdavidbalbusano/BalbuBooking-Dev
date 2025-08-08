@@ -198,10 +198,15 @@ export default function BookAppointment() {
   const getAvailableTimesForDate = (dateString: string) => {
     const times: string[] = [];
     const workingHours = getBarberWorkingHours();
-    const totalDuration = getTotalDuration() || 30; // Use 30 minutes as default if no services selected
+    const totalDuration = getTotalDuration();
     
-    // Always show available times, even if no services selected yet
-    // This allows users to see availability before selecting services
+    // Don't show times if no services selected
+    if (selectedServices.length === 0) {
+      return times;
+    }
+    
+    // Only show available times after services are selected
+    // Calculate consecutive 30-minute slots needed for the total duration
     
     // Parse start and end times from barber's working hours
     const [startHour, startMinute] = workingHours.start.split(':').map(Number);
@@ -300,6 +305,109 @@ export default function BookAppointment() {
     }
     
     return times;
+  };
+
+  // New function to calculate available times considering consecutive slots
+  const getConsecutiveAvailableSlots = (dateString: string) => {
+    const totalDuration = getTotalDuration();
+    
+    // Don't show times if no services selected
+    if (selectedServices.length === 0) {
+      return [];
+    }
+    
+    const workingHours = getBarberWorkingHours();
+    const [startHour, startMinute] = workingHours.start.split(':').map(Number);
+    const [endHour, endMinute] = workingHours.end.split(':').map(Number);
+    
+    // Calculate how many 30-minute slots are needed
+    const slotsNeeded = Math.ceil(totalDuration / 30);
+    
+    // Generate all possible 30-minute slots within working hours
+    const allSlots: string[] = [];
+    let currentHour = startHour;
+    let currentMinute = startMinute;
+    
+    // If this is today, start from current time or later
+    const now = new Date();
+    const isToday = dateString === now.toISOString().split('T')[0];
+    
+    if (isToday) {
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      let nextAvailableTime = currentHour * 60 + currentMinute;
+      
+      if (currentTime > nextAvailableTime) {
+        const nextSlot = Math.ceil(currentTime / 30) * 30;
+        currentHour = Math.floor(nextSlot / 60);
+        currentMinute = nextSlot % 60;
+      }
+    }
+    
+    // Generate all 30-minute slots
+    while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+      allSlots.push(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+      
+      currentMinute += 30;
+      if (currentMinute >= 60) {
+        currentMinute = 0;
+        currentHour += 1;
+      }
+    }
+    
+    // Get booked slots for this date
+    const bookedSlots = new Set<string>();
+    
+    existingAppointments
+      .filter((apt: any) => {
+        const aptDate = new Date(apt.fecha);
+        const checkDate = new Date(dateString);
+        return aptDate.toDateString() === checkDate.toDateString() && 
+               (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
+      })
+      .forEach((apt: any) => {
+        const aptDate = new Date(apt.fecha);
+        const aptDuration = apt.total_duration || apt.totalDuration || apt.serviceDuration || 30;
+        const aptStartTime = aptDate.getHours() * 60 + aptDate.getMinutes();
+        const aptSlotsNeeded = Math.ceil(aptDuration / 30);
+        
+        // Mark all slots this appointment uses
+        for (let i = 0; i < aptSlotsNeeded; i++) {
+          const slotTime = aptStartTime + (i * 30);
+          const slotHour = Math.floor(slotTime / 60);
+          const slotMinute = slotTime % 60;
+          const slotString = `${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`;
+          bookedSlots.add(slotString);
+        }
+      });
+    
+    // Find available start times where we have enough consecutive slots
+    const availableStartTimes: string[] = [];
+    
+    console.log(`🎯 CONSECUTIVE SLOTS CALCULATION for ${dateString}:`);
+    console.log(`🎯 Total duration: ${totalDuration} min, Slots needed: ${slotsNeeded}`);
+    console.log(`🎯 All slots (${allSlots.length}):`, allSlots);
+    console.log(`🎯 Booked slots (${bookedSlots.size}):`, Array.from(bookedSlots));
+    
+    for (let i = 0; i <= allSlots.length - slotsNeeded; i++) {
+      const startSlot = allSlots[i];
+      let canBook = true;
+      
+      // Check if we have enough consecutive available slots
+      for (let j = 0; j < slotsNeeded; j++) {
+        if (bookedSlots.has(allSlots[i + j])) {
+          canBook = false;
+          break;
+        }
+      }
+      
+      if (canBook) {
+        availableStartTimes.push(startSlot);
+        console.log(`✅ Available slot found: ${startSlot} (needs ${slotsNeeded} consecutive slots)`);
+      }
+    }
+    
+    console.log(`🎯 Final available start times (${availableStartTimes.length}):`, availableStartTimes);
+    return availableStartTimes;
   };
 
   // Generate available times and booked times for display
@@ -404,10 +512,10 @@ export default function BookAppointment() {
     };
   };
 
-  // Generate available times based on barber's working hours, filtering out booked slots
+  // Generate available times based on barber's working hours and selected services duration
   const getAvailableTimes = () => {
-    if (!selectedDate) return [];
-    return getTimesForDate(selectedDate).availableTimes;
+    if (!selectedDate || selectedServices.length === 0) return [];
+    return getConsecutiveAvailableSlots(selectedDate);
   };
 
   const formatTime = (time: string) => {
@@ -616,8 +724,8 @@ export default function BookAppointment() {
           <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Fecha</h3>
           <p className="text-sm text-gray-300 mb-4">
             {selectedServices.length === 0 
-              ? "Primero selecciona un servicio para ver la disponibilidad exacta"
-              : "Los días en gris no están disponibles o no son días laborables"
+              ? "Primero selecciona servicios para ver la disponibilidad exacta"
+              : `Horarios calculados para ${getTotalDuration()} min (${Math.ceil(getTotalDuration() / 30)} slots de 30min)`
             }
           </p>
             <div className="flex space-x-3 overflow-x-auto pb-2">
@@ -648,12 +756,12 @@ export default function BookAppointment() {
             </div>
         </div>
 
-        {/* Select Time */}
-        {selectedDate && (
+        {/* Select Time - Only show when services are selected */}
+        {selectedDate && selectedServices.length > 0 && (
           <div>
             <h3 className="text-lg font-semibold text-white mb-2">Seleccionar Hora</h3>
             <p className="text-sm text-gray-300 mb-4">
-              Duración total: {getTotalDuration()} minutos. Los horarios mostrados consideran el tiempo completo necesario.
+              Duración total: {getTotalDuration()} min. Solo se muestran horarios con {Math.ceil(getTotalDuration() / 30)} slots consecutivos disponibles.
             </p>
             
             {/* Color legend */}
@@ -674,34 +782,34 @@ export default function BookAppointment() {
             
             <div className="grid grid-cols-3 gap-3">
               {(() => {
-                const timeData = getTimesForDate(selectedDate);
+                const availableTimes = getConsecutiveAvailableSlots(selectedDate);
                 
-                return timeData.allTimes?.map((time) => {
-                  const isBooked = timeData.bookedTimes?.includes(time) || false;
-                  const isAvailable = !isBooked;
-                  
+                if (availableTimes.length === 0) {
                   return (
-                    <button
-                      key={time}
-                      onClick={() => isAvailable ? setSelectedTime(time) : null}
-                      disabled={!isAvailable}
-                      className={`p-3 rounded-lg border text-sm font-medium relative backdrop-blur-sm ${
-                        isBooked
-                          ? "bg-gray-500/20 text-gray-400 border-gray-500/30 cursor-not-allowed opacity-60"
-                          : selectedTime === time
-                          ? "bg-white/20 text-white border-white/40"
-                          : "bg-white/10 text-gray-300 border-white/20 hover:bg-white/15"
-                      }`}
-                    >
-                      {formatTime(time)}
-                      {isBooked && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-0.5 h-6 bg-gray-400 rotate-45 transform"></div>
-                        </div>
-                      )}
-                    </button>
+                    <div className="col-span-3 text-center p-4 bg-orange-500/20 border border-orange-500/30 rounded-lg">
+                      <p className="text-orange-200 text-sm">
+                        No hay horarios disponibles para servicios de {getTotalDuration()} minutos.
+                      </p>
+                      <p className="text-orange-300 text-xs mt-2">
+                        Se requieren {Math.ceil(getTotalDuration() / 30)} slots consecutivos de 30 minutos.
+                      </p>
+                    </div>
                   );
-                });
+                }
+                
+                return availableTimes.map((time) => (
+                  <button
+                    key={time}
+                    onClick={() => setSelectedTime(time)}
+                    className={`p-3 rounded-lg border text-sm font-medium relative backdrop-blur-sm ${
+                      selectedTime === time
+                        ? "bg-white/20 text-white border-white/40"
+                        : "bg-white/10 text-gray-300 border-white/20 hover:bg-white/15"
+                    }`}
+                  >
+                    {formatTime(time)}
+                  </button>
+                ));
               })()}
             </div>
             
