@@ -87,10 +87,10 @@ export default function Home() {
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
-  // Query to get users the current user is following - controlled refresh
+  // Query to get users the current user is following - only if authenticated
   const { data: followingData = [] } = useQuery({
     queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id, // Keep enabled to ensure proper initial load
+    enabled: !!user?.id && isAuthenticated, // Only if authenticated
     staleTime: 5 * 60 * 1000, // 5 minutes stale time to avoid constant refetching
     refetchOnMount: 'always', // Force fresh fetch on mount
   });
@@ -169,9 +169,12 @@ export default function Home() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const handleLike = async (postId: string) => {
-    requireAuth(() => {
-      performLike(postId);
-    }, "Para dar like a las publicaciones necesitas una cuenta");
+    // Check authentication first
+    if (!isAuthenticated) {
+      requireAuth();
+      return;
+    }
+    performLike(postId);
   };
 
   const performLike = async (postId: string) => {

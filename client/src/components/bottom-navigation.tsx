@@ -6,7 +6,42 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
 
-  const navItems = [
+  // Navigation items - showing based on authentication status
+  const navItems = isAuthenticated ? [
+    // Authenticated navigation - full app
+    {
+      icon: Home,
+      label: "Inicio",
+      path: "/",
+      showForAll: true,
+    },
+    {
+      icon: Search,
+      label: "Buscar", 
+      path: "/search",
+      showForAll: true,
+    },
+    {
+      icon: Calendar,
+      label: "Citas",
+      path: "/appointments",
+      showForAll: false,
+    },
+    {
+      icon: BarChart3,
+      label: "Dashboard",
+      path: "/dashboard",
+      showForAll: false,
+      restrictedRoles: ["barbero", "duenno"],
+    },
+    {
+      icon: User,
+      label: "Perfil",
+      path: "/profile",
+      showForAll: true,
+    },
+  ] : [
+    // Non-authenticated navigation - limited app
     {
       icon: Home,
       label: "Inicio",
@@ -16,26 +51,13 @@ export default function BottomNavigation() {
     {
       icon: Search,
       label: "Buscar",
-      path: "/search",
+      path: "/search", 
       showForAll: true,
     },
     {
-      icon: Calendar,
-      label: "Citas",
-      path: "/appointments",
-      showForAll: false, // Only for authenticated users
-    },
-    {
-      icon: BarChart3,
-      label: "Dashboard",
-      path: "/dashboard",
-      showForAll: false, // Only for barbers and owners
-      restrictedRoles: ["barbero", "duenno"],
-    },
-    {
       icon: User,
-      label: "Perfil",
-      path: isAuthenticated ? "/profile" : "/login",
+      label: "Ingresar",
+      path: "/login",
       showForAll: true,
     },
   ];
@@ -54,7 +76,7 @@ export default function BottomNavigation() {
   });
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-2 z-50">
+    <div className="fixed bottom-4 left-4 right-4 bg-white/90 backdrop-blur-lg border border-gray-200/50 rounded-2xl px-4 py-3 z-50 shadow-xl">
       <div className="flex items-center justify-around max-w-md mx-auto">
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
@@ -64,14 +86,14 @@ export default function BottomNavigation() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 ${
+              className={`flex flex-col items-center py-2 px-3 min-w-0 flex-1 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? "text-primary"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "text-red-600 bg-red-50 scale-105"
+                  : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               }`}
             >
-              <Icon className={`w-5 h-5 mb-1 ${isActive ? "text-primary" : ""}`} />
-              <span className={`text-xs font-medium ${isActive ? "text-primary" : ""}`}>
+              <Icon className={`w-6 h-6 mb-1 transition-transform duration-200 ${isActive ? "text-red-600 scale-110" : ""}`} />
+              <span className={`text-xs font-medium transition-colors duration-200 ${isActive ? "text-red-600 font-semibold" : ""}`}>
                 {item.label}
               </span>
             </button>

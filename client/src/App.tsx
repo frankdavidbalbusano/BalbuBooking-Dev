@@ -128,19 +128,17 @@ function AppContent() {
               <div className="App">
                 <MobileContainer>
                   <Routes>
-                    {/* Public routes */}
+                    {/* Public routes - accessible to all */}
                     <Route path="/welcome" element={<Welcome />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/signup" element={<Signup />} />
                     
-                    {/* Protected routes */}
-                    <Route path="/" element={
-                      <ProtectedRoute>
-                        <Home />
-                      </ProtectedRoute>
-                    } />
+                    {/* Public feed and search - como estaba originalmente */}
+                    <Route path="/" element={<Home />} />
+                    <Route path="/search" element={<Search />} />
                     
+                    {/* Protected routes - solo con autenticación */}
                     <Route path="/profile" element={
                       <ProtectedRoute>
                         <Profile />
@@ -156,12 +154,6 @@ function AppContent() {
                     <Route path="/appointments" element={
                       <ProtectedRoute>
                         <Appointments />
-                      </ProtectedRoute>
-                    } />
-                    
-                    <Route path="/search" element={
-                      <ProtectedRoute>
-                        <Search />
                       </ProtectedRoute>
                     } />
                     
