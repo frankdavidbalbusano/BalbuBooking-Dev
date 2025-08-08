@@ -178,12 +178,13 @@ export default function UserProfile() {
     },
   });
 
-  console.log('UserProfile data:', userProfile);
-
-  console.log('UserReviews data:', userReviews);
-  console.log('Services count:', userProfile?.services?.length || 0);
-  console.log('Reviews count:', userReviews?.length || 0);
-  console.log('User name should be:', userProfile?.nombre);
+  console.log('🔍 UserProfile Debug:', {
+    currentUser: user?.id,
+    profileUser: userProfile?.id,
+    isOwnProfile: user?.id === userProfile?.id,
+    shouldShowFollow: user && userProfile && user.id !== userProfile.id,
+    isFollowing: isFollowingData
+  });
 
   const handleBookAppointment = () => {
     requireAuth(() => {
@@ -276,6 +277,11 @@ export default function UserProfile() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
+                    console.log('🔄 Follow button clicked:', { 
+                      currentUser: user.id, 
+                      profileUser: userProfile.id, 
+                      isFollowing: isFollowingData 
+                    });
                     try {
                       requireAuth(() => {
                         followMutation.mutate(userProfile.id);
