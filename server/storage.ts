@@ -3349,9 +3349,11 @@ export class DatabaseStorage implements IStorage {
     ];
     
     // Filter out posts from blocked users
-    return originalPosts.filter(post => 
+    const filteredPosts = originalPosts.filter(post => 
       !allBlockedIds.includes(post.userId || post.author?.id)
     );
+    
+    return filteredPosts;
   }
 
   async canInteractWithPost(currentUserId: string, postAuthorId: string): Promise<boolean> {

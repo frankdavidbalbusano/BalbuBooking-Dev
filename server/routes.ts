@@ -77,6 +77,20 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
   }
 };
 
+// Optional authentication middleware - doesn't reject unauthenticated requests
+const optionalAuthentication = (req: AuthenticatedRequest, res: Response, next: Function) => {
+  const sessionId = req.headers['x-session-id'] as string;
+  
+  if (sessionId) {
+    const session = activeSessions.get(sessionId);
+    if (session) {
+      req.user = session;
+    }
+  }
+  
+  next(); // Always continue, authenticated or not
+};
+
 // SMS notification function (placeholder for Twilio or other SMS service)
 async function sendSmsNotification(phoneNumber: string, message: string): Promise<void> {
   // TODO: Implement actual SMS service (Twilio, etc.)
@@ -1799,13 +1813,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Posts with real-time updates (public access, authentication optional for like status)
   // MODERATION APPLIED: Block filtering enforced
-  app.get("/api/posts", async (req: any, res) => {
+  app.get("/api/posts", optionalAuthentication, async (req: any, res) => {
     try {
       const { barberId, userId, limit = 10, page = 0 } = req.query;
       const currentUserId = req.user?.id;
       const limitNum = parseInt(limit as string);
       const pageNum = parseInt(page as string);
       const offset = pageNum * limitNum;
+      
+      // console.log(`📡 POST REQUEST - User: ${currentUserId || 'anonymous'}, barberId: ${barberId}, userId: ${userId}`);
       
       let posts: any[];
       
@@ -1875,6 +1891,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/posts/:id", async (req, res) => {
     try {
       const postId = req.params.id;
+      
+      // Validate UUID format
+      if (!postId || postId === '[object Object]' || typeof postId !== 'string') {
+        return res.status(400).json({ message: "Invalid post ID format" });
+      }
+      
       const post = await storage.getPost(postId);
       
       if (!post) {
