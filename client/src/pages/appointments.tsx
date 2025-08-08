@@ -564,6 +564,10 @@ export default function Appointments() {
                   const isConfirmed = appointment.estado === 'confirmada' || appointment.estado === 'próxima';
                   const isActive = isAppointmentActive(appointment);
                   
+                  // Color logic: Verde for client appointments, Rojo/Amarillo for barber appointments
+                  const isClientAppointment = appointment.userRole === 'client';
+                  const isBarberAppointment = appointment.userRole === 'barber';
+                  
                   console.log(`📋 CalendarTimeline: Processing appointment at ${timeSlot} - isPast: ${isPast}, estado: ${appointment.estado}`);
                   console.log(`🕐 CalendarTimeline: Appointment data:`, appointment);
                   
@@ -576,10 +580,18 @@ export default function Appointments() {
                           ? 'bg-green-600/40 border-2 border-green-400/70 shadow-lg ring-2 ring-green-400/30'
                           : isPast
                           ? 'bg-gray-500/20 opacity-75'
-                          : isPending
-                          ? 'bg-yellow-500/30 border border-yellow-400/50'
-                          : isConfirmed
-                          ? 'bg-red-600/30 border border-red-400/50'
+                          : isClientAppointment
+                          ? (isPending
+                            ? 'bg-green-500/30 border border-green-400/50'
+                            : isConfirmed
+                            ? 'bg-green-600/30 border border-green-400/50'
+                            : 'bg-green-400/20')
+                          : isBarberAppointment
+                          ? (isPending
+                            ? 'bg-yellow-500/30 border border-yellow-400/50'
+                            : isConfirmed
+                            ? 'bg-red-600/30 border border-red-400/50'
+                            : 'bg-red-400/20')
                           : 'bg-white/10'
                       }`}
                     >
@@ -603,7 +615,7 @@ export default function Appointments() {
                           </div>
                         </div>
                         
-                        {isPending && !isPast && (
+                        {isPending && !isPast && isBarberAppointment && (
                           <div className="flex space-x-2">
                             <Button
                               onClick={() => handleConfirmAppointment(appointment.id)}
@@ -628,8 +640,20 @@ export default function Appointments() {
                             🟢 EN CURSO
                           </Badge>
                         ) : isConfirmed ? (
-                          <Badge className="bg-red-600 text-white">
+                          <Badge className={`text-white ${
+                            isClientAppointment 
+                              ? 'bg-green-600' 
+                              : 'bg-red-600'
+                          }`}>
                             Confirmada
+                          </Badge>
+                        ) : isPending ? (
+                          <Badge className={`text-white ${
+                            isClientAppointment 
+                              ? 'bg-green-500' 
+                              : 'bg-yellow-500'
+                          }`}>
+                            {isClientAppointment ? 'Mi Reserva' : 'Pendiente'}
                           </Badge>
                         ) : null}
                       </div>
@@ -699,16 +723,28 @@ export default function Appointments() {
                   </CardContent>
                 </Card>
               ) : (
-                getFilteredAppointments(activeTab).map((appointment) => (
+                getFilteredAppointments(activeTab).map((appointment) => {
+                  const isClientAppointment = appointment.userRole === 'client';
+                  const isBarberAppointment = appointment.userRole === 'barber';
+                  
+                  return (
                   <Card 
                     key={appointment.id} 
                     className={`
                       relative overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl backdrop-blur-md border-0
-                      ${appointment.estado === "pendiente" 
-                        ? "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white" 
-                        : appointment.estado === "confirmada" || appointment.estado === "próxima"
-                          ? "bg-gradient-to-br from-red-600/90 to-red-700/90 text-white"
-                          : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white"
+                      ${isClientAppointment
+                        ? (appointment.estado === "pendiente" 
+                          ? "bg-gradient-to-br from-green-500/90 to-green-600/90 text-white" 
+                          : appointment.estado === "confirmada" || appointment.estado === "próxima"
+                            ? "bg-gradient-to-br from-green-600/90 to-green-700/90 text-white"
+                            : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white")
+                        : isBarberAppointment
+                        ? (appointment.estado === "pendiente" 
+                          ? "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white" 
+                          : appointment.estado === "confirmada" || appointment.estado === "próxima"
+                            ? "bg-gradient-to-br from-red-600/90 to-red-700/90 text-white"
+                            : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white")
+                        : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white"
                       }
                     `}
                   >
@@ -769,7 +805,7 @@ export default function Appointments() {
                         </div>
                         
                         <div className="flex space-x-2">
-                          {appointment.estado === "pendiente" && user?.rol !== "cliente" && (
+                          {appointment.estado === "pendiente" && isBarberAppointment && (
                             <>
                               <Button
                                 onClick={() => handleConfirmAppointment(appointment.id)}
@@ -811,7 +847,8 @@ export default function Appointments() {
                       )}
                     </CardContent>
                   </Card>
-                ))
+                  );
+                })
               )}
             </div>
             )}
