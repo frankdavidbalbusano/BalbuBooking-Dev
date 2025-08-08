@@ -273,7 +273,11 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
               {/* Last Past Appointment Only (for cleaner timeline view) */}
               {timelineData.pastAppointments.map((appointment) => {
                 const startTime = new Date(appointment.fecha);
-                const endTime = calculateEndTime(startTime, appointment.totalDuration || 30);
+                const duration = appointment.totalDuration || appointment.serviceDuration || 30;
+                const endTime = calculateEndTime(startTime, duration);
+                
+                // Debug log for time display
+                console.log(`🕐 TIME DISPLAY: ${appointment.serviceName} - totalDuration: ${appointment.totalDuration}, serviceDuration: ${appointment.serviceDuration}, using: ${duration}`);
                 
                 return (
                   <div key={appointment.id} className="relative">
@@ -316,7 +320,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="text-xs opacity-75">
-                            {appointment.serviceDuration} min
+                            {duration} min total
                           </div>
                           <div className="flex space-x-2">
                             {appointment.estado === "pendiente" && appointment.userRole === 'barber' && onConfirmAppointment && onRejectAppointment && (
@@ -381,7 +385,11 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
               {timelineData.futureAppointments.length > 0 ? (
                 timelineData.futureAppointments.map((appointment) => {
                   const startTime = new Date(appointment.fecha);
-                  const endTime = calculateEndTime(startTime, appointment.totalDuration || 30);
+                  const duration = appointment.totalDuration || appointment.serviceDuration || 30;
+                  const endTime = calculateEndTime(startTime, duration);
+                  
+                  // Debug log for time display
+                  console.log(`🕐 TIME DISPLAY: ${appointment.serviceName} - totalDuration: ${appointment.totalDuration}, serviceDuration: ${appointment.serviceDuration}, using: ${duration}`);
                   
                   return (
                     <div key={appointment.id} className="relative">
@@ -423,7 +431,7 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="text-xs opacity-75">
-                              {appointment.serviceDuration} min
+                              {duration} min total
                             </div>
                             <div className="flex space-x-2">
                               {appointment.estado === "pendiente" && appointment.userRole === 'barber' && onConfirmAppointment && onRejectAppointment && (
