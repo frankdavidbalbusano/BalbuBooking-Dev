@@ -279,6 +279,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Appointments - Add here to have access to app
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      console.log(`🔍 APPOINTMENT REQUEST RECEIVED:`, req.body);
+      
       // Convert userId to barberId - need to get the barber record first
       const barberUserId = req.body.barberId; // This is actually the user ID
       const barber = await storage.getBarberByUserId(barberUserId);
@@ -446,8 +448,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(appointment);
     } catch (error) {
-      console.error("Error creating appointment:", error);
-      res.status(500).json({ message: "Internal server error" });
+      console.error("❌ ERROR CREATING APPOINTMENT:", error);
+      
+      // Check if it's a known validation error
+      if (error instanceof Error) {
+        // If it's a overlap/conflict error, return it with specific message
+        if (error.message.includes('se solapa') || error.message.includes('overlap')) {
+          return res.status(400).json({ 
+            message: error.message,
+            type: 'overlap_conflict'
+          });
+        }
+        
+        // Return the specific error message
+        return res.status(400).json({ 
+          message: error.message,
+          type: 'validation_error'
+        });
+      }
+      
+      // Generic error fallback
+      res.status(500).json({ 
+        message: "Error interno del servidor",
+        type: 'server_error'
+      });
     }
   });
 

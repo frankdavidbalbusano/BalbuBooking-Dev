@@ -858,14 +858,26 @@ export class DatabaseStorage implements IStorage {
     const newStart = appointmentDetails.fecha.getTime();
     const newEnd = newStart + totalDuration * 60000;
     
+    console.log(`🔍 NEW APPOINTMENT VALIDATION:`);
+    console.log(`🔍 New start: ${new Date(newStart).toLocaleString()}`);
+    console.log(`🔍 New end: ${new Date(newEnd).toLocaleString()}`);
+    console.log(`🔍 Duration: ${totalDuration} minutes`);
+    console.log(`🔍 Checking against ${existingAppointments.length} existing appointments`);
+    
     // Check for time conflicts and suggest alternatives
     for (const existing of existingAppointments) {
       const existingStart = new Date(existing.fecha).getTime();
-      const existingDuration = existing.total_duration || existing.totalDuration || 30; // Use underscore version from DB
+      const existingDuration = existing.totalDuration || 30; // Use camelCase version
       const existingEnd = existingStart + existingDuration * 60000;
+      
+      console.log(`🔍 Checking existing appointment:`);
+      console.log(`🔍 Existing start: ${new Date(existingStart).toLocaleString()}`);
+      console.log(`🔍 Existing end: ${new Date(existingEnd).toLocaleString()}`);
+      console.log(`🔍 Existing duration: ${existingDuration} minutes`);
       
       // Check if there's any overlap
       const hasOverlap = (newStart < existingEnd && newEnd > existingStart);
+      console.log(`🔍 Overlap check: ${hasOverlap}`);
       
       if (hasOverlap) {
         // Find next available slot after this conflict
