@@ -129,7 +129,13 @@ export default function BookAppointment() {
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData: any) => {
-      return await apiRequest("POST", "/api/appointments", appointmentData);
+      return await apiRequest("/api/appointments", {
+        method: "POST",
+        body: JSON.stringify(appointmentData),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
     },
     onSuccess: (response) => {
       toast({
