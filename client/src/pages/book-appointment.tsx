@@ -60,6 +60,8 @@ export default function BookAppointment() {
   const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache (updated from cacheTime in v5)
   });
 
   // Get barber's detailed profile with working hours - using userId to find barber
@@ -68,10 +70,16 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
   
-  console.log("📋 FULL DEBUG - Barber Profile:", JSON.stringify(barberProfile, null, 2));
-  console.log("📋 FULL DEBUG - Services Raw:", barberProfile?.services);
-  console.log("📋 FULL DEBUG - Active Services Filter Result:", barberProfile?.services?.filter(s => s.isActive));
-  console.log("📋 FULL DEBUG - Service isActive values:", barberProfile?.services?.map(s => ({ name: s.nombre, isActive: s.isActive, type: typeof s.isActive })));
+  console.log("📋 FULL DEBUG - Barber Profile Services:", barberProfile?.services?.length || 0);
+  if (barberProfile?.services) {
+    console.log("📋 FULL DEBUG - All Services:", barberProfile.services.map(s => ({ 
+      name: s.nombre, 
+      isActive: s.isActive, 
+      type: typeof s.isActive,
+      precio: s.precio,
+      id: s.id 
+    })));
+  }
 
   // Get barber's working schedule for availability
   const getBarberWorkingHours = () => {
@@ -657,6 +665,11 @@ export default function BookAppointment() {
       }
     }
   }, [selectedDate, availableDates]);
+
+  // Force invalidate cache on mount to ensure fresh data
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+  }, [userId, queryClient]);
 
   // Enhanced debugging
   console.log("📊 Component State:", {
