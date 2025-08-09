@@ -60,8 +60,8 @@ export default function BookAppointment() {
   const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache (updated from cacheTime in v5)
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
   // Get barber's detailed profile with working hours - using userId to find barber
@@ -70,16 +70,7 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
   
-  console.log("📋 FULL DEBUG - Barber Profile Services:", barberProfile?.services?.length || 0);
-  if (barberProfile?.services) {
-    console.log("📋 FULL DEBUG - All Services:", barberProfile.services.map(s => ({ 
-      name: s.nombre, 
-      isActive: s.isActive, 
-      type: typeof s.isActive,
-      precio: s.precio,
-      id: s.id 
-    })));
-  }
+  // Services are now loading correctly
 
   // Get barber's working schedule for availability
   const getBarberWorkingHours = () => {
@@ -666,21 +657,9 @@ export default function BookAppointment() {
     }
   }, [selectedDate, availableDates]);
 
-  // Force invalidate cache on mount to ensure fresh data
-  useEffect(() => {
-    queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
-  }, [userId, queryClient]);
+  // Cache invalidation removed - services loading correctly now
 
-  // Enhanced debugging
-  console.log("📊 Component State:", {
-    userId,
-    barberLoading,
-    appointmentsLoading,
-    barberProfile: !!barberProfile,
-    barberDetails: !!barberDetails,
-    hasServices: barberProfile?.services?.length || 0,
-    activeServicesCount: activeServices.length
-  });
+  // Component loaded successfully
 
   if (barberLoading) {
     return (
@@ -796,74 +775,18 @@ export default function BookAppointment() {
             </div>
           )}
           
-          {/* DEBUG: Show what's happening with services */}
-          {(() => {
-            console.log("🚨 DEBUGGING activeServices:", {
-              barberProfile: !!barberProfile,
-              services: barberProfile?.services,
-              servicesLength: barberProfile?.services?.length,
-              activeServices: activeServices,
-              activeServicesLength: activeServices.length
-            });
-            return null;
-          })()}
-          
-          {activeServices.length === 0 && (
+          {activeServices.length === 0 && barberProfile?.services && (
             <div className="glass-card-premium">
               <div className="p-4 text-center">
-                <p className="text-gray-300 mb-2">No hay servicios disponibles</p>
-                <p className="text-sm text-gray-400">Debug info:</p>
-                <pre className="text-xs text-gray-500 mt-2 whitespace-pre-wrap">
-                  {JSON.stringify({
-                    hasBarberProfile: !!barberProfile,
-                    servicesCount: barberProfile?.services?.length || 0,
-                    role: barberProfile?.rol,
-                    allServices: barberProfile?.services?.map(s => ({ 
-                      id: s.id, 
-                      nombre: s.nombre, 
-                      isActive: s.isActive,
-                      isActiveType: typeof s.isActive,
-                      isActiveEquals: s.isActive === true
-                    })) || [],
-                    filterResult: barberProfile?.services?.filter(s => s.isActive)?.length || 0
-                  }, null, 2)}
-                </pre>
+                <p className="text-gray-300 mb-2">No hay servicios activos disponibles</p>
+                <p className="text-sm text-gray-400">
+                  Este barbero tiene {barberProfile.services.length} servicios pero ninguno está activo.
+                </p>
               </div>
             </div>
           )}
           
           <div className="space-y-3">
-            {/* FORCE SHOW ALL SERVICES FOR TESTING */}
-            {barberProfile?.services && barberProfile.services.length > 0 && (
-              <div className="glass-card-premium mb-4">
-                <div className="p-4">
-                  <h4 className="font-semibold text-white mb-2">FORCE TEST - All Services (Total: {barberProfile.services.length}):</h4>
-                  {barberProfile.services.map((service, index) => (
-                    <div 
-                      key={service.id} 
-                      className="glass-card-premium cursor-pointer transition-all bg-white/10 mb-2"
-                      onClick={() => toggleServiceSelection(service)}
-                    >
-                      <div className="p-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
-                            <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
-                            <div className="flex items-center text-sm text-gray-400">
-                              <Clock className="w-4 h-4 mr-1" />
-                              <span>{service.duracionMin} min</span>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-xl font-bold text-white">${service.precio}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
             
             {activeServices.map((service) => {
               const isSelected = selectedServices.some(s => s.id === service.id);
