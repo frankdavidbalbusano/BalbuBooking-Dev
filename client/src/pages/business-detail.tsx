@@ -60,11 +60,7 @@ export default function BusinessDetail() {
     enabled: !!id,
   });
 
-  // Debug logging
-  console.log('BusinessDetail - ID:', id);
-  console.log('BusinessDetail - Business:', business);
-  console.log('BusinessDetail - Loading:', isLoading);
-  console.log('BusinessDetail - Error:', error);
+  // Debug logging removed
 
   const { data: barbers = [] } = useQuery<Barber[]>({
     queryKey: [`/api/businesses/${id}/barbers`],
@@ -231,16 +227,16 @@ export default function BusinessDetail() {
                 >
                   <div className="flex items-center space-x-3">
                     <Avatar className="w-14 h-14 border-2 border-white/20">
-                      <AvatarImage src={barber.userAvatar || barber.profileImageUrl} />
+                      <AvatarImage src={barber.userAvatar} />
                       <AvatarFallback className="bg-white/20 text-white font-bold text-lg">
-                        {(barber.userName || barber.nombre || 'B').charAt(0).toUpperCase()}
+                        {(barber.userName || 'B').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-1">
                         <h4 className="font-semibold text-white text-lg">
-                          {barber.userName || barber.nombre || 'Barbero'}
+                          {barber.userName || 'Barbero'}
                         </h4>
                         <Badge className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-1">
                           Barber
@@ -255,7 +251,7 @@ export default function BusinessDetail() {
                       </div>
                       
                       <p className="text-sm text-white/70">
-                        {barber.especialidades || barber.specialties?.join(', ') || 'Corte, Barba'}
+                        {barber.especialidades || 'Corte, Barba'}
                       </p>
                     </div>
                   </div>
@@ -266,6 +262,27 @@ export default function BusinessDetail() {
             <div className="glass-card p-8 rounded-2xl text-center">
               <div className="text-white/60">No hay barberos disponibles</div>
             </div>
+          )}
+        </div>
+
+        {/* Book Appointment Button - Fixed at bottom */}
+        <div className="px-4 py-6">
+          {barbers.length > 0 ? (
+            <Button
+              onClick={() => setLocation(`/book/${barbers[0].id}`)}
+              className="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-full text-lg font-semibold"
+              size="lg"
+            >
+              Reservar Cita
+            </Button>
+          ) : (
+            <Button
+              disabled
+              className="w-full bg-gray-500 text-white py-4 rounded-full text-lg font-semibold"
+              size="lg"
+            >
+              No hay barberos disponibles
+            </Button>
           )}
         </div>
       </div>
