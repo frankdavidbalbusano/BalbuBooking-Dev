@@ -41,9 +41,9 @@ interface UserProfile {
 export default function BookAppointment() {
   useAuthRequired();
   const params = useParams();
-  const barberId = params.barberId; // This is the barber's ID from the URL
+  const userId = params.userId; // This is the barber's userId from the URL
   
-  console.log("🔍 BookAppointment - Barber ID:", barberId);
+  console.log("🔍 BookAppointment - User ID:", userId);
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -56,19 +56,20 @@ export default function BookAppointment() {
   const [appointmentNotes, setAppointmentNotes] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Get barber's detailed profile with working hours - using barber ID
+  // Get barber/user data - this includes their services
+  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
+    queryKey: ["/api/users", userId],
+    enabled: !!userId,
+  });
+
+  // Get barber's detailed profile with working hours - using userId to find barber
   const { data: barberDetails } = useQuery<any>({
-    queryKey: [`/api/barbers/${barberId}`],
-    enabled: !!barberId,
+    queryKey: [`/api/barbers/user/${userId}`],
+    enabled: !!userId,
   });
   
+  console.log("📋 Barber Profile:", barberProfile);
   console.log("📋 Barber Details:", barberDetails);
-
-  // Get barber/user data - this includes their services (from the userId in barber details)
-  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
-    queryKey: ["/api/users", barberDetails?.userId],
-    enabled: !!barberDetails?.userId,
-  });
   
   console.log("👤 Barber Profile:", barberProfile);
   console.log("🔧 Services:", barberProfile?.services);
@@ -91,8 +92,8 @@ export default function BookAppointment() {
 
   // Get existing appointments for this barber to check availability - refetch every 3 seconds
   const { data: existingAppointments = [], isLoading: appointmentsLoading } = useQuery<any[]>({
-    queryKey: ["/api/appointments/barber", barberId],
-    enabled: !!barberId,
+    queryKey: ["/api/appointments/barber", barberDetails?.id],
+    enabled: !!barberDetails?.id,
     refetchInterval: 3000 // Refetch every 3 seconds to show real-time updates
   });
 
@@ -132,12 +133,12 @@ export default function BookAppointment() {
       toast({
         title: "¡Cita reservada!",
         description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
-        variant: "default" as const,
+        variant: "default",
       });
       
       // Invalidate appointments and barber data to refresh availability
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", barberId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", barberDetails?.id] });
       
       // If appointment was auto-confirmed, show option to go to chat
       setTimeout(() => {
@@ -590,7 +591,7 @@ export default function BookAppointment() {
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
-      barberId: barberId,
+      barberId: barberDetails?.id,
       services: selectedServices.map(service => ({
         serviceId: service.id,
         serviceName: service.nombre,

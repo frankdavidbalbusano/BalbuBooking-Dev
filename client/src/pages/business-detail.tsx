@@ -265,29 +265,7 @@ export default function BusinessDetail() {
           )}
         </div>
 
-        {/* Book Appointment Button - Fixed at bottom */}
-        <div className="px-4 py-6">
-          {barbers.length > 0 ? (
-            <Button
-              onClick={() => {
-                console.log("🔍 Navigating to book with barberId:", barbers[0].id);
-                setLocation(`/book/${barbers[0].id}`);
-              }}
-              className="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-full text-lg font-semibold"
-              size="lg"
-            >
-              Reservar Cita
-            </Button>
-          ) : (
-            <Button
-              disabled
-              className="w-full bg-gray-500 text-white py-4 rounded-full text-lg font-semibold"
-              size="lg"
-            >
-              No hay barberos disponibles
-            </Button>
-          )}
-        </div>
+
       </div>
     </div>
   );

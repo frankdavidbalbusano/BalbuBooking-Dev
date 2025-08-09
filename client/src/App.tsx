@@ -148,7 +148,7 @@ function AppContent() {
             </ProtectedRoute>
           )} />
 
-          <Route path="/book/:barberId" component={() => (
+          <Route path="/book/:userId" component={() => (
             <ProtectedRoute>
               <BookAppointment />
             </ProtectedRoute>
