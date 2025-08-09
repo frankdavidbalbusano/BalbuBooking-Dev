@@ -269,7 +269,10 @@ export default function BusinessDetail() {
         <div className="px-4 py-6">
           {barbers.length > 0 ? (
             <Button
-              onClick={() => setLocation(`/book/${barbers[0].id}`)}
+              onClick={() => {
+                console.log("🔍 Navigating to book with barberId:", barbers[0].id);
+                setLocation(`/book/${barbers[0].id}`);
+              }}
               className="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-full text-lg font-semibold"
               size="lg"
             >

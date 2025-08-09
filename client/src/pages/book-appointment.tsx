@@ -132,7 +132,7 @@ export default function BookAppointment() {
       toast({
         title: "¡Cita reservada!",
         description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`,
-        variant: "default",
+        variant: "default" as const,
       });
       
       // Invalidate appointments and barber data to refresh availability
@@ -590,7 +590,7 @@ export default function BookAppointment() {
     console.log(`🚨 Total duration: ${totalDuration} min, Total price: $${totalPrice}`);
     
     const appointmentData = {
-      barberId: userId,
+      barberId: barberId,
       services: selectedServices.map(service => ({
         serviceId: service.id,
         serviceName: service.nombre,
@@ -684,7 +684,7 @@ export default function BookAppointment() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setLocation(`/user/${userId}`)}
+          onClick={() => setLocation(`/business/${barberDetails?.businessId}`)}
           className="mr-3 p-0 text-white hover:bg-white/10"
         >
           <ArrowLeft className="w-5 h-5" />
