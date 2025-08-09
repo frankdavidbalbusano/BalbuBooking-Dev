@@ -70,6 +70,8 @@ export default function BookAppointment() {
   
   console.log("📋 Barber Profile:", barberProfile);
   console.log("📋 Barber Details:", barberDetails);
+  console.log("🔧 Services Data:", barberProfile?.services);
+  console.log("🔧 Business Data:", barberProfile?.business);
   
   console.log("👤 Barber Profile:", barberProfile);
   console.log("🔧 Services:", barberProfile?.services);
@@ -659,12 +661,28 @@ export default function BookAppointment() {
     );
   }
 
-  if (!barberProfile || barberProfile.rol === "cliente") {
+  if (!barberProfile) {
+    return (
+      <div className="min-h-screen premium-gradient flex items-center justify-center">
+        <div className="glass-card-premium text-center p-6 max-w-md mx-4">
+          <h2 className="text-xl font-semibold text-white mb-2">Error de carga</h2>
+          <p className="text-gray-300 mb-4">No se pudo cargar el perfil del barbero.</p>
+          <p className="text-gray-400 text-sm mb-4">Usuario ID: {userId}</p>
+          <Button onClick={() => setLocation("/")} className="glass-button-premium">
+            Volver
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (barberProfile.rol === "cliente") {
     return (
       <div className="min-h-screen premium-gradient flex items-center justify-center">
         <div className="glass-card-premium text-center p-6 max-w-md mx-4">
           <h2 className="text-xl font-semibold text-white mb-2">No disponible</h2>
           <p className="text-gray-300 mb-4">Este usuario no ofrece servicios de barbería.</p>
+          <p className="text-gray-400 text-sm mb-4">Rol del usuario: {barberProfile.rol}</p>
           <Button onClick={() => setLocation("/")} className="glass-button-premium">
             Volver
           </Button>
@@ -680,6 +698,9 @@ export default function BookAppointment() {
   // Debug: log important values
   console.log("BASIC DEBUG: availableDates length:", availableDates.length);
   console.log("BASIC DEBUG: last available date:", availableDates[availableDates.length - 1]?.date);
+  console.log("BASIC DEBUG: activeServices count:", activeServices.length);
+  console.log("BASIC DEBUG: all services:", barberProfile.services);
+  console.log("BASIC DEBUG: barber details exists:", !!barberDetails);
 
   // Reset selected date if it becomes unavailable
   useEffect(() => {
