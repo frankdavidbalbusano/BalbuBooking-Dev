@@ -1,0 +1,199 @@
+ Flujo Completo de Booking - Desde Negocio hasta Persistencia de Cita
+📋 1. INICIO: Página Business Detail → Selección de Barbero
+Navegación Inicial:
+URL: /business/f7841275-5cea-4b2e-8615-3a306aaa8605
+Página: client/src/pages/business-detail.tsx
+APIs Cargadas:
+// 1. Información del negocio
+GET /api/businesses/f7841275-5cea-4b2e-8615-3a306aaa8605
+queryKey: ["/api/businesses", "f7841275-5cea-4b2e-8615-3a306aaa8605"]
+// 2. Barberos del negocio  
+GET /api/businesses/f7841275-5cea-4b2e-8615-3a306aaa8605/barbers
+queryKey: ["/api/businesses", "f7841275-5cea-4b2e-8615-3a306aaa8605", "barbers"]
+Interacción Usuario:
+Click en BarberCard: onClick={() => setLocation('/user/${barber.userId || barber.id}')}
+Navegación a: /user/[barberId] (perfil del barbero)
+👤 2. PERFIL DEL BARBERO → Botón "Reservar Cita"
+Navegación Automática:
+URL: /user/[barberId]
+Página: client/src/pages/user-profile.tsx
+APIs Cargadas:
+// 1. Perfil del barbero
+GET /api/users/[barberId]
+queryKey: ["/api/users", barberId]
+// 2. Seguidores/Siguiendo
+GET /api/users/[barberId]/followers
+GET /api/users/[barberId]/following
+// 3. Reseñas del barbero
+GET /api/users/[barberId]/reviews
+Interacción Usuario:
+Botón "Reservar Cita": (línea 598)
+onClick={() => setLocation(`/book-appointment/${userId}`)}
+Navegación a: /book-appointment/[barberId]
+📅 3. PÁGINA DE BOOKING → Selección de Servicios y Horarios
+Navegación Automática:
+URL: /book/f7841275-5cea-4b2e-8615-3a306aaa8605
+Página: client/src/pages/book-appointment.tsx
+APIs Cargadas al Cargar la Página:
+// 1. Perfil del barbero con servicios
+GET /api/users/[userId]
+queryKey: ["/api/users", userId]
+enabled: !!userId
+// 2. Detalles específicos del barbero (horarios)
+GET /api/barbers/user/[userId]
+queryKey: [`/api/barbers/user/${userId}`]
+enabled: !!userId
+// 3. Citas existentes (cada 3 segundos)
+GET /api/appointments/barber/[userId]
+queryKey: ["/api/appointments/barber", userId]
+refetchInterval: 3000
+Datos que se Procesan:
+Servicios: barberProfile.services?.filter(s => s.isActive)
+Horarios: barberDetails?.workingHours (default: 09:00-18:00)
+Días laborales: barberDetails?.workingDays (default: lun-vie)
+Citas existentes: Para calcular disponibilidad
+Lógica de Disponibilidad:
+// Genera slots de 30 minutos
+// Si servicio dura 45min = necesita 2 slots consecutivos
+// Solo muestra horarios DESPUÉS de seleccionar servicios
+// Verifica solapamiento con citas existentes
+⚡ 4. PROCESO DE RESERVA → Validación y Envío
+Validaciones Frontend:
+// Línea 545-559 en book-appointment.tsx
+if (selectedServices.length === 0 || !selectedDate || !selectedTime) {
+  toast({ title: "Campos requeridos", variant: "destructive" });
+  return;
+}
+Preparación de Datos:
+// Líneas 563-598 - FIX TIMEZONE CRITICAL
+const [year, month, day] = selectedDate.split('-').map(Number);
+const [hour, minute] = selectedTime.split(':').map(Number);
+const localDate = new Date(year, month - 1, day, hour, minute, 0, 0);
+const appointmentData = {
+  barberId: userId,
+  services: selectedServices.map(service => ({
+    serviceId: service.id,
+    serviceName: service.nombre, 
+    servicePrice: service.precio,
+    serviceDuration: service.duracionMin
+  })),
+  fecha: localDate,
+  estado: "pendiente",
+  notes: appointmentNotes || `Servicios: ${serviceNames}`,
+  totalPrice: getTotalPrice(),
+  totalDuration: getTotalDuration()
+};
+🔥 5. PERSISTENCIA → Backend API Call
+Llamada API:
+// Línea 120-122 en book-appointment.tsx
+const bookAppointmentMutation = useMutation({
+  mutationFn: async (appointmentData: any) => {
+    return await apiRequest("POST", "/api/appointments", appointmentData);
+  }
+});
+Endpoint Backend:
+// Línea 280 en server/routes.ts
+app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+Procesamiento Backend:
+// 1. Convertir userId a barberId
+const barberUserId = req.body.barberId;
+const barber = await storage.getBarberByUserId(barberUserId);
+// 2. Verificar auto-confirmación
+const barberUser = await storage.getUser(barber.userId);
+const autoConfirm = barberUser?.autoConfirmBookings || false;
+// 3. Crear appointment data
+const appointmentData = {
+  ...req.body,
+  barberId: barber.id, // ID real del barbero
+  clienteId: req.user!.id,
+  fecha: new Date(req.body.fecha),
+  estado: autoConfirm ? 'confirmada' : 'pendiente',
+  serviceId: req.body.services[0]?.serviceId || null
+};
+// 4. Persistir en base de datos
+appointment = await storage.createAppointment(appointmentData);
+🔔 6. NOTIFICACIONES Y SIDE EFFECTS
+Notificaciones Creadas:
+// Al barbero
+await storage.createNotification({
+  userId: barber.userId,
+  title: autoConfirm ? "Nueva Cita (Auto-confirmada)" : "Nueva Cita Pendiente",
+  type: autoConfirm ? "appointment_confirmed" : "appointment_created",
+  relatedId: appointment.id
+});
+// Al cliente (si auto-confirmada)
+if (autoConfirm) {
+  await storage.createNotification({
+    userId: req.user!.id,
+    title: "Cita Confirmada",
+    message: `Tu cita ha sido confirmada para el ${dateStr} a las ${timeStr}`,
+    type: "appointment_confirmed"
+  });
+}
+SMS Notifications:
+if (barberUser?.phone) {
+  const smsMessage = autoConfirm 
+    ? `Cita auto-confirmada para el ${dateStr} a las ${timeStr}`
+    : `Nueva cita pendiente para el ${dateStr} a las ${timeStr}`;
+  await sendSmsNotification(barberUser.phone, smsMessage);
+}
+Chat Creation (Solo si auto-confirmada):
+if (autoConfirm) {
+  const conversation = await storage.findOrCreateConversation(barber.userId, req.user!.id);
+  
+  await storage.createMessage({
+    conversationId: conversation.id,
+    senderId: barber.userId,
+    message: `¡Hola! Tu cita para el ${dateStr} a las ${timeStr} ha sido confirmada.`
+  });
+}
+📡 7. REAL-TIME UPDATES
+WebSocket Broadcasts:
+// Eventos enviados via WebSocket
+broadcastUpdate(autoConfirm ? "appointment_confirmed" : "appointment_created", {
+  appointment,
+  barberId: barber.id,
+  clientId: req.user!.id
+});
+// Chat conversation (si aplica)
+broadcastUpdate("chat_conversation_created", {
+  conversation,
+  clientId: req.user!.id,
+  barberId: barber.userId
+});
+Cache Invalidation:
+// Frontend - después del éxito
+queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+queryClient.invalidateQueries({ queryKey: ["/api/appointments/barber", userId] });
+✅ 8. RESPUESTA FINAL
+Éxito (201):
+res.status(201).json(appointment);
+Frontend Success Handler:
+onSuccess: (response) => {
+  toast({
+    title: "¡Cita reservada!",
+    description: `Tu cita con ${barberProfile?.nombre} ha sido reservada exitosamente`
+  });
+  
+  // Chat notification (después de 2 segundos)
+  setTimeout(() => {
+    toast({
+      title: "Chat habilitado",
+      description: "Ahora puedes chatear directamente con tu barbero"
+    });
+  }, 2000);
+  
+  setLocation("/appointments"); // Redirige a mis citas
+}
+🗂️ Resumen de APIs Involucradas:
+GET /api/businesses/:id - Info del negocio
+GET /api/businesses/:id/barbers - Barberos del negocio
+GET /api/users/:id - Perfil del barbero
+GET /api/barbers/user/:userId - Detalles del barbero
+GET /api/appointments/barber/:id - Citas existentes
+POST /api/appointments - CREAR CITA (persistencia)
+📄 Páginas Navegadas:
+/business/:id → Business detail
+/user/:id → Perfil barbero
+/book-appointment/:id → Booking form
+/appointments → Confirmación final

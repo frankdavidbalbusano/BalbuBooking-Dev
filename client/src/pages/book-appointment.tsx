@@ -639,6 +639,22 @@ export default function BookAppointment() {
     }
   };
 
+  // All logic AFTER hooks to avoid React hooks rule violation
+  const availableDates = barberProfile ? getAvailableDates() : [];
+  const availableTimes = barberProfile ? getAvailableTimes() : [];
+  const activeServices = barberProfile?.services?.filter(s => s.isActive) || [];
+
+  // Reset selected date if it becomes unavailable
+  useEffect(() => {
+    if (selectedDate && availableDates.length > 0) {
+      const dateInfo = availableDates.find(d => d.date === selectedDate);
+      if (dateInfo && !dateInfo.isAvailable) {
+        setSelectedDate("");
+        setSelectedTime("");
+      }
+    }
+  }, [selectedDate, availableDates]);
+
   // Enhanced debugging
   console.log("📊 Component State:", {
     userId,
@@ -646,7 +662,8 @@ export default function BookAppointment() {
     appointmentsLoading,
     barberProfile: !!barberProfile,
     barberDetails: !!barberDetails,
-    hasServices: barberProfile?.services?.length || 0
+    hasServices: barberProfile?.services?.length || 0,
+    activeServicesCount: activeServices.length
   });
 
   if (barberLoading) {
@@ -691,27 +708,7 @@ export default function BookAppointment() {
     );
   }
 
-  const availableDates = getAvailableDates();
-  const availableTimes = getAvailableTimes();
-  const activeServices = barberProfile.services?.filter(s => s.isActive) || [];
-  
-  // Debug: log important values
-  console.log("BASIC DEBUG: availableDates length:", availableDates.length);
-  console.log("BASIC DEBUG: last available date:", availableDates[availableDates.length - 1]?.date);
-  console.log("BASIC DEBUG: activeServices count:", activeServices.length);
-  console.log("BASIC DEBUG: all services:", barberProfile.services);
-  console.log("BASIC DEBUG: barber details exists:", !!barberDetails);
 
-  // Reset selected date if it becomes unavailable
-  useEffect(() => {
-    if (selectedDate) {
-      const dateInfo = availableDates.find(d => d.date === selectedDate);
-      if (dateInfo && !dateInfo.isAvailable) {
-        setSelectedDate("");
-        setSelectedTime("");
-      }
-    }
-  }, [selectedDate, availableDates]);
 
   return (
     <div className="min-h-screen premium-gradient">

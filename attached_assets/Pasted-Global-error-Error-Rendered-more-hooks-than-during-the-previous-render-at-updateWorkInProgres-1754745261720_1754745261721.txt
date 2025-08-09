@@ -1,0 +1,78 @@
+Global error: Error: Rendered more hooks than during the previous render.
+    at updateWorkInProgressHook (chunk-RPCDYKBN.js?v=40067abd:11678:21)
+    at updateEffectImpl (chunk-RPCDYKBN.js?v=40067abd:12074:22)
+    at updateEffect (chunk-RPCDYKBN.js?v=40067abd:12099:18)
+    at Object.useEffect (chunk-RPCDYKBN.js?v=40067abd:12703:22)
+    at useEffect (chunk-QCHXOAYK.js?v=40067abd:1078:29)
+    at BookAppointment (book-appointment.tsx:706:3)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=40067abd:3674:22) Error Component Stack
+    at BookAppointment (book-appointment.tsx:42:3)
+    at ProtectedRoute (protected-route.tsx:13:42)
+    at component (<anonymous>)
+    at Route (wouter.js?v=40067abd:323:16)
+    at Router (wouter.js?v=40067abd:291:17)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at MobileContainer (mobile-container.tsx:8:43)
+    at div (<anonymous>)
+    at AppContent (App.tsx:98:25)
+    at div (<anonymous>)
+    at MobileOptimization (mobile-optimization.tsx:10:38)
+    at AuthProvider (useAuth.tsx:36:73)
+    at LanguageProvider (LanguageContext.tsx:185:36)
+    at ThemeProvider (ThemeContext.tsx:12:33)
+    at QueryClientProvider (@tanstack_react-query.js?v=40067abd:2934:3)
+    at ErrorBoundary (App.tsx:63:5)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+chunk-RPCDYKBN.js?v=40067abd:11678 Uncaught Error: Rendered more hooks than during the previous render.
+    at updateWorkInProgressHook (chunk-RPCDYKBN.js?v=40067abd:11678:21)
+    at updateEffectImpl (chunk-RPCDYKBN.js?v=40067abd:12074:22)
+    at updateEffect (chunk-RPCDYKBN.js?v=40067abd:12099:18)
+    at Object.useEffect (chunk-RPCDYKBN.js?v=40067abd:12703:22)
+    at useEffect (chunk-QCHXOAYK.js?v=40067abd:1078:29)
+    at BookAppointment (book-appointment.tsx:706:3)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=40067abd:3674:22)Understand this error
+hook.js:608 The above error occurred in the <BookAppointment> component:
+
+    at BookAppointment (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/pages/book-appointment.tsx:30:3)
+    at ProtectedRoute (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/protected-route.tsx:23:42)
+    at component
+    at Route (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=40067abd:323:16)
+    at Router (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=40067abd:291:17)
+    at div
+    at div
+    at MobileContainer (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/mobile-container.tsx:17:43)
+    at div
+    at AppContent (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/App.tsx?v=A9fyE4K33hhy82mit0h_u:125:25)
+    at div
+    at MobileOptimization (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/mobile-optimization.tsx:22:38)
+    at AuthProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/hooks/useAuth.tsx:31:32)
+    at LanguageProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/contexts/LanguageContext.tsx:174:36)
+    at ThemeProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/contexts/ThemeContext.tsx:20:33)
+    at QueryClientProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=40067abd:2934:3)
+    at ErrorBoundary (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/App.tsx?v=A9fyE4K33hhy82mit0h_u:70:5)
+    at App
+
+React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 React Error Boundary caught an error: Error: Rendered more hooks than during the previous render.
+    at updateWorkInProgressHook (chunk-RPCDYKBN.js?v=40067abd:11678:21)
+    at updateEffectImpl (chunk-RPCDYKBN.js?v=40067abd:12074:22)
+    at updateEffect (chunk-RPCDYKBN.js?v=40067abd:12099:18)
+    at Object.useEffect (chunk-RPCDYKBN.js?v=40067abd:12703:22)
+    at useEffect (chunk-QCHXOAYK.js?v=40067abd:1078:29)
+    at BookAppointment (book-appointment.tsx:706:3)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=40067abd:19753:22) Object Error Component Stack
+    at ErrorBoundary (App.tsx:63:5)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
