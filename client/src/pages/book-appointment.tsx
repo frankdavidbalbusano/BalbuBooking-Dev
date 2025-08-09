@@ -736,14 +736,14 @@ export default function BookAppointment() {
                   alt={barberProfile.nombre} 
                 />
                 <AvatarFallback className="bg-white/20 text-white">
-                  {barberProfile.nombre.charAt(0).toUpperCase()}
+                  {barberProfile?.nombre?.charAt(0)?.toUpperCase() || 'B'}
                 </AvatarFallback>
               </Avatar>
               <div>
                 <h2 className="font-semibold text-lg text-white">
-                  Reservar con {barberProfile.nombre}
+                  Reservar con {barberProfile?.nombre || 'Barbero'}
                 </h2>
-                {barberProfile.business && (
+                {barberProfile?.business && (
                   <p className="text-sm text-gray-300">{barberProfile.business.nombre}</p>
                 )}
               </div>

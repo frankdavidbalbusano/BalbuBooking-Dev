@@ -1,0 +1,362 @@
+Global error: TypeError: Cannot read properties of undefined (reading 'charAt')
+    at BookAppointment (book-appointment.tsx:739:41)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=40067abd:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=40067abd:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=40067abd:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=40067abd:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=40067abd:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=40067abd:19137:13) Error Component Stack
+    at BookAppointment (book-appointment.tsx:42:3)
+    at ProtectedRoute (protected-route.tsx:13:42)
+    at component (<anonymous>)
+    at Route (wouter.js?v=40067abd:323:16)
+    at Router (wouter.js?v=40067abd:291:17)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at MobileContainer (mobile-container.tsx:8:43)
+    at div (<anonymous>)
+    at AppContent (App.tsx:98:25)
+    at div (<anonymous>)
+    at MobileOptimization (mobile-optimization.tsx:10:38)
+    at AuthProvider (useAuth.tsx:36:73)
+    at LanguageProvider (LanguageContext.tsx:185:36)
+    at ThemeProvider (ThemeContext.tsx:12:33)
+    at QueryClientProvider (@tanstack_react-query.js?v=40067abd:2934:3)
+    at ErrorBoundary (App.tsx:63:5)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+(anonymous) @ main.tsx:68
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=40067abd:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=40067abd:3733
+beginWork$1 @ chunk-RPCDYKBN.js?v=40067abd:19765
+performUnitOfWork @ chunk-RPCDYKBN.js?v=40067abd:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=40067abd:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=40067abd:19116
+recoverFromConcurrentError @ chunk-RPCDYKBN.js?v=40067abd:18736
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18879
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627Understand this error
+book-appointment.tsx:739 Uncaught TypeError: Cannot read properties of undefined (reading 'charAt')
+    at BookAppointment (book-appointment.tsx:739:41)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=40067abd:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=40067abd:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=40067abd:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=40067abd:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=40067abd:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=40067abd:19137:13)
+BookAppointment @ book-appointment.tsx:739
+renderWithHooks @ chunk-RPCDYKBN.js?v=40067abd:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=40067abd:14582
+beginWork @ chunk-RPCDYKBN.js?v=40067abd:15924
+callCallback2 @ chunk-RPCDYKBN.js?v=40067abd:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=40067abd:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=40067abd:3733
+beginWork$1 @ chunk-RPCDYKBN.js?v=40067abd:19765
+performUnitOfWork @ chunk-RPCDYKBN.js?v=40067abd:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=40067abd:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=40067abd:19116
+recoverFromConcurrentError @ chunk-RPCDYKBN.js?v=40067abd:18736
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18879
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627Understand this error
+hook.js:608 The above error occurred in the <BookAppointment> component:
+
+    at BookAppointment (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/pages/book-appointment.tsx:30:3)
+    at ProtectedRoute (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/protected-route.tsx:23:42)
+    at component
+    at Route (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=40067abd:323:16)
+    at Router (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=40067abd:291:17)
+    at div
+    at div
+    at MobileContainer (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/mobile-container.tsx:17:43)
+    at div
+    at AppContent (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/App.tsx?v=CdHKqId7X7K56nNPi1Lud:125:25)
+    at div
+    at MobileOptimization (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/components/mobile-optimization.tsx:22:38)
+    at AuthProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/hooks/useAuth.tsx:31:32)
+    at LanguageProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/contexts/LanguageContext.tsx:174:36)
+    at ThemeProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/contexts/ThemeContext.tsx:20:33)
+    at QueryClientProvider (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=40067abd:2934:3)
+    at ErrorBoundary (https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/src/App.tsx?v=CdHKqId7X7K56nNPi1Lud:70:5)
+    at App
+
+React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.
+overrideMethod @ hook.js:608
+logCapturedError @ chunk-RPCDYKBN.js?v=40067abd:14032
+callback @ chunk-RPCDYKBN.js?v=40067abd:14078
+callCallback @ chunk-RPCDYKBN.js?v=40067abd:11248
+commitUpdateQueue @ chunk-RPCDYKBN.js?v=40067abd:11265
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=40067abd:17075
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=40067abd:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19353
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627Understand this error
+App.tsx:72 React Error Boundary caught an error: TypeError: Cannot read properties of undefined (reading 'charAt')
+    at BookAppointment (book-appointment.tsx:739:41)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=40067abd:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=40067abd:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=40067abd:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=40067abd:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=40067abd:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=40067abd:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=40067abd:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=40067abd:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=40067abd:18879:28) {componentStack: '\n    at BookAppointment (https://a0386df5-6c43-4e2…/App.tsx?v=CdHKqId7X7K56nNPi1Lud:70:5)\n    at App'} Error Component Stack
+    at ErrorBoundary (App.tsx:63:5)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+componentDidCatch @ App.tsx:72
+callback @ chunk-RPCDYKBN.js?v=40067abd:14084
+callCallback @ chunk-RPCDYKBN.js?v=40067abd:11248
+commitUpdateQueue @ chunk-RPCDYKBN.js?v=40067abd:11265
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=40067abd:17075
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=40067abd:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19353
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627
+setTimeout
+defaultScheduler @ @tanstack_react-query.js?v=40067abd:565
+flush @ @tanstack_react-query.js?v=40067abd:589
+batch @ @tanstack_react-query.js?v=40067abd:607
+dispatch_fn @ @tanstack_react-query.js?v=40067abd:1040
+setData @ @tanstack_react-query.js?v=40067abd:718
+onSuccess @ @tanstack_react-query.js?v=40067abd:940
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19416
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=40067abd:18627Understand this error
