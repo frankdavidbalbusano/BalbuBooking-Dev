@@ -15,7 +15,7 @@ interface Service {
   id: string;
   nombre: string;
   descripcion: string;
-  precio: number;
+  precio: string | number; // API returns string but we might convert to number
   duracionMin: number;
   isActive: boolean;
 }
@@ -68,13 +68,10 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
   
-  console.log("📋 Barber Profile:", barberProfile);
-  console.log("📋 Barber Details:", barberDetails);
-  console.log("🔧 Services Data:", barberProfile?.services);
-  console.log("🔧 Business Data:", barberProfile?.business);
-  
-  console.log("👤 Barber Profile:", barberProfile);
-  console.log("🔧 Services:", barberProfile?.services);
+  console.log("📋 FULL DEBUG - Barber Profile:", JSON.stringify(barberProfile, null, 2));
+  console.log("📋 FULL DEBUG - Services Raw:", barberProfile?.services);
+  console.log("📋 FULL DEBUG - Active Services Filter Result:", barberProfile?.services?.filter(s => s.isActive));
+  console.log("📋 FULL DEBUG - Service isActive values:", barberProfile?.services?.map(s => ({ name: s.nombre, isActive: s.isActive, type: typeof s.isActive })));
 
   // Get barber's working schedule for availability
   const getBarberWorkingHours = () => {
@@ -786,7 +783,75 @@ export default function BookAppointment() {
             </div>
           )}
           
+          {/* DEBUG: Show what's happening with services */}
+          {(() => {
+            console.log("🚨 DEBUGGING activeServices:", {
+              barberProfile: !!barberProfile,
+              services: barberProfile?.services,
+              servicesLength: barberProfile?.services?.length,
+              activeServices: activeServices,
+              activeServicesLength: activeServices.length
+            });
+            return null;
+          })()}
+          
+          {activeServices.length === 0 && (
+            <div className="glass-card-premium">
+              <div className="p-4 text-center">
+                <p className="text-gray-300 mb-2">No hay servicios disponibles</p>
+                <p className="text-sm text-gray-400">Debug info:</p>
+                <pre className="text-xs text-gray-500 mt-2 whitespace-pre-wrap">
+                  {JSON.stringify({
+                    hasBarberProfile: !!barberProfile,
+                    servicesCount: barberProfile?.services?.length || 0,
+                    role: barberProfile?.rol,
+                    allServices: barberProfile?.services?.map(s => ({ 
+                      id: s.id, 
+                      nombre: s.nombre, 
+                      isActive: s.isActive,
+                      isActiveType: typeof s.isActive,
+                      isActiveEquals: s.isActive === true
+                    })) || [],
+                    filterResult: barberProfile?.services?.filter(s => s.isActive)?.length || 0
+                  }, null, 2)}
+                </pre>
+              </div>
+            </div>
+          )}
+          
           <div className="space-y-3">
+            {/* FORCE SHOW ALL SERVICES FOR TESTING */}
+            {barberProfile?.services && barberProfile.services.length > 0 && (
+              <div className="glass-card-premium mb-4">
+                <div className="p-4">
+                  <h4 className="font-semibold text-white mb-2">FORCE TEST - All Services (Total: {barberProfile.services.length}):</h4>
+                  {barberProfile.services.map((service, index) => (
+                    <div 
+                      key={service.id} 
+                      className="glass-card-premium cursor-pointer transition-all bg-white/10 mb-2"
+                      onClick={() => toggleServiceSelection(service)}
+                    >
+                      <div className="p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                            <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
+                            <div className="flex items-center text-sm text-gray-400">
+                              <Clock className="w-4 h-4 mr-1" />
+                              <span>{service.duracionMin} min</span>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-xl font-bold text-white">${service.precio}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
             {activeServices.map((service) => {
               const isSelected = selectedServices.some(s => s.id === service.id);
               return (
