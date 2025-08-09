@@ -637,10 +637,24 @@ export default function BookAppointment() {
     }
   };
 
+  // Enhanced debugging
+  console.log("📊 Component State:", {
+    userId,
+    barberLoading,
+    appointmentsLoading,
+    barberProfile: !!barberProfile,
+    barberDetails: !!barberDetails,
+    hasServices: barberProfile?.services?.length || 0
+  });
+
   if (barberLoading) {
     return (
       <div className="min-h-screen premium-gradient flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full" />
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full mx-auto mb-4" />
+          <p className="text-white">Cargando información del barbero...</p>
+          <p className="text-white/60 text-sm mt-2">Usuario ID: {userId}</p>
+        </div>
       </div>
     );
   }
