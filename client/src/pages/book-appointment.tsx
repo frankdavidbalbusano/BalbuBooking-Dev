@@ -70,7 +70,21 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
   
-  // Services are now loading correctly
+  // Debug: Check what we're receiving
+  console.log("🔍 Raw barberProfile:", barberProfile);
+  console.log("🔍 Services from profile:", barberProfile?.services);
+  console.log("🔍 Profile keys:", barberProfile ? Object.keys(barberProfile) : 'no profile');
+  console.log("🔍 Profile type:", typeof barberProfile);
+  console.log("🔍 Services type:", typeof barberProfile?.services);
+  console.log("🔍 Services array check:", Array.isArray(barberProfile?.services));
+  
+  // Force cache invalidation to get fresh data  
+  useEffect(() => {
+    if (userId) {
+      console.log("🔄 Invalidating cache for user:", userId);
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+    }
+  }, [userId]);
 
   // Get barber's working schedule for availability
   const getBarberWorkingHours = () => {
