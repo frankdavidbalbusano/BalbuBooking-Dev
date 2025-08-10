@@ -60,8 +60,8 @@ export default function BookAppointment() {
   const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 0, // Always fresh data for services
+    gcTime: 0, // No caching to ensure latest services
   });
 
   // Get barber's detailed profile with working hours - using userId to find barber
@@ -70,21 +70,17 @@ export default function BookAppointment() {
     enabled: !!userId,
   });
   
-  // Debug: Check what we're receiving
-  console.log("🔍 Raw barberProfile:", barberProfile);
-  console.log("🔍 Services from profile:", barberProfile?.services);
-  console.log("🔍 Profile keys:", barberProfile ? Object.keys(barberProfile) : 'no profile');
-  console.log("🔍 Profile type:", typeof barberProfile);
-  console.log("🔍 Services type:", typeof barberProfile?.services);
-  console.log("🔍 Services array check:", Array.isArray(barberProfile?.services));
+  // Calculate active services first
+  const activeServices = barberProfile?.services?.filter(s => s.isActive) || [];
   
-  // Force cache invalidation to get fresh data  
-  useEffect(() => {
-    if (userId) {
-      console.log("🔄 Invalidating cache for user:", userId);
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
-    }
-  }, [userId]);
+  // Log services for debugging
+  console.log("🔍 Services Debug:", {
+    hasProfile: !!barberProfile,
+    servicesRaw: barberProfile?.services,
+    servicesLength: barberProfile?.services?.length,
+    activeCount: activeServices.length,
+    rol: barberProfile?.rol
+  });
 
   // Get barber's working schedule for availability
   const getBarberWorkingHours = () => {
@@ -658,7 +654,15 @@ export default function BookAppointment() {
   // All logic AFTER hooks to avoid React hooks rule violation
   const availableDates = barberProfile ? getAvailableDates() : [];
   const availableTimes = barberProfile ? getAvailableTimes() : [];
-  const activeServices = barberProfile?.services?.filter(s => s.isActive) || [];
+  
+  // Debug availability calculations
+  useEffect(() => {
+    if (selectedServices.length > 0 && selectedDate) {
+      console.log(`📅 Availability check for ${selectedDate}:`);
+      console.log(`🕐 Selected services duration: ${getTotalDuration()} min`);
+      console.log(`🎯 Available times: ${getConsecutiveAvailableSlots(selectedDate).length} slots`);
+    }
+  }, [selectedServices, selectedDate, existingAppointments]);
 
   // Reset selected date if it becomes unavailable
   useEffect(() => {
@@ -789,13 +793,37 @@ export default function BookAppointment() {
             </div>
           )}
           
-          {activeServices.length === 0 && barberProfile?.services && (
-            <div className="glass-card-premium">
-              <div className="p-4 text-center">
-                <p className="text-gray-300 mb-2">No hay servicios activos disponibles</p>
-                <p className="text-sm text-gray-400">
-                  Este barbero tiene {barberProfile.services.length} servicios pero ninguno está activo.
-                </p>
+          {/* Show all services if no active services (for debugging) */}
+          {activeServices.length === 0 && barberProfile?.services && barberProfile.services.length > 0 && (
+            <div className="glass-card-premium mb-4">
+              <div className="p-4">
+                <h4 className="font-semibold text-white mb-2">Servicios Disponibles ({barberProfile.services.length}):</h4>
+                {barberProfile.services.map((service) => (
+                  <div 
+                    key={service.id} 
+                    className="glass-card-premium cursor-pointer transition-all bg-white/10 mb-2"
+                    onClick={() => toggleServiceSelection(service)}
+                  >
+                    <div className="p-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                          <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
+                          <div className="flex items-center text-sm text-gray-400">
+                            <Clock className="w-4 h-4 mr-1" />
+                            <span>{service.duracionMin} min</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-xl font-bold text-white">${service.precio}</span>
+                          <div className="text-xs text-gray-400">
+                            {service.isActive ? 'Activo' : 'Inactivo'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
