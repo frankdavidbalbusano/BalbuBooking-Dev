@@ -305,11 +305,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🚨 APPOINTMENT REQUEST RECEIVED:`, req.body);
       
       // Convert userId to barberId - need to get the barber record first
-      const barberUserId = req.body.barberId; // This is actually the user ID
-      const barber = await storage.getBarberByUserId(barberUserId);
+      const barberIdOrUserId = req.body.barberId; 
+      console.log(`🔍 Appointment creation - Trying to find barber with ID: ${barberIdOrUserId}`);
+      
+      // First try to get barber by user ID
+      let barber = await storage.getBarberByUserId(barberIdOrUserId);
+      
+      // If not found, try to get barber by barber ID and then get the user ID
+      if (!barber) {
+        console.log(`🔍 Not found by user ID, trying by barber ID...`);
+        const barberById = await storage.getBarber(barberIdOrUserId);
+        if (barberById) {
+          barber = await storage.getBarberByUserId(barberById.userId);
+          console.log(`🔍 Found barber via barber ID, user ID: ${barberById.userId}`);
+        }
+      }
       
       if (!barber) {
-        console.log(`❌ No barber found for user ID: ${barberUserId}`);
+        console.log(`❌ No barber found for ID: ${barberIdOrUserId}`);
         return res.status(400).json({ message: "Barber not found" });
       }
       
