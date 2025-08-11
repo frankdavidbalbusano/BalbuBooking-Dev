@@ -1,0 +1,73 @@
+✅ Capacitor initialized: {platform: 'web', isNative: false, deviceInfo: null, isLoading: false, error: undefined}
+queryClient.ts:22  GET https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/api/auth/user 401 (Unauthorized)
+apiRequest @ queryClient.ts:22
+queryFn @ useAuth.tsx:48
+fetchFn @ @tanstack_react-query.js?v=40067abd:881
+run @ @tanstack_react-query.js?v=40067abd:513
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19432
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=40067abd:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18718
+workLoop @ chunk-RPCDYKBN.js?v=40067abd:197
+flushWork @ chunk-RPCDYKBN.js?v=40067abd:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=40067abd:384Understand this error
+queryClient.ts:35 ❌ API Error: 401 - Session expired or invalid
+queryClient.ts:39 🔒 Session expired, attempting auto-login...
+queryClient.ts:43 🔒 Auto-login disabled to prevent loops. Manual login required.
+hook.js:608 Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["/api/auth/user"]
+overrideMethod @ hook.js:608
+onSuccess @ @tanstack_react-query.js?v=40067abd:932
+resolve @ @tanstack_react-query.js?v=40067abd:475
+Promise.then
+run @ @tanstack_react-query.js?v=40067abd:517
+start @ @tanstack_react-query.js?v=40067abd:555
+fetch @ @tanstack_react-query.js?v=40067abd:969
+executeFetch_fn @ @tanstack_react-query.js?v=40067abd:2280
+onSubscribe @ @tanstack_react-query.js?v=40067abd:1983
+subscribe @ @tanstack_react-query.js?v=40067abd:24
+(anonymous) @ @tanstack_react-query.js?v=40067abd:3147
+subscribeToStore @ chunk-RPCDYKBN.js?v=40067abd:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=40067abd:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=40067abd:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=40067abd:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=40067abd:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=40067abd:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=40067abd:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=40067abd:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=40067abd:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=40067abd:19432
+commitRoot @ chunk-RPCDYKBN.js?v=40067abd:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=40067abd:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=40067abd:18718
+workLoop @ chunk-RPCDYKBN.js?v=40067abd:197
+flushWork @ chunk-RPCDYKBN.js?v=40067abd:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=40067abd:384Understand this error
+The script has an unsupported MIME type ('text/html').Understand this error
+login:60 SW registration failed:  SecurityError: Failed to register a ServiceWorker for scope ('https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/') with script ('https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/sw.js'): The script has an unsupported MIME type ('text/html').
+main.tsx:61 SW registration failed (this is normal in development): SecurityError: Failed to register a ServiceWorker for scope ('https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/') with script ('https://a0386df5-6c43-4e20-9a72-abe81e68dbc9-00-lzh2ctjzm5c8.kirk.replit.dev/sw.js'): The script has an unsupported MIME type ('text/html').
+overrideMethod @ hook.js:608
+(anonymous) @ main.tsx:61
+Promise.catch
+(anonymous) @ main.tsx:60Understand this warning
+completion_list.html:12  GET chrome-extension://pejdijmoenmkgeppbflobdenhhabjlaj/utils.js net::ERR_FILE_NOT_FOUNDUnderstand this error
+completion_list.html:13  GET chrome-extension://pejdijmoenmkgeppbflobdenhhabjlaj/extensionState.js net::ERR_FILE_NOT_FOUNDUnderstand this error
+completion_list.html:14  GET chrome-extension://pejdijmoenmkgeppbflobdenhhabjlaj/heuristicsRedefinitions.js net::ERR_FILE_NOT_FOUNDUnderstand this error
+manifest.json:1 Manifest: Line: 1, column: 1, Syntax error.Understand this error
+login:1 <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes">Understand this warning
