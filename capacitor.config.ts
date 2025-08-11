@@ -6,7 +6,9 @@ const config: CapacitorConfig = {
   appName: 'BalbuConnect',
   webDir: 'dist/public',
   server: {
-    androidScheme: 'https'
+    androidScheme: 'https',
+    // Remove any localhost URLs for production
+    cleartext: false
   },
   plugins: {
     SplashScreen: {
