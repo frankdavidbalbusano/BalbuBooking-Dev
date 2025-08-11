@@ -54,7 +54,14 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
 
 // Default query function
 const defaultQueryFn = async ({ queryKey }: { queryKey: (string | null)[] }) => {
-  const [url] = queryKey;
+  // Handle array-based query keys like ["/api/users", userId]
+  let url: string;
+  if (queryKey.length === 1) {
+    url = queryKey[0] as string;
+  } else {
+    // Join array elements to form the complete URL
+    url = queryKey.filter(Boolean).join('/');
+  }
   if (!url) throw new Error('No URL provided');
   return apiRequest(url);
 };

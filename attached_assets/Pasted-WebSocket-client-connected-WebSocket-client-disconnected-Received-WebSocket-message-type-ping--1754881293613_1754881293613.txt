@@ -1,0 +1,57 @@
+WebSocket client connected
+WebSocket client disconnected
+Received WebSocket message: { type: 'ping' }
+WebSocket client disconnected
+3:01:05 AM [express] POST /api/auth/login 200 in 2544ms :: {"user":{"id":"7839fd9b-8d06-4aa3-8083-59…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+3:01:06 AM [express] GET /api/posts 200 in 767ms :: {"posts":[{"id":"232bb89c-5b6d-4465-9d50-0fff7d3…
+3:01:07 AM [express] GET /api/moderation/blocks 304 in 21ms :: []
+3:01:07 AM [express] GET /api/users 304 in 2138ms :: [{"id":"d5327f99-9d65-42ce-a9ec-b03b0ac8b9e4","…
+3:01:07 AM [express] GET /api/moderation/restrictions 304 in 102ms :: []
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Getting all businesses with params: {
+  lat: undefined,
+  lng: undefined,
+  serviceType: undefined,
+  tipoServicio: 'fisico',
+  page: '0',
+  limit: '10'
+}
+WebSocket client disconnected
+Total businesses from storage: 4
+Filtered businesses count: 4
+Returning page 0 with 4 businesses, hasMore: false
+3:01:10 AM [express] GET /api/businesses/all 200 in 137ms :: {"results":[{"id":"a1b2c3d4-e5f6-7890-1…
+WebSocket client connected
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Getting all businesses with params: {
+  lat: '25.66841672160256',
+  lng: '-80.4411159613758',
+  serviceType: undefined,
+  tipoServicio: 'fisico',
+  page: '0',
+  limit: '10'
+}
+Total businesses from storage: 4
+Filtered businesses count: 4
+Returning page 0 with 4 businesses, hasMore: false
+3:01:12 AM [express] GET /api/businesses/all 200 in 102ms :: {"results":[{"id":"a1b2c3d4-e5f6-7890-1…
+WebSocket client disconnected
+3:01:13 AM [express] GET /api/businesses/137d4c91-19a8-47e2-a751-fb7e5acb87cc 304 in 86ms :: {"id":"…
+3:01:13 AM [express] GET /api/businesses/137d4c91-19a8-47e2-a751-fb7e5acb87cc/barbers 304 in 59ms ::…
+3:01:14 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 248ms :: {"id":"f784…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+3:01:16 AM [express] GET /api/user/business 304 in 19ms :: {"nombre":"John BarberShop","direccion":"…
+3:01:16 AM [express] GET /api/users 304 in 85ms :: [{"id":"d5327f99-9d65-42ce-a9ec-b03b0ac8b9e4","no…
+3:01:16 AM [express] GET /api/barbers/user/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 113ms :: {"id…
+3:01:16 AM [express] GET /api/appointments/barber 200 in 8ms
+3:01:18 AM [express] GET /api/appointments/barber 200 in 6ms
+3:01:20 AM [express] GET /api/appointments/barber 200 in 4ms
+3:01:24 AM [express] GET /api/appointments/barber 200 in 5ms
+3:01:28 AM [express] GET /api/appointments/barber 200 in 6ms
+3:01:29 AM [express] GET /api/appointments/barber 200 in 4ms
+3:01:31 AM [express] GET /api/appointments/barber 200 in 4ms

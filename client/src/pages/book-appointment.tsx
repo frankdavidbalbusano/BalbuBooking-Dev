@@ -79,8 +79,9 @@ export default function BookAppointment() {
   useEffect(() => {
     if (userId) {
       console.log("🔄 Forcing fresh fetch for user:", userId);
+      queryClient.removeQueries({ queryKey: ["/api/users", userId] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
-      refetchProfile();
+      setTimeout(() => refetchProfile(), 100);
     }
   }, [userId, queryClient, refetchProfile]);
 
