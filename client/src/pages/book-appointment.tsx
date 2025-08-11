@@ -152,13 +152,16 @@ export default function BookAppointment() {
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData: any) => {
-      return await apiRequest("/api/appointments", {
+      console.log("🚀 MUTATION START: Sending appointment data", appointmentData);
+      const response = await apiRequest("/api/appointments", {
         method: "POST",
         body: JSON.stringify(appointmentData),
         headers: {
           "Content-Type": "application/json",
         },
       });
+      console.log("🚀 MUTATION SUCCESS: Got response", response);
+      return response;
     },
     onSuccess: (response) => {
       toast({
@@ -637,27 +640,39 @@ export default function BookAppointment() {
     };
 
     try {
-      // Direct debugging before sending
-      console.log("=== TIMEZONE DEBUG START ===");
-      console.log("Selected date:", selectedDate);
-      console.log("Selected time:", selectedTime);  
-      console.log("Date object:", appointmentData.fecha);
-      console.log("Date ISO:", appointmentData.fecha.toISOString());
-      console.log("Date day match:", getLocalDateString(appointmentData.fecha) === selectedDate);
-      console.log("=== TIMEZONE DEBUG END ===");
+      console.log("🔥 BOOKING ATTEMPT - Starting API call...");
+      console.log("🔥 Appointment data:", appointmentData);
+      console.log("🔥 User session ID:", localStorage.getItem('sessionId'));
       
       const result = await bookAppointmentMutation.mutateAsync(appointmentData);
-      console.log(`✅ Appointment created successfully:`, result);
-    } catch (error: any) {
-      console.error('❌ Error creating appointment:', error);
-      console.error('❌ Error details:', {
-        message: error?.message,
-        status: error?.status,
-        response: error?.response?.data,
-        stack: error?.stack
-      });
+      console.log("🔥 BOOKING SUCCESS:", result);
       
-      const errorMessage = error?.message || error?.response?.data?.message || "Hubo un problema al crear tu cita. Inténtalo de nuevo.";
+    } catch (error) {
+      console.error("🔥 BOOKING ERROR:", error);
+      console.error("🔥 ERROR TYPE:", typeof error);
+      console.error("🔥 ERROR MESSAGE:", error?.message);
+      console.error("🔥 ERROR STACK:", error?.stack);
+      
+      let errorMessage = "No se pudo reservar la cita. Inténtalo de nuevo.";
+      
+      if (error?.message?.includes('Session expired')) {
+        errorMessage = "Tu sesión expiró. Por favor inicia sesión de nuevo.";
+        setLocation("/login");
+        return;
+      }
+      
+      if (error?.message?.includes('409')) {
+        errorMessage = "El horario seleccionado ya no está disponible. Elige otro horario.";
+      } else if (error?.message?.includes('400')) {
+        errorMessage = "Los datos de la cita no son válidos. Revisa tu selección.";
+      } else if (error?.message?.includes('401')) {
+        errorMessage = "Debes iniciar sesión para reservar una cita.";
+        setLocation("/login");
+        return;
+      } else if (error?.message?.includes('500')) {
+        errorMessage = "Error del servidor. Inténtalo más tarde.";
+      }
+
       toast({
         title: "Error al crear la cita",
         description: errorMessage,
