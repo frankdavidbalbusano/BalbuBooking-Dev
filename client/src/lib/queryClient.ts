@@ -16,7 +16,7 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...options.headers,
+    ...(options.headers as Record<string, string> || {}),
   };
 
   // Only add session header if we have a session ID
