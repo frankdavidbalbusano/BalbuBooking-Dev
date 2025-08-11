@@ -655,26 +655,27 @@ export default function BookAppointment() {
     } catch (error) {
       console.error("🔥 BOOKING ERROR:", error);
       console.error("🔥 ERROR TYPE:", typeof error);
-      console.error("🔥 ERROR MESSAGE:", error?.message);
-      console.error("🔥 ERROR STACK:", error?.stack);
+      const errorObj = error as Error;
+      console.error("🔥 ERROR MESSAGE:", errorObj?.message);
+      console.error("🔥 ERROR STACK:", errorObj?.stack);
       
       let errorMessage = "No se pudo reservar la cita. Inténtalo de nuevo.";
       
-      if (error?.message?.includes('Session expired')) {
+      if (errorObj?.message?.includes('Session expired')) {
         errorMessage = "Tu sesión expiró. Por favor inicia sesión de nuevo.";
         setLocation("/login");
         return;
       }
       
-      if (error?.message?.includes('409')) {
+      if (errorObj?.message?.includes('409')) {
         errorMessage = "El horario seleccionado ya no está disponible. Elige otro horario.";
-      } else if (error?.message?.includes('400')) {
+      } else if (errorObj?.message?.includes('400')) {
         errorMessage = "Los datos de la cita no son válidos. Revisa tu selección.";
-      } else if (error?.message?.includes('401')) {
+      } else if (errorObj?.message?.includes('401')) {
         errorMessage = "Debes iniciar sesión para reservar una cita.";
         setLocation("/login");
         return;
-      } else if (error?.message?.includes('500')) {
+      } else if (errorObj?.message?.includes('500')) {
         errorMessage = "Error del servidor. Inténtalo más tarde.";
       }
 
