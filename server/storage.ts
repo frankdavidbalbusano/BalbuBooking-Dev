@@ -659,7 +659,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select({
         id: barbers.id,
-        userId: barbers.userId,
+        userId: barbers.user_id,
         bio: barbers.bio,
         fotoUrl: barbers.fotoUrl,
         disponibilidad: barbers.disponibilidad,
@@ -682,9 +682,9 @@ export class DatabaseStorage implements IStorage {
         businessLogoUrl: businesses.logoUrl,
       })
       .from(barbers)
-      .innerJoin(users, eq(barbers.userId, users.id))
+      .innerJoin(users, eq(barbers.user_id, users.id))
       .leftJoin(businesses, eq(barbers.businessId, businesses.id))
-      .where(eq(barbers.userId, userId))
+      .where(eq(barbers.user_id, userId))
       .then(results => results[0]);
   }
 
