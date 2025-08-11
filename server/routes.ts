@@ -64,7 +64,7 @@ const activeSessions = new Map<string, { id: string; rol: string }>();
 
 // Middleware to check authentication 
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
-  const sessionId = req.headers['x-session-id'] as string;
+  const sessionId = req.headers['x-session-id'] as string || req.headers['X-Session-ID'] as string;
   
   console.log(`🔐 Auth check: SessionID=${sessionId ? sessionId.slice(0, 15) + '...' : 'missing'}`);
   console.log(`🔐 Active sessions count: ${activeSessions.size}`);

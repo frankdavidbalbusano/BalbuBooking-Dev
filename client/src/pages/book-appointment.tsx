@@ -153,11 +153,16 @@ export default function BookAppointment() {
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData: any) => {
       console.log("🚀 MUTATION START: Sending appointment data", appointmentData);
+      
+      const sessionId = localStorage.getItem('sessionId');
+      console.log("🚀 MUTATION SessionID check:", sessionId ? sessionId.slice(0, 20) + '...' : 'MISSING');
+      
       const response = await apiRequest("/api/appointments", {
         method: "POST",
         body: JSON.stringify(appointmentData),
         headers: {
           "Content-Type": "application/json",
+          ...(sessionId && { 'X-Session-ID': sessionId, 'x-session-id': sessionId }),
         },
       });
       console.log("🚀 MUTATION SUCCESS: Got response", response);

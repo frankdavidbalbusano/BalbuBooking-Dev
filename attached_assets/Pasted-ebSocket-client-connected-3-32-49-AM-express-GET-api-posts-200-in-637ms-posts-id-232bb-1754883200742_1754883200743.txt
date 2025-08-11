@@ -1,0 +1,64 @@
+ebSocket client connected
+3:32:49 AM [express] GET /api/posts 200 in 637ms :: {"posts":[{"id":"232bb89c-5b6d-4465-9d50-0fff7d3…
+Received WebSocket message: { type: 'ping' }
+🔐 Auth check: SessionID=session-1754883...
+🔐 Active sessions count: 1
+✅ Session found for user: 7839fd9b-8d06-4aa3-8083-598aa3f86fe9
+🔐 Auth check: SessionID=session-1754883...
+🔐 Active sessions count: 1
+✅ Session found for user: 7839fd9b-8d06-4aa3-8083-598aa3f86fe9
+3:32:51 AM [express] GET /api/moderation/blocks 304 in 19ms :: []
+3:32:51 AM [express] GET /api/moderation/restrictions 304 in 18ms :: []
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔐 LOGIN: Creating session for user f7841275-5cea-4b2e-8615-3a306aaa8605: session-1754883...
+🔐 LOGIN: Total active sessions: 2
+3:32:53 AM [express] POST /api/auth/login 200 in 124ms :: {"user":{"id":"f7841275-5cea-4b2e-8615-3a3…
+3:32:54 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/following 304 in 20ms :: []
+WebSocket client connected
+3:32:54 AM [express] GET /api/posts 200 in 491ms :: {"posts":[{"id":"232bb89c-5b6d-4465-9d50-0fff7d3…
+Received WebSocket message: { type: 'ping' }
+WebSocket client disconnected
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+3:32:55 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 170ms :: {"id":"f784…
+🔐 Auth check: SessionID=session-1754883...
+🔐 Active sessions count: 2
+✅ Session found for user: f7841275-5cea-4b2e-8615-3a306aaa8605
+🔐 Auth check: SessionID=session-1754883...
+🔐 Active sessions count: 2
+✅ Session found for user: f7841275-5cea-4b2e-8615-3a306aaa8605
+3:32:55 AM [express] GET /api/moderation/blocks 304 in 17ms :: []
+3:32:55 AM [express] GET /api/moderation/restrictions 304 in 17ms :: []
+🔐 Auth check: SessionID=session-1754883...
+🔐 Active sessions count: 2
+✅ Session found for user: 7839fd9b-8d06-4aa3-8083-598aa3f86fe9
+3:32:56 AM [express] GET /api/user/business 200 in 19ms :: {"nombre":"John BarberShop","direccion":"…
+3:32:56 AM [express] GET /api/barbers/user/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 83ms :: {"id"…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:32:56 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+3:32:56 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 250ms :: {"id":"f784…
+3:32:57 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 156ms :: {"id":"f784…
+3:32:57 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 163ms :: {"id":"f784…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:32:59 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:33:03 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:33:06 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+🔐 Auth check: SessionID=missing
+🔐 Active sessions count: 2
+3:33:06 AM [express] POST /api/appointments 401 in 1ms :: {"message":"Session ID required"}
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected

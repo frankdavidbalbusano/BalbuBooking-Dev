@@ -22,6 +22,7 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
   // Only add session header if we have a session ID
   if (sessionId) {
     headers['X-Session-ID'] = sessionId;
+    headers['x-session-id'] = sessionId; // Add lowercase version for compatibility
   }
 
   const response = await fetch(fullUrl, {
