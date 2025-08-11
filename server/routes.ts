@@ -69,10 +69,14 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
   console.log(`🔐 Auth check: SessionID=${sessionId ? sessionId.slice(0, 15) + '...' : 'missing'}`);
   console.log(`🔐 Active sessions count: ${activeSessions.size}`);
   
-  // DEBUG: Show all active session IDs
+  // DEBUG: Show all active session IDs - FULL IDs for comparison
   if (activeSessions.size > 0) {
-    const sessionIds = Array.from(activeSessions.keys()).map(id => id.slice(0, 15) + '...');
-    console.log(`🔐 Active session IDs: [${sessionIds.join(', ')}]`);
+    const sessionIds = Array.from(activeSessions.keys());
+    console.log(`🔐 FULL Active session IDs: [${sessionIds.join(', ')}]`);
+    if (sessionId) {
+      console.log(`🔐 FULL Incoming session ID: ${sessionId}`);
+      console.log(`🔐 ID MATCH TEST: ${sessionIds.includes(sessionId) ? 'MATCH FOUND' : 'NO MATCH'}`);
+    }
   }
   
   if (!sessionId) {
@@ -1193,13 +1197,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
       // Store session in activeSessions
-      console.log(`🔐 LOGIN: Creating session for user ${user.id}: ${sessionId.slice(0, 15)}...`);
+      console.log(`🔐 LOGIN: Creating FULL session ID: ${sessionId}`);
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
       console.log(`🔐 LOGIN: Total active sessions: ${activeSessions.size}`);
       
       // IMMEDIATE VERIFICATION - Check if session was stored correctly
       const verification = activeSessions.get(sessionId);
-      console.log(`🔐 LOGIN VERIFICATION: Session ${sessionId.slice(0, 15)}... stored?`, !!verification);
+      console.log(`🔐 LOGIN VERIFICATION: Session stored?`, !!verification);
       if (verification) {
         console.log(`🔐 LOGIN VERIFICATION: Session data:`, verification);
       } else {
