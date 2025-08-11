@@ -59,6 +59,47 @@ const wsClients = new Map<string, WebSocket>();
 // Simple session storage - completely empty for production start
 const activeSessions = new Map<string, { id: string; rol: string }>();
 
+// Session persistence helper (temporary solution for development)
+const saveSessionToDisk = (sessionId: string, sessionData: { id: string; rol: string }) => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const sessionsFile = path.join(process.cwd(), 'temp_sessions.json');
+    
+    let sessions = {};
+    if (fs.existsSync(sessionsFile)) {
+      sessions = JSON.parse(fs.readFileSync(sessionsFile, 'utf8'));
+    }
+    
+    sessions[sessionId] = sessionData;
+    fs.writeFileSync(sessionsFile, JSON.stringify(sessions, null, 2));
+    console.log(`💾 Session saved to disk: ${sessionId.slice(0, 15)}...`);
+  } catch (error) {
+    console.error('❌ Error saving session to disk:', error);
+  }
+};
+
+const loadSessionsFromDisk = () => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const sessionsFile = path.join(process.cwd(), 'temp_sessions.json');
+    
+    if (fs.existsSync(sessionsFile)) {
+      const sessions = JSON.parse(fs.readFileSync(sessionsFile, 'utf8'));
+      Object.entries(sessions).forEach(([sessionId, sessionData]) => {
+        activeSessions.set(sessionId, sessionData as { id: string; rol: string });
+      });
+      console.log(`💾 Loaded ${Object.keys(sessions).length} sessions from disk`);
+    }
+  } catch (error) {
+    console.error('❌ Error loading sessions from disk:', error);
+  }
+};
+
+// Load sessions on startup
+loadSessionsFromDisk();
+
 // Middleware to check authentication 
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
   const sessionId = req.headers['x-session-id'] as string;
@@ -1183,6 +1224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Store session in activeSessions
       console.log(`🔐 LOGIN: Creating session for user ${user.id}: ${sessionId.slice(0, 15)}...`);
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+      saveSessionToDisk(sessionId, { id: user.id, rol: user.rol });
       console.log(`🔐 LOGIN: Total active sessions: ${activeSessions.size}`);
       
       // Check if barbero/duenno needs business setup
