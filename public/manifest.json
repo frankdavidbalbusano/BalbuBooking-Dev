@@ -1,7 +1,7 @@
 {
   "name": "BalbuConnect",
   "short_name": "Balbu",
-  "description": "Plataforma completa para barberías y salones de belleza",
+  "description": "Plataforma profesional que conecta clientes con barberías y salones de belleza. Reserva citas, descubre nuevos estilos y gestiona tu negocio de belleza.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0d12",

@@ -7,8 +7,9 @@ const config: CapacitorConfig = {
   webDir: 'dist/public',
   server: {
     androidScheme: 'https',
-    // Remove any localhost URLs for production
-    cleartext: false
+    iosScheme: 'https',
+    cleartext: false,
+    allowNavigation: ['https://balbuconnect.replit.app']
   },
   plugins: {
     SplashScreen: {

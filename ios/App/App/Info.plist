@@ -45,6 +45,20 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>BalbuConnect necesita acceso a la cámara para tomar fotos de trabajos realizados y crear publicaciones en tu perfil profesional.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BalbuConnect necesita acceso a tu galería de fotos para seleccionar imágenes para tu perfil y publicaciones de trabajos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>BalbuConnect usa tu ubicación para encontrar barberías y salones de belleza cerca de ti, y para mostrar la distancia a los establecimientos.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>BalbuConnect usa tu ubicación para encontrar barberías y salones de belleza cerca de ti.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>BalbuConnect necesita acceso al micrófono para enviar mensajes de voz en el chat con barberos y clientes.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>BalbuConnect puede acceder a tus contactos para ayudarte a encontrar amigos que también usan la aplicación.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>BalbuConnect usa Face ID para proporcionar acceso seguro y rápido a tu cuenta.</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
@@ -57,12 +71,27 @@
 		<dict>
 			<key>balbuconnect.replit.app</key>
 			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
+				<key>NSExceptionRequiresForwardSecrecy</key>
+				<false/>
 				<key>NSExceptionMinimumTLSVersion</key>
-				<string>TLSv1.0</string>
+				<string>TLSv1.2</string>
+				<key>NSIncludesSubdomains</key>
+				<true/>
 			</dict>
 		</dict>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>maps</string>
+		<string>https</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<false/>
+	<key>UISupportsDocumentBrowser</key>
+	<false/>
 </dict>
 </plist>
