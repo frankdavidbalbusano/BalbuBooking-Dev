@@ -1,0 +1,287 @@
+3:07:00 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 236ms :: {"id":"f784…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:00 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+3:07:00 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 160ms :: {"id":"f784…
+3:07:01 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 304 in 172ms :: {"id":"f784…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+WebSocket client connected
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:03 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:06 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:09 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:13 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:16 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:19 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:22 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+3:07:23 AM [express] GET /api/auth/user 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:25 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 21ms :…
+3:07:27 AM [express] POST /api/auth/login 200 in 126ms :: {"user":{"id":"f7841275-5cea-4b2e-8615-3a3…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+3:07:28 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/following 304 in 552ms :: []
+3:07:28 AM [express] GET /api/posts 200 in 625ms :: {"posts":[{"id":"232bb89c-5b6d-4465-9d50-0fff7d3…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:28 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+3:07:29 AM [express] GET /api/moderation/blocks 200 in 17ms :: []
+3:07:29 AM [express] GET /api/moderation/restrictions 200 in 16ms :: []
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client disconnected
+3:07:31 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 200 in 216ms :: {"id":"f784…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:31 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 15ms :…
+WebSocket client connected
+3:07:32 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/following 304 in 18ms :: []
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:34 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 15ms :…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:37 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 15ms :…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:41 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:44 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:47 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 20ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:50 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:53 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:56 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:07:59 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:03 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:06 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:09 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:12 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:15 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:18 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 14ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:21 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+3:08:22 AM [express] GET /api/auth/user 304 in 130ms :: {"id":"f7841275-5cea-4b2e-8615-3a306aaa8605"…
+WebSocket client connected
+3:08:22 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605/following 304 in 309ms :: []
+Received WebSocket message: { type: 'ping' }
+3:08:23 AM [express] GET /api/posts 304 in 1075ms :: {"posts":[{"id":"232bb89c-5b6d-4465-9d50-0fff7d…
+3:08:23 AM [express] GET /api/moderation/blocks 304 in 15ms :: []
+3:08:23 AM [express] GET /api/moderation/restrictions 304 in 17ms :: []
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:24 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 25ms :…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:28 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:31 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+WebSocket client disconnected
+3:08:33 AM [express] GET /api/user/business 304 in 95ms :: {"nombre":"Machete ","direccion":"9726 SW…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:34 AM [express] GET /api/appointments 200 in 99ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923d…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:34 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 20ms :…
+WebSocket client connected
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:34 AM [express] GET /api/appointments 304 in 218ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:37 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+Received WebSocket message: { type: 'ping' }
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:37 AM [express] GET /api/appointments 304 in 148ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:40 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:40 AM [express] GET /api/appointments 304 in 152ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:43 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 27ms :…
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:43 AM [express] GET /api/appointments 304 in 145ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:46 AM [express] GET /api/appointments 304 in 145ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:46 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:49 AM [express] GET /api/appointments 304 in 149ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:49 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:52 AM [express] GET /api/appointments 304 in 144ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:52 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:55 AM [express] GET /api/appointments 304 in 152ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:56 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:08:58 AM [express] GET /api/appointments 304 in 168ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:08:59 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:01 AM [express] GET /api/appointments 304 in 147ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:09:02 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 19ms :…
+3:09:03 AM [express] POST /api/appointments 401 in 1ms :: {"message":"Session ID required"}
+3:09:04 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 401 in 0ms ::…
+3:09:04 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+3:09:04 AM [express] GET /api/user/business 401 in 0ms :: {"message":"Session expired or invalid"}
+3:09:04 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:04 AM [express] GET /api/appointments 304 in 149ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:07 AM [express] GET /api/appointments 304 in 194ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:10 AM [express] GET /api/appointments 304 in 148ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:13 AM [express] GET /api/appointments 304 in 144ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:16 AM [express] GET /api/appointments 304 in 146ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:19 AM [express] GET /api/appointments 304 in 143ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:22 AM [express] GET /api/appointments 304 in 147ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:25 AM [express] GET /api/appointments 304 in 144ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:28 AM [express] GET /api/appointments 304 in 142ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:31 AM [express] GET /api/appointments 304 in 145ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:34 AM [express] GET /api/appointments 304 in 143ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:37 AM [express] GET /api/appointments 304 in 144ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:40 AM [express] GET /api/appointments 304 in 146ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:43 AM [express] GET /api/appointments 304 in 146ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…
+🔍 Getting ALL appointments for user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+✅ User is also a barber, getting barber appointments for barber ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found total appointments: 43 (client: 0 barber: 43 )
+3:09:46 AM [express] GET /api/appointments 304 in 150ms :: [{"id":"2814a33f-d610-45e4-a599-1061a6923…

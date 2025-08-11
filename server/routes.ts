@@ -63,6 +63,9 @@ const activeSessions = new Map<string, { id: string; rol: string }>();
 const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
   const sessionId = req.headers['x-session-id'] as string;
   
+  console.log(`🔐 Auth check: SessionID=${sessionId ? sessionId.slice(0, 15) + '...' : 'missing'}`);
+  console.log(`🔐 Active sessions count: ${activeSessions.size}`);
+  
   if (!sessionId) {
     return res.status(401).json({ message: "Session ID required" });
   }
@@ -70,9 +73,11 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
   // Check if user has an active session
   const session = activeSessions.get(sessionId);
   if (session) {
+    console.log(`✅ Session found for user: ${session.id}`);
     req.user = session;
     next();
   } else {
+    console.log(`❌ Session not found in activeSessions`);
     return res.status(401).json({ message: "Session expired or invalid" });
   }
 };
@@ -1172,7 +1177,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create session
       const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Store session in activeSessions
+      console.log(`🔐 LOGIN: Creating session for user ${user.id}: ${sessionId.slice(0, 15)}...`);
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+      console.log(`🔐 LOGIN: Total active sessions: ${activeSessions.size}`);
       
       // Check if barbero/duenno needs business setup
       let needsBusinessSetup = false;
