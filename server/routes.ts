@@ -285,18 +285,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       console.log(`🎯 Creating appointment - Authenticated user: ${req.user?.id} (${req.user?.rol})`);
+      console.log(`🎯 Target barber user ID: ${req.body.barberId}`);
       console.log(`🚨 APPOINTMENT REQUEST RECEIVED:`, req.body);
-      console.log(`🚨 BACKEND Date received: ${req.body.fecha}`);
-      console.log(`🚨 BACKEND Date received type: ${typeof req.body.fecha}`);
-      console.log(`🚨 BACKEND Date as ISO string: ${req.body.fecha}`);
       
       // Convert userId to barberId - need to get the barber record first
       const barberUserId = req.body.barberId; // This is actually the user ID
       const barber = await storage.getBarberByUserId(barberUserId);
       
       if (!barber) {
+        console.log(`❌ No barber found for user ID: ${barberUserId}`);
         return res.status(400).json({ message: "Barber not found" });
       }
+      
+      console.log(`✅ Found barber: ${barber.id} for user ${barberUserId}`);
       
       // Get the barber user to check auto-confirm settings
       const barberUser = await storage.getUser(barber.userId);

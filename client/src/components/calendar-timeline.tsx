@@ -173,12 +173,28 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
       return "bg-gray-100 bg-opacity-50 text-gray-500 border-gray-200";
     }
     
+    // Color logic: Verde for client appointments (when barber is booking), Rojo for barber appointments (when client is booking)
+    const isClientAppointment = appointment.userRole === 'client';
+    const isBarberAppointment = appointment.userRole === 'barber';
+    
     switch (appointment.estado) {
       case "pendiente":
-        return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-yellow-600 shadow-xl backdrop-blur-md";
+        if (isClientAppointment) {
+          // Barbero viendo sus propias reservas como cliente = VERDE
+          return "bg-gradient-to-br from-green-500 to-green-600 text-white border-green-600 shadow-xl backdrop-blur-md";
+        } else {
+          // Barbero viendo reservas de clientes = AMARILLO (pendiente de confirmar)
+          return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-yellow-600 shadow-xl backdrop-blur-md";
+        }
       case "confirmada":
       case "próxima":
-        return "bg-gradient-to-br from-green-600 to-green-700 text-white border-green-700 shadow-xl backdrop-blur-md";
+        if (isClientAppointment) {
+          // Barbero viendo sus propias reservas confirmadas = VERDE OSCURO
+          return "bg-gradient-to-br from-green-600 to-green-700 text-white border-green-700 shadow-xl backdrop-blur-md";
+        } else {
+          // Barbero viendo reservas confirmadas de clientes = ROJO
+          return "bg-gradient-to-br from-red-500 to-red-600 text-white border-red-600 shadow-xl backdrop-blur-md";
+        }
       case "completada":
         return "bg-gray-100/80 text-gray-600 border-gray-300 backdrop-blur-sm";
       case "cancelada":
