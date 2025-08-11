@@ -73,12 +73,21 @@ export default function BookAppointment() {
   // Calculate active services first
   const activeServices = barberProfile?.services?.filter(s => s.isActive) || [];
   
-  // Log services for debugging
-  console.log("🔍 Services Debug:", {
+  // Force fresh data by invalidating cache on mount
+  useEffect(() => {
+    if (userId) {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+    }
+  }, [userId, queryClient]);
+
+  // Extended debug logging
+  console.log("🔍 FULL SERVICES DEBUG:", {
     hasProfile: !!barberProfile,
+    profileKeys: barberProfile ? Object.keys(barberProfile) : [],
     servicesRaw: barberProfile?.services,
     servicesLength: barberProfile?.services?.length,
     activeCount: activeServices.length,
+    allServices: barberProfile?.services?.map(s => ({ id: s.id, nombre: s.nombre, isActive: s.isActive })),
     rol: barberProfile?.rol
   });
 
@@ -793,79 +802,51 @@ export default function BookAppointment() {
             </div>
           )}
           
-          {/* Show all services if no active services (for debugging) */}
-          {activeServices.length === 0 && barberProfile?.services && barberProfile.services.length > 0 && (
+          {/* Always show services section - first check if we have any services */}
+          {barberProfile?.services && barberProfile.services.length > 0 ? (
             <div className="glass-card-premium mb-4">
               <div className="p-4">
                 <h4 className="font-semibold text-white mb-2">Servicios Disponibles ({barberProfile.services.length}):</h4>
-                {barberProfile.services.map((service) => (
-                  <div 
-                    key={service.id} 
-                    className="glass-card-premium cursor-pointer transition-all bg-white/10 mb-2"
-                    onClick={() => toggleServiceSelection(service)}
-                  >
-                    <div className="p-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
-                          <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
-                          <div className="flex items-center text-sm text-gray-400">
-                            <Clock className="w-4 h-4 mr-1" />
-                            <span>{service.duracionMin} min</span>
+                {barberProfile.services.map((service) => {
+                  const isSelected = selectedServices.some(s => s.id === service.id);
+                  return (
+                    <div 
+                      key={service.id} 
+                      className={`glass-card-premium cursor-pointer transition-all mb-3 ${
+                        isSelected ? 'bg-red-600/30 border border-red-500' : 'bg-white/10 hover:bg-white/20'
+                      } ${!service.isActive ? 'opacity-50' : ''}`}
+                      onClick={() => service.isActive && toggleServiceSelection(service)}
+                    >
+                      <div className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
+                            <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
+                            <div className="flex items-center text-sm text-gray-400">
+                              <Clock className="w-4 h-4 mr-1" />
+                              <span>{service.duracionMin} min</span>
+                            </div>
                           </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-xl font-bold text-white">${service.precio}</span>
-                          <div className="text-xs text-gray-400">
-                            {service.isActive ? 'Activo' : 'Inactivo'}
+                          <div className="text-right">
+                            <span className="text-xl font-bold text-white">${service.precio}</span>
+                            <div className="text-xs text-gray-400 mt-1">
+                              {service.isActive ? (isSelected ? '✓ Seleccionado' : 'Disponible') : 'No disponible'}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="glass-card-premium mb-4">
+              <div className="p-4 text-center">
+                <p className="text-gray-300">Este barbero aún no tiene servicios configurados</p>
               </div>
             </div>
           )}
-          
-          <div className="space-y-3">
-            
-            {activeServices.map((service) => {
-              const isSelected = selectedServices.some(s => s.id === service.id);
-              return (
-                <div 
-                  key={service.id} 
-                  className={`glass-card-premium cursor-pointer transition-all ${
-                    isSelected 
-                      ? "ring-2 ring-white/30 bg-white/10" 
-                      : "hover:bg-white/5"
-                  }`}
-                  onClick={() => toggleServiceSelection(service)}
-                >
-                  <div className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-white mb-1">{service.nombre}</h4>
-                        <p className="text-sm text-gray-300 mb-2">{service.descripcion}</p>
-                        <div className="flex items-center text-sm text-gray-400">
-                          <Clock className="w-4 h-4 mr-1" />
-                          <span>{service.duracionMin} min</span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xl font-bold text-white">${service.precio}</span>
-                        {isSelected && (
-                          <div className="mt-1">
-                            <Check className="w-5 h-5 text-white ml-auto" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         {/* Select Date */}
