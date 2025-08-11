@@ -656,36 +656,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBarberByUserId(userId: string): Promise<any> {
-    return await db
-      .select({
-        id: barbers.id,
-        userId: sql<string>`${barbers}.user_id`,
-        bio: barbers.bio,
-        fotoUrl: barbers.fotoUrl,
-        disponibilidad: barbers.disponibilidad,
-        scheduleType: barbers.scheduleType,
-        workingHours: barbers.workingHours,
-        workingDays: barbers.workingDays,
-        rating: barbers.rating,
-        totalReviews: barbers.totalReviews,
-        specialties: barbers.specialties,
-        businessId: barbers.businessId,
-        creadoEn: barbers.creadoEn,
-        // User info
-        nombre: users.nombre,
-        email: users.email,
-        profileImageUrl: users.profileImageUrl,
-        phone: users.phone,
-        // Business info
-        businessName: businesses.nombre,
-        businessAddress: businesses.direccion,
-        businessLogoUrl: businesses.logoUrl,
-      })
-      .from(barbers)
-      .innerJoin(users, eq(sql`${barbers}.user_id`, users.id))
-      .leftJoin(businesses, eq(barbers.businessId, businesses.id))
-      .where(eq(sql`${barbers}.user_id`, userId))
-      .then(results => results[0]);
+    const result = await db.execute(sql`
+      SELECT 
+        b.id,
+        b.user_id as "userId",
+        b.bio,
+        b.foto_url as "fotoUrl",
+        b.disponibilidad,
+        b.schedule_type as "scheduleType",
+        b.working_hours as "workingHours",
+        b.working_days as "workingDays",
+        b.rating,
+        b.total_reviews as "totalReviews",
+        b.specialties,
+        b.business_id as "businessId",
+        b.creado_en as "creadoEn",
+        u.nombre,
+        u.email,
+        u.profile_image_url as "profileImageUrl",
+        u.phone,
+        bus.nombre as "businessName",
+        bus.direccion as "businessAddress",
+        bus.logo_url as "businessLogoUrl"
+      FROM barbers b
+      INNER JOIN users u ON b.user_id = u.id
+      LEFT JOIN businesses bus ON b.business_id = bus.id
+      WHERE b.user_id = ${userId}
+      LIMIT 1
+    `);
+    
+    return result.rows[0] || null;
   }
 
 
