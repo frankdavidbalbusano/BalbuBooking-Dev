@@ -162,7 +162,7 @@ export default function BookAppointment() {
         body: JSON.stringify(appointmentData),
         headers: {
           "Content-Type": "application/json",
-          ...(sessionId && { 'X-Session-ID': sessionId, 'x-session-id': sessionId }),
+          ...(sessionId && { 'x-session-id': sessionId }),
         },
       });
       console.log("🚀 MUTATION SUCCESS: Got response", response);
