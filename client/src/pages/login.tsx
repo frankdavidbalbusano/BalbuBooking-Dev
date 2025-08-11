@@ -66,6 +66,9 @@ export default function Login() {
   });
 
   const onSubmit = (data: LoginForm) => {
+    // Store credentials for auto-login (temporary solution for session management)
+    localStorage.setItem('lastEmail', data.email);
+    localStorage.setItem('lastPassword', data.password);
     loginMutation.mutate(data);
   };
 

@@ -1,0 +1,47 @@
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:15 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+3:12:17 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:18 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+3:12:20 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:21 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 16ms :…
+3:12:23 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:24 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 17ms :…
+3:12:26 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:27 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+3:12:29 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+❌ No barber found for user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+3:12:31 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 18ms :…
+3:12:32 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+🔐 Auth check: SessionID=missing
+🔐 Active sessions count: 1
+3:12:33 AM [express] POST /api/appointments 401 in 0ms :: {"message":"Session ID required"}
+3:12:33 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 401 in 0ms ::…
+3:12:34 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+🔐 Auth check: SessionID=session-1754881...
+🔐 Active sessions count: 1
+❌ Session not found in activeSessions
+3:12:34 AM [express] GET /api/user/business 401 in 1ms :: {"message":"Session expired or invalid"}
+3:12:34 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+WebSocket client disconnected
+3:12:35 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+3:12:38 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+3:12:41 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+3:12:44 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+3:12:47 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
