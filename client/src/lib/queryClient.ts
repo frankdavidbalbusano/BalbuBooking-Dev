@@ -39,31 +39,8 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
       console.log('🔒 Session expired, attempting auto-login...');
       localStorage.removeItem('sessionId');
       
-      // Try to get user credentials from localStorage for auto-login
-      const lastEmail = localStorage.getItem('lastEmail');
-      const lastPassword = localStorage.getItem('lastPassword');
-      
-      if (lastEmail && lastPassword && !url.includes('/auth/')) {
-        console.log('🔒 Attempting auto-login with stored credentials...');
-        try {
-          const loginResponse = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: lastEmail, password: lastPassword })
-          });
-          
-          if (loginResponse.ok) {
-            const loginData = await loginResponse.json();
-            localStorage.setItem('sessionId', loginData.sessionId);
-            console.log('✅ Auto-login successful, retrying original request...');
-            
-            // Retry the original request with new session
-            return apiRequest(url, options);
-          }
-        } catch (autoLoginError) {
-          console.log('❌ Auto-login failed:', autoLoginError);
-        }
-      }
+      // DISABLED AUTO-LOGIN TO PREVENT INFINITE LOOP
+      console.log('🔒 Auto-login disabled to prevent loops. Manual login required.');
       
       // Only redirect if not already on login page
       if (!window.location.pathname.includes('/login')) {
