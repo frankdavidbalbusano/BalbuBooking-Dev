@@ -57,11 +57,13 @@ export default function BookAppointment() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Get barber/user data - this includes their services
-  const { data: barberProfile, isLoading: barberLoading } = useQuery<UserProfile>({
+  const { data: barberProfile, isLoading: barberLoading, refetch: refetchProfile } = useQuery<UserProfile>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
     staleTime: 0, // Always fresh data for services
     gcTime: 0, // No caching to ensure latest services
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 
   // Get barber's detailed profile with working hours - using userId to find barber
@@ -76,19 +78,24 @@ export default function BookAppointment() {
   // Force fresh data by invalidating cache on mount
   useEffect(() => {
     if (userId) {
+      console.log("🔄 Forcing fresh fetch for user:", userId);
       queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+      refetchProfile();
     }
-  }, [userId, queryClient]);
+  }, [userId, queryClient, refetchProfile]);
 
   // Extended debug logging
   console.log("🔍 FULL SERVICES DEBUG:", {
     hasProfile: !!barberProfile,
+    profileType: typeof barberProfile,
+    isArray: Array.isArray(barberProfile),
     profileKeys: barberProfile ? Object.keys(barberProfile) : [],
     servicesRaw: barberProfile?.services,
     servicesLength: barberProfile?.services?.length,
     activeCount: activeServices.length,
-    allServices: barberProfile?.services?.map(s => ({ id: s.id, nombre: s.nombre, isActive: s.isActive })),
-    rol: barberProfile?.rol
+    allServices: barberProfile?.services?.map?.(s => ({ id: s.id, nombre: s.nombre, isActive: s.isActive })),
+    rol: barberProfile?.rol,
+    fullProfile: barberProfile
   });
 
   // Get barber's working schedule for availability
