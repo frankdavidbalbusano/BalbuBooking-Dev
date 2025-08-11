@@ -1,0 +1,158 @@
+🔐 FULL Incoming session ID: session-1754883849202-ocq8manyr
+🔐 ID MATCH TEST: MATCH FOUND
+✅ Session found for user: f7841275-5cea-4b2e-8615-3a306aaa8605
+3:44:10 AM [express] GET /api/moderation/blocks 304 in 16ms :: []
+3:44:10 AM [express] GET /api/moderation/restrictions 304 in 18ms :: []
+WebSocket client disconnected
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:12 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 116ms :: {"message":…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:13 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 104ms :: {"message":…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:15 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 107ms :: {"message":…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:19 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 111ms :: {"message":…
+3:44:21 AM [express] GET /api/users/7839fd9b-8d06-4aa3-8083-598aa3f86fe9/following 304 in 17ms :: []
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client disconnected
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:23 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 109ms :: {"message":…
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:24 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 105ms :: {"message":…
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:26 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 105ms :: {"message":…
+Received WebSocket message: { type: 'ping' }
+WebSocket client connected
+Received WebSocket message: { type: 'ping' }
+Error fetching user profile: TypeError: Cannot convert undefined or null to object
+    at Function.entries (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/utils.ts:88:19)
+    at Array.reduce (<anonymous>)
+    at orderSelectedFields (/home/runner/workspace/node_modules/src/utils.ts:77:32)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:979:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:978:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1009:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at PgSelectBase.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/select.ts:1008:17)
+    at PgSelectBase.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at DatabaseStorage.getBarberByUserId (/home/runner/workspace/server/storage.ts:688:8)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:1087:40)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:44:30 AM [express] GET /api/users/f7841275-5cea-4b2e-8615-3a306aaa8605 500 in 106ms :: {"message":…
