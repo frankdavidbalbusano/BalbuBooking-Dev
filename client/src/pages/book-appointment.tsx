@@ -448,8 +448,24 @@ export default function BookAppointment() {
     console.log(`🎯 CONSECUTIVE SLOTS CALCULATION for ${dateString}:`);
     console.log(`🎯 Total duration: ${totalDuration} min, Slots needed: ${slotsNeeded}`);
     console.log(`🎯 All slots (${allSlots.length}):`, allSlots);
-    console.log(`🎯 Booked slots (${bookedSlots.size}):`, Array.from(bookedSlots));
     console.log(`🎯 Working hours: ${workingHours.start} - ${workingHours.end}`);
+    console.log(`🎯 EXISTING APPOINTMENTS DEBUG:`, {
+      totalAppointments: existingAppointments.length,
+      appointmentsForDate: existingAppointments.filter((apt: any) => {
+        const aptDate = new Date(apt.fecha);
+        const checkDate = new Date(dateString);
+        return aptDate.toDateString() === checkDate.toDateString();
+      }),
+      firstFewAppointments: existingAppointments.slice(0, 3).map((apt: any) => ({
+        id: apt.id,
+        fecha: apt.fecha,
+        estado: apt.estado,
+        total_duration: apt.total_duration,
+        totalDuration: apt.totalDuration,
+        serviceDuration: apt.serviceDuration
+      }))
+    });
+    console.log(`🎯 Booked slots (${bookedSlots.size}):`, Array.from(bookedSlots));
     
     for (let i = 0; i <= allSlots.length - slotsNeeded; i++) {
       const startSlot = allSlots[i];
