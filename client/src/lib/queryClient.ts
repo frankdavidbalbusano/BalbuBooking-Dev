@@ -17,6 +17,8 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
   const fullUrl = `${baseUrl}${url}`;
   const sessionId = getSessionId();
 
+  console.log(`🔒 API Request: ${url}, SessionID: ${sessionId ? sessionId.slice(0, 20) + '...' : 'missing'}`);
+
   const response = await fetch(fullUrl, {
     headers: {
       'Content-Type': 'application/json',
@@ -30,8 +32,11 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: 'Network error' }));
     
+    console.log(`❌ API Error: ${response.status} - ${errorData.message || 'Unknown error'}`);
+    
     // If session expired, clear it and redirect to login
     if (response.status === 401) {
+      console.log('🔒 Session expired, clearing session and redirecting...');
       localStorage.removeItem('sessionId');
       // Only redirect if not already on login page
       if (!window.location.pathname.includes('/login')) {
