@@ -284,6 +284,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Appointments - Add here to have access to app
   app.post("/api/appointments", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
+      console.log(`🎯 Creating appointment - Authenticated user: ${req.user?.id} (${req.user?.rol})`);
       console.log(`🚨 APPOINTMENT REQUEST RECEIVED:`, req.body);
       console.log(`🚨 BACKEND Date received: ${req.body.fecha}`);
       console.log(`🚨 BACKEND Date received type: ${typeof req.body.fecha}`);
