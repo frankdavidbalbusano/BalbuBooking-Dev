@@ -722,6 +722,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Create or get chat conversation and send confirmation message
+      try {
+        // Get barber user details to create conversation
+        const barberUser = await storage.getBarber(appointment.barberId);
+        if (barberUser) {
+          // Create or find existing conversation between client and barber
+          const conversation = await storage.findOrCreateConversation(appointment.clienteId, barberUser.userId);
+          
+          // Send automatic confirmation message
+          const confirmationMessage = newStatus === "próxima" 
+            ? `🔥 Tu cita está próxima para el ${dateStr} a las ${timeStr}${locationInfo}. ¡Te esperamos!`
+            : `✅ Tu cita ha sido confirmada para el ${dateStr} a las ${timeStr}${locationInfo}. ¡Nos vemos pronto!`;
+          
+          await storage.createMessage({
+            conversationId: conversation.id,
+            senderId: barberUser.userId, // Barber sends the confirmation message
+            message: confirmationMessage,
+            messageType: 'text'
+          });
+          
+          // Broadcast chat update for real-time messaging using the correct event type
+          broadcastUpdate("message_sent", {
+            id: Date.now().toString(), // Temporary message ID
+            conversationId: conversation.id,
+            senderId: barberUser.userId,
+            message: confirmationMessage,
+            messageType: 'text',
+            creadoEn: new Date().toISOString()
+          });
+          
+          console.log(`💬 Auto-created chat confirmation message for appointment ${appointmentId}`);
+        }
+      } catch (chatError) {
+        console.error('Error creating confirmation chat message:', chatError);
+      }
+
       // Broadcast real-time update
       broadcastUpdate("appointment_confirmed", {
         appointment: updatedAppointment,
@@ -826,6 +862,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sentViaSms: true,
           sentViaPush: false
         });
+      }
+
+      // Create or get chat conversation and send cancellation message
+      try {
+        // Get barber user details to create conversation
+        const barberUser = await storage.getBarber(appointment.barberId);
+        if (barberUser) {
+          // Create or find existing conversation between client and barber
+          const conversation = await storage.findOrCreateConversation(appointment.clienteId, barberUser.userId);
+          
+          // Send automatic cancellation message
+          const cancellationMessage = `❌ Lo sentimos, tu cita para el ${dateStr} a las ${timeStr}${locationInfo} ha sido cancelada. Puedes buscar otras opciones disponibles o contactarnos para reagendar.`;
+          
+          await storage.createMessage({
+            conversationId: conversation.id,
+            senderId: barberUser.userId, // Barber sends the cancellation message
+            message: cancellationMessage,
+            messageType: 'text'
+          });
+          
+          // Broadcast chat update for real-time messaging using the correct event type
+          broadcastUpdate("message_sent", {
+            id: Date.now().toString(), // Temporary message ID
+            conversationId: conversation.id,
+            senderId: barberUser.userId,
+            message: cancellationMessage,
+            messageType: 'text',
+            creadoEn: new Date().toISOString()
+          });
+          
+          console.log(`💬 Auto-created chat cancellation message for appointment ${appointmentId}`);
+        }
+      } catch (chatError) {
+        console.error('Error creating cancellation chat message:', chatError);
       }
 
       // Broadcast real-time update

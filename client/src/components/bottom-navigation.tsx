@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Home, Calendar, User, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const { unreadCount } = useChatUnreadCount();
   
 
 
@@ -122,10 +124,10 @@ export default function BottomNavigation() {
                   isActive ? "text-red-600" : "text-gray-700"
                 }`} />
                 
-                {/* Badge para chat (ejemplo - se puede conectar con datos reales) */}
-                {item.path === "/chat" && isAuthenticated && (
+                {/* Badge para chat con datos reales de mensajes no leídos */}
+                {item.path === "/chat" && isAuthenticated && unreadCount > 0 && (
                   <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-5 h-5 flex items-center justify-center font-bold px-1 border-2 border-white shadow-lg animate-pulse">
-                    3
+                    {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
               </button>

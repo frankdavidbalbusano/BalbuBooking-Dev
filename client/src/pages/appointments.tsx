@@ -253,8 +253,35 @@ export default function Appointments() {
           apt.id === appointmentId ? { ...apt, estado: updatedAppointment.estado } : apt
         ));
         
+        // Find the appointment to get client info for chat
+        const appointment = appointments.find(apt => apt.id === appointmentId);
+        if (appointment) {
+          // Automatically open chat with client after confirmation
+          try {
+            const chatResponse = await fetch('/api/chat/create-conversation', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Session-Id': sessionId || ''
+              },
+              body: JSON.stringify({
+                otherUserId: appointment.clienteId
+              })
+            });
+
+            if (chatResponse.ok) {
+              // Navigate to chat page with client
+              setTimeout(() => {
+                setLocation(`/chat/${appointment.clienteId}`);
+              }, 1500); // Short delay to let user see the success message
+            }
+          } catch (chatError) {
+            console.error("Error opening chat:", chatError);
+          }
+        }
+        
         // Show success message
-        alert("¡Cita confirmada exitosamente! Se ha creado el chat automáticamente.");
+        alert("¡Cita confirmada exitosamente! Se abrirá el chat automáticamente.");
       } else {
         console.error("Failed to confirm appointment");
         alert("Error al confirmar la cita");
@@ -288,8 +315,35 @@ export default function Appointments() {
           apt.id === appointmentId ? { ...apt, estado: "cancelada" } : apt
         ));
         
+        // Find the appointment to get client info for chat
+        const appointment = appointments.find(apt => apt.id === appointmentId);
+        if (appointment) {
+          // Automatically open chat with client after rejection
+          try {
+            const chatResponse = await fetch('/api/chat/create-conversation', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Session-Id': sessionId || ''
+              },
+              body: JSON.stringify({
+                otherUserId: appointment.clienteId
+              })
+            });
+
+            if (chatResponse.ok) {
+              // Navigate to chat page with client
+              setTimeout(() => {
+                setLocation(`/chat/${appointment.clienteId}`);
+              }, 1500); // Short delay to let user see the success message
+            }
+          } catch (chatError) {
+            console.error("Error opening chat:", chatError);
+          }
+        }
+        
         // Show success message
-        alert("Cita rechazada. Se ha notificado al cliente.");
+        alert("Cita rechazada. Se ha notificado al cliente y se abrirá el chat.");
       } else {
         console.error("Failed to reject appointment");
         alert("Error al rechazar la cita");
