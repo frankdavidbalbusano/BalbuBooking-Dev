@@ -656,36 +656,50 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBarberByUserId(userId: string): Promise<any> {
-    const result = await db.execute(sql`
-      SELECT 
-        b.id,
-        b.user_id as "userId",
-        b.bio,
-        b.foto_url as "fotoUrl",
-        b.disponibilidad,
-        b.schedule_type as "scheduleType",
-        b.working_hours as "workingHours",
-        b.working_days as "workingDays",
-        b.rating,
-        b.total_reviews as "totalReviews",
-        b.specialties,
-        b.business_id as "businessId",
-        b.creado_en as "creadoEn",
-        u.nombre,
-        u.email,
-        u.profile_image_url as "profileImageUrl",
-        u.phone,
-        bus.nombre as "businessName",
-        bus.direccion as "businessAddress",
-        bus.logo_url as "businessLogoUrl"
-      FROM barbers b
-      INNER JOIN users u ON b.user_id = u.id
-      LEFT JOIN businesses bus ON b.business_id = bus.id
-      WHERE b.user_id = ${userId}
-      LIMIT 1
-    `);
+    console.log('🔍 Looking for barber with user ID:', userId);
     
-    return result.rows[0] || null;
+    try {
+      const result = await db.execute(sql`
+        SELECT 
+          b.id,
+          b.user_id as "userId",
+          b.bio,
+          b.foto_url as "fotoUrl",
+          b.disponibilidad,
+          b.schedule_type as "scheduleType",
+          b.working_hours as "workingHours",
+          b.working_days as "workingDays",
+          b.rating,
+          b.total_reviews as "totalReviews",
+          b.specialties,
+          b.business_id as "businessId",
+          b.creado_en as "creadoEn",
+          u.nombre,
+          u.email,
+          u.profile_image_url as "profileImageUrl",
+          u.phone,
+          bus.nombre as "businessName",
+          bus.direccion as "businessAddress",
+          bus.logo_url as "businessLogoUrl"
+        FROM barbers b
+        INNER JOIN users u ON b.user_id = u.id
+        LEFT JOIN businesses bus ON b.business_id = bus.id
+        WHERE b.user_id = ${userId}
+        LIMIT 1
+      `);
+      
+      console.log('🔍 SQL result rows:', result.rows.length);
+      if (result.rows.length > 0) {
+        console.log('✅ Found barber:', result.rows[0].id);
+        return result.rows[0];
+      } else {
+        console.log('❌ No barber found in SQL result');
+        return null;
+      }
+    } catch (error) {
+      console.error('❌ Error in getBarberByUserId:', error);
+      return null;
+    }
   }
 
 

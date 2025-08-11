@@ -536,7 +536,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get appointments for a specific barber (by user ID)
+  // Get appointments for a specific barber (by barber ID or user ID)
   app.get("/api/appointments/barber/:barberId", async (req, res) => {
     try {
       const sessionId = req.headers['x-session-id'] as string;
@@ -550,28 +550,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Session expired or invalid" });
       }
 
-      const barberUserId = req.params.barberId; // This is actually the user ID
-      console.log('🔍 Getting appointments for barber user ID:', barberUserId);
+      const barberIdOrUserId = req.params.barberId;
+      console.log('🔍 Getting appointments for barber ID/user ID:', barberIdOrUserId);
       
-      const barber = await storage.getBarberByUserId(barberUserId);
+      // First try to get barber by user ID
+      let barber = await storage.getBarberByUserId(barberIdOrUserId);
+      
+      // If not found, try to get barber by barber ID
+      if (!barber) {
+        console.log('🔍 Not found by user ID, trying by barber ID...');
+        barber = await storage.getBarber(barberIdOrUserId);
+      }
       
       if (!barber) {
-        console.log('❌ No barber found for user ID:', barberUserId);
+        console.log('❌ No barber found for ID:', barberIdOrUserId);
         return res.json([]); // Return empty array if no barber found
       }
       
-      console.log('✅ Found barber:', barber.id, 'for user:', barberUserId);
+      console.log('✅ Found barber:', barber.id, 'for ID:', barberIdOrUserId);
       
       const appointments = await storage.getAppointmentsByBarber(barber.id);
       console.log('📋 Found appointments for barber:', appointments.length);
-      appointments.forEach(apt => {
-        console.log('📅 Appointment:', {
-          id: apt.id,
-          fecha: apt.fecha,
-          estado: apt.estado,
-          formatted: new Date(apt.fecha).toLocaleString()
-        });
-      });
       
       res.json(appointments);
     } catch (error) {
