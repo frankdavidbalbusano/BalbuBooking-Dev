@@ -423,8 +423,23 @@ export default function BookAppointment() {
       .filter((apt: any) => {
         const aptDate = new Date(apt.fecha);
         const checkDate = new Date(dateString);
-        return aptDate.toDateString() === checkDate.toDateString() && 
-               (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
+        const aptDateString = aptDate.toISOString().split('T')[0];  // YYYY-MM-DD format
+        const checkDateString = checkDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+        const isDateMatch = aptDateString === checkDateString;
+        const isValidStatus = (apt.estado === 'confirmada' || apt.estado === 'próxima' || apt.estado === 'pendiente');
+        
+        console.log(`🎯 DATE FILTER DEBUG:`, {
+          aptFecha: apt.fecha,
+          aptDate: aptDate.toISOString(),
+          aptDateString,
+          checkDateString,
+          dateString,
+          isDateMatch,
+          isValidStatus,
+          estado: apt.estado
+        });
+        
+        return isDateMatch && isValidStatus;
       })
       .forEach((apt: any) => {
         const aptDate = new Date(apt.fecha);
@@ -449,14 +464,20 @@ export default function BookAppointment() {
     console.log(`🎯 Total duration: ${totalDuration} min, Slots needed: ${slotsNeeded}`);
     console.log(`🎯 All slots (${allSlots.length}):`, allSlots);
     console.log(`🎯 Working hours: ${workingHours.start} - ${workingHours.end}`);
+    const appointmentsForDateDebug = existingAppointments.filter((apt: any) => {
+      const aptDate = new Date(apt.fecha);
+      const checkDate = new Date(dateString);
+      const aptDateString = aptDate.toISOString().split('T')[0];
+      const checkDateString = checkDate.toISOString().split('T')[0];
+      return aptDateString === checkDateString;
+    });
+    
     console.log(`🎯 EXISTING APPOINTMENTS DEBUG:`, {
       totalAppointments: existingAppointments.length,
-      appointmentsForDate: existingAppointments.filter((apt: any) => {
-        const aptDate = new Date(apt.fecha);
-        const checkDate = new Date(dateString);
-        return aptDate.toDateString() === checkDate.toDateString();
-      }),
-      firstFewAppointments: existingAppointments.slice(0, 3).map((apt: any) => ({
+      dateString,
+      appointmentsForDate: appointmentsForDateDebug,
+      appointmentsForDateCount: appointmentsForDateDebug.length,
+      firstFewAppointments: existingAppointments.slice(0, 5).map((apt: any) => ({
         id: apt.id,
         fecha: apt.fecha,
         estado: apt.estado,

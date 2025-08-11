@@ -1,0 +1,59 @@
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:04 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 63ms :…
+5:06:05 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:07 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 79ms :…
+5:06:08 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:10 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 61ms :…
+5:06:11 AM [express] GET /api/appointments 401 in 0ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:13 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 62ms :…
+5:06:14 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:16 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 63ms :…
+5:06:17 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:19 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 64ms :…
+5:06:20 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 51
+5:06:23 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 63ms :…
+5:06:23 AM [express] GET /api/appointments 401 in 1ms :: {"message":"Session expired or invalid"}
