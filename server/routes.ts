@@ -69,6 +69,12 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
   console.log(`🔐 Auth check: SessionID=${sessionId ? sessionId.slice(0, 15) + '...' : 'missing'}`);
   console.log(`🔐 Active sessions count: ${activeSessions.size}`);
   
+  // DEBUG: Show all active session IDs
+  if (activeSessions.size > 0) {
+    const sessionIds = Array.from(activeSessions.keys()).map(id => id.slice(0, 15) + '...');
+    console.log(`🔐 Active session IDs: [${sessionIds.join(', ')}]`);
+  }
+  
   if (!sessionId) {
     return res.status(401).json({ message: "Session ID required" });
   }
@@ -81,6 +87,9 @@ const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Functio
     next();
   } else {
     console.log(`❌ Session not found in activeSessions`);
+    console.log(`❌ Looking for session: ${sessionId.slice(0, 15)}...`);
+    console.log(`❌ activeSessions.has(sessionId): ${activeSessions.has(sessionId)}`);
+    console.log(`❌ Direct get test: ${!!activeSessions.get(sessionId)}`);
     return res.status(401).json({ message: "Session expired or invalid" });
   }
 };
@@ -1187,6 +1196,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🔐 LOGIN: Creating session for user ${user.id}: ${sessionId.slice(0, 15)}...`);
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
       console.log(`🔐 LOGIN: Total active sessions: ${activeSessions.size}`);
+      
+      // IMMEDIATE VERIFICATION - Check if session was stored correctly
+      const verification = activeSessions.get(sessionId);
+      console.log(`🔐 LOGIN VERIFICATION: Session ${sessionId.slice(0, 15)}... stored?`, !!verification);
+      if (verification) {
+        console.log(`🔐 LOGIN VERIFICATION: Session data:`, verification);
+      } else {
+        console.log(`🔐 LOGIN ERROR: Session was NOT stored in activeSessions!`);
+      }
       
       // Check if barbero/duenno needs business setup
       let needsBusinessSetup = false;
