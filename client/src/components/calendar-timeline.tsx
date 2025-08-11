@@ -179,20 +179,15 @@ export default function CalendarTimeline({ appointments, onSelectDay, onContactU
     
     switch (appointment.estado) {
       case "pendiente":
-        if (isClientAppointment) {
-          // Barbero viendo sus propias reservas como cliente = VERDE
-          return "bg-gradient-to-br from-green-500 to-green-600 text-white border-green-600 shadow-xl backdrop-blur-md";
-        } else {
-          // Barbero viendo reservas de clientes = AMARILLO (pendiente de confirmar)
-          return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-yellow-600 shadow-xl backdrop-blur-md";
-        }
+        // Amarillo para pendientes (tanto cliente como barbero)
+        return "bg-gradient-to-br from-yellow-500 to-yellow-600 text-white border-yellow-600 shadow-xl backdrop-blur-md";
       case "confirmada":
       case "próxima":
         if (isClientAppointment) {
-          // Barbero viendo sus propias reservas confirmadas = VERDE OSCURO
+          // Verde para confirmadas (cliente)
           return "bg-gradient-to-br from-green-600 to-green-700 text-white border-green-700 shadow-xl backdrop-blur-md";
         } else {
-          // Barbero viendo reservas confirmadas de clientes = ROJO
+          // Rojo para confirmadas (barbero)
           return "bg-gradient-to-br from-red-500 to-red-600 text-white border-red-600 shadow-xl backdrop-blur-md";
         }
       case "completada":

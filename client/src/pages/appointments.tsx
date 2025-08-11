@@ -607,18 +607,12 @@ export default function Appointments() {
                           ? 'bg-green-600/40 border-2 border-green-400/70 shadow-lg ring-2 ring-green-400/30'
                           : isPast
                           ? 'bg-gray-500/20 opacity-75'
-                          : isClientAppointment
-                          ? (isPending
-                            ? 'bg-green-500/30 border border-green-400/50'
-                            : isConfirmed
-                            ? 'bg-green-600/30 border border-green-400/50'
-                            : 'bg-green-400/20')
-                          : isBarberAppointment
-                          ? (isPending
-                            ? 'bg-yellow-500/30 border border-yellow-400/50'
-                            : isConfirmed
-                            ? 'bg-green-600/30 border border-green-400/50'
-                            : 'bg-green-400/20')
+                          : isPending
+                          ? 'bg-yellow-500/30 border border-yellow-400/50' // Amarillo para pendientes (tanto cliente como barbero)
+                          : isConfirmed && isClientAppointment
+                          ? 'bg-green-600/30 border border-green-400/50' // Verde para confirmadas (cliente)
+                          : isConfirmed && isBarberAppointment
+                          ? 'bg-red-600/30 border border-red-400/50' // Rojo para confirmadas (barbero)
                           : 'bg-white/10'
                       }`}
                     >
@@ -711,10 +705,11 @@ export default function Appointments() {
           value={activeTab} 
           onValueChange={setActiveTab}
         >
-          <TabsList className="grid w-full grid-cols-3 glass-card-premium sticky top-0 z-50 backdrop-blur-xl bg-white/10 shadow-lg">
+          <TabsList className="grid w-full grid-cols-4 glass-card-premium sticky top-0 z-50 backdrop-blur-xl bg-white/10 shadow-lg">
             <TabsTrigger value="calendar" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Calendario</TabsTrigger>
             <TabsTrigger value="upcoming" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Próximas</TabsTrigger>
             <TabsTrigger value="pending" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Pendientes</TabsTrigger>
+            <TabsTrigger value="cancelled" className="text-white data-[state=active]:bg-white/20 data-[state=active]:text-white">Canceladas</TabsTrigger>
           </TabsList>
 
           <TabsContent value="calendar" className="mt-6">
@@ -758,11 +753,13 @@ export default function Appointments() {
                     className={`
                       relative overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl backdrop-blur-md border-0
                       ${appointment.estado === "pendiente" 
-                        ? (isClientAppointment 
-                          ? "bg-gradient-to-br from-green-500/90 to-green-600/90 text-white"
-                          : "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white")
+                        ? "bg-gradient-to-br from-yellow-500/90 to-yellow-600/90 text-white" // Amarillo para pendientes (tanto cliente como barbero)
                         : appointment.estado === "confirmada" || appointment.estado === "próxima"
-                        ? "bg-gradient-to-br from-green-600/90 to-green-700/90 text-white"
+                        ? (isClientAppointment 
+                          ? "bg-gradient-to-br from-green-600/90 to-green-700/90 text-white" // Verde para confirmadas (cliente)
+                          : "bg-gradient-to-br from-red-600/90 to-red-700/90 text-white") // Rojo para confirmadas (barbero)
+                        : appointment.estado === "cancelada"
+                        ? "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white" // Gris para canceladas
                         : "bg-gradient-to-br from-gray-500/90 to-gray-600/90 text-white"
                       }
                     `}
