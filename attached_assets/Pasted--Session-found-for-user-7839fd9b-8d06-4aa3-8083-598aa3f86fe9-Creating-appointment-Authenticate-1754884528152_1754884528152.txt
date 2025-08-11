@@ -1,0 +1,48 @@
+ Session found for user: 7839fd9b-8d06-4aa3-8083-598aa3f86fe9
+🎯 Creating appointment - Authenticated user: 7839fd9b-8d06-4aa3-8083-598aa3f86fe9 (barbero)
+🎯 Target barber user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🚨 APPOINTMENT REQUEST RECEIVED: {
+  barberId: '679e8594-4928-4c32-9bf5-1c449befa9fd',
+  services: [
+    {
+      serviceId: '866f50ee-02f6-4d0d-a030-88199dacaff5',
+      serviceName: 'Barba',
+      servicePrice: '15.00',
+      serviceDuration: 15
+    }
+  ],
+  fecha: '2025-09-05T13:00:00.000Z',
+  estado: 'pendiente',
+  notes: 'Servicios: Barba',
+  totalPrice: 15,
+  totalDuration: 15
+}
+🔍 Appointment creation - Trying to find barber with ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+🔍 Looking for barber with user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+🔍 SQL result rows: 1
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Found barber via barber ID, user ID: f7841275-5cea-4b2e-8615-3a306aaa8605
+❌ ERROR CREATING APPOINTMENT: ReferenceError: barberUserId is not defined
+    at <anonymous> (/home/runner/workspace/server/routes.ts:329:60)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+3:55:19 AM [express] POST /api/appointments 400 in 159ms :: {"message":"barberUserId is not defined"…
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 47
+3:55:21 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 71ms :…
+🔍 Getting appointments for barber ID/user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 Looking for barber with user ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+🔍 SQL result rows: 0
+❌ No barber found in SQL result
+🔍 Not found by user ID, trying by barber ID...
+✅ Found barber: 679e8594-4928-4c32-9bf5-1c449befa9fd for ID: 679e8594-4928-4c32-9bf5-1c449befa9fd
+📋 Found appointments for barber: 47
+3:55:24 AM [express] GET /api/appointments/barber/679e8594-4928-4c32-9bf5-1c449befa9fd 304 in 69ms :…

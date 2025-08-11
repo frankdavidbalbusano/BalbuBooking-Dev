@@ -326,7 +326,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Barber not found" });
       }
       
-      console.log(`✅ Found barber: ${barber.id} for user ${barberUserId}`);
+      console.log(`✅ Found barber: ${barber.id} for user ${barber.userId}`);
       
       // Get the barber user to check auto-confirm settings
       const barberUser = await storage.getUser(barber.userId);
