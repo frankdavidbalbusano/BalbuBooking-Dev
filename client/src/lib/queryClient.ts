@@ -1,14 +1,9 @@
 
 import { QueryClient } from '@tanstack/react-query';
 
-// Get session ID from localStorage or generate one
-function getSessionId(): string {
-  let sessionId = localStorage.getItem('sessionId');
-  if (!sessionId) {
-    sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    localStorage.setItem('sessionId', sessionId);
-  }
-  return sessionId;
+// Get session ID from localStorage - DON'T generate one automatically
+function getSessionId(): string | null {
+  return localStorage.getItem('sessionId');
 }
 
 // API request function with session handling
@@ -19,12 +14,18 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
 
   console.log(`🔒 API Request: ${url}, SessionID: ${sessionId ? sessionId.slice(0, 20) + '...' : 'missing'}`);
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  // Only add session header if we have a session ID
+  if (sessionId) {
+    headers['X-Session-ID'] = sessionId;
+  }
+
   const response = await fetch(fullUrl, {
-    headers: {
-      'Content-Type': 'application/json',
-      'x-session-id': sessionId,
-      ...options.headers,
-    },
+    headers,
     credentials: 'include',
     ...options,
   });
@@ -34,19 +35,17 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
     
     console.log(`❌ API Error: ${response.status} - ${errorData.message || 'Unknown error'}`);
     
-    // If session expired, clear it and try to auto-login first
+    // If session expired, clear it and redirect to login
     if (response.status === 401) {
-      console.log('🔒 Session expired, attempting auto-login...');
+      console.log('🔒 Session expired, clearing session and redirecting to login...');
       localStorage.removeItem('sessionId');
-      
-      // DISABLED AUTO-LOGIN TO PREVENT INFINITE LOOP
-      console.log('🔒 Auto-login disabled to prevent loops. Manual login required.');
       
       // Only redirect if not already on login page
       if (!window.location.pathname.includes('/login')) {
+        console.log('🔒 Redirecting to login page...');
         window.location.href = '/login';
       }
-      return;
+      throw new Error('Session expired');
     }
     
     throw new Error(errorData.message || `HTTP ${response.status}`);
@@ -55,6 +54,7 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
   // Store session ID if returned from login/register
   const data = await response.json();
   if (data.sessionId) {
+    console.log(`💾 Storing new session ID: ${data.sessionId.slice(0, 20)}...`);
     localStorage.setItem('sessionId', data.sessionId);
   }
 
