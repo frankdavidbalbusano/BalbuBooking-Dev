@@ -69,7 +69,7 @@ export default function PostCard({
   const [showOptionsModal, setShowOptionsModal] = useState(false);
 
   const isOwnPost = user?.id === post.userId;
-  const canFollow = user?.rol === "cliente" && (post.userRole === "barbero" || post.userRole === "duenno");
+  const canFollow = user && !isOwnPost && (post.userRole === "barbero" || post.userRole === "duenno");
 
   // Check if user is blocked or restricted
   const { data: blockedUsers } = useQuery<any[]>({
