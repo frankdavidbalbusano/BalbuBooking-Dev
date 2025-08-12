@@ -47,9 +47,10 @@ export default function BusinessManagement() {
   // Update form data when business data loads
   useEffect(() => {
     if (business) {
+      console.log("📊 Loading business data into form:", business);
       setFormData({
         name: business.nombre || "",
-        description: business.descripcion || "",
+        description: business.description || business.descripcion || "", // Handle both field names
         address: business.direccion || "",
         phone: business.phone || "",
         email: business.email || "",
@@ -74,21 +75,18 @@ export default function BusinessManagement() {
   // Update business mutation
   const updateBusinessMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/user/business", {
-        method: "PUT",
-        body: JSON.stringify({
-          businessName: data.name,
-          physicalAddress: data.address,
-          businessImage: data.logoUrl,
-          offersHomeServices: data.homeServices,
-          description: data.description,
-          phone: data.phone,
-          email: data.email,
-          website: data.website,
-          workingHours: data.workingHours,
-          acceptsAppointments: data.acceptsAppointments,
-          allowsWalkIns: data.allowsWalkIns
-        })
+      return await apiRequest("PUT", "/api/user/business", {
+        businessName: data.name,
+        physicalAddress: data.address,
+        businessImage: data.logoUrl,
+        offersHomeServices: data.homeServices,
+        description: data.description,
+        phone: data.phone,
+        email: data.email,
+        website: data.website,
+        workingHours: data.workingHours,
+        acceptsAppointments: data.acceptsAppointments,
+        allowsWalkIns: data.allowsWalkIns
       });
     },
     onSuccess: () => {
@@ -96,7 +94,9 @@ export default function BusinessManagement() {
         title: "Negocio actualizado",
         description: "Los cambios se han guardado exitosamente",
       });
+      // Force immediate refetch to update UI with saved data
       queryClient.invalidateQueries({ queryKey: ["/api/user/business"] });
+      queryClient.refetchQueries({ queryKey: ["/api/user/business"] });
     },
     onError: (error) => {
       console.error("Error updating business:", error);
@@ -109,6 +109,7 @@ export default function BusinessManagement() {
   });
 
   const handleSave = () => {
+    console.log("💾 Saving business data:", formData);
     updateBusinessMutation.mutate(formData);
   };
 
