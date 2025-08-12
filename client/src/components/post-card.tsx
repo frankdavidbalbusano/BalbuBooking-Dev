@@ -111,7 +111,7 @@ export default function PostCard({
     setShowOptionsModal(false);
     
     try {
-      await apiRequest("POST", `/api/posts/${post.id}/hide`);
+      await apiRequest("POST", `/api/posts/${post.id}/hide`, {});
       
       toast({
         title: "Post ocultado",
@@ -244,7 +244,7 @@ export default function PostCard({
     
     const result = await actionLoader.executeAction(
       async () => {
-        await apiRequest("DELETE", `/api/posts/${post.id}`);
+        await apiRequest("DELETE", `/api/posts/${post.id}`, {});
         queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       },
       {
@@ -387,7 +387,7 @@ export default function PostCard({
                           onClick={async () => {
                             setShowOptionsModal(false);
                             try {
-                              await apiRequest("DELETE", `/api/moderation/restrictions/${post.userId}`);
+                              await apiRequest("DELETE", `/api/moderation/restrictions/${post.userId}`, {});
                               toast({
                                 title: "Usuario sin restricciones",
                                 description: `${post.userName} ya no está restringido`,
@@ -423,7 +423,7 @@ export default function PostCard({
                           onClick={async () => {
                             setShowOptionsModal(false);
                             try {
-                              await apiRequest("DELETE", `/api/moderation/blocks/${post.userId}`);
+                              await apiRequest("DELETE", `/api/moderation/blocks/${post.userId}`, {});
                               toast({
                                 title: "Usuario desbloqueado",
                                 description: `${post.userName} ya no está bloqueado`,

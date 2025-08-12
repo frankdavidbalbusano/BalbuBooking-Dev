@@ -71,10 +71,13 @@ export default function InstagramCommentsPanel({
   const [isDragging, setIsDragging] = useState(false);
   const [panelHeight, setPanelHeight] = useState(0);
   
+  // Add debug logging
+  console.log("🐛 DEBUG InstagramCommentsPanel: postId type:", typeof postId, "value:", postId);
+  
   // Fetch comments from API
   const { data: rawComments = [], isLoading } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],
-    enabled: isOpen && !!postId,
+    enabled: isOpen && !!postId && typeof postId === 'string',
   });
 
   // Sort comments: newest first, then most liked within same timeframe
@@ -226,7 +229,7 @@ export default function InstagramCommentsPanel({
       });
 
       // Make API call - toggle like/unlike with single POST (silent, no toast)
-      await apiRequest("POST", `/api/comments/${commentId}/like`);
+      await apiRequest("POST", `/api/comments/${commentId}/like`, {});
     } catch (error) {
       // Revert optimistic update on error (silent failure)
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
@@ -318,7 +321,7 @@ export default function InstagramCommentsPanel({
 
     const result = await actionLoader.executeAction(
       async () => {
-        await apiRequest("DELETE", `/api/comments/${commentId}`);
+        await apiRequest("DELETE", `/api/comments/${commentId}`, {});
         queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
         queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
         return true;
