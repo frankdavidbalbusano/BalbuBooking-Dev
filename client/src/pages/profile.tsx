@@ -143,16 +143,7 @@ export default function Profile() {
             <div className="absolute inset-0 bg-gradient-to-br from-red-600 via-purple-600 to-blue-600"></div>
           )}
 
-          {/* Edit Button - Top Right Corner */}
-          <div className="absolute top-4 right-4">
-            <Button
-              onClick={() => setLocation("/edit-profile")}
-              className="glass-card hover:bg-white/20 text-white border-white/20 p-2"
-              size="sm"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-          </div>
+
 
           {/* Profile Content */}
           <div className="relative z-10 p-6 pt-16 text-center">
