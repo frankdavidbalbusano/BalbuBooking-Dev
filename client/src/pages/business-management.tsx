@@ -352,9 +352,9 @@ export default function BusinessManagement() {
           </h3>
           <div className="space-y-4">
             {Object.entries(formData.workingHours).map(([day, hours]) => (
-              <div key={day} className="flex items-center justify-between space-x-4 bg-white/5 rounded-2xl p-3">
-                <div className="flex items-center space-x-3 min-w-0 flex-1">
-                  <span className="font-medium capitalize w-20 text-sm app-text-primary">
+              <div key={day} className="bg-white/5 rounded-2xl p-3 space-y-3 md:space-y-0 md:flex md:items-center md:justify-between md:space-x-4">
+                <div className="flex items-center justify-between md:justify-start md:space-x-3 md:min-w-0 md:flex-1">
+                  <span className="font-medium capitalize text-sm app-text-primary w-20 md:w-auto">
                     {day === 'monday' ? 'Lunes' :
                      day === 'tuesday' ? 'Martes' :
                      day === 'wednesday' ? 'Miércoles' :
@@ -363,20 +363,29 @@ export default function BusinessManagement() {
                      day === 'saturday' ? 'Sábado' : 'Domingo'}
                   </span>
                   
+                  <div className="md:hidden">
+                    <Switch
+                      checked={!hours.closed}
+                      onCheckedChange={(checked) => updateWorkingHours(day, 'closed', !checked)}
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-center md:flex-1">
                   {!hours.closed ? (
-                    <div className="flex items-center space-x-2 flex-1">
+                    <div className="flex items-center space-x-2 w-full max-w-xs">
                       <Input
                         type="time"
                         value={hours.open}
                         onChange={(e) => updateWorkingHours(day, 'open', e.target.value)}
-                        className="text-xs h-8 bg-white/10 border-white/20 app-text-primary"
+                        className="text-xs h-8 bg-white/10 border-white/20 app-text-primary flex-1"
                       />
                       <span className="app-text-secondary text-xs">-</span>
                       <Input
                         type="time"
                         value={hours.close}
                         onChange={(e) => updateWorkingHours(day, 'close', e.target.value)}
-                        className="text-xs h-8 bg-white/10 border-white/20 app-text-primary"
+                        className="text-xs h-8 bg-white/10 border-white/20 app-text-primary flex-1"
                       />
                     </div>
                   ) : (
@@ -384,10 +393,12 @@ export default function BusinessManagement() {
                   )}
                 </div>
                 
-                <Switch
-                  checked={!hours.closed}
-                  onCheckedChange={(checked) => updateWorkingHours(day, 'closed', !checked)}
-                />
+                <div className="hidden md:block">
+                  <Switch
+                    checked={!hours.closed}
+                    onCheckedChange={(checked) => updateWorkingHours(day, 'closed', !checked)}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -451,7 +462,7 @@ export default function BusinessManagement() {
             ) : (
               <>
                 <Save className="w-7 h-7 mr-3" />
-                GUARDAR TODOS LOS CAMBIOS
+                GUARDAR
               </>
             )}
           </Button>

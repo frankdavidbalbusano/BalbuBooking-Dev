@@ -85,6 +85,7 @@ Comprehensive relational schema including:
 - **Design Consistency**: Red gradient buttons for primary actions, glass-card styling throughout
 - **Icon Integration**: Added contextual icons for all profile sections
 - **Performance Optimization**: Complete optimization with verbose logging removed from all components and service worker, search debouncing (300ms), WebSocket queries optimized, component memoization enhanced, production console logs cleaned, polling intervals reduced (60s), and auto-reconnection WebSocket logic implemented for better resilience and performance
+- **UI/UX Improvements (Aug 12, 2025)**: Fixed duplicate edit profile icons by removing the one from business background image, improved responsive design in business-management page for schedule switches that were overlapping elements, shortened save button text from "GUARDAR TODOS LOS CAMBIOS" to "GUARDAR" for better mobile display
 - **Instagram-Style Posts Grid**: Integrated PostsGrid component in Dashboard (6 posts max) and Profile pages (9 posts max) with thumbnail view, create button functionality, and direct editing access for barbers/owners
 - **Moderation System**: Complete implementation with modal tabs (Bloqueados, Ocultos, Reportados), red moderation button in profile, undo functionality, and cache invalidation after user actions
 - **Chat Logic Confirmed**: Chat creation occurs ONLY after appointment confirmation (automatic if autoConfirmBookings: true, or manual confirmation by barber) - USER REPEATEDLY CONFIRMED THIS UNDERSTANDING
