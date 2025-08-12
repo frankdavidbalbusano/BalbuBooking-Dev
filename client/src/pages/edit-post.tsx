@@ -40,7 +40,7 @@ export default function EditPost() {
   const { data: post, isLoading } = useQuery({
     queryKey: ["/api/posts", postId],
     enabled: !!postId
-  });
+  }) as { data: any, isLoading: boolean };
 
   useEffect(() => {
     if (post) {
@@ -112,26 +112,27 @@ export default function EditPost() {
       };
 
       // Call API to update post
-      const response = await apiRequest("PUT", `/api/posts/${postId}`, postData);
+      const response = await apiRequest(`/api/posts/${postId}`, {
+        method: "PUT",
+        body: JSON.stringify(postData)
+      });
       
-      if (response.ok) {
-        // Complete progress
-        clearInterval(progressInterval);
-        setUploadProgress(100);
-        
-        // Show success overlay
-        setShowSuccess(true);
-        
-        // Invalidate posts query to refresh the feed
-        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/posts", postId] });
-        
-        // Show success for 2 seconds, then navigate
-        setTimeout(() => {
-          setShowSuccess(false);
-          setLocation("/");
-        }, 2000);
-      }
+      // Complete progress
+      clearInterval(progressInterval);
+      setUploadProgress(100);
+      
+      // Show success overlay
+      setShowSuccess(true);
+      
+      // Invalidate posts query to refresh the feed
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", postId] });
+      
+      // Show success for 2 seconds, then navigate
+      setTimeout(() => {
+        setShowSuccess(false);
+        setLocation("/");
+      }, 2000);
     } catch (error) {
       console.error("Error updating post:", error);
       toast({
@@ -149,21 +150,21 @@ export default function EditPost() {
     setIsDeleting(true);
     
     try {
-      const response = await apiRequest("DELETE", `/api/posts/${postId}`);
+      await apiRequest(`/api/posts/${postId}`, {
+        method: "DELETE"
+      });
       
-      if (response.ok) {
-        toast({
-          title: "Post eliminado",
-          description: "Tu post ha sido eliminado exitosamente",
-          variant: "default",
-        });
-        
-        // Invalidate posts query to refresh the feed
-        queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-        
-        // Navigate back to home
-        setLocation("/");
-      }
+      toast({
+        title: "Post eliminado",
+        description: "Tu post ha sido eliminado exitosamente",
+        variant: "default",
+      });
+      
+      // Invalidate posts query to refresh the feed
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      
+      // Navigate back to home
+      setLocation("/");
     } catch (error) {
       console.error("Error deleting post:", error);
       toast({

@@ -62,7 +62,9 @@ export default function MyFeedGrid() {
   // Delete post mutation
   const deletePostMutation = useMutation({
     mutationFn: async (postId: string) => {
-      return apiRequest("DELETE", `/api/posts/${postId}`);
+      return apiRequest(`/api/posts/${postId}`, {
+        method: "DELETE"
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });

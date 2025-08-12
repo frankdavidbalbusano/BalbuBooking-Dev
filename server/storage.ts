@@ -333,10 +333,20 @@ export class DatabaseStorage implements IStorage {
       return null;
     }
 
-    // In a simple implementation, compare plain text passwords (NOT recommended for production)
-    // For now, we'll assume passwords are stored as plain text for testing
+    // Check if password is stored as plain text (for compatibility with existing data)
     if (user.passwordHash === password) {
       return user;
+    }
+
+    // Check if password is bcrypt hashed
+    const bcrypt = require('bcryptjs');
+    try {
+      const isValid = await bcrypt.compare(password, user.passwordHash);
+      if (isValid) {
+        return user;
+      }
+    } catch (error) {
+      console.log('Bcrypt comparison failed:', error);
     }
 
     return null;

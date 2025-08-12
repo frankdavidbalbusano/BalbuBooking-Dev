@@ -62,7 +62,7 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
 }
 
 // Default query function
-const defaultQueryFn = async ({ queryKey }: { queryKey: (string | null)[] }) => {
+const defaultQueryFn = async ({ queryKey }: { queryKey: readonly unknown[] }) => {
   // Handle array-based query keys like ["/api/users", userId]
   let url: string;
   if (queryKey.length === 1) {

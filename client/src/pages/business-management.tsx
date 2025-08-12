@@ -74,18 +74,21 @@ export default function BusinessManagement() {
   // Update business mutation
   const updateBusinessMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("PUT", "/api/user/business", {
-        businessName: data.name,
-        physicalAddress: data.address,
-        businessImage: data.logoUrl,
-        offersHomeServices: data.homeServices,
-        description: data.description,
-        phone: data.phone,
-        email: data.email,
-        website: data.website,
-        workingHours: data.workingHours,
-        acceptsAppointments: data.acceptsAppointments,
-        allowsWalkIns: data.allowsWalkIns
+      return await apiRequest("/api/user/business", {
+        method: "PUT",
+        body: JSON.stringify({
+          businessName: data.name,
+          physicalAddress: data.address,
+          businessImage: data.logoUrl,
+          offersHomeServices: data.homeServices,
+          description: data.description,
+          phone: data.phone,
+          email: data.email,
+          website: data.website,
+          workingHours: data.workingHours,
+          acceptsAppointments: data.acceptsAppointments,
+          allowsWalkIns: data.allowsWalkIns
+        })
       });
     },
     onSuccess: () => {
