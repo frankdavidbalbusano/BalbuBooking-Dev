@@ -6,8 +6,25 @@ function getSessionId(): string | null {
   return localStorage.getItem('sessionId');
 }
 
-// API request function with session handling
-export async function apiRequest(method: string, url: string, body?: any): Promise<any> {
+// API request function with session handling - supports both old and new signatures
+export async function apiRequest(urlOrMethod: string, urlOrOptions?: string | RequestInit, bodyOrUndefined?: any): Promise<any> {
+  let method: string;
+  let url: string;
+  let body: any;
+  
+  // Check if using new signature (method, url, body) or old signature (url, options)
+  if (typeof urlOrOptions === 'string') {
+    // New signature: apiRequest(method, url, body)
+    method = urlOrMethod;
+    url = urlOrOptions;
+    body = bodyOrUndefined;
+  } else {
+    // Old signature: apiRequest(url, options)
+    method = (urlOrOptions as RequestInit)?.method || 'GET';
+    url = urlOrMethod;
+    body = (urlOrOptions as RequestInit)?.body ? JSON.parse((urlOrOptions as RequestInit).body as string) : undefined;
+  }
+
   const baseUrl = import.meta.env.VITE_API_URL || '';
   const fullUrl = `${baseUrl}${url}`;
   const sessionId = getSessionId();
@@ -66,13 +83,6 @@ export async function apiRequest(method: string, url: string, body?: any): Promi
   return data;
 }
 
-// Legacy function for backward compatibility
-export async function apiRequestLegacy(url: string, options: RequestInit = {}) {
-  const method = options.method || 'GET';
-  const body = options.body ? JSON.parse(options.body as string) : undefined;
-  return apiRequest(method, url, body);
-}
-
 // Default query function
 const defaultQueryFn = async ({ queryKey }: { queryKey: readonly unknown[] }) => {
   // Handle array-based query keys like ["/api/users", userId]
@@ -84,7 +94,7 @@ const defaultQueryFn = async ({ queryKey }: { queryKey: readonly unknown[] }) =>
     url = queryKey.filter(Boolean).join('/');
   }
   if (!url) throw new Error('No URL provided');
-  return apiRequest('GET', url);
+  return apiRequest(url); // Use old signature for GET requests
 };
 
 // Create query client with proper configuration
