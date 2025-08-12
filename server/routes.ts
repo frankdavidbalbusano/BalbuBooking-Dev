@@ -1218,7 +1218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register new user
   app.post("/api/auth/register", async (req, res) => {
     try {
-      const { nombre, email, telefono, rol, password } = req.body;
+      const { nombre, email, telefono, rol, password, acercaDe, especialidades } = req.body;
       
       // Validate input
       if (!nombre || !email || !rol || !password) {
@@ -1236,6 +1236,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "El email ya está registrado" });
       }
 
+      // Validate especialidades array if provided
+      let validatedEspecialidades = [];
+      if (especialidades && Array.isArray(especialidades)) {
+        validatedEspecialidades = especialidades
+          .filter(specialty => typeof specialty === 'string' && specialty.trim())
+          .slice(0, 10) // Limit to 10 specialties
+          .map(specialty => specialty.trim());
+      }
+
       // Create new user with hashed password
       const user = await storage.createUser({
         nombre,
@@ -1245,6 +1254,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         passwordHash: password, // Store password as passwordHash for now
         followersCount: 0,
         followingCount: 0,
+        acercaDe: acercaDe?.trim() || '',
+        especialidades: validatedEspecialidades
       });
 
       // Create session

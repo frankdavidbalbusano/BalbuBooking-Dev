@@ -26,7 +26,7 @@ export default function Signup() {
 
   const [errors, setErrors] = useState<{[key: string]: string}>({});
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Basic validation
@@ -61,16 +61,43 @@ export default function Signup() {
       return;
     }
 
-    // Simulate successful signup
-    const newUser = {
-      id: Date.now().toString(),
-      nombre: formData.nombre,
-      email: formData.email,
-      rol: formData.rol,
-    };
+    try {
+      // Send data to backend
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nombre: formData.nombre.trim(),
+          email: formData.email.trim(),
+          password: formData.password,
+          rol: formData.rol,
+          acercaDe: formData.acercaDe?.trim() || '',
+          especialidades: formData.especialidades || []
+        }),
+      });
 
-    login(newUser);
-    setLocation("/profile-setup");
+      const data = await response.json();
+      
+      if (!response.ok) {
+        setErrors({ email: data.message || 'Error creating account' });
+        return;
+      }
+
+      // Login with the new user
+      login(data.user);
+      
+      // Redirect based on user role
+      if (formData.rol === 'barbero' || formData.rol === 'duenno') {
+        setLocation("/business-setup");
+      } else {
+        setLocation("/profile-setup");
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+      setErrors({ email: 'Error de conexión. Por favor intenta de nuevo.' });
+    }
   };
 
   return (
