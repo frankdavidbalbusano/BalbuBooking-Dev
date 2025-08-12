@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Camera, User } from "lucide-react";
+import { ArrowLeft, Camera, User, Star, Plus, X } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function EditProfile() {
@@ -22,7 +23,11 @@ export default function EditProfile() {
     email: "",
     telefono: "",
     profileImageUrl: "",
+    acercaDe: "",
+    especialidades: [] as string[],
   });
+
+  const [newSpecialty, setNewSpecialty] = useState("");
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -61,6 +66,8 @@ export default function EditProfile() {
         email: (user as any)?.email || "",
         telefono: (user as any)?.telefono || "",
         profileImageUrl: (user as any)?.profileImageUrl || "",
+        acercaDe: (user as any)?.acercaDe || "",
+        especialidades: (user as any)?.especialidades || [],
       });
     }
   }, [user]);
@@ -182,6 +189,110 @@ export default function EditProfile() {
               </div>
             </div>
           </div>
+
+          {/* About Section */}
+          <div className="glass-card p-6">
+            <h2 className="text-xl font-bold app-text-primary mb-6 flex items-center">
+              <User className="w-5 h-5 mr-2" />
+              Acerca de
+            </h2>
+            
+            <div className="space-y-2">
+              <Label htmlFor="acercaDe" className="app-text-primary">Cuéntanos sobre ti</Label>
+              <Textarea
+                id="acercaDe"
+                value={formData.acercaDe}
+                onChange={(e) => setFormData({ ...formData, acercaDe: e.target.value })}
+                placeholder={
+                  (user as any)?.rol === "cliente" 
+                    ? "Cuéntanos sobre tus preferencias de estilo, qué servicios te gustan más..."
+                    : "Describe tu experiencia profesional, años en el negocio, filosofía de trabajo..."
+                }
+                className="bg-white/10 border-white/20 app-text-primary placeholder:text-white/50 min-h-[100px]"
+                maxLength={500}
+              />
+              <p className="text-sm app-text-secondary">
+                {formData.acercaDe.length}/500 caracteres
+              </p>
+            </div>
+          </div>
+
+          {/* Specialties Section - Only for Barbers/Owners */}
+          {((user as any)?.rol === "barbero" || (user as any)?.rol === "duenno") && (
+            <div className="glass-card p-6">
+              <h2 className="text-xl font-bold app-text-primary mb-6 flex items-center">
+                <Star className="w-5 h-5 mr-2" />
+                Especialidades
+              </h2>
+              
+              <div className="space-y-4">
+                {/* Current Specialties */}
+                <div className="flex flex-wrap gap-2">
+                  {formData.especialidades.map((specialty, index) => (
+                    <div 
+                      key={index}
+                      className="flex items-center bg-white/10 border border-white/20 rounded-full px-3 py-1 text-sm app-text-primary"
+                    >
+                      <span>{specialty}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newSpecialties = formData.especialidades.filter((_, i) => i !== index);
+                          setFormData({ ...formData, especialidades: newSpecialties });
+                        }}
+                        className="ml-2 text-red-400 hover:text-red-300"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add New Specialty */}
+                <div className="flex gap-2">
+                  <Input
+                    value={newSpecialty}
+                    onChange={(e) => setNewSpecialty(e.target.value)}
+                    placeholder="Agregar especialidad (ej: Fade, Barba, Corte Clásico)"
+                    className="bg-white/10 border-white/20 app-text-primary placeholder:text-white/50"
+                    maxLength={30}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (newSpecialty.trim() && formData.especialidades.length < 10) {
+                          setFormData({ 
+                            ...formData, 
+                            especialidades: [...formData.especialidades, newSpecialty.trim()] 
+                          });
+                          setNewSpecialty("");
+                        }
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (newSpecialty.trim() && formData.especialidades.length < 10) {
+                        setFormData({ 
+                          ...formData, 
+                          especialidades: [...formData.especialidades, newSpecialty.trim()] 
+                        });
+                        setNewSpecialty("");
+                      }
+                    }}
+                    className="bg-red-600 hover:bg-red-700 text-white px-4"
+                    disabled={!newSpecialty.trim() || formData.especialidades.length >= 10}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <p className="text-sm app-text-secondary">
+                  {formData.especialidades.length}/10 especialidades - Presiona Enter o el botón + para agregar
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Account Information */}
           <div className="glass-card p-6">

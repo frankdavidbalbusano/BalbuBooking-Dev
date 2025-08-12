@@ -25,6 +25,8 @@ export const users = pgTable("users", {
   followersCount: integer("followers_count").default(0),
   followingCount: integer("following_count").default(0),
   autoConfirmBookings: boolean("auto_confirm_bookings").notNull().default(false),
+  acercaDe: text("acerca_de"), // About section for all users
+  especialidades: text("especialidades").array(), // Specialties for barbers/owners
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
 

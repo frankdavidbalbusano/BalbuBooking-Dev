@@ -1002,7 +1002,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update current authenticated user profile - available for all roles
   app.put("/api/auth/user", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { nombre, email, telefono, profileImageUrl } = req.body;
+      const { nombre, email, telefono, profileImageUrl, acercaDe, especialidades } = req.body;
       const userId = req.user!.id;
 
       // Validate required fields
@@ -1020,12 +1020,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email is already in use" });
       }
 
+      // Validate especialidades array if provided
+      let validatedEspecialidades = [];
+      if (especialidades && Array.isArray(especialidades)) {
+        validatedEspecialidades = especialidades
+          .filter(specialty => typeof specialty === 'string' && specialty.trim())
+          .slice(0, 10) // Limit to 10 specialties
+          .map(specialty => specialty.trim());
+      }
+
       // Update user profile
       const updatedUser = await storage.updateUser(userId, {
         nombre: nombre.trim(),
         email: email.trim(),
         phone: telefono?.trim() || '',
-        profileImageUrl: profileImageUrl || ''
+        profileImageUrl: profileImageUrl || '',
+        acercaDe: acercaDe?.trim() || '',
+        especialidades: validatedEspecialidades
       });
 
       res.json({

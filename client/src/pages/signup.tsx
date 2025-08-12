@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, User, Star, Plus, X } from "lucide-react";
 
 export default function Signup() {
   const { login } = useAuth();
@@ -17,7 +18,11 @@ export default function Signup() {
     password: "",
     confirmPassword: "",
     rol: "" as "cliente" | "barbero" | "duenno" | "",
+    acercaDe: "",
+    especialidades: [] as string[],
   });
+
+  const [newSpecialty, setNewSpecialty] = useState("");
 
   const [errors, setErrors] = useState<{[key: string]: string}>({});
 
@@ -171,6 +176,102 @@ export default function Signup() {
                 <p className="text-sm text-red-500">{errors.rol}</p>
               )}
             </div>
+
+            {/* Acerca de section - for all users */}
+            <div className="space-y-2">
+              <Label htmlFor="acercaDe" className="flex items-center">
+                <User className="w-4 h-4 mr-1" />
+                Acerca de (Opcional)
+              </Label>
+              <Textarea
+                id="acercaDe"
+                value={formData.acercaDe}
+                onChange={(e) => setFormData({ ...formData, acercaDe: e.target.value })}
+                placeholder={
+                  formData.rol === "cliente" 
+                    ? "Cuéntanos sobre tus preferencias de estilo..."
+                    : "Describe tu experiencia profesional, años en el negocio..."
+                }
+                className="min-h-[100px] resize-none"
+                maxLength={500}
+              />
+              <p className="text-xs text-gray-500">{formData.acercaDe.length}/500 caracteres</p>
+            </div>
+
+            {/* Especialidades section - only for barbers/owners */}
+            {(formData.rol === "barbero" || formData.rol === "duenno") && (
+              <div className="space-y-2">
+                <Label className="flex items-center">
+                  <Star className="w-4 h-4 mr-1" />
+                  Especialidades (Opcional)
+                </Label>
+                
+                {/* Current Specialties */}
+                <div className="flex flex-wrap gap-2">
+                  {formData.especialidades.map((specialty, index) => (
+                    <div 
+                      key={index}
+                      className="flex items-center bg-gray-100 border border-gray-200 rounded-full px-3 py-1 text-sm"
+                    >
+                      <span>{specialty}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newSpecialties = formData.especialidades.filter((_, i) => i !== index);
+                          setFormData({ ...formData, especialidades: newSpecialties });
+                        }}
+                        className="ml-2 text-red-500 hover:text-red-400"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add New Specialty */}
+                <div className="flex gap-2">
+                  <Input
+                    value={newSpecialty}
+                    onChange={(e) => setNewSpecialty(e.target.value)}
+                    placeholder="Agregar especialidad (ej: Fade, Barba, Corte Clásico)"
+                    className="flex-1"
+                    maxLength={30}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (newSpecialty.trim() && formData.especialidades.length < 10) {
+                          setFormData({ 
+                            ...formData, 
+                            especialidades: [...formData.especialidades, newSpecialty.trim()] 
+                          });
+                          setNewSpecialty("");
+                        }
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (newSpecialty.trim() && formData.especialidades.length < 10) {
+                        setFormData({ 
+                          ...formData, 
+                          especialidades: [...formData.especialidades, newSpecialty.trim()] 
+                        });
+                        setNewSpecialty("");
+                      }
+                    }}
+                    className="bg-primary hover:bg-primary/90 text-white px-4"
+                    disabled={!newSpecialty.trim() || formData.especialidades.length >= 10}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <p className="text-xs text-gray-500">
+                  {formData.especialidades.length}/10 especialidades - Presiona Enter o el botón + para agregar
+                </p>
+              </div>
+            )}
 
             <Button
               type="submit"

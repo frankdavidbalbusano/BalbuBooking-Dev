@@ -238,9 +238,11 @@ export default function Profile() {
             </CardHeader>
             <CardContent>
               <p className="text-white/80 leading-relaxed">
-                {user?.rol === "cliente" 
-                  ? "Cliente frecuente de barberías premium. Me gusta mantener un estilo impecable y siempre busco los mejores profesionales para mi cuidado personal."
-                  : "Barbero profesional con 8 años de experiencia en cortes clásicos y estilos modernos. Especializado en crear looks únicos que resaltan la personalidad de cada cliente."
+                {(user as any)?.acercaDe || 
+                  (user?.rol === "cliente" 
+                    ? "Cliente frecuente de barberías premium. Me gusta mantener un estilo impecable y siempre busco los mejores profesionales para mi cuidado personal."
+                    : "Barbero profesional con 8 años de experiencia en cortes clásicos y estilos modernos. Especializado en crear looks únicos que resaltan la personalidad de cada cliente."
+                  )
                 }
               </p>
             </CardContent>
@@ -259,7 +261,7 @@ export default function Profile() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {specialties.map((specialty, index) => (
+                  {((user as any)?.especialidades || specialties).map((specialty: string, index: number) => (
                     <Badge 
                       key={index}
                       variant="outline" 
