@@ -131,11 +131,17 @@ export default function Profile() {
           {/* Dynamic Background by Role */}
           {user?.rol === 'barbero' || user?.rol === 'duenno' ? (
             <div className="absolute inset-0">
-              <img 
-                src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da"
-                alt="Barbershop interior"
-                className="w-full h-full object-cover"
-              />
+              {userBusiness?.logoUrl ? (
+                <img 
+                  src={userBusiness.logoUrl}
+                  alt="Foto del negocio"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-amber-900 via-amber-800 to-amber-900 flex items-center justify-center">
+                  <div className="text-white/50 text-6xl">🏪</div>
+                </div>
+              )}
               <div className="absolute inset-0 bg-black/50"></div>
               <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm"></div>
             </div>
