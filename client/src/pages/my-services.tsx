@@ -144,14 +144,14 @@ export default function MyServices() {
 
   if (isLoading) {
     return (
-      <div className="mobile-container flex items-center justify-center min-h-screen">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      <div className="min-h-screen premium-gradient flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full"></div>
       </div>
     );
   }
 
   return (
-    <div className="mobile-container">
+    <div className="min-h-screen premium-gradient">
       <div className="px-6 py-4 pb-32">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -160,14 +160,14 @@ export default function MyServices() {
               onClick={() => setLocation("/profile")}
               className="mr-4"
             >
-              <ArrowLeft className="w-6 h-6 text-primary" />
+              <ArrowLeft className="w-6 h-6 app-text-primary" />
             </button>
-            <h1 className="text-lg font-semibold">Mis Servicios</h1>
+            <h1 className="text-lg font-semibold app-text-primary">Mis Servicios</h1>
           </div>
           {!showCreateForm && (
             <button
               onClick={() => setShowCreateForm(true)}
-              className="p-2 text-primary"
+              className="p-2 app-text-primary hover:bg-white/10 rounded-full transition-colors"
             >
               <Plus className="w-6 h-6" />
             </button>
@@ -176,14 +176,14 @@ export default function MyServices() {
 
         {/* Create/Edit Form */}
         {showCreateForm && (
-          <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6">
+          <div className="glass-card p-4 mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold app-text-primary">
                 {editingService ? "Editar Servicio" : "Crear Servicio"}
               </h2>
               <button
                 onClick={resetForm}
-                className="text-gray-500"
+                className="app-text-secondary hover:app-text-primary transition-colors"
               >
                 ✕
               </button>
@@ -191,30 +191,32 @@ export default function MyServices() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="nombre">Nombre del Servicio</Label>
+                <Label htmlFor="nombre" className="app-text-primary">Nombre del Servicio</Label>
                 <Input
                   id="nombre"
                   value={formData.nombre}
                   onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                   placeholder="Ej: Corte de Cabello"
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="descripcion">Descripción (Opcional)</Label>
+                <Label htmlFor="descripcion" className="app-text-primary">Descripción (Opcional)</Label>
                 <Textarea
                   id="descripcion"
                   value={formData.descripcion}
                   onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
                   placeholder="Describe tu servicio..."
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
                   rows={3}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="precio">Precio ($)</Label>
+                  <Label htmlFor="precio" className="app-text-primary">Precio ($)</Label>
                   <Input
                     id="precio"
                     type="number"
@@ -222,25 +224,27 @@ export default function MyServices() {
                     value={formData.precio}
                     onChange={(e) => setFormData({ ...formData, precio: e.target.value })}
                     placeholder="25.00"
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="duracion">Duración (min)</Label>
+                  <Label htmlFor="duracion" className="app-text-primary">Duración (min)</Label>
                   <Input
                     id="duracion"
                     type="number"
                     value={formData.duracion}
                     onChange={(e) => setFormData({ ...formData, duracion: e.target.value })}
                     placeholder="30"
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
                     required
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <Label htmlFor="activo">Servicio Activo</Label>
+                <Label htmlFor="activo" className="app-text-primary">Servicio Activo</Label>
                 <Switch
                   id="activo"
                   checked={formData.activo}
@@ -253,13 +257,13 @@ export default function MyServices() {
                   type="button"
                   variant="outline"
                   onClick={resetForm}
-                  className="flex-1"
+                  className="flex-1 border-white/20 app-text-primary hover:bg-white/10"
                 >
                   Cancelar
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1"
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                   disabled={createServiceMutation.isPending || updateServiceMutation.isPending}
                 >
                   {editingService ? "Actualizar" : "Crear Servicio"}
@@ -272,14 +276,14 @@ export default function MyServices() {
         {/* Services List */}
         {services.length === 0 && !showCreateForm ? (
           <div className="text-center py-12">
-            <Scissors className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No tienes servicios</h3>
-            <p className="text-gray-600 mb-6">
+            <Scissors className="w-16 h-16 app-text-secondary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold app-text-primary mb-2">No tienes servicios</h3>
+            <p className="app-text-secondary mb-6">
               Crea tu primer servicio para que los clientes puedan reservar contigo
             </p>
             <Button
               onClick={() => setShowCreateForm(true)}
-              className="bg-primary text-white"
+              className="bg-red-600 hover:bg-red-700 text-white"
             >
               Crear Servicio
             </Button>
@@ -289,15 +293,15 @@ export default function MyServices() {
             {services.map((service: Service) => (
               <div
                 key={service.id}
-                className="bg-white rounded-xl border border-gray-200 p-4"
+                className="glass-card p-4"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 mb-1">
+                    <h3 className="font-semibold app-text-primary mb-1">
                       {service.nombre}
                     </h3>
                     {service.descripcion && (
-                      <p className="text-sm text-gray-600 mb-2">
+                      <p className="text-sm app-text-secondary mb-2">
                         {service.descripcion}
                       </p>
                     )}
@@ -305,13 +309,13 @@ export default function MyServices() {
                   <div className="flex space-x-2 ml-4">
                     <button
                       onClick={() => handleEdit(service)}
-                      className="p-1 text-gray-400 hover:text-primary"
+                      className="p-1 app-text-secondary hover:app-text-primary transition-colors"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(service.id)}
-                      className="p-1 text-gray-400 hover:text-red-500"
+                      className="p-1 app-text-secondary hover:text-red-400 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -319,7 +323,7 @@ export default function MyServices() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4 text-sm text-gray-600">
+                  <div className="flex items-center space-x-4 text-sm app-text-secondary">
                     <div className="flex items-center">
                       <DollarSign className="w-4 h-4 mr-1" />
                       <span>${service.precio}</span>
@@ -331,8 +335,8 @@ export default function MyServices() {
                   </div>
                   <div className={`px-2 py-1 rounded-full text-xs ${
                     service.isActive 
-                      ? "bg-green-100 text-green-800" 
-                      : "bg-gray-100 text-gray-600"
+                      ? "bg-green-500/20 text-green-400" 
+                      : "bg-gray-500/20 text-gray-400"
                   }`}>
                     {service.isActive ? "Activo" : "Inactivo"}
                   </div>
