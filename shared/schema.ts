@@ -282,6 +282,15 @@ export const notificationPreferences = pgTable("notification_preferences", {
   actualizadoEn: timestamp("actualizado_en").defaultNow().notNull(),
 });
 
+// Session persistence table for authentication
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  userRole: text("user_role").notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
 // Push notification subscriptions (for Web Push API)
 export const pushSubscriptions = pgTable("push_subscriptions", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),

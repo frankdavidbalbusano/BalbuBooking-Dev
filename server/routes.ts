@@ -56,54 +56,69 @@ interface AuthenticatedRequest extends Request {
 // WebSocket clients management
 const wsClients = new Map<string, WebSocket>();
 
-// Simple session storage - completely empty for production start
+// Simple session storage - fallback for immediate use
 const activeSessions = new Map<string, { id: string; rol: string }>();
 
-// Session persistence temporarily disabled due to ES modules issue
-// Will use in-memory sessions only for now
+// Session persistence with database backup
 
-// Middleware to check authentication 
-const isAuthenticated = (req: AuthenticatedRequest, res: Response, next: Function) => {
+// Middleware to check authentication with database persistence
+const isAuthenticated = async (req: AuthenticatedRequest, res: Response, next: Function) => {
   const sessionId = req.headers['x-session-id'] as string;
   
   console.log(`🔐 Auth check: SessionID=${sessionId ? sessionId.slice(0, 15) + '...' : 'missing'}`);
-  console.log(`🔐 Active sessions count: ${activeSessions.size}`);
-  
-  // DEBUG: Show all active session IDs - FULL IDs for comparison
-  if (activeSessions.size > 0) {
-    const sessionIds = Array.from(activeSessions.keys());
-    console.log(`🔐 FULL Active session IDs: [${sessionIds.join(', ')}]`);
-    if (sessionId) {
-      console.log(`🔐 FULL Incoming session ID: ${sessionId}`);
-      console.log(`🔐 ID MATCH TEST: ${sessionIds.includes(sessionId) ? 'MATCH FOUND' : 'NO MATCH'}`);
-    }
-  }
   
   if (!sessionId) {
     return res.status(401).json({ message: "Session ID required" });
   }
   
-  // Check if user has an active session
-  const session = activeSessions.get(sessionId);
+  // First check in-memory cache
+  let session = activeSessions.get(sessionId);
+  
+  if (!session) {
+    // If not in memory, check database
+    try {
+      const dbSession = await storage.getSession(sessionId);
+      if (dbSession) {
+        // Restore to memory cache
+        session = { id: dbSession.userId, rol: dbSession.userRole };
+        activeSessions.set(sessionId, session);
+        console.log(`✅ Session restored from database for user: ${session.id}`);
+      }
+    } catch (error) {
+      console.error('Error checking session in database:', error);
+    }
+  }
+  
   if (session) {
     console.log(`✅ Session found for user: ${session.id}`);
     req.user = session;
     next();
   } else {
-    console.log(`❌ Session not found in activeSessions`);
-    console.log(`❌ Looking for session: ${sessionId.slice(0, 15)}...`);
-    console.log(`❌ activeSessions.has(sessionId): ${activeSessions.has(sessionId)}`);
-    console.log(`❌ Direct get test: ${!!activeSessions.get(sessionId)}`);
+    console.log(`❌ Session not found`);
     return res.status(401).json({ message: "Session expired or invalid" });
   }
 };
 
-// Optional authentication middleware - doesn't reject unauthenticated requests
-const optionalAuthentication = (req: AuthenticatedRequest, res: Response, next: Function) => {
+// Optional authentication middleware - doesn't reject unauthenticated requests  
+const optionalAuthentication = async (req: AuthenticatedRequest, res: Response, next: Function) => {
   const sessionId = req.headers['x-session-id'] as string;
   
   if (sessionId) {
-    const session = activeSessions.get(sessionId);
+    let session = activeSessions.get(sessionId);
+    
+    if (!session) {
+      // Check database if not in memory
+      try {
+        const dbSession = await storage.getSession(sessionId);
+        if (dbSession) {
+          session = { id: dbSession.userId, rol: dbSession.userRole };
+          activeSessions.set(sessionId, session);
+        }
+      } catch (error) {
+        console.error('Error checking session in database:', error);
+      }
+    }
+    
     if (session) {
       req.user = session;
     }
@@ -1050,12 +1065,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Logout endpoint
-  app.post("/api/auth/logout", (req: AuthenticatedRequest, res) => {
+  app.post("/api/auth/logout", async (req: AuthenticatedRequest, res) => {
     try {
       const sessionId = req.headers['x-session-id'] as string || 'default-session';
       
-      // Remove the session
+      // Remove the session from memory
       activeSessions.delete(sessionId);
+      
+      // Remove session from database
+      try {
+        await storage.deleteSession(sessionId);
+        console.log(`🔐 LOGOUT: Session deleted from database`);
+      } catch (dbError) {
+        console.error('🔐 LOGOUT: Failed to delete session from database:', dbError);
+      }
       
       res.json({ message: "Logged out successfully" });
     } catch (error) {
@@ -1300,9 +1323,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create session
       const sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
-      // Store session in activeSessions
+      // Store session in both memory and database
       console.log(`🔐 LOGIN: Creating FULL session ID: ${sessionId}`);
       activeSessions.set(sessionId, { id: user.id, rol: user.rol });
+      
+      // Persist session in database
+      try {
+        await storage.createSession(sessionId, user.id, user.rol);
+        console.log(`🔐 LOGIN: Session persisted in database`);
+      } catch (dbError) {
+        console.error('🔐 LOGIN: Failed to persist session in database:', dbError);
+        // Continue with in-memory session as fallback
+      }
+      
       console.log(`🔐 LOGIN: Total active sessions: ${activeSessions.size}`);
       
       // IMMEDIATE VERIFICATION - Check if session was stored correctly

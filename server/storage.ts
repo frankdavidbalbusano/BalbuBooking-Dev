@@ -23,6 +23,7 @@ import {
   favoriteServices,
   favoriteBusinesses,
   blockedUsers,
+  sessions,
   hiddenPosts,
   reports,
   blocks,
@@ -2948,7 +2949,7 @@ export class DatabaseStorage implements IStorage {
       content: posts.content,
       imageUrls: posts.imageUrls,
       creadoEn: posts.creadoEn,
-      hiddenAt: hiddenPosts.createdAt,
+      hiddenAt: hiddenPosts.hiddenAt,
       autorId: users.id,
       autorNombre: users.nombre,
       autorProfileImageUrl: users.profileImageUrl,
@@ -2957,7 +2958,7 @@ export class DatabaseStorage implements IStorage {
     .innerJoin(posts, eq(hiddenPosts.postId, posts.id))
     .innerJoin(users, eq(posts.userId, users.id))
     .where(eq(hiddenPosts.userId, userId))
-    .orderBy(desc(hiddenPosts.createdAt));
+    .orderBy(desc(hiddenPosts.hiddenAt));
     
     return result.map(row => ({
       ...row,
@@ -2976,8 +2977,6 @@ export class DatabaseStorage implements IStorage {
       imageUrls: posts.imageUrls,
       creadoEn: posts.creadoEn,
       reportedAt: reports.createdAt,
-      reason: reports.reason,
-      description: reports.description,
       autorId: users.id,
       autorNombre: users.nombre,
       autorProfileImageUrl: users.profileImageUrl,
@@ -2988,7 +2987,7 @@ export class DatabaseStorage implements IStorage {
     .where(
       and(
         eq(reports.reporterId, userId),
-        eq(reports.targetType, "POST")
+        eq(reports.targetType, "post")
       )
     )
     .orderBy(desc(reports.createdAt));
@@ -3030,19 +3029,17 @@ export class DatabaseStorage implements IStorage {
       nombre: users.nombre,
       email: users.email,
       profileImageUrl: users.profileImageUrl,
-      reportedAt: reports.reportedAt,
-      reportType: reports.reportType,
-      description: reports.description,
+      reportedAt: reports.createdAt,
     })
     .from(reports)
-    .innerJoin(users, eq(reports.reportedUserId, users.id))
+    .innerJoin(users, eq(reports.targetId, users.id))
     .where(
       and(
         eq(reports.reporterId, userId),
-        isNotNull(reports.reportedUserId)
+        eq(reports.targetType, "user")
       )
     )
-    .orderBy(desc(reports.reportedAt));
+    .orderBy(desc(reports.createdAt));
     
     return result;
   }
@@ -3073,7 +3070,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(reports.reporterId, userId),
-          eq(reports.reportedUserId, targetUserId)
+          eq(reports.targetId, targetUserId)
         )
       );
   }
@@ -3503,6 +3500,42 @@ export class DatabaseStorage implements IStorage {
     }
     
     return true;
+  }
+
+  // Session Management
+  async createSession(sessionId: string, userId: string, userRole: string): Promise<void> {
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+    await db.insert(sessions).values({
+      id: sessionId,
+      userId,
+      userRole,
+      expiresAt
+    });
+  }
+
+  async getSession(sessionId: string): Promise<{ userId: string; userRole: string } | null> {
+    const [session] = await db.select()
+      .from(sessions)
+      .where(and(
+        eq(sessions.id, sessionId),
+        gt(sessions.expiresAt, new Date())
+      ));
+    
+    if (session) {
+      return {
+        userId: session.userId,
+        userRole: session.userRole
+      };
+    }
+    return null;
+  }
+
+  async deleteSession(sessionId: string): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.id, sessionId));
+  }
+
+  async cleanExpiredSessions(): Promise<void> {
+    await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   }
 }
 
