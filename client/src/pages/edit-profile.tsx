@@ -18,15 +18,18 @@ export default function EditProfile() {
   });
 
   const [formData, setFormData] = useState({
-    nombre: user?.nombre || "",
-    email: user?.email || "",
-    telefono: user?.telefono || "",
-    profileImageUrl: user?.profileImageUrl || "",
+    nombre: "",
+    email: "",
+    telefono: "",
+    profileImageUrl: "",
   });
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("PUT", "/api/auth/user", data);
+      return await apiRequest("/api/auth/user", {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       toast({
@@ -54,10 +57,10 @@ export default function EditProfile() {
   useEffect(() => {
     if (user) {
       setFormData({
-        nombre: user.nombre || "",
-        email: user.email || "",
-        telefono: user.telefono || "",
-        profileImageUrl: user.profileImageUrl || "",
+        nombre: (user as any)?.nombre || "",
+        email: (user as any)?.email || "",
+        telefono: (user as any)?.telefono || "",
+        profileImageUrl: (user as any)?.profileImageUrl || "",
       });
     }
   }, [user]);
@@ -77,14 +80,14 @@ export default function EditProfile() {
 
   if (isLoading) {
     return (
-      <div className="mobile-container flex items-center justify-center min-h-screen">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      <div className="mobile-container premium-gradient min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full"></div>
       </div>
     );
   }
 
   return (
-    <div className="mobile-container">
+    <div className="mobile-container premium-gradient min-h-screen">
       <div className="px-6 py-4 pb-32">
         {/* Header */}
         <div className="flex items-center mb-8">
@@ -92,111 +95,116 @@ export default function EditProfile() {
             onClick={() => setLocation("/profile")}
             className="mr-4"
           >
-            <ArrowLeft className="w-6 h-6 text-primary" />
+            <ArrowLeft className="w-6 h-6 app-text-primary" />
           </button>
-          <h1 className="text-lg font-semibold">Editar Perfil</h1>
+          <h1 className="text-lg font-semibold app-text-primary">Editar Perfil</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Profile Photo */}
-          <div className="flex flex-col items-center space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">Foto de Perfil</h2>
-            
-            <div className="relative">
-              <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-                {formData.profileImageUrl ? (
-                  <img
-                    src={formData.profileImageUrl}
-                    alt="Profile"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <User className="w-8 h-8 text-gray-400" />
-                )}
+          <div className="glass-card p-6">
+            <div className="flex flex-col items-center space-y-4">
+              <h2 className="text-xl font-bold app-text-primary">Foto de Perfil</h2>
+              
+              <div className="relative">
+                <div className="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center border border-white/20">
+                  {formData.profileImageUrl ? (
+                    <img
+                      src={formData.profileImageUrl}
+                      alt="Profile"
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-8 h-8 app-text-secondary" />
+                  )}
+                </div>
+                
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  id="profile-image"
+                />
+                <label
+                  htmlFor="profile-image"
+                  className="absolute bottom-0 right-0 w-8 h-8 bg-red-600 rounded-full flex items-center justify-center cursor-pointer hover:bg-red-700 transition-colors"
+                >
+                  <Camera className="w-4 h-4 text-white" />
+                </label>
               </div>
               
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-                id="profile-image"
-              />
-              <label
-                htmlFor="profile-image"
-                className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center cursor-pointer"
-              >
-                <Camera className="w-4 h-4 text-white" />
-              </label>
+              <p className="text-sm app-text-secondary text-center">
+                Toca el ícono de la cámara para cambiar tu foto
+              </p>
             </div>
-            
-            <p className="text-sm text-gray-500 text-center">
-              Toca el ícono de la cámara para cambiar tu foto
-            </p>
           </div>
 
           {/* Personal Information */}
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold text-gray-900">Información Personal</h2>
+          <div className="glass-card p-6">
+            <h2 className="text-xl font-bold app-text-primary mb-6">Información Personal</h2>
             
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="nombre">Nombre Completo</Label>
+                <Label htmlFor="nombre" className="app-text-primary">Nombre Completo</Label>
                 <Input
                   id="nombre"
                   value={formData.nombre}
                   onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                   placeholder="Frank"
+                  className="bg-white/10 border-white/20 app-text-primary placeholder:text-white/50"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="app-text-primary">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="fg@gmail.com"
+                  className="bg-white/10 border-white/20 app-text-primary placeholder:text-white/50"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="telefono">Teléfono (Opcional)</Label>
+                <Label htmlFor="telefono" className="app-text-primary">Teléfono (Opcional)</Label>
                 <Input
                   id="telefono"
                   value={formData.telefono}
                   onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
                   placeholder="(786) 781-5983"
+                  className="bg-white/10 border-white/20 app-text-primary placeholder:text-white/50"
                 />
               </div>
             </div>
           </div>
 
           {/* Account Information */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">Información de Cuenta</h2>
+          <div className="glass-card p-6">
+            <h2 className="text-xl font-bold app-text-primary mb-6">Información de Cuenta</h2>
             
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <span className="font-medium text-gray-900">Tipo de Usuario:</span>
-              <span className="text-gray-600">
-                {user?.rol === 'cliente' ? 'Cliente' : 
-                 user?.rol === 'barbero' ? 'Barbero' : 
-                 user?.rol === 'duenno' ? 'Dueño de Barbería' : 'Usuario'}
+            <div className="flex items-center justify-between py-3 border-b border-white/20">
+              <span className="font-medium app-text-primary">Tipo de Usuario:</span>
+              <span className="app-text-secondary">
+                {(user as any)?.rol === 'cliente' ? 'Cliente' : 
+                 (user as any)?.rol === 'barbero' ? 'Barbero' : 
+                 (user as any)?.rol === 'duenno' ? 'Dueño de Barbería' : 'Usuario'}
               </span>
             </div>
             
-            <div className="flex items-center justify-between py-3 border-b border-gray-100">
-              <span className="font-medium text-gray-900">Suscripción:</span>
-              <span className="text-gray-600">Gratuito</span>
+            <div className="flex items-center justify-between py-3 border-b border-white/20">
+              <span className="font-medium app-text-primary">Suscripción:</span>
+              <span className="app-text-secondary">Gratuito</span>
             </div>
           </div>
 
           <Button
             type="submit"
-            className="w-full bg-primary text-white py-3 rounded-xl"
+            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-medium text-lg transition-colors"
             disabled={updateProfileMutation.isPending}
           >
             {updateProfileMutation.isPending ? "Guardando..." : "Guardar Cambios"}
