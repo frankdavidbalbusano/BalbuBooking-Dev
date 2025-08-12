@@ -324,7 +324,7 @@ export default function Home() {
     try {
       console.log("💬 Adding comment to post:", postId, "Content:", content);
       
-      // Make API call - apiRequest already handles JSON parsing
+      // Make API call with proper method signature
       const result = await apiRequest("POST", `/api/posts/${postId}/comments`, {
         content: content.trim()
       });

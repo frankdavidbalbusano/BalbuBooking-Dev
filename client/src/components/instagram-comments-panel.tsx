@@ -358,6 +358,8 @@ export default function InstagramCommentsPanel({
 
     const commentContent = newComment.trim();
     console.log("📝 Submitting comment:", commentContent);
+    
+    setIsSubmitting(true);
 
     // Optimistic update - add comment immediately to UI
     const optimisticComment = {
@@ -367,6 +369,7 @@ export default function InstagramCommentsPanel({
       userAvatar: user?.profileImageUrl || '',
       content: commentContent,
       createdAt: new Date(),
+      creadoEn: new Date().toISOString(),
       likesCount: 0,
       isLiked: false,
       repliesCount: 0,
@@ -382,21 +385,17 @@ export default function InstagramCommentsPanel({
     setNewComment("");
 
     try {
-      // Make actual API call
-      const result = await apiRequest("POST", `/api/posts/${postId}/comments`, {
-        content: commentContent
-      });
+      // Call the parent's onAddComment function directly
+      await onAddComment(postId, commentContent);
       
-      console.log("💬 Comment API success:", result);
+      console.log("💬 Comment submitted successfully via parent handler");
       
-      // Replace optimistic comment with real one from server
-      queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
-        if (!oldData) return [result];
-        
-        // Remove optimistic comment and add real one
-        const withoutOptimistic = oldData.filter((c: any) => c.id !== optimisticComment.id);
-        return [...withoutOptimistic, result];
-      });
+      // Remove optimistic comment since real one will come via WebSocket
+      setTimeout(() => {
+        queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+          return oldData ? oldData.filter((c: any) => c.id !== optimisticComment.id) : [];
+        });
+      }, 1000);
       
     } catch (error) {
       console.error("💬 Comment submission failed:", error);
@@ -406,9 +405,9 @@ export default function InstagramCommentsPanel({
         return oldData ? oldData.filter((c: any) => c.id !== optimisticComment.id) : [];
       });
       
-      // Restore comment text
-      setNewComment(commentContent);
-      throw error;
+      // DON'T restore comment text - keep it cleared for better UX
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

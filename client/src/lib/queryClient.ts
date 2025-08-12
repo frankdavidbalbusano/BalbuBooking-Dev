@@ -7,28 +7,33 @@ function getSessionId(): string | null {
 }
 
 // API request function with session handling
-export async function apiRequest(url: string, options: RequestInit = {}) {
+export async function apiRequest(method: string, url: string, body?: any): Promise<any> {
   const baseUrl = import.meta.env.VITE_API_URL || '';
   const fullUrl = `${baseUrl}${url}`;
   const sessionId = getSessionId();
 
-  console.log(`🔒 API Request: ${url}, SessionID: ${sessionId ? sessionId.slice(0, 20) + '...' : 'missing'}`);
+  console.log(`🔒 API Request: ${method} ${url}, SessionID: ${sessionId ? sessionId.slice(0, 20) + '...' : 'missing'}`);
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string> || {}),
   };
 
   // Only add session header if we have a session ID
   if (sessionId) {
-    headers['x-session-id'] = sessionId; // Use only lowercase to avoid duplication
+    headers['x-session-id'] = sessionId;
   }
 
-  const response = await fetch(fullUrl, {
+  const options: RequestInit = {
+    method,
     headers,
     credentials: 'include',
-    ...options,
-  });
+  };
+
+  if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(fullUrl, options);
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: 'Network error' }));
@@ -61,6 +66,13 @@ export async function apiRequest(url: string, options: RequestInit = {}) {
   return data;
 }
 
+// Legacy function for backward compatibility
+export async function apiRequestLegacy(url: string, options: RequestInit = {}) {
+  const method = options.method || 'GET';
+  const body = options.body ? JSON.parse(options.body as string) : undefined;
+  return apiRequest(method, url, body);
+}
+
 // Default query function
 const defaultQueryFn = async ({ queryKey }: { queryKey: readonly unknown[] }) => {
   // Handle array-based query keys like ["/api/users", userId]
@@ -72,7 +84,7 @@ const defaultQueryFn = async ({ queryKey }: { queryKey: readonly unknown[] }) =>
     url = queryKey.filter(Boolean).join('/');
   }
   if (!url) throw new Error('No URL provided');
-  return apiRequest(url);
+  return apiRequest('GET', url);
 };
 
 // Create query client with proper configuration
