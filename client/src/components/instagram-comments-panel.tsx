@@ -74,6 +74,12 @@ export default function InstagramCommentsPanel({
   // Add debug logging
   console.log("🐛 DEBUG InstagramCommentsPanel: postId type:", typeof postId, "value:", postId);
   
+  // Ensure postId is a string
+  if (!postId || typeof postId !== 'string') {
+    console.error('❌ Invalid postId in InstagramCommentsPanel:', postId);
+    return null;
+  }
+  
   // Fetch comments from API
   const { data: rawComments = [], isLoading } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],

@@ -66,7 +66,7 @@ export default function PostsGrid({
 
   // Filter posts by user if userId provided, otherwise show current user's posts
   const targetUserId = userId || user?.id;
-  const userPosts = allPosts.filter((post: Post) => post.autorId === targetUserId || post.userId === targetUserId);
+  const userPosts = allPosts.filter((post: Post) => post.userId === targetUserId);
 
   // Limit posts if maxPosts is specified
   const displayPosts = maxPosts ? userPosts.slice(0, maxPosts) : userPosts;
@@ -74,7 +74,8 @@ export default function PostsGrid({
   // Delete post mutation
   const deletePostMutation = useMutation({
     mutationFn: async (postId: string) => {
-      return apiRequest("DELETE", `/api/posts/${postId}`);
+      const response = await apiRequest("DELETE", `/api/posts/${postId}`, {});
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
@@ -94,8 +95,15 @@ export default function PostsGrid({
   };
 
   const handleDeletePost = () => {
-    if (selectedPost) {
+    if (selectedPost && selectedPost.id && typeof selectedPost.id === 'string') {
       deletePostMutation.mutate(selectedPost.id);
+    } else {
+      console.error('❌ Invalid selectedPost.id:', selectedPost);
+      toast({
+        title: "Error",
+        description: "ID del post inválido",
+        variant: "destructive",
+      });
     }
   };
 
