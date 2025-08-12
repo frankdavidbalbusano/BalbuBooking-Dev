@@ -35,7 +35,7 @@ export default function ProtectedRoute({ children, requiredRoles, allowBusinessS
     }
 
     if (!isLoading && isAuthenticated && requiredRoles && user) {
-      if (!requiredRoles.includes(user.rol)) {
+      if (!requiredRoles.includes(user.rol as "cliente" | "barbero" | "duenno")) {
         toast({
           title: "Access Denied",
           description: "You don't have permissions to access this page",
@@ -58,7 +58,7 @@ export default function ProtectedRoute({ children, requiredRoles, allowBusinessS
           description: "You must complete your business information to continue",
           variant: "default",
         });
-        setLocation("/business-setup-new");
+        setLocation("/business-setup");
         return;
       }
       
@@ -69,7 +69,7 @@ export default function ProtectedRoute({ children, requiredRoles, allowBusinessS
           description: "Please complete your business information",
           variant: "default",
         });
-        setLocation("/business-setup-new");
+        setLocation("/business-setup");
         return;
       }
     }
@@ -87,7 +87,7 @@ export default function ProtectedRoute({ children, requiredRoles, allowBusinessS
     return null; // Will redirect in useEffect
   }
 
-  if (requiredRoles && user && !requiredRoles.includes(user.rol)) {
+  if (requiredRoles && user && !requiredRoles.includes(user.rol as "cliente" | "barbero" | "duenno")) {
     return null; // Will redirect in useEffect
   }
 

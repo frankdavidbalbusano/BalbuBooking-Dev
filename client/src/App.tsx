@@ -163,7 +163,7 @@ function AppContent() {
           )} />
 
           <Route path="/business-setup" component={() => (
-            <ProtectedRoute>
+            <ProtectedRoute allowBusinessSetup={true}>
               <BusinessSetupNew />
             </ProtectedRoute>
           )} />
