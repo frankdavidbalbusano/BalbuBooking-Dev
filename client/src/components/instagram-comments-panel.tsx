@@ -81,13 +81,22 @@ export default function InstagramCommentsPanel({
   }
   
   // Fetch comments from API
-  const { data: rawComments = [], isLoading } = useQuery<Comment[]>({
+  const { data: rawComments = [], isLoading, refetch } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],
     enabled: isOpen && !!postId && typeof postId === 'string',
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    staleTime: 0, // Always fetch fresh data
   });
 
-  // Sort comments: newest first, then most liked within same timeframe
-  const comments = rawComments.sort((a, b) => {
+  // Debug raw comments data
+  console.log("🐛 DEBUG Raw comments data:", rawComments);
+  
+  // Transform and sort comments: newest first, then most liked within same timeframe
+  const comments = rawComments.map(comment => ({
+    ...comment,
+    createdAt: comment.creadoEn || comment.createdAt, // Handle both field names
+  })).sort((a, b) => {
     // First sort by creation time (newest first)
     const timeDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     
@@ -349,6 +358,9 @@ export default function InstagramCommentsPanel({
     const result = await actionLoader.executeAction(
       async () => {
         await onAddComment(postId, newComment.trim());
+        // Force immediate refresh of comments
+        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+        await queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
         return true;
       },
       {

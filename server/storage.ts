@@ -73,6 +73,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, like, and, gte, lte, sql, or, inArray, isNotNull, ne } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export interface IStorage {
   // Users
@@ -339,7 +340,6 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Check if password is bcrypt hashed
-    const bcrypt = require('bcryptjs');
     try {
       const isValid = await bcrypt.compare(password, user.passwordHash);
       if (isValid) {
