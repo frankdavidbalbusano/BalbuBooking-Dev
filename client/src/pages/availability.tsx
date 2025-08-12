@@ -108,20 +108,20 @@ export default function Availability() {
   };
 
   return (
-    <div className="pb-20">
+    <div className="min-h-screen premium-gradient pb-20">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="glass-card px-6 py-4 mb-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <button 
               onClick={() => setLocation("/profile")}
-              className="mr-4 text-blue-500"
+              className="mr-4 app-text-primary hover:bg-white/10 rounded-full p-1 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="font-semibold text-lg text-gray-900">Disponibilidad</h1>
+            <h1 className="font-semibold text-lg app-text-primary">Disponibilidad</h1>
           </div>
-          <button className="p-2 text-gray-400">
+          <button className="p-2 app-text-secondary hover:bg-white/10 rounded-full transition-colors">
             <Calendar className="w-5 h-5" />
           </button>
         </div>
@@ -130,31 +130,29 @@ export default function Availability() {
       <div className="px-6 py-6 space-y-6">
         
         {/* Auto Confirm Bookings Setting */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-lg text-gray-900 mb-1">
-                  Confirmación Automática
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Las citas se confirman automáticamente cuando hay disponibilidad
-                </p>
-              </div>
-              <Switch
-                checked={autoConfirmBookings}
-                onCheckedChange={handleToggleAutoConfirm}
-                disabled={updateSettingsMutation.isPending}
-              />
+        <div className="glass-card p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-semibold text-lg app-text-primary mb-1">
+                Confirmación Automática
+              </h3>
+              <p className="text-sm app-text-secondary">
+                Las citas se confirman automáticamente cuando hay disponibilidad
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <Switch
+              checked={autoConfirmBookings}
+              onCheckedChange={handleToggleAutoConfirm}
+              disabled={updateSettingsMutation.isPending}
+            />
+          </div>
+        </div>
 
         {/* Header Info */}
         <div className="text-center">
-          <Calendar className="w-12 h-12 text-blue-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Configura tu Horario</h2>
-          <p className="text-gray-600">
+          <Calendar className="w-12 h-12 app-text-primary mx-auto mb-4" />
+          <h2 className="text-xl font-semibold app-text-primary mb-2">Configura tu Horario</h2>
+          <p className="app-text-secondary">
             Elige los días y horarios cuando estés disponible para citas
           </p>
         </div>
@@ -162,8 +160,8 @@ export default function Availability() {
         {/* Schedule Options */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Horarios Comunes</h3>
-            <Button variant="outline" size="sm" className="text-blue-500 border-blue-500">
+            <h3 className="text-lg font-semibold app-text-primary">Horarios Comunes</h3>
+            <Button variant="outline" size="sm" className="app-text-primary border-white/20 hover:bg-white/10">
               Personalizar
             </Button>
           </div>
@@ -174,37 +172,35 @@ export default function Availability() {
               const isSelected = selectedSchedule === schedule.id;
               
               return (
-                <Card
+                <div
                   key={schedule.id}
-                  className={`cursor-pointer transition-colors ${
+                  className={`cursor-pointer transition-colors glass-card p-4 ${
                     isSelected 
-                      ? "border-blue-500 bg-blue-50" 
-                      : "border-gray-200 hover:border-gray-300"
+                      ? "border-red-500/50 bg-red-500/10" 
+                      : "hover:bg-white/10"
                   }`}
                   onClick={() => setSelectedSchedule(schedule.id)}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-4">
-                      <div className={`p-3 rounded-full ${
-                        isSelected ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600"
-                      }`}>
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900">{schedule.name}</h4>
-                        <p className="text-sm text-gray-600 font-medium">{schedule.timeRange}</p>
-                        {schedule.description && (
-                          <p className="text-xs text-gray-500 mt-1">{schedule.description}</p>
-                        )}
-                      </div>
-                      {isSelected && (
-                        <div className="w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center">
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
-                        </div>
+                  <div className="flex items-center space-x-4">
+                    <div className={`p-3 rounded-full ${
+                      isSelected ? "bg-red-600 text-white" : "bg-white/10 app-text-secondary"
+                    }`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold app-text-primary">{schedule.name}</h4>
+                      <p className="text-sm app-text-secondary font-medium">{schedule.timeRange}</p>
+                      {schedule.description && (
+                        <p className="text-xs app-text-secondary mt-1 opacity-80">{schedule.description}</p>
                       )}
                     </div>
-                  </CardContent>
-                </Card>
+                    {isSelected && (
+                      <div className="w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center">
+                        <Check className="w-3 h-3" />
+                      </div>
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -212,48 +208,45 @@ export default function Availability() {
 
         {/* Additional Options */}
         <div className="space-y-4">
-          <Card className="border-gray-200">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium text-gray-900">Días de la semana</h4>
-                  <p className="text-sm text-gray-600">Lunes a Viernes</p>
-                </div>
-                <div className="w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                </div>
+          <div className="glass-card p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium app-text-primary">Días de la semana</h4>
+                <p className="text-sm app-text-secondary">Lunes a Viernes</p>
               </div>
-            </CardContent>
-          </Card>
+              <div className="w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center">
+                <Check className="w-3 h-3" />
+              </div>
+            </div>
+          </div>
 
-          <Card className="border-gray-200">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium text-gray-900">Descansos automáticos</h4>
-                  <p className="text-sm text-gray-600">30 min entre citas</p>
-                </div>
-                <div className="w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                </div>
+          <div className="glass-card p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium app-text-primary">Descansos automáticos</h4>
+                <p className="text-sm app-text-secondary">30 min entre citas</p>
               </div>
-            </CardContent>
-          </Card>
+              <div className="w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center">
+                <Check className="w-3 h-3" />
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Save Button */}
         <div className="pt-4">
           <Button
             onClick={handleSave}
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 text-lg font-medium"
+            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 text-lg font-medium"
+            disabled={updateSettingsMutation.isPending}
           >
-            Guardar Configuración
+            {updateSettingsMutation.isPending ? "Guardando..." : "Guardar Configuración"}
           </Button>
         </div>
 
         {/* Note */}
         <div className="text-center">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm app-text-secondary opacity-80">
             Los clientes verán estos horarios al reservar contigo
           </p>
         </div>
