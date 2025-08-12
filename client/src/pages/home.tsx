@@ -324,16 +324,16 @@ export default function Home() {
     try {
       console.log("💬 Adding comment to post:", postId, "Content:", content);
       
-      // Make API call
-      const response = await apiRequest("POST", `/api/posts/${postId}/comments`, {
+      // Make API call - apiRequest already handles JSON parsing
+      const result = await apiRequest("POST", `/api/posts/${postId}/comments`, {
         content: content.trim()
       });
       
-      console.log("💬 Comment added successfully:", response);
+      console.log("💬 Comment added successfully:", result);
       
       // Force immediate refresh of comments to show new comment
       queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-      queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
+      await queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
       
       // Invalidate posts to refresh comment counts
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });

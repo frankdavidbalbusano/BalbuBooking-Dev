@@ -358,9 +358,6 @@ export default function InstagramCommentsPanel({
     const result = await actionLoader.executeAction(
       async () => {
         await onAddComment(postId, newComment.trim());
-        // Force immediate refresh of comments
-        queryClient.invalidateQueries({ queryKey: [`/api/posts/${postId}/comments`] });
-        await queryClient.refetchQueries({ queryKey: [`/api/posts/${postId}/comments`] });
         return true;
       },
       {
@@ -372,6 +369,8 @@ export default function InstagramCommentsPanel({
 
     if (result !== null) {
       setNewComment("");
+      // Force immediate refresh after successful submission
+      await refetch();
     }
   };
 
