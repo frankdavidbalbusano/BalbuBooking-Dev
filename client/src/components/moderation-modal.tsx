@@ -30,7 +30,7 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
 
   // Fetch blocked users
   const { data: blockedUsers = [], isLoading: loadingBlocked } = useQuery({
-    queryKey: ["/api/users/blocked"],
+    queryKey: ["/api/moderation/blocks"],
     enabled: isOpen,
   }) as { data: any[], isLoading: boolean };
 
@@ -52,7 +52,7 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
       return apiRequest("DELETE", `/api/users/${userId}/block`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/users/blocked"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       toast({
         title: "Usuario desbloqueado",
