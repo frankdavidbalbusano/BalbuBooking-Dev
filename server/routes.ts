@@ -2054,7 +2054,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get single post
+  // Get hidden posts - MUST be before generic :id route
+  app.get("/api/posts/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const hiddenPosts = await storage.getHiddenPosts(userId);
+      res.json(hiddenPosts);
+    } catch (error) {
+      console.error("Error getting hidden posts:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get reported posts - MUST be before generic :id route
+  app.get("/api/posts/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const reportedPosts = await storage.getReportedPosts(userId);
+      res.json(reportedPosts);
+    } catch (error) {
+      console.error("Error getting reported posts:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get single post - MUST be after specific routes
   app.get("/api/posts/:id", async (req, res) => {
     try {
       const postId = req.params.id;
@@ -2560,29 +2584,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get hidden posts for current user
-  app.get("/api/posts/hidden", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const userId = req.user!.id;
-      const hiddenPosts = await storage.getHiddenPosts(userId);
-      res.json(hiddenPosts);
-    } catch (error) {
-      console.error("Error fetching hidden posts:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
 
-  // Get reported posts for current user
-  app.get("/api/posts/reported", isAuthenticated, async (req: AuthenticatedRequest, res) => {
-    try {
-      const userId = req.user!.id;
-      const reportedPosts = await storage.getReportedPosts(userId);
-      res.json(reportedPosts);
-    } catch (error) {
-      console.error("Error fetching reported posts:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
 
   // Unhide a post
   app.delete("/api/posts/:postId/hide", isAuthenticated, async (req: AuthenticatedRequest, res) => {

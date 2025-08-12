@@ -2906,10 +2906,10 @@ export class DatabaseStorage implements IStorage {
   async getHiddenPosts(userId: string): Promise<any[]> {
     const result = await db.select({
       id: posts.id,
-      contenido: posts.contenido,
-      imageUrl: posts.imageUrl,
+      content: posts.content,
+      imageUrls: posts.imageUrls,
       creadoEn: posts.creadoEn,
-      hiddenAt: hiddenPosts.creadoEn,
+      hiddenAt: hiddenPosts.createdAt,
       autor: {
         id: users.id,
         nombre: users.nombre,
@@ -2918,9 +2918,9 @@ export class DatabaseStorage implements IStorage {
     })
     .from(hiddenPosts)
     .innerJoin(posts, eq(hiddenPosts.postId, posts.id))
-    .innerJoin(users, eq(posts.autorId, users.id))
+    .innerJoin(users, eq(posts.userId, users.id))
     .where(eq(hiddenPosts.userId, userId))
-    .orderBy(desc(hiddenPosts.creadoEn));
+    .orderBy(desc(hiddenPosts.createdAt));
     
     return result;
   }
@@ -2928,11 +2928,11 @@ export class DatabaseStorage implements IStorage {
   async getReportedPosts(userId: string): Promise<any[]> {
     const result = await db.select({
       id: posts.id,
-      contenido: posts.contenido,
-      imageUrl: posts.imageUrl,
+      content: posts.content,
+      imageUrls: posts.imageUrls,
       creadoEn: posts.creadoEn,
-      reportedAt: reports.reportedAt,
-      reportType: reports.reportType,
+      reportedAt: reports.createdAt,
+      reason: reports.reason,
       description: reports.description,
       autor: {
         id: users.id,
@@ -2941,15 +2941,15 @@ export class DatabaseStorage implements IStorage {
       }
     })
     .from(reports)
-    .innerJoin(posts, eq(reports.reportedPostId, posts.id))
+    .innerJoin(posts, eq(reports.targetId, posts.id))
     .innerJoin(users, eq(posts.userId, users.id))
     .where(
       and(
         eq(reports.reporterId, userId),
-        isNotNull(reports.reportedPostId)
+        eq(reports.targetType, "POST")
       )
     )
-    .orderBy(desc(reports.reportedAt));
+    .orderBy(desc(reports.createdAt));
     
     return result;
   }
