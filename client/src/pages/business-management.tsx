@@ -74,20 +74,6 @@ export default function BusinessManagement() {
   // Update business mutation
   const updateBusinessMutation = useMutation({
     mutationFn: async (data: any) => {
-      // Format data to match API expectations
-      const businessData = {
-        nombre: data.name,
-        descripcion: data.description,
-        direccion: data.address,
-        phone: data.phone,
-        email: data.email,
-        website: data.website,
-        logoUrl: data.logoUrl,
-        workingHours: data.workingHours,
-        acceptsAppointments: data.acceptsAppointments,
-        allowsWalkIns: data.allowsWalkIns,
-        ofreceServicioDomicilio: data.homeServices,
-      };
       return await apiRequest("PUT", "/api/user/business", {
         businessName: data.name,
         physicalAddress: data.address,

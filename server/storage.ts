@@ -462,8 +462,8 @@ export class DatabaseStorage implements IStorage {
           website: profileData.website || business.website || '',
           workingHours: profileData.workingHours || business.workingHours || {},
           ofreceServicioDomicilio: profileData.offersHomeServices ?? business.ofreceServicioDomicilio ?? false,
-          // Note: acceptsAppointments and allowsWalkIns might not exist in the businesses table
-          // They should be user-level settings instead
+          acceptsAppointments: profileData.acceptsAppointments ?? business.acceptsAppointments ?? true,
+          allowsWalkIns: profileData.allowsWalkIns ?? business.allowsWalkIns ?? false,
         })
         .where(eq(businesses.id, business.id))
         .returning();
