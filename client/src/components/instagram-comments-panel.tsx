@@ -84,9 +84,10 @@ export default function InstagramCommentsPanel({
   const { data: rawComments = [], isLoading, refetch } = useQuery<Comment[]>({
     queryKey: [`/api/posts/${postId}/comments`],
     enabled: isOpen && !!postId && typeof postId === 'string',
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnMount: true,
     staleTime: 0, // Always fetch fresh data
+    refetchInterval: 2000, // Refresh every 2 seconds when panel is open
   });
 
   // Debug raw comments data
@@ -355,22 +356,59 @@ export default function InstagramCommentsPanel({
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
 
-    const result = await actionLoader.executeAction(
-      async () => {
-        await onAddComment(postId, newComment.trim());
-        return true;
-      },
-      {
-        loading: "Publicando comentario...",
-        success: "¡Comentario publicado!",
-        error: "Error al publicar comentario"
-      }
-    );
+    const commentContent = newComment.trim();
+    console.log("📝 Submitting comment:", commentContent);
 
-    if (result !== null) {
-      setNewComment("");
-      // Force immediate refresh after successful submission
-      await refetch();
+    // Optimistic update - add comment immediately to UI
+    const optimisticComment = {
+      id: `temp-${Date.now()}`,
+      userId: user?.id || '',
+      userName: user?.nombre || 'Usuario',
+      userAvatar: user?.profileImageUrl || '',
+      content: commentContent,
+      createdAt: new Date(),
+      likesCount: 0,
+      isLiked: false,
+      repliesCount: 0,
+      replies: []
+    };
+
+    // Update cache optimistically
+    queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+      return oldData ? [...oldData, optimisticComment] : [optimisticComment];
+    });
+
+    // Clear input immediately for better UX
+    setNewComment("");
+
+    try {
+      // Make actual API call
+      const result = await apiRequest("POST", `/api/posts/${postId}/comments`, {
+        content: commentContent
+      });
+      
+      console.log("💬 Comment API success:", result);
+      
+      // Replace optimistic comment with real one from server
+      queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+        if (!oldData) return [result];
+        
+        // Remove optimistic comment and add real one
+        const withoutOptimistic = oldData.filter((c: any) => c.id !== optimisticComment.id);
+        return [...withoutOptimistic, result];
+      });
+      
+    } catch (error) {
+      console.error("💬 Comment submission failed:", error);
+      
+      // Revert optimistic update on error
+      queryClient.setQueryData([`/api/posts/${postId}/comments`], (oldData: any) => {
+        return oldData ? oldData.filter((c: any) => c.id !== optimisticComment.id) : [];
+      });
+      
+      // Restore comment text
+      setNewComment(commentContent);
+      throw error;
     }
   };
 

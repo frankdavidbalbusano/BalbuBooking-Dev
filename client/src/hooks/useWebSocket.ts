@@ -64,9 +64,29 @@ export function useWebSocket() {
             break;
             
           case 'post_commented':
+            console.log("🔥 Processing post_commented WebSocket message:", message.data);
+            
+            // Add comment directly to cache for instant display
+            if (message.data.postId && message.data.comment) {
+              const commentsQueryKey = [`/api/posts/${message.data.postId}/comments`];
+              
+              queryClient.setQueryData(commentsQueryKey, (oldData: any[] | undefined) => {
+                if (!oldData) return [message.data.comment];
+                
+                // Check if comment already exists to avoid duplicates
+                const commentExists = oldData.some(c => c.id === message.data.comment.id);
+                if (commentExists) return oldData;
+                
+                return [...oldData, message.data.comment];
+              });
+            }
+            
+            // Also invalidate posts queries to refresh comment counts
+            queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            break;
+
           case 'post_created':
           case 'comment_replied':
-
             // Immediately invalidate comments for real-time update
             if (message.data.postId) {
               queryClient.invalidateQueries({ queryKey: [`/api/posts/${message.data.postId}/comments`] });
