@@ -406,7 +406,19 @@ export class DatabaseStorage implements IStorage {
     return updatedBusiness;
   }
 
-  async updateBusinessProfile(userId: string, profileData: { businessName: string; physicalAddress: string; businessImage: string }): Promise<any> {
+  async updateBusinessProfile(userId: string, profileData: { 
+    businessName: string; 
+    physicalAddress: string; 
+    businessImage: string;
+    description?: string;
+    phone?: string;
+    email?: string;
+    website?: string;
+    workingHours?: any;
+    acceptsAppointments?: boolean;
+    allowsWalkIns?: boolean;
+    offersHomeServices?: boolean;
+  }): Promise<any> {
     // First, find the business owned by this user
     const userBusinesses = await db
       .select()
@@ -419,15 +431,20 @@ export class DatabaseStorage implements IStorage {
       const newBusiness = await this.createBusiness({
         nombre: profileData.businessName,
         direccion: profileData.physicalAddress,
-        description: '',
+        description: profileData.description || '',
         duennoId: userId,
         latitude: "0", // Will be set properly later with geocoding
         longitude: "0",
-        phone: '',
+        phone: profileData.phone || '',
         logoUrl: profileData.businessImage,
         tipoServicio: 'fisico',
-        ofreceServicioDomicilio: false,
-        radioCobertura: 5
+        ofreceServicioDomicilio: profileData.offersHomeServices || false,
+        radioCobertura: 5,
+        email: profileData.email || '',
+        website: profileData.website || '',
+        workingHours: profileData.workingHours || {},
+        acceptsAppointments: profileData.acceptsAppointments ?? true,
+        allowsWalkIns: profileData.allowsWalkIns ?? false
       });
       return newBusiness;
     } else {
@@ -438,7 +455,15 @@ export class DatabaseStorage implements IStorage {
         .set({
           nombre: profileData.businessName,
           direccion: profileData.physicalAddress,
-          logoUrl: profileData.businessImage
+          logoUrl: profileData.businessImage,
+          description: profileData.description || business.description || '',
+          phone: profileData.phone || business.phone || '',
+          email: profileData.email || business.email || '',
+          website: profileData.website || business.website || '',
+          workingHours: profileData.workingHours || business.workingHours || {},
+          ofreceServicioDomicilio: profileData.offersHomeServices ?? business.ofreceServicioDomicilio ?? false,
+          // Note: acceptsAppointments and allowsWalkIns might not exist in the businesses table
+          // They should be user-level settings instead
         })
         .where(eq(businesses.id, business.id))
         .returning();

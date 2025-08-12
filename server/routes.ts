@@ -1400,16 +1400,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (business) {
         res.json({
           nombre: business.nombre,
+          descripcion: business.description || "",
           direccion: business.direccion,
-          imagen: business.logoUrl || "",
-          ofreceServicioDomicilio: business.ofreceServicioDomicilio
+          phone: business.phone || "",
+          email: business.email || "",
+          website: business.website || "",
+          logoUrl: business.logoUrl || "",
+          workingHours: business.workingHours || {},
+          acceptsAppointments: business.acceptsAppointments ?? true,
+          allowsWalkIns: business.allowsWalkIns ?? false,
+          ofreceServicioDomicilio: business.ofreceServicioDomicilio ?? false
         });
       } else {
         // Return empty business data if no business exists
         res.json({
           nombre: "",
+          descripcion: "",
           direccion: "",
-          imagen: "",
+          phone: "",
+          email: "",
+          website: "",
+          logoUrl: "",
+          workingHours: {
+            monday: { open: "09:00", close: "18:00", closed: false },
+            tuesday: { open: "09:00", close: "18:00", closed: false },
+            wednesday: { open: "09:00", close: "18:00", closed: false },
+            thursday: { open: "09:00", close: "18:00", closed: false },
+            friday: { open: "09:00", close: "18:00", closed: false },
+            saturday: { open: "09:00", close: "17:00", closed: false },
+            sunday: { open: "10:00", close: "16:00", closed: true },
+          },
+          acceptsAppointments: true,
+          allowsWalkIns: false,
           ofreceServicioDomicilio: false
         });
       }
@@ -1422,7 +1444,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update user's business profile
   app.put('/api/user/business', isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
-      const { businessName, physicalAddress, businessImage, offersHomeServices } = req.body;
+      const { 
+        businessName, 
+        physicalAddress, 
+        businessImage, 
+        offersHomeServices,
+        description,
+        phone,
+        email,
+        website,
+        workingHours,
+        acceptsAppointments,
+        allowsWalkIns
+      } = req.body;
       
       // Validate required fields
       if (!businessName || !businessName.trim()) {
@@ -1436,7 +1470,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedBusiness = await storage.updateBusinessProfile(userId, {
         businessName: businessName.trim(),
         physicalAddress: physicalAddress?.trim() || '',
-        businessImage: businessImage || ''
+        businessImage: businessImage || '',
+        description: description?.trim() || '',
+        phone: phone?.trim() || '',
+        email: email?.trim() || '',
+        website: website?.trim() || '',
+        workingHours: workingHours || {},
+        acceptsAppointments: acceptsAppointments ?? true,
+        allowsWalkIns: allowsWalkIns ?? false,
+        offersHomeServices: offersHomeServices ?? false
       });
       
       res.json({

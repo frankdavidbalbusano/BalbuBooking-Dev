@@ -41,7 +41,7 @@ export default function BusinessManagement() {
 
   // Load business data
   const { data: business, isLoading } = useQuery({
-    queryKey: ["/api/my-business"],
+    queryKey: ["/api/user/business"],
   });
 
   // Update form data when business data loads
@@ -49,7 +49,7 @@ export default function BusinessManagement() {
     if (business) {
       setFormData({
         name: business.nombre || "",
-        description: business.descripcion || business.description || "",
+        description: business.descripcion || "",
         address: business.direccion || "",
         phone: business.phone || "",
         email: business.email || "",
@@ -88,14 +88,26 @@ export default function BusinessManagement() {
         allowsWalkIns: data.allowsWalkIns,
         ofreceServicioDomicilio: data.homeServices,
       };
-      return await apiRequest("PUT", "/api/businesses/my-business", businessData);
+      return await apiRequest("PUT", "/api/user/business", {
+        businessName: data.name,
+        physicalAddress: data.address,
+        businessImage: data.logoUrl,
+        offersHomeServices: data.homeServices,
+        description: data.description,
+        phone: data.phone,
+        email: data.email,
+        website: data.website,
+        workingHours: data.workingHours,
+        acceptsAppointments: data.acceptsAppointments,
+        allowsWalkIns: data.allowsWalkIns
+      });
     },
     onSuccess: () => {
       toast({
         title: "Negocio actualizado",
         description: "Los cambios se han guardado exitosamente",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/business"] });
     },
     onError: (error) => {
       console.error("Error updating business:", error);
