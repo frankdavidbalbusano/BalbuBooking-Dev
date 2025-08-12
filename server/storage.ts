@@ -319,6 +319,10 @@ export class DatabaseStorage implements IStorage {
       updateData.autoConfirmBookings = settings.autoConfirmBookings;
     }
     
+    if (settings.scheduleType !== undefined) {
+      updateData.scheduleType = settings.scheduleType;
+    }
+    
     const [user] = await db.update(users).set(updateData).where(eq(users.id, id)).returning();
     return user;
   }
@@ -2910,11 +2914,9 @@ export class DatabaseStorage implements IStorage {
       imageUrls: posts.imageUrls,
       creadoEn: posts.creadoEn,
       hiddenAt: hiddenPosts.createdAt,
-      autor: {
-        id: users.id,
-        nombre: users.nombre,
-        profileImageUrl: users.profileImageUrl,
-      }
+      autorId: users.id,
+      autorNombre: users.nombre,
+      autorProfileImageUrl: users.profileImageUrl,
     })
     .from(hiddenPosts)
     .innerJoin(posts, eq(hiddenPosts.postId, posts.id))
@@ -2922,7 +2924,14 @@ export class DatabaseStorage implements IStorage {
     .where(eq(hiddenPosts.userId, userId))
     .orderBy(desc(hiddenPosts.createdAt));
     
-    return result;
+    return result.map(row => ({
+      ...row,
+      autor: {
+        id: row.autorId,
+        nombre: row.autorNombre,
+        profileImageUrl: row.autorProfileImageUrl,
+      }
+    }));
   }
 
   async getReportedPosts(userId: string): Promise<any[]> {
@@ -2934,11 +2943,9 @@ export class DatabaseStorage implements IStorage {
       reportedAt: reports.createdAt,
       reason: reports.reason,
       description: reports.description,
-      autor: {
-        id: users.id,
-        nombre: users.nombre,
-        profileImageUrl: users.profileImageUrl,
-      }
+      autorId: users.id,
+      autorNombre: users.nombre,
+      autorProfileImageUrl: users.profileImageUrl,
     })
     .from(reports)
     .innerJoin(posts, eq(reports.targetId, posts.id))
@@ -2951,7 +2958,14 @@ export class DatabaseStorage implements IStorage {
     )
     .orderBy(desc(reports.createdAt));
     
-    return result;
+    return result.map(row => ({
+      ...row,
+      autor: {
+        id: row.autorId,
+        nombre: row.autorNombre,
+        profileImageUrl: row.autorProfileImageUrl,
+      }
+    }));
   }
 
   // User restrictions management
