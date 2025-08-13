@@ -9,7 +9,11 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
     iosScheme: 'https',
     cleartext: false,
-    allowNavigation: ['https://balbuconnect.replit.app']
+    allowNavigation: [
+      'https://balbubooking.com',
+      'https://www.balbubooking.com', 
+      'https://balbu-booking.replit.app'
+    ]
   },
   plugins: {
     SplashScreen: {
