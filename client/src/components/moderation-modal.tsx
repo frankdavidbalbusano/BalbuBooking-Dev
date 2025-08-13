@@ -52,9 +52,14 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
       return apiRequest("DELETE", `/api/users/${userId}/block`);
     },
     onSuccess: () => {
+      // Force complete cache invalidation for posts
+      queryClient.removeQueries({ queryKey: ["/api/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      
+      // Also refresh the home page posts
+      window.location.reload();
+      
       toast({
         title: "Usuario desbloqueado",
         description: "El usuario ha sido desbloqueado exitosamente",
