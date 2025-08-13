@@ -3320,7 +3320,7 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-  async getBlockedByUser(userId: string): Promise<User[]> {
+  async getBlockedByUser(userId: string): Promise<any[]> {
     const result = await db.select({
       id: users.id,
       nombre: users.nombre,
@@ -3328,6 +3328,7 @@ export class DatabaseStorage implements IStorage {
       profileImageUrl: users.profileImageUrl,
       rol: users.rol,
       creadoEn: users.creadoEn,
+      blockedAt: blocks.createdAt,
     })
     .from(blocks)
     .innerJoin(users, eq(blocks.blockedId, users.id))
