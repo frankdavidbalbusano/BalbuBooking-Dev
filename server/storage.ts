@@ -2632,8 +2632,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async unblockUser(blockerId: string, blockedId: string): Promise<void> {
-    // Implementation would require a blocks table in schema
-    // For now, just a placeholder
+    // Use the proper removeBlock implementation
+    await this.removeBlock(blockerId, blockedId);
     console.log(`User ${blockerId} unblocked user ${blockedId}`);
   }
 
