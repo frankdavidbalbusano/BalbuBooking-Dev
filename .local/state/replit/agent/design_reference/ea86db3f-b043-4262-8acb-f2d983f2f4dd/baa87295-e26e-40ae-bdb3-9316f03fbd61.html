@@ -1,0 +1,1250 @@
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balbu - Barbería Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                            950: '#1a1a1a',
+                        },
+                        gold: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#d4af37',
+                            600: '#b8860b',
+                            700: '#a16207',
+                            800: '#854d0e',
+                            900: '#713f12',
+                            950: '#422006',
+                        },
+                        brown: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#eaddd7',
+                            300: '#e0cec7',
+                            400: '#d2bab0',
+                            500: '#bfa094',
+                            600: '#a0522d',
+                            700: '#8b4513',
+                            800: '#723a0f',
+                            900: '#5c2e0c',
+                            950: '#2e1506',
+                        }
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="font-body bg-gray-50 text-charcoal-950">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50 border-b border-gold-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-cut text-white text-lg"></i>
+                        </div>
+                        <span class="ml-3 text-2xl font-display font-bold text-charcoal-950">Balbu</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#inicio" class="text-charcoal-700 hover:text-gold-600 px-3 py-2 text-sm font-medium transition-colors">Inicio</a>
+                        <a href="#servicios" class="text-charcoal-700 hover:text-gold-600 px-3 py-2 text-sm font-medium transition-colors">Servicios</a>
+                        <a href="#barberos" class="text-charcoal-700 hover:text-gold-600 px-3 py-2 text-sm font-medium transition-colors">Barberos</a>
+                        <a href="#ubicaciones" class="text-charcoal-700 hover:text-gold-600 px-3 py-2 text-sm font-medium transition-colors">Ubicaciones</a>
+                    </div>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="text-charcoal-700 hover:text-gold-600 px-3 py-2 text-sm font-medium transition-colors">
+                        Iniciar Sesión
+                    </button>
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg">
+                        Reservar Cita
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button class="text-charcoal-700 hover:text-gold-600 p-2" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gold-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#inicio" class="block px-3 py-2 text-charcoal-700 hover:text-gold-600 text-base font-medium">Inicio</a>
+                <a href="#servicios" class="block px-3 py-2 text-charcoal-700 hover:text-gold-600 text-base font-medium">Servicios</a>
+                <a href="#barberos" class="block px-3 py-2 text-charcoal-700 hover:text-gold-600 text-base font-medium">Barberos</a>
+                <a href="#ubicaciones" class="block px-3 py-2 text-charcoal-700 hover:text-gold-600 text-base font-medium">Ubicaciones</a>
+                <div class="border-t border-gold-200 pt-4 pb-3">
+                    <button class="block w-full text-left px-3 py-2 text-charcoal-700 hover:text-gold-600 text-base font-medium">
+                        Iniciar Sesión
+                    </button>
+                    <button class="block w-full text-left px-3 py-2 bg-gold-500 hover:bg-gold-600 text-white rounded-lg text-base font-medium mt-2">
+                        Reservar Cita
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="pt-16 bg-charcoal-950 text-white">
+        <!-- Modern barbershop interior with warm lighting and classic chairs -->
+        <div class="bg-cover bg-center bg-no-repeat min-h-screen flex items-center" style="background-image: linear-gradient(rgba(26, 26, 26, 0.7), rgba(26, 26, 26, 0.7)), url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080');">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
+                    Experiencia
+                    <span class="text-gold-400">Premium</span>
+                    <br>en Barbería
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                    Descubre el arte del corte perfecto con nuestros barberos expertos. Reserva tu cita y vive una experiencia única de estilo y tradición.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 w-full sm:w-auto">
+                        <i class="fas fa-calendar-alt mr-2"></i>
+                        Reservar Ahora
+                    </button>
+                    <button class="border-2 border-white hover:bg-white hover:text-charcoal-950 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all duration-200 w-full sm:w-auto">
+                        <i class="fas fa-play mr-2"></i>
+                        Ver Video
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Role Selection Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    ¿Cómo quieres usar
+                    <span class="text-gold-500">Balbu</span>?
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Únete a nuestra plataforma según tu perfil y comienza a disfrutar de todos los beneficios
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Cliente Card -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gold-100 p-8 text-center hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 bg-gold-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-gold-500 transition-colors duration-300">
+                        <i class="fas fa-user text-gold-500 text-2xl group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-charcoal-950 mb-4">Cliente</h3>
+                    <p class="text-charcoal-600 mb-6 leading-relaxed">
+                        Busca y reserva servicios en las mejores barberías. Disfruta de cortes profesionales cerca de ti.
+                    </p>
+                    <ul class="text-left mb-8 space-y-2">
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-gold-500 mr-3"></i>
+                            Buscar barberías y barberos
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-gold-500 mr-3"></i>
+                            Reservar servicios fácilmente
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-gold-500 mr-3"></i>
+                            Gestionar citas y historial
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-gold-500 mr-3"></i>
+                            Dejar reseñas y comentarios
+                        </li>
+                    </ul>
+                    <button class="w-full bg-gold-500 hover:bg-gold-600 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                        Registrarse como Cliente
+                    </button>
+                </div>
+
+                <!-- Barbero Independiente Card -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gold-100 p-8 text-center hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 bg-brown-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-brown-600 transition-colors duration-300">
+                        <i class="fas fa-cut text-brown-600 text-2xl group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-charcoal-950 mb-4">Barbero Independiente</h3>
+                    <p class="text-charcoal-600 mb-6 leading-relaxed">
+                        Crea tu propio negocio y gestiona tus servicios. Atrae clientes y construye tu reputación.
+                    </p>
+                    <ul class="text-left mb-8 space-y-2">
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-brown-600 mr-3"></i>
+                            Crear tu propio negocio
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-brown-600 mr-3"></i>
+                            Gestionar servicios y precios
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-brown-600 mr-3"></i>
+                            Controlar disponibilidad
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-brown-600 mr-3"></i>
+                            Ver estadísticas e ingresos
+                        </li>
+                    </ul>
+                    <button class="w-full bg-brown-600 hover:bg-brown-700 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                        Registrarse como Barbero
+                    </button>
+                </div>
+
+                <!-- Dueño de Barbería Card -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gold-100 p-8 text-center hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 bg-charcoal-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-charcoal-950 transition-colors duration-300">
+                        <i class="fas fa-building text-charcoal-950 text-2xl group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-charcoal-950 mb-4">Dueño de Barbería</h3>
+                    <p class="text-charcoal-600 mb-6 leading-relaxed">
+                        Administra múltiples barberías, invita barberos y controla toda la operación desde un lugar.
+                    </p>
+                    <ul class="text-left mb-8 space-y-2">
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-charcoal-950 mr-3"></i>
+                            Gestionar múltiples barberías
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-charcoal-950 mr-3"></i>
+                            Invitar y gestionar barberos
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-charcoal-950 mr-3"></i>
+                            Reportes de ventas completos
+                        </li>
+                        <li class="flex items-center text-charcoal-600">
+                            <i class="fas fa-check text-charcoal-950 mr-3"></i>
+                            Administrar horarios y servicios
+                        </li>
+                    </ul>
+                    <button class="w-full bg-charcoal-950 hover:bg-charcoal-800 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                        Registrarse como Dueño
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="servicios" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    Nuestros
+                    <span class="text-gold-500">Servicios</span>
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Servicios premium diseñados para el hombre moderno que valora la calidad y el estilo
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service Cards -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Professional barber cutting hair with classic tools -->
+                    <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=400" alt="Corte clásico de cabello" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Corte Clásico</h3>
+                    <p class="text-charcoal-600 mb-4">Corte tradicional con tijeras y navaja, perfecto para el caballero clásico.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$25.00</span>
+                        <span class="text-charcoal-500">30 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Modern fade haircut being performed -->
+                    <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=400" alt="Corte fade moderno" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Fade Moderno</h3>
+                    <p class="text-charcoal-600 mb-4">Degradado moderno con máquina, ideal para un look contemporáneo y fresco.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$30.00</span>
+                        <span class="text-charcoal-500">45 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Barber trimming beard with precision -->
+                    <img src="https://pixabay.com/get/g51950ff8ff7bc91e2347e8f2bb17d409a2ed738aa9c91cc2ea877c729be2ede69ac9216d7349063ccd32a7928d35542951eb73e2388892974f52f3bf213cf7a2_1280.jpg" alt="Arreglo de barba profesional" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Arreglo de Barba</h3>
+                    <p class="text-charcoal-600 mb-4">Recorte y diseño de barba con productos premium para un acabado perfecto.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$20.00</span>
+                        <span class="text-charcoal-500">25 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Hot towel shave in luxury barbershop -->
+                    <img src="https://pixabay.com/get/ga84300bc8a0a4634b8618fc265ad80fdc69c9f088ca0bd6b19c79b9055bb18ef899eef0c83743a8732a8cd3065dfbcdd371ae0585d89e18df0b01c121efdb602_1280.jpg" alt="Afeitado con toalla caliente" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Afeitado Premium</h3>
+                    <p class="text-charcoal-600 mb-4">Afeitado con navaja, toalla caliente y productos de alta gama.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$35.00</span>
+                        <span class="text-charcoal-500">40 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Hair styling with professional products -->
+                    <img src="https://images.unsplash.com/photo-1567468219153-4b1dea5227ea?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=400" alt="Peinado y styling profesional" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Peinado & Styling</h3>
+                    <p class="text-charcoal-600 mb-4">Peinado profesional con productos de primera calidad para eventos especiales.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$15.00</span>
+                        <span class="text-charcoal-500">20 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <!-- Complete grooming package service -->
+                    <img src="https://images.unsplash.com/photo-1600003014755-ba31aa59c4b6?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=400" alt="Paquete completo de grooming" class="w-full h-48 object-cover rounded-lg mb-6">
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-3">Paquete Completo</h3>
+                    <p class="text-charcoal-600 mb-4">Corte, barba, afeitado y styling. La experiencia completa de barbería.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-gold-500">$60.00</span>
+                        <span class="text-charcoal-500">90 min</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barbers Section -->
+    <section id="barberos" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    Nuestros
+                    <span class="text-gold-500">Expertos</span>
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Barberos profesionales con años de experiencia, dedicados a brindarte el mejor servicio
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Barber Cards -->
+                <div class="text-center group">
+                    <div class="relative mb-6">
+                        <!-- Professional barber portrait in classic barbershop -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" alt="Carlos Mendoza - Barbero experto" class="w-32 h-32 rounded-full mx-auto object-cover border-4 border-gold-200 group-hover:border-gold-500 transition-colors duration-300">
+                        <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gold-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            5+ años
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Carlos Mendoza</h3>
+                    <p class="text-charcoal-600 mb-3">Especialista en cortes clásicos y fades modernos</p>
+                    <div class="flex justify-center items-center mb-4">
+                        <div class="flex text-gold-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">(4.9) · 127 reseñas</span>
+                    </div>
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                        Reservar con Carlos
+                    </button>
+                </div>
+
+                <div class="text-center group">
+                    <div class="relative mb-6">
+                        <!-- Professional barber portrait with modern style -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" alt="Miguel Torres - Barbero especialista" class="w-32 h-32 rounded-full mx-auto object-cover border-4 border-gold-200 group-hover:border-gold-500 transition-colors duration-300">
+                        <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gold-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            8+ años
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Miguel Torres</h3>
+                    <p class="text-charcoal-600 mb-3">Experto en afeitado premium y diseño de barba</p>
+                    <div class="flex justify-center items-center mb-4">
+                        <div class="flex text-gold-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">(4.8) · 98 reseñas</span>
+                    </div>
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                        Reservar con Miguel
+                    </button>
+                </div>
+
+                <div class="text-center group">
+                    <div class="relative mb-6">
+                        <!-- Professional barber portrait with friendly demeanor -->
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" alt="Andrés Silva - Barbero profesional" class="w-32 h-32 rounded-full mx-auto object-cover border-4 border-gold-200 group-hover:border-gold-500 transition-colors duration-300">
+                        <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gold-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            6+ años
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Andrés Silva</h3>
+                    <p class="text-charcoal-600 mb-3">Maestro en técnicas tradicionales y styling</p>
+                    <div class="flex justify-center items-center mb-4">
+                        <div class="flex text-gold-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">(4.9) · 156 reseñas</span>
+                    </div>
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                        Reservar con Andrés
+                    </button>
+                </div>
+
+                <div class="text-center group">
+                    <div class="relative mb-6">
+                        <!-- Professional barber portrait with modern equipment -->
+                        <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" alt="Roberto Vega - Barbero experto" class="w-32 h-32 rounded-full mx-auto object-cover border-4 border-gold-200 group-hover:border-gold-500 transition-colors duration-300">
+                        <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gold-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            10+ años
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Roberto Vega</h3>
+                    <p class="text-charcoal-600 mb-3">Veterano en cortes de tendencia y acabados únicos</p>
+                    <div class="flex justify-center items-center mb-4">
+                        <div class="flex text-gold-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">(5.0) · 203 reseñas</span>
+                    </div>
+                    <button class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                        Reservar con Roberto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    Dashboards
+                    <span class="text-gold-500">Inteligentes</span>
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Paneles de control personalizados para cada tipo de usuario, con toda la información que necesitas
+                </p>
+            </div>
+
+            <!-- Dashboard Tabs -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="border-b border-gray-200">
+                    <nav class="flex space-x-8 px-8 py-4" aria-label="Tabs">
+                        <button class="dashboard-tab active text-gold-600 border-gold-600 py-2 px-1 border-b-2 font-medium text-sm" onclick="showDashboard('cliente')">
+                            <i class="fas fa-user mr-2"></i>
+                            Cliente
+                        </button>
+                        <button class="dashboard-tab text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300 py-2 px-1 border-b-2 font-medium text-sm" onclick="showDashboard('barbero')">
+                            <i class="fas fa-cut mr-2"></i>
+                            Barbero
+                        </button>
+                        <button class="dashboard-tab text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300 py-2 px-1 border-b-2 font-medium text-sm" onclick="showDashboard('dueno')">
+                            <i class="fas fa-building mr-2"></i>
+                            Dueño
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Cliente Dashboard -->
+                <div id="dashboard-cliente" class="dashboard-content p-8">
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Próximas Citas -->
+                        <div class="lg:col-span-2">
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Mis Próximas Citas</h3>
+                            <div class="space-y-4">
+                                <div class="bg-gold-50 border border-gold-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950">Corte Clásico</h4>
+                                            <p class="text-charcoal-600 text-sm">con Carlos Mendoza</p>
+                                            <p class="text-charcoal-500 text-sm mt-1">
+                                                <i class="fas fa-calendar mr-1"></i>
+                                                Mañana, 15:30
+                                            </p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-gold-600 font-bold">$25.00</span>
+                                            <div class="mt-2 space-x-2">
+                                                <button class="text-gold-600 hover:text-gold-800 text-xs">Modificar</button>
+                                                <button class="text-red-500 hover:text-red-700 text-xs">Cancelar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white border border-gray-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950">Afeitado Premium</h4>
+                                            <p class="text-charcoal-600 text-sm">con Miguel Torres</p>
+                                            <p class="text-charcoal-500 text-sm mt-1">
+                                                <i class="fas fa-calendar mr-1"></i>
+                                                Viernes, 10:00
+                                            </p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-gold-600 font-bold">$35.00</span>
+                                            <div class="mt-2 space-x-2">
+                                                <button class="text-gold-600 hover:text-gold-800 text-xs">Modificar</button>
+                                                <button class="text-red-500 hover:text-red-700 text-xs">Cancelar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Sidebar -->
+                        <div>
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Resumen</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-gold-500">12</div>
+                                    <div class="text-charcoal-600 text-sm">Citas este mes</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-gold-500">$340</div>
+                                    <div class="text-charcoal-600 text-sm">Gastado este mes</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-gold-500">4.8</div>
+                                    <div class="text-charcoal-600 text-sm">Tu puntuación promedio</div>
+                                </div>
+                            </div>
+
+                            <button class="w-full mt-6 bg-gold-500 hover:bg-gold-600 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                                <i class="fas fa-plus mr-2"></i>
+                                Nueva Reserva
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barbero Dashboard -->
+                <div id="dashboard-barbero" class="dashboard-content p-8 hidden">
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Agenda Diaria -->
+                        <div class="lg:col-span-2">
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Agenda de Hoy</h3>
+                            <div class="space-y-4">
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950">Juan Pérez - Corte Clásico</h4>
+                                            <p class="text-charcoal-600 text-sm">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                09:00 - 09:30
+                                            </p>
+                                            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">
+                                                Confirmada
+                                            </span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-brown-600 font-bold">$25.00</span>
+                                            <div class="mt-2">
+                                                <button class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-xs">
+                                                    Completar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950">Carlos López - Fade Moderno</h4>
+                                            <p class="text-charcoal-600 text-sm">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                10:00 - 10:45
+                                            </p>
+                                            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-2">
+                                                Pendiente
+                                            </span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-brown-600 font-bold">$30.00</span>
+                                            <div class="mt-2 space-x-1">
+                                                <button class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs">
+                                                    Aceptar
+                                                </button>
+                                                <button class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
+                                                    Rechazar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estadísticas -->
+                        <div>
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Estadísticas</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-brown-600">8</div>
+                                    <div class="text-charcoal-600 text-sm">Citas hoy</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-brown-600">$240</div>
+                                    <div class="text-charcoal-600 text-sm">Ingresos hoy</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-brown-600">4.9</div>
+                                    <div class="text-charcoal-600 text-sm">Rating promedio</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-brown-600">156</div>
+                                    <div class="text-charcoal-600 text-sm">Clientes este mes</div>
+                                </div>
+                            </div>
+
+                            <button class="w-full mt-6 bg-brown-600 hover:bg-brown-700 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                                <i class="fas fa-calendar-plus mr-2"></i>
+                                Gestionar Horarios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dueño Dashboard -->
+                <div id="dashboard-dueno" class="dashboard-content p-8 hidden">
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Barberías Overview -->
+                        <div class="lg:col-span-2">
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Mis Barberías</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950 text-lg">Barbería Centro</h4>
+                                            <p class="text-charcoal-600 text-sm">Av. Principal 123</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-charcoal-950 font-bold text-lg">$1,240</span>
+                                            <p class="text-charcoal-500 text-sm">Ingresos hoy</p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-4 text-center">
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">4</div>
+                                            <div class="text-charcoal-600 text-xs">Barberos</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">23</div>
+                                            <div class="text-charcoal-600 text-xs">Citas hoy</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">4.8</div>
+                                            <div class="text-charcoal-600 text-xs">Rating</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <div>
+                                            <h4 class="font-semibold text-charcoal-950 text-lg">Barbería Norte</h4>
+                                            <p class="text-charcoal-600 text-sm">Calle Norte 456</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-charcoal-950 font-bold text-lg">$850</span>
+                                            <p class="text-charcoal-500 text-sm">Ingresos hoy</p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-4 text-center">
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">2</div>
+                                            <div class="text-charcoal-600 text-xs">Barberos</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">15</div>
+                                            <div class="text-charcoal-600 text-xs">Citas hoy</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-lg font-bold text-charcoal-950">4.7</div>
+                                            <div class="text-charcoal-600 text-xs">Rating</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Métricas Globales -->
+                        <div>
+                            <h3 class="text-xl font-display font-bold text-charcoal-950 mb-6">Métricas Globales</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-charcoal-950">$2,090</div>
+                                    <div class="text-charcoal-600 text-sm">Ingresos totales hoy</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-charcoal-950">38</div>
+                                    <div class="text-charcoal-600 text-sm">Total citas hoy</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-charcoal-950">6</div>
+                                    <div class="text-charcoal-600 text-sm">Total barberos</div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-charcoal-950">4.8</div>
+                                    <div class="text-charcoal-600 text-sm">Rating promedio</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 mt-6">
+                                <button class="w-full bg-charcoal-950 hover:bg-charcoal-800 text-white py-3 rounded-lg font-semibold transition-colors duration-200">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Nueva Barbería
+                                </button>
+                                <button class="w-full border border-charcoal-950 hover:bg-charcoal-950 hover:text-white text-charcoal-950 py-3 rounded-lg font-semibold transition-colors duration-200">
+                                    <i class="fas fa-user-plus mr-2"></i>
+                                    Invitar Barbero
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    Lo que dicen nuestros
+                    <span class="text-gold-500">Clientes</span>
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Miles de clientes satisfechos confían en nosotros para su cuidado personal
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Review Cards -->
+                <div class="bg-gray-50 rounded-xl p-6 hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-gold-400 mr-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">5.0</span>
+                    </div>
+                    <p class="text-charcoal-700 mb-4 leading-relaxed">
+                        "Excelente servicio, Carlos es un artista con las tijeras. El ambiente es muy profesional y el resultado siempre supera mis expectativas."
+                    </p>
+                    <div class="flex items-center">
+                        <!-- Happy customer portrait -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Cliente satisfecho" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <div class="font-semibold text-charcoal-950">Marco González</div>
+                            <div class="text-charcoal-500 text-sm">Cliente desde 2022</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-gold-400 mr-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">5.0</span>
+                    </div>
+                    <p class="text-charcoal-700 mb-4 leading-relaxed">
+                        "La mejor barbería de la ciudad. Miguel me hizo un afeitado premium increíble. La atención al detalle es impresionante."
+                    </p>
+                    <div class="flex items-center">
+                        <!-- Professional looking customer -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Cliente profesional" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <div class="font-semibold text-charcoal-950">Luis Rodríguez</div>
+                            <div class="text-charcoal-500 text-sm">Cliente desde 2021</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-gold-400 mr-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-charcoal-600 text-sm">4.9</span>
+                    </div>
+                    <p class="text-charcoal-700 mb-4 leading-relaxed">
+                        "Andrés siempre sabe exactamente lo que necesito. La app hace muy fácil reservar y el servicio es de primera calidad."
+                    </p>
+                    <div class="flex items-center">
+                        <!-- Young professional customer -->
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Cliente joven profesional" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <div class="font-semibold text-charcoal-950">Diego Morales</div>
+                            <div class="text-charcoal-500 text-sm">Cliente desde 2023</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Section -->
+    <section id="ubicaciones" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-charcoal-950 mb-6">
+                    Nuestras
+                    <span class="text-gold-500">Ubicaciones</span>
+                </h2>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Encuentra la barbería más cercana a ti y reserva tu cita
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Location Cards -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow duration-300">
+                    <!-- Modern barbershop exterior with elegant storefront -->
+                    <img src="https://images.unsplash.com/photo-1621607512214-68297480165e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Barbería Centro - exterior moderno" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Barbería Centro</h3>
+                        <p class="text-charcoal-600 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2 text-gold-500"></i>
+                            Av. Principal 123, Centro Histórico
+                        </p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="text-charcoal-600">
+                                <i class="fas fa-clock mr-2 text-gold-500"></i>
+                                Lun-Sáb: 9:00 - 20:00
+                            </div>
+                            <div class="flex items-center">
+                                <div class="flex text-gold-400 mr-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="text-charcoal-600 text-sm">(4.8)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-charcoal-600">
+                                <i class="fas fa-users mr-2 text-gold-500"></i>
+                                4 barberos disponibles
+                            </span>
+                            <button class="bg-gold-500 hover:bg-gold-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow duration-300">
+                    <!-- Contemporary barbershop with large windows -->
+                    <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Barbería Norte - fachada contemporánea" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-bold text-charcoal-950 mb-2">Barbería Norte</h3>
+                        <p class="text-charcoal-600 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2 text-gold-500"></i>
+                            Calle Norte 456, Zona Residencial
+                        </p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="text-charcoal-600">
+                                <i class="fas fa-clock mr-2 text-gold-500"></i>
+                                Lun-Sáb: 8:30 - 19:30
+                            </div>
+                            <div class="flex items-center">
+                                <div class="flex text-gold-400 mr-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="text-charcoal-600 text-sm">(4.7)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-charcoal-600">
+                                <i class="fas fa-users mr-2 text-gold-500"></i>
+                                2 barberos disponibles
+                            </span>
+                            <button class="bg-gold-500 hover:bg-gold-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-charcoal-950 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl md:text-5xl font-display font-bold mb-6">
+                ¿Listo para tu próximo
+                <span class="text-gold-400">Corte Premium</span>?
+            </h2>
+            <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                Únete a miles de clientes satisfechos y descubre por qué somos la barbería de confianza en la ciudad
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button class="bg-gold-500 hover:bg-gold-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 w-full sm:w-auto">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    Reservar Mi Cita
+                </button>
+                <button class="border-2 border-gold-400 hover:bg-gold-400 hover:text-charcoal-950 text-gold-400 px-8 py-4 rounded-lg text-lg font-semibold transition-all duration-200 w-full sm:w-auto">
+                    <i class="fas fa-phone mr-2"></i>
+                    Llamar Ahora
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-950 text-white py-16 border-t border-gold-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-cut text-white text-lg"></i>
+                        </div>
+                        <span class="ml-3 text-2xl font-display font-bold">Balbu</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        La plataforma líder en reservas de barbería que conecta clientes con los mejores profesionales del cuidado masculino.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">
+                            <i class="fab fa-whatsapp text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div>
+                    <h3 class="font-display font-bold text-lg mb-6">Servicios</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Corte Clásico</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Fade Moderno</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Arreglo de Barba</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Afeitado Premium</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Peinado & Styling</a></li>
+                    </ul>
+                </div>
+
+                <!-- For Business -->
+                <div>
+                    <h3 class="font-display font-bold text-lg mb-6">Para Negocios</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Regístrate como Barbero</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Regístrate como Dueño</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Panel de Control</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Estadísticas</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold-400 transition-colors">Soporte Técnico</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h3 class="font-display font-bold text-lg mb-6">Contacto</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-map-marker-alt mr-3 text-gold-400"></i>
+                            Av. Principal 123, Centro
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-phone mr-3 text-gold-400"></i>
+                            +1 (555) 123-4567
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-envelope mr-3 text-gold-400"></i>
+                            info@balbu.com
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-clock mr-3 text-gold-400"></i>
+                            Lun-Sáb: 9:00 - 20:00
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center">
+                <p class="text-gray-400">
+                    &copy; 2024 Balbu. Todos los derechos reservados. | 
+                    <a href="#" class="hover:text-gold-400 transition-colors">Términos de Servicio</a> | 
+                    <a href="#" class="hover:text-gold-400 transition-colors">Política de Privacidad</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-display font-bold text-charcoal-950">Reservar Cita</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- TODO: Implement booking flow with service selection, barber selection, date/time picker -->
+                <div class="space-y-6">
+                    <!-- Service Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal-950 mb-3">Selecciona un servicio</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="border border-gold-200 rounded-lg p-3 cursor-pointer hover:border-gold-500 hover:bg-gold-50 transition-colors" data-mock="true">
+                                <div class="font-semibold">Corte Clásico</div>
+                                <div class="text-sm text-gray-600">$25.00 • 30 min</div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:border-gold-500 hover:bg-gold-50 transition-colors" data-mock="true">
+                                <div class="font-semibold">Fade Moderno</div>
+                                <div class="text-sm text-gray-600">$30.00 • 45 min</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barber Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal-950 mb-3">Selecciona un barbero</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:border-gold-500 hover:bg-gold-50 transition-colors" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gold-100 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-user text-gold-600"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold">Carlos Mendoza</div>
+                                        <div class="text-sm text-gray-600">★ 4.9 • 127 reseñas</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:border-gold-500 hover:bg-gold-50 transition-colors" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gold-100 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-user text-gold-600"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold">Miguel Torres</div>
+                                        <div class="text-sm text-gray-600">★ 4.8 • 98 reseñas</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal-950 mb-3">Fecha y hora</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gold-500 focus:border-gold-500" value="2024-01-15" data-mock="true">
+                            </div>
+                            <div>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gold-500 focus:border-gold-500" data-mock="true">
+                                    <option>09:00 AM</option>
+                                    <option>10:00 AM</option>
+                                    <option>11:00 AM</option>
+                                    <option>02:00 PM</option>
+                                    <option>03:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal-950 mb-3">Información de contacto</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" placeholder="Nombre completo" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gold-500 focus:border-gold-500" data-mock="true">
+                            <input type="tel" placeholder="Teléfono" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gold-500 focus:border-gold-500" data-mock="true">
+                        </div>
+                        <input type="email" placeholder="Email" class="w-full mt-4 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gold-500 focus:border-gold-500" data-mock="true">
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-charcoal-950 mb-2">Resumen de la reserva</h4>
+                        <div class="space-y-1 text-sm">
+                            <div class="flex justify-between" data-mock="true">
+                                <span>Corte Clásico con Carlos Mendoza</span>
+                                <span>$25.00</span>
+                            </div>
+                            <div class="flex justify-between" data-mock="true">
+                                <span>15 de Enero, 2024 - 09:00 AM</span>
+                                <span>30 min</span>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-200 mt-3 pt-3 flex justify-between font-semibold">
+                            <span>Total</span>
+                            <span class="text-gold-600">$25.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4">
+                        <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-charcoal-950 py-3 rounded-lg font-semibold transition-colors duration-200" onclick="closeModal()">
+                            Cancelar
+                        </button>
+                        <button class="flex-1 bg-gold-500 hover:bg-gold-600 text-white py-3 rounded-lg font-semibold transition-colors duration-200" data-implementation="Should validate form and process booking">
+                            Confirmar Reserva
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Dashboard tab switching
+        function showDashboard(type) {
+            // Hide all dashboards
+            document.querySelectorAll('.dashboard-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.dashboard-tab').forEach(tab => {
+                tab.classList.remove('active', 'text-gold-600', 'border-gold-600');
+                tab.classList.add('text-gray-500', 'border-transparent');
+            });
+            
+            // Show selected dashboard
+            document.getElementById(`dashboard-${type}`).classList.remove('hidden');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active', 'text-gold-600', 'border-gold-600');
+            event.target.classList.remove('text-gray-500', 'border-transparent');
+        }
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Add event listeners for booking buttons
+        (function() {
+            document.querySelectorAll('button').forEach(button => {
+                if (button.textContent.includes('Reservar')) {
+                    button.addEventListener('click', openModal);
+                }
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('booking-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberBook - Find Your Perfect Barber</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB',
+                        'primary-dark': '#1D4ED8',
+                        'text-primary': '#1F2937',
+                        'text-secondary': '#6B7280',
+                        'bg-secondary': '#F3F4F6',
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-inter bg-white text-text-primary">
+
+    <!-- @COMPONENT: MobileContainer [Main app wrapper with mobile viewport] -->
+    <div class="max-w-sm mx-auto bg-white min-h-screen relative overflow-hidden shadow-2xl">
+        
+        <!-- @COMPONENT: AuthScreen [Login/Register screens] -->
+        <div id="authScreen" class="min-h-screen flex flex-col justify-center p-6">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-text-primary mb-2">Bienvenido de Vuelta</h1>
+                <p class="text-text-secondary">Inicia sesión para continuar en BarberBook</p>
+            </div>
+            
+            <form class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Email</label>
+                    <input type="email" data-mock="true" placeholder="Ingresa tu email" 
+                           class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Contraseña</label>
+                    <input type="password" data-mock="true" placeholder="Ingresa tu contraseña" 
+                           class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div class="text-right">
+                    <a href="#" class="text-primary text-sm">¿Olvidaste tu contraseña?</a>
+                </div>
+            </form>
+            
+            <button data-event="click:handleLogin" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors mb-4">
+                Iniciar Sesión
+            </button>
+            
+            <button class="w-full border border-primary text-primary py-3 rounded-lg font-medium hover:bg-primary hover:text-white transition-colors mb-6">
+                Continuar como Invitado
+            </button>
+            
+            <p class="text-center text-text-secondary">
+                ¿No tienes cuenta? <span class="text-primary font-medium cursor-pointer" onclick="showRegisterScreen()">Regístrate</span>
+            </p>
+        </div>
+
+        <!-- @COMPONENT: RegisterScreen [Role selection and registration] -->
+        <div id="registerScreen" class="min-h-screen p-6 hidden">
+            <div class="flex items-center mb-6">
+                <button onclick="showAuthScreen()" class="mr-4">
+                    <i class="fas fa-arrow-left text-xl text-text-primary"></i>
+                </button>
+                <h1 class="text-xl font-bold">Crear Cuenta</h1>
+            </div>
+            
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold mb-4">Selecciona tu rol</h2>
+                <div class="space-y-3">
+                    <div class="border border-gray-300 rounded-lg p-4 cursor-pointer hover:border-primary" onclick="selectRole('cliente')">
+                        <div class="flex items-center">
+                            <i class="fas fa-user text-primary mr-3"></i>
+                            <div>
+                                <h3 class="font-medium">Cliente</h3>
+                                <p class="text-sm text-text-secondary">Buscar y reservar servicios</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-300 rounded-lg p-4 cursor-pointer hover:border-primary" onclick="selectRole('barbero')">
+                        <div class="flex items-center">
+                            <i class="fas fa-cut text-primary mr-3"></i>
+                            <div>
+                                <h3 class="font-medium">Barbero Independiente</h3>
+                                <p class="text-sm text-text-secondary">Crear tu propio negocio</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-300 rounded-lg p-4 cursor-pointer hover:border-primary" onclick="selectRole('duenno')">
+                        <div class="flex items-center">
+                            <i class="fas fa-store text-primary mr-3"></i>
+                            <div>
+                                <h3 class="font-medium">Dueño de Barbería</h3>
+                                <p class="text-sm text-text-secondary">Gestionar múltiples barberías</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="w-full bg-primary text-white py-3 rounded-lg font-medium">
+                Continuar
+            </button>
+        </div>
+
+        <!-- @COMPONENT: MainApp [Main application with bottom navigation] -->
+        <div id="mainApp" class="min-h-screen hidden">
+            
+            <!-- @COMPONENT: HomeScreen [Feed and main content] -->
+            <div id="homeScreen" class="pb-20">
+                <!-- Header -->
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-xl font-bold">Home</h1>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                                <i class="fas fa-circle text-green-500 mr-1"></i>
+                                Backend Connected
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location and Tabs -->
+                <div class="p-4">
+                    <div class="mb-4">
+                        <h2 class="text-2xl font-bold mb-1">Find Your Perfect Barber</h2>
+                        <div class="flex items-center text-text-secondary text-sm">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            <span data-bind="user.location">25.6668533, -80.441121</span>
+                        </div>
+                    </div>
+
+                    <!-- Feed/Nearby Tabs -->
+                    <div class="flex bg-bg-secondary rounded-lg p-1 mb-6">
+                        <button class="flex-1 py-2 px-4 bg-primary text-white rounded-md font-medium">Feed</button>
+                        <button class="flex-1 py-2 px-4 text-text-secondary font-medium" onclick="showNearbyTab()">Nearby</button>
+                    </div>
+
+                    <!-- Welcome Card -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-semibold mb-2">Welcome to BarberConnect!</h3>
+                        <p class="text-text-secondary mb-4">Discover amazing barbers and their latest work. Join our community to book appointments and connect with professionals.</p>
+                        <button class="bg-primary text-white px-6 py-2 rounded-lg font-medium">
+                            Join Now
+                        </button>
+                    </div>
+
+                    <!-- Social Feed Posts -->
+                    <div class="space-y-6">
+                        <!-- @MAP: posts.map(post => ( -->
+                        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center">
+                                        <!-- Professional barber portrait showing confident expression -->
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                                             alt="Sarah Owner profile" class="w-10 h-10 rounded-full object-cover mr-3">
+                                        <div>
+                                            <div class="flex items-center">
+                                                <h4 class="font-semibold" data-bind="post.author">Sarah Owner</h4>
+                                                <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full ml-2">Shop Owner</span>
+                                            </div>
+                                            <p class="text-xs text-text-secondary" data-bind="post.timestamp">8h ago • Elite Hair Studio</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-text-secondary">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                </div>
+                                
+                                <p class="text-text-primary mb-3" data-bind="post.content">New equipment just arrived! Come experience the latest in hair styling technology 🔥</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <span class="text-primary text-sm">#newequipment</span>
+                                    <span class="text-primary text-sm">#technology</span>
+                                    <span class="text-primary text-sm">#hairstyling</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Modern barbershop interior with styling chairs and equipment -->
+                            <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                                 alt="Modern barbershop interior" class="w-full h-64 object-cover">
+                            
+                            <div class="p-4">
+                                <div class="flex items-center space-x-6">
+                                    <button class="flex items-center text-text-secondary hover:text-red-500 transition-colors">
+                                        <i class="far fa-heart mr-2"></i>
+                                        <span data-bind="post.likes">18</span>
+                                    </button>
+                                    <button class="flex items-center text-text-secondary hover:text-primary transition-colors">
+                                        <i class="far fa-comment mr-2"></i>
+                                        <span data-bind="post.comments">3</span>
+                                    </button>
+                                    <button class="flex items-center text-text-secondary hover:text-primary transition-colors">
+                                        <i class="far fa-share mr-2"></i>
+                                        <span>1</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Second post -->
+                        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center">
+                                        <!-- Professional male barber with glasses and friendly smile -->
+                                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                                             alt="Mike Barber profile" class="w-10 h-10 rounded-full object-cover mr-3">
+                                        <div>
+                                            <div class="flex items-center">
+                                                <h4 class="font-semibold">Mike Barber</h4>
+                                                <span class="bg-primary text-white text-xs px-2 py-1 rounded-full ml-2">Barber</span>
+                                            </div>
+                                            <p class="text-xs text-text-secondary">8h ago • Downtown Barbershop</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-text-secondary">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                </div>
+                                
+                                <p class="text-text-primary mb-3">Fresh fade for the weekend! 💯 Book your appointment now!</p>
+                            </div>
+                            
+                            <!-- Professional fade haircut showing precise barbering work -->
+                            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                                 alt="Fresh fade haircut" class="w-full h-64 object-cover">
+                            
+                            <div class="p-4">
+                                <div class="flex items-center space-x-6">
+                                    <button class="flex items-center text-red-500">
+                                        <i class="fas fa-heart mr-2"></i>
+                                        <span>24</span>
+                                    </button>
+                                    <button class="flex items-center text-text-secondary">
+                                        <i class="far fa-comment mr-2"></i>
+                                        <span>7</span>
+                                    </button>
+                                    <button class="flex items-center text-text-secondary">
+                                        <i class="far fa-share mr-2"></i>
+                                        <span>2</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: SearchScreen [Search and discovery] -->
+            <div id="searchScreen" class="pb-20 hidden">
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <h1 class="text-xl font-bold mb-4">Search</h1>
+                    <div class="relative">
+                        <input type="text" placeholder="Search barbers, shops, services..." 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <!-- Popular Searches -->
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold mb-3">Popular Searches</h2>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-bg-secondary text-text-primary px-3 py-2 rounded-full text-sm">Fade Cuts</span>
+                            <span class="bg-bg-secondary text-text-primary px-3 py-2 rounded-full text-sm">Beard Trim</span>
+                            <span class="bg-bg-secondary text-text-primary px-3 py-2 rounded-full text-sm">Hair Styling</span>
+                            <span class="bg-bg-secondary text-text-primary px-3 py-2 rounded-full text-sm">Hot Towel Shave</span>
+                        </div>
+                    </div>
+
+                    <!-- Nearby Barbers -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-lg font-semibold">Nearby Barbers</h2>
+                            <button class="text-primary text-sm font-medium">View All</button>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- @MAP: nearbyBarbers.map(barber => ( -->
+                            <div class="bg-white border border-gray-200 rounded-xl p-4" onclick="showBarberProfile()">
+                                <div class="flex items-center">
+                                    <!-- Professional barber headshot with welcoming expression -->
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" 
+                                         alt="Mike Johnson profile" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold" data-bind="barber.name">Mike Johnson</h3>
+                                        <div class="flex items-center mb-1">
+                                            <div class="flex text-yellow-400 text-sm mr-2">
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="far fa-star"></i>
+                                            </div>
+                                            <span class="text-sm text-text-secondary" data-bind="barber.rating">4.9 (87)</span>
+                                        </div>
+                                        <p class="text-sm text-text-secondary" data-bind="barber.shop">Classic Cuts Barbershop</p>
+                                        <p class="text-xs text-text-secondary" data-bind="barber.distance">0.5 mi • Available now</p>
+                                    </div>
+                                    <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium text-sm">
+                                        Book
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Popular Shops -->
+                    <div>
+                        <h2 class="text-lg font-semibold mb-3">Popular Shops</h2>
+                        <div class="space-y-3">
+                            <div class="bg-white border border-gray-200 rounded-xl p-4" onclick="showShopProfile()">
+                                <div class="flex items-center">
+                                    <div class="w-16 h-16 bg-gray-200 rounded-xl flex items-center justify-center mr-4">
+                                        <i class="fas fa-cut text-2xl text-text-secondary"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold">Classic Cuts Barbershop</h3>
+                                        <div class="flex items-center mb-1">
+                                            <div class="flex text-yellow-400 text-sm mr-2">
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star-half-alt"></i>
+                                            </div>
+                                            <span class="text-sm text-text-secondary">4.8 (124)</span>
+                                        </div>
+                                        <p class="text-xs text-text-secondary">123 Main St, New York, NY</p>
+                                        <p class="text-xs text-green-600">Open • Closes 8PM</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: AppointmentsScreen [Booking and appointments] -->
+            <div id="appointmentsScreen" class="pb-20 hidden">
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <h1 class="text-xl font-bold">Appointments</h1>
+                </div>
+
+                <div class="p-4">
+                    <!-- Upcoming Appointments -->
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold mb-3">Upcoming</h2>
+                        <div class="bg-white border border-gray-200 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center">
+                                    <!-- Professional barber headshot with confident smile -->
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=60" 
+                                         alt="Mike Johnson barber" class="w-12 h-12 rounded-full object-cover mr-3">
+                                    <div>
+                                        <h3 class="font-semibold">Mike Johnson</h3>
+                                        <p class="text-sm text-text-secondary">Classic Cuts Barbershop</p>
+                                    </div>
+                                </div>
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Confirmed</span>
+                            </div>
+                            
+                            <div class="border-t border-gray-200 pt-3">
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-text-secondary">Service:</span>
+                                    <span class="font-medium">Haircut & Beard Trim</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-text-secondary">Date & Time:</span>
+                                    <span class="font-medium">Today, 2:30 PM</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-4">
+                                    <span class="text-text-secondary">Price:</span>
+                                    <span class="font-medium">$45.00</span>
+                                </div>
+                                
+                                <div class="flex space-x-3">
+                                    <button class="flex-1 bg-primary text-white py-2 rounded-lg font-medium text-sm">
+                                        <i class="fas fa-directions mr-2"></i>
+                                        Get Directions
+                                    </button>
+                                    <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                    <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <i class="fas fa-comment"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold mb-3">Quick Actions</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="bg-primary text-white p-4 rounded-xl text-center" onclick="showBookingFlow()">
+                                <i class="fas fa-plus text-2xl mb-2"></i>
+                                <p class="font-medium">Book New</p>
+                            </button>
+                            <button class="bg-bg-secondary text-text-primary p-4 rounded-xl text-center">
+                                <i class="fas fa-history text-2xl mb-2"></i>
+                                <p class="font-medium">History</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent History -->
+                    <div>
+                        <h2 class="text-lg font-semibold mb-3">Recent History</h2>
+                        <div class="space-y-3">
+                            <div class="bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center">
+                                        <!-- Professional female stylist portrait -->
+                                        <img src="https://pixabay.com/get/g1831078e6d851b472d29812e034a3ecf2ee21f91693ad14a691af432e21c80e668054d3d4e152add24440db777d5b36222448e17f50f493eb760bf01134100b6_1280.jpg" 
+                                             alt="Sarah Owner stylist" class="w-10 h-10 rounded-full object-cover mr-3">
+                                        <div>
+                                            <h3 class="font-medium">Sarah Owner</h3>
+                                            <p class="text-xs text-text-secondary">Premium Haircut • $60.00</p>
+                                        </div>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Completed</span>
+                                </div>
+                                <p class="text-xs text-text-secondary mb-2">Dec 15, 2024 • 3:00 PM</p>
+                                <button class="text-primary text-sm font-medium">Leave Review</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: ProfileScreen [User profile and settings] -->
+            <div id="profileScreen" class="pb-20 hidden">
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <h1 class="text-xl font-bold">Profile</h1>
+                </div>
+
+                <div class="p-4">
+                    <!-- User Profile Header -->
+                    <div class="text-center mb-6">
+                        <!-- Professional client profile photo with friendly expression -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&h=120" 
+                             alt="John Doe profile" class="w-20 h-20 rounded-full object-cover mx-auto mb-3">
+                        <h2 class="text-xl font-bold" data-bind="user.name">John Doe</h2>
+                        <p class="text-text-secondary" data-bind="user.email">john.doe@email.com</p>
+                        <span class="inline-block bg-primary text-white text-xs px-3 py-1 rounded-full mt-2">Cliente</span>
+                    </div>
+
+                    <!-- Profile Stats -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">12</p>
+                            <p class="text-sm text-text-secondary">Appointments</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">5</p>
+                            <p class="text-sm text-text-secondary">Reviews</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">4.8</p>
+                            <p class="text-sm text-text-secondary">Avg Rating</p>
+                        </div>
+                    </div>
+
+                    <!-- Menu Options -->
+                    <div class="space-y-2">
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-user text-primary mr-3"></i>
+                                <span>Edit Profile</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-heart text-primary mr-3"></i>
+                                <span>Favorites</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-bell text-primary mr-3"></i>
+                                <span>Notifications</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-cog text-primary mr-3"></i>
+                                <span>Settings</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-question-circle text-primary mr-3"></i>
+                                <span>Help & Support</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-red-50 text-red-600">
+                            <div class="flex items-center">
+                                <i class="fas fa-sign-out-alt mr-3"></i>
+                                <span>Logout</span>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: BarberProfileScreen [Individual barber details] -->
+            <div id="barberProfileScreen" class="pb-20 hidden">
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <div class="flex items-center">
+                        <button onclick="goBack()" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl text-text-primary"></i>
+                        </button>
+                        <h1 class="text-xl font-bold">Mike Johnson</h1>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <!-- Barber Header -->
+                    <div class="text-center mb-6">
+                        <!-- Professional barber headshot with confident expression -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&h=120" 
+                             alt="Mike Johnson barber portrait" class="w-24 h-24 rounded-full object-cover mx-auto mb-3">
+                        <h2 class="text-xl font-bold">Mike Johnson</h2>
+                        <div class="flex items-center justify-center mb-2">
+                            <div class="flex text-yellow-400 mr-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-sm text-text-secondary">4.9 (87)</span>
+                        </div>
+                        <p class="text-primary font-medium">Classic Cuts Barbershop</p>
+                        <p class="text-sm text-text-secondary mt-2">Specializing in classic cuts and modern styles with 10+ years of experience.</p>
+                    </div>
+
+                    <!-- Book Appointment Button -->
+                    <button class="w-full bg-primary text-white py-3 rounded-lg font-medium mb-6" onclick="showBookingFlow()">
+                        Book Appointment
+                    </button>
+
+                    <!-- Services and Reviews Tabs -->
+                    <div class="flex bg-bg-secondary rounded-lg p-1 mb-6">
+                        <button class="flex-1 py-2 px-4 bg-white text-primary rounded-md font-medium shadow-sm">Services</button>
+                        <button class="flex-1 py-2 px-4 text-text-secondary font-medium" onclick="showReviewsTab()">Reviews</button>
+                    </div>
+
+                    <!-- Services List -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl">
+                            <div>
+                                <h3 class="font-semibold">Haircut</h3>
+                                <p class="text-sm text-text-secondary">Classic haircut with clippers and scissors</p>
+                                <div class="flex items-center text-xs text-text-secondary mt-1">
+                                    <i class="far fa-clock mr-1"></i>
+                                    <span>30 min</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-primary">$30.00</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl">
+                            <div>
+                                <h3 class="font-semibold">Beard Trim</h3>
+                                <p class="text-sm text-text-secondary">Shape and trim your beard to perfection</p>
+                                <div class="flex items-center text-xs text-text-secondary mt-1">
+                                    <i class="far fa-clock mr-1"></i>
+                                    <span>15 min</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-primary">$15.00</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl">
+                            <div>
+                                <h3 class="font-semibold">Hot Towel Shave</h3>
+                                <p class="text-sm text-text-secondary">Traditional straight razor shave with hot towel treatment</p>
+                                <div class="flex items-center text-xs text-text-secondary mt-1">
+                                    <i class="far fa-clock mr-1"></i>
+                                    <span>45 min</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-primary">$35.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: BookingFlow [Multi-step booking process] -->
+            <div id="bookingFlow" class="pb-20 hidden">
+                <div class="bg-white border-b border-gray-200 p-4 sticky top-0 z-10">
+                    <div class="flex items-center">
+                        <button onclick="goBack()" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl text-text-primary"></i>
+                        </button>
+                        <h1 class="text-xl font-bold">Book Appointment</h1>
+                    </div>
+                    <!-- @STATE: bookingStep:number = 1 -->
+                    <div class="flex items-center mt-4">
+                        <div class="flex-1 h-1 bg-primary rounded"></div>
+                        <div class="flex-1 h-1 bg-gray-200 rounded ml-2"></div>
+                        <div class="flex-1 h-1 bg-gray-200 rounded ml-2"></div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <!-- Step 1: Select Service -->
+                    <div id="bookingStep1">
+                        <h2 class="text-lg font-semibold mb-4">Select Service</h2>
+                        <div class="space-y-3">
+                            <div class="border-2 border-primary bg-primary bg-opacity-5 rounded-xl p-4 cursor-pointer">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-semibold text-primary">Haircut & Beard Trim</h3>
+                                        <p class="text-sm text-text-secondary">Complete grooming package</p>
+                                        <p class="text-xs text-text-secondary mt-1">45 min</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-lg font-bold text-primary">$45.00</p>
+                                        <i class="fas fa-check-circle text-primary mt-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-primary">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-semibold">Haircut Only</h3>
+                                        <p class="text-sm text-text-secondary">Classic cut with styling</p>
+                                        <p class="text-xs text-text-secondary mt-1">30 min</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-lg font-bold">$30.00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-primary text-white py-3 rounded-lg font-medium mt-6" onclick="nextBookingStep()">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: BottomNavigation [Fixed bottom navigation] -->
+            <div class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-sm bg-white border-t border-gray-200">
+                <div class="flex">
+                    <button class="flex-1 py-3 px-2 text-center" onclick="showScreen('home')" id="navHome">
+                        <i class="fas fa-home text-xl text-primary mb-1"></i>
+                        <p class="text-xs font-medium text-primary">Home</p>
+                    </button>
+                    <button class="flex-1 py-3 px-2 text-center" onclick="showScreen('search')" id="navSearch">
+                        <i class="fas fa-search text-xl text-text-secondary mb-1"></i>
+                        <p class="text-xs font-medium text-text-secondary">Search</p>
+                    </button>
+                    <button class="flex-1 py-3 px-2 text-center" onclick="showScreen('appointments')" id="navAppointments">
+                        <i class="fas fa-calendar text-xl text-text-secondary mb-1"></i>
+                        <p class="text-xs font-medium text-text-secondary">Appointments</p>
+                    </button>
+                    <button class="flex-1 py-3 px-2 text-center" onclick="showScreen('profile')" id="navProfile">
+                        <i class="fas fa-user text-xl text-text-secondary mb-1"></i>
+                        <p class="text-xs font-medium text-text-secondary">Profile</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: MainApp -->
+    </div>
+    <!-- @END_COMPONENT: MobileContainer -->
+
+    <script>
+        // Application State Management
+        (function() {
+            let currentUser = null;
+            let currentScreen = 'auth';
+            
+            // Initialize app
+            window.addEventListener('DOMContentLoaded', function() {
+                // Check if user is logged in (mock implementation)
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    showMainApp();
+                } else {
+                    showAuthScreen();
+                }
+            });
+
+            // Authentication functions
+            window.showAuthScreen = function() {
+                document.getElementById('authScreen').classList.remove('hidden');
+                document.getElementById('registerScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.add('hidden');
+                currentScreen = 'auth';
+            };
+
+            window.showRegisterScreen = function() {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('registerScreen').classList.remove('hidden');
+                currentScreen = 'register';
+            };
+
+            window.showMainApp = function() {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('registerScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                showScreen('home');
+                currentScreen = 'main';
+            };
+
+            // Role selection
+            window.selectRole = function(role) {
+                // TODO: Implement role selection logic
+                console.log('Selected role:', role);
+                // Mock registration completion
+                setTimeout(() => {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userRole', role);
+                    showMainApp();
+                }, 1000);
+            };
+
+            // Navigation between main screens
+            window.showScreen = function(screenName) {
+                // Hide all screens
+                const screens = ['homeScreen', 'searchScreen', 'appointmentsScreen', 'profileScreen'];
+                screens.forEach(screen => {
+                    document.getElementById(screen).classList.add('hidden');
+                });
+
+                // Show selected screen
+                document.getElementById(screenName + 'Screen').classList.remove('hidden');
+
+                // Update navigation state
+                updateNavigation(screenName);
+                currentScreen = screenName;
+            };
+
+            function updateNavigation(activeScreen) {
+                const navButtons = ['navHome', 'navSearch', 'navAppointments', 'navProfile'];
+                const screenMap = {
+                    'home': 'navHome',
+                    'search': 'navSearch', 
+                    'appointments': 'navAppointments',
+                    'profile': 'navProfile'
+                };
+
+                navButtons.forEach(buttonId => {
+                    const button = document.getElementById(buttonId);
+                    const icon = button.querySelector('i');
+                    const text = button.querySelector('p');
+                    
+                    if (buttonId === screenMap[activeScreen]) {
+                        icon.className = icon.className.replace('text-text-secondary', 'text-primary');
+                        text.className = text.className.replace('text-text-secondary', 'text-primary');
+                    } else {
+                        icon.className = icon.className.replace('text-primary', 'text-text-secondary');
+                        text.className = text.className.replace('text-primary', 'text-text-secondary');
+                    }
+                });
+            }
+
+            // Profile and detail screens
+            window.showBarberProfile = function() {
+                // Hide main screens
+                document.querySelectorAll('[id$="Screen"]').forEach(screen => {
+                    screen.classList.add('hidden');
+                });
+                document.getElementById('barberProfileScreen').classList.remove('hidden');
+            };
+
+            window.showBookingFlow = function() {
+                document.querySelectorAll('[id$="Screen"]').forEach(screen => {
+                    screen.classList.add('hidden');
+                });
+                document.getElementById('bookingFlow').classList.remove('hidden');
+            };
+
+            window.goBack = function() {
+                // Simple back navigation - return to previous screen
+                if (currentScreen === 'home' || currentScreen === 'search') {
+                    showScreen(currentScreen);
+                } else {
+                    showScreen('home');
+                }
+            };
+
+            // Booking flow navigation
+            window.nextBookingStep = function() {
+                // TODO: Implement multi-step booking flow
+                console.log('Proceeding to next booking step');
+            };
+
+            // Tab switching
+            window.showNearbyTab = function() {
+                // TODO: Switch to nearby barbers view
+                console.log('Showing nearby barbers');
+            };
+
+            window.showReviewsTab = function() {
+                // TODO: Switch to reviews tab in barber profile
+                console.log('Showing reviews');
+            };
+
+            // Mock login handler
+            window.handleLogin = function() {
+                // TODO: Implement actual login logic with API calls
+                localStorage.setItem('isLoggedIn', 'true');
+                showMainApp();
+            };
+
+        })();
+    </script>
+</body>
+</html>

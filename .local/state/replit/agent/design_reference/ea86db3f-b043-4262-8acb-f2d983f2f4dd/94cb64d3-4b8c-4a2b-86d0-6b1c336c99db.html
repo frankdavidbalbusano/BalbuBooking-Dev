@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Community - Plataforma de Reservas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        success: '#10B981',
+                        danger: '#EF4444',
+                        warning: '#F59E0B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: MobileContainer [Main app container] -->
+    <div class="max-w-md mx-auto bg-white min-h-screen relative">
+        
+        <!-- @COMPONENT: StatusBar [iOS status bar simulation] -->
+        <div class="bg-black rounded-b-3xl px-6 py-2 flex justify-between items-center text-white text-sm font-medium">
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-chevron-left text-xs"></i>
+                <span>Safari</span>
+            </div>
+            <div class="bg-gray-800 rounded-full px-3 py-1 flex items-center space-x-2">
+                <div class="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <div class="w-2 h-2 bg-orange-600 rounded-full"></div>
+            </div>
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-signal text-xs"></i>
+                <i class="fas fa-wifi text-xs"></i>
+                <span class="text-xs">83%</span>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: AppHeader [Dynamic header based on current view] -->
+        <div id="app-header" class="bg-white border-b border-gray-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <button id="back-btn" class="text-primary font-medium text-base hidden">
+                    <i class="fas fa-chevron-left mr-2"></i>Back
+                </button>
+                <h1 id="header-title" class="font-semibold text-lg text-gray-900">Dashboard</h1>
+                <div class="w-6"></div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: MainContent [Content area that changes based on navigation] -->
+        <div id="main-content" class="pb-20">
+            
+            <!-- @COMPONENT: DashboardView [Default view - Dashboard] -->
+            <div id="dashboard-view" class="px-6 py-6">
+                <!-- Welcome Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-1" data-bind="user.greeting">¡Hola, Frank!</h2>
+                    <p class="text-gray-500" data-bind="current.date">Martes, 5 De Agosto De 2025</p>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <!-- @COMPONENT: MetricCard [Reusable metric display] -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-4">
+                            <i class="fas fa-calendar-alt text-primary text-xl"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1" data-bind="metrics.totalAppointments">45</div>
+                        <div class="text-sm text-gray-500">Citas Totales</div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-center w-12 h-12 bg-green-100 rounded-lg mb-4">
+                            <i class="fas fa-dollar-sign text-success text-xl"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1" data-bind="metrics.monthlyIncome">$1251</div>
+                        <div class="text-sm text-gray-500">Ingresos Mes</div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-center w-12 h-12 bg-yellow-100 rounded-lg mb-4">
+                            <i class="fas fa-star text-warning text-xl"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1" data-bind="metrics.rating">4.7</div>
+                        <div class="text-sm text-gray-500">Calificación</div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-4">
+                            <i class="fas fa-chart-line text-primary text-xl"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1" data-bind="metrics.completionRate">84%</div>
+                        <div class="text-sm text-gray-500">Completadas</div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-clock text-gray-600 mr-3"></i>
+                        <h3 class="font-semibold text-lg text-gray-900">Próximas Citas</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- @MAP: upcomingAppointments.map(appointment => ( -->
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="font-semibold text-gray-900" data-bind="appointment.time">10:00</div>
+                                    <div class="text-success font-medium" data-bind="appointment.price">$25</div>
+                                    <div class="text-sm text-gray-500" data-bind="appointment.type">App</div>
+                                </div>
+                                <div class="bg-success text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                    Confirmada
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="font-semibold text-gray-900" data-bind="appointment.time">14:30</div>
+                                    <div class="text-success font-medium" data-bind="appointment.price">$35</div>
+                                    <div class="text-sm text-gray-500" data-bind="appointment.type">Presencial</div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-8 h-8 bg-success rounded-full flex items-center justify-center text-white">
+                                        <i class="fas fa-check text-sm"></i>
+                                    </button>
+                                    <button class="w-8 h-8 bg-danger rounded-full flex items-center justify-center text-white">
+                                        <i class="fas fa-times text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: HomeView [Home feed view] -->
+            <div id="home-view" class="hidden">
+                <div class="px-6 py-6">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Barber Community</h2>
+                        
+                        <!-- Feed/Nearby Toggle -->
+                        <div class="flex bg-gray-100 rounded-lg p-1 mb-6 max-w-xs mx-auto">
+                            <button class="flex-1 py-2 px-4 rounded-md bg-primary text-white font-medium text-sm">
+                                Feed
+                            </button>
+                            <button class="flex-1 py-2 px-4 rounded-md text-gray-600 font-medium text-sm">
+                                Nearby
+                            </button>
+                        </div>
+
+                        <!-- Share Your Work Button -->
+                        <button class="w-full bg-primary text-white font-semibold py-3 rounded-xl mb-6">
+                            <i class="fas fa-plus mr-2"></i>
+                            Share your work
+                        </button>
+                    </div>
+
+                    <!-- Feed Posts -->
+                    <div class="space-y-6">
+                        <!-- @MAP: feedPosts.map(post => ( -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <!-- Post Header -->
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <!-- Professional barber portrait with groomed beard and styled hair -->
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Mike Barber profile" class="w-12 h-12 rounded-full object-cover" />
+                                    <div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="font-semibold text-gray-900" data-bind="post.author.name">Mike Barber</span>
+                                            <span class="bg-primary text-white text-xs px-2 py-1 rounded-full">Barber</span>
+                                        </div>
+                                        <div class="text-xs text-gray-500" data-bind="post.location">31w ago • <i class="fas fa-map-marker-alt"></i> Downtown Barbershop</div>
+                                    </div>
+                                </div>
+                                <button class="text-gray-400">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                            </div>
+
+                            <!-- Post Content -->
+                            <div class="px-4 pb-4">
+                                <p class="text-gray-900 mb-3" data-bind="post.content">Fresh fade for the weekend! 💯 Book your appointment now!</p>
+                                <div class="text-primary text-sm space-x-2">
+                                    <span data-bind="post.hashtags">#fade #fresh #barber</span>
+                                </div>
+                            </div>
+
+                            <!-- Post Image -->
+                            <!-- A skilled barber carefully trimming a client's hair in a modern barbershop setting -->
+                            <img src="https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" alt="Barber trimming client hair" class="w-full h-64 object-cover" />
+
+                            <!-- Post Actions -->
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex items-center space-x-6">
+                                    <button class="flex items-center space-x-2 text-gray-600">
+                                        <i class="far fa-heart"></i>
+                                        <span data-bind="post.likes">24</span>
+                                    </button>
+                                    <button class="flex items-center space-x-2 text-gray-600">
+                                        <i class="far fa-comment"></i>
+                                        <span data-bind="post.comments">5</span>
+                                    </button>
+                                    <button class="flex items-center space-x-2 text-gray-600">
+                                        <i class="fas fa-share"></i>
+                                        <span data-bind="post.shares">2</span>
+                                    </button>
+                                </div>
+                                <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                    <i class="fas fa-user-plus mr-2"></i>Follow
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: ProfileView [Profile management view] -->
+            <div id="profile-view" class="hidden px-6 py-6">
+                <!-- Business Profile Section -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Business Profile</h3>
+                    
+                    <!-- Business Image Upload -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-900 mb-2">Business Image</label>
+                        <div class="w-full h-32 bg-gray-700 rounded-xl flex items-center justify-center text-white relative overflow-hidden">
+                            <div class="text-center">
+                                <div class="text-6xl font-bold text-gray-500 mb-2">BA</div>
+                                <div class="flex items-center justify-center mb-2">
+                                    <i class="fas fa-upload mr-2"></i>
+                                </div>
+                                <span class="text-sm">Tap to Change Image</span>
+                            </div>
+                            <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Default image will be used if none is uploaded</p>
+                    </div>
+
+                    <!-- Business Details -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-1">Business Name *</label>
+                            <input type="text" value="BarberShop" class="w-full p-3 border border-gray-300 rounded-lg text-gray-900" data-bind="business.name" />
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-1">Physical Address</label>
+                            <input type="text" value="9726 sw ave 1" class="w-full p-3 border border-gray-300 rounded-lg text-gray-900" data-bind="business.address" />
+                        </div>
+
+                        <!-- Home Services Toggle -->
+                        <div class="flex items-center justify-between py-4">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-home text-primary"></i>
+                                <span class="font-medium text-gray-900">Offer home services</span>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" checked />
+                                <div class="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6"></div>
+                            </div>
+                        </div>
+
+                        <!-- Service Area -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-2">Service Area</label>
+                            <div class="flex items-center space-x-2 text-gray-600 p-3 bg-gray-50 rounded-lg">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span data-bind="business.serviceArea">1 state(s), 1 county(ies)</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Service area can be configured during setup</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Provider Panel -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Panel de Proveedor</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-crown text-primary"></i>
+                                <span class="font-medium text-gray-900">Suscripción</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-gray-500">Gratuito</span>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-chart-bar text-primary"></i>
+                                <span class="font-medium text-gray-900">Dashboard</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </div>
+
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-rss text-primary"></i>
+                                <span class="font-medium text-gray-900">Mi Feed</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barber Configuration -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Configuración de Barbero</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-cut text-primary"></i>
+                                <span class="font-medium text-gray-900">Mis Servicios</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </div>
+
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-calendar text-primary"></i>
+                                <span class="font-medium text-gray-900">Disponibilidad</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </div>
+
+                        <div class="flex items-center justify-between py-3">
+                            <span class="font-medium text-gray-900">Reseñas</span>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Links -->
+                <div class="text-center space-y-3 text-sm text-gray-500">
+                    <div>Términos de Servicio</div>
+                    <div>Centro de Ayuda</div>
+                    <div>Política de Privacidad</div>
+                    <div>Contáctanos</div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: SubscriptionView [Subscription plans view] -->
+            <div id="subscription-view" class="hidden px-6 py-6">
+                <div class="text-center mb-8">
+                    <p class="text-gray-600 mb-6">Actualiza a Premium para recibir reservas de clientes</p>
+                </div>
+
+                <!-- Current Plan -->
+                <div class="mb-6">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+                        <div class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium inline-block mb-4">
+                            PLAN ACTUAL
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Plan Gratuito</h3>
+                        <div class="text-3xl font-bold text-gray-900 mb-4">$0</div>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Registro como barbero</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Agregar servicios</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Perfil básico</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Sin reservas de clientes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Plan -->
+                <div class="mb-8">
+                    <div class="bg-blue-50 border-2 border-primary rounded-xl p-6">
+                        <div class="bg-primary text-white px-3 py-1 rounded-full text-sm font-medium inline-block mb-4">
+                            MÁS POPULAR
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-2xl font-bold text-gray-900">Plan Premium</h3>
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">$9.99 <span class="text-lg font-normal text-gray-600">/mes</span></div>
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Todo del plan gratuito</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Recibir reservas de clientes</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Dashboard completo</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Estadísticas de negocio</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Gestión de agenda</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Sistema de pagos</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span class="text-gray-700">Soporte prioritario</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-primary text-white font-semibold py-3 rounded-xl mb-4">
+                            <i class="fas fa-sparkles mr-2"></i>
+                            Actualizar a Premium
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subscription Benefits -->
+                <div class="text-center text-sm text-gray-600 space-y-2">
+                    <div>• Facturación mensual automática</div>
+                    <div>• Cancela en cualquier momento</div>
+                    <div>• Soporte 24/7 incluido</div>
+                </div>
+
+                <!-- Current Subscription Status -->
+                <div class="mt-8 bg-gray-50 rounded-xl p-4">
+                    <h4 class="font-semibold text-gray-900 mb-2">Tu Suscripción Actual</h4>
+                    <div class="text-primary font-medium">Plan Gratuito</div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: EditProfileView [Edit profile form] -->
+            <div id="edit-profile-view" class="hidden px-6 py-6">
+                <!-- Profile Photo Section -->
+                <div class="text-center mb-8">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Foto de Perfil</h3>
+                    <div class="relative inline-block">
+                        <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-4xl text-gray-400"></i>
+                        </div>
+                        <button class="absolute bottom-0 right-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-camera text-sm"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-3">Toca el icono de la cámara para cambiar tu foto</p>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="mb-8">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Información Personal</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-2">Nombre Completo</label>
+                            <input type="text" value="Frank" class="w-full p-3 border border-gray-300 rounded-lg" data-bind="user.fullName" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-2">Email</label>
+                            <input type="email" value="fg@gmail.com" class="w-full p-3 border border-gray-300 rounded-lg" data-bind="user.email" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-2">Teléfono (Opcional)</label>
+                            <input type="tel" value="(786) 781-5983" class="w-full p-3 border border-gray-300 rounded-lg" data-bind="user.phone" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Information -->
+                <div class="mb-8">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Información de Cuenta</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Tipo de Usuario:</span>
+                            <span class="font-medium" data-bind="user.type">Barbero</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Suscripción:</span>
+                            <span class="font-medium" data-bind="user.subscription">Gratuito</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button class="w-full bg-primary text-white font-semibold py-3 rounded-xl">
+                    Guardar Cambios
+                </button>
+            </div>
+
+            <!-- @COMPONENT: NotificationsView [Notification settings] -->
+            <div id="notifications-view" class="hidden px-6 py-6">
+                <div class="text-center mb-8">
+                    <p class="text-gray-600">Personaliza qué notificaciones quieres recibir para mantenerte informado sobre tus citas y actividad.</p>
+                </div>
+
+                <!-- General Notifications -->
+                <div class="mb-8">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">General</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bell text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Notificaciones Push</div>
+                                    <div class="text-sm text-gray-500">Recibir notificaciones en tu dispositivo</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" checked />
+                                <div class="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-comment text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Nuevos Mensajes</div>
+                                    <div class="text-sm text-gray-500">Cuando recibes un mensaje de un barbero o cliente</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" checked />
+                                <div class="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bell text-gray-400"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Ofertas y Promociones</div>
+                                    <div class="text-sm text-gray-500">Ofertas especiales y promociones de barberos</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" />
+                                <div class="w-12 h-6 bg-gray-300 rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Notifications -->
+                <div>
+                    <h3 class="font-semibold text-lg text-gray-900 mb-4">Citas</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Recordatorios de Citas</div>
+                                    <div class="text-sm text-gray-500">Recordatorios 24h y 1h antes de tu cita</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" checked />
+                                <div class="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar-check text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Confirmaciones de Citas</div>
+                                    <div class="text-sm text-gray-500">Cuando una cita es confirmada o cancelada</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" class="sr-only" checked />
+                                <div class="w-12 h-6 bg-primary rounded-full shadow-inner"></div>
+                                <div class="absolute w-6 h-6 bg-white rounded-full shadow transition-transform transform translate-x-6"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: ShareModal [Modal for sharing options] -->
+        <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 mx-6 w-full max-w-sm">
+                <h3 class="font-semibold text-lg text-gray-900 text-center mb-6">Share Options</h3>
+                <div class="space-y-4">
+                    <button class="w-full flex items-center space-x-4 p-4 text-left hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-share-alt text-primary"></i>
+                        <span class="font-medium text-gray-900">Share Post</span>
+                    </button>
+                    <button class="w-full flex items-center space-x-4 p-4 text-left hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-comment-dots text-primary"></i>
+                        <span class="font-medium text-gray-900">Share Barber Profile</span>
+                    </button>
+                </div>
+                <button id="close-share-modal" class="w-full mt-6 py-3 text-gray-600 font-medium">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: BottomNavigation [Fixed bottom navigation] -->
+        <div class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
+            <div class="flex justify-around py-2">
+                <button class="nav-item flex flex-col items-center py-2 px-4" data-view="home">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <span class="text-xs">Home</span>
+                </button>
+                <button class="nav-item flex flex-col items-center py-2 px-4" data-view="search">
+                    <i class="fas fa-search text-xl mb-1"></i>
+                    <span class="text-xs">Search</span>
+                </button>
+                <button class="nav-item flex flex-col items-center py-2 px-4 text-primary" data-view="dashboard">
+                    <i class="fas fa-chart-bar text-xl mb-1"></i>
+                    <span class="text-xs">Dashboard</span>
+                </button>
+                <button class="nav-item flex flex-col items-center py-2 px-4" data-view="appointments">
+                    <i class="fas fa-calendar text-xl mb-1"></i>
+                    <span class="text-xs">Appointments</span>
+                </button>
+                <button class="nav-item flex flex-col items-center py-2 px-4" data-view="profile">
+                    <i class="fas fa-user text-xl mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+            <!-- iOS Home Indicator -->
+            <div class="flex justify-center py-2">
+                <div class="w-32 h-1 bg-black rounded-full"></div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MobileContainer -->
+
+    <script>
+        // @STATE: currentView:string = 'dashboard'
+        // @STATE: isShareModalOpen:boolean = false
+
+        (function() {
+            'use strict';
+            
+            let currentView = 'dashboard';
+            
+            // Navigation functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const viewElements = {
+                'dashboard': document.getElementById('dashboard-view'),
+                'home': document.getElementById('home-view'),
+                'profile': document.getElementById('profile-view'),
+                'subscription': document.getElementById('subscription-view'),
+                'edit-profile': document.getElementById('edit-profile-view'),
+                'notifications': document.getElementById('notifications-view')
+            };
+            
+            const headerTitle = document.getElementById('header-title');
+            const backBtn = document.getElementById('back-btn');
+            
+            // View titles mapping
+            const viewTitles = {
+                'dashboard': 'Dashboard',
+                'home': 'Home',
+                'profile': 'Profile',
+                'subscription': 'Planes de Suscripción',
+                'edit-profile': 'Editar Perfil',
+                'notifications': 'Notificaciones',
+                'search': 'Search',
+                'appointments': 'Appointments'
+            };
+            
+            function showView(viewName) {
+                // Hide all views
+                Object.values(viewElements).forEach(el => {
+                    if (el) el.classList.add('hidden');
+                });
+                
+                // Show selected view
+                if (viewElements[viewName]) {
+                    viewElements[viewName].classList.remove('hidden');
+                }
+                
+                // Update header
+                headerTitle.textContent = viewTitles[viewName] || viewName;
+                
+                // Show/hide back button
+                const showBackButton = !['dashboard', 'home', 'profile', 'search', 'appointments'].includes(viewName);
+                if (showBackButton) {
+                    backBtn.classList.remove('hidden');
+                } else {
+                    backBtn.classList.add('hidden');
+                }
+                
+                // Update navigation active state
+                navItems.forEach(item => {
+                    item.classList.remove('text-primary');
+                    if (item.dataset.view === viewName) {
+                        item.classList.add('text-primary');
+                    }
+                });
+                
+                currentView = viewName;
+            }
+            
+            // Navigation event listeners
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const viewName = item.dataset.view;
+                    showView(viewName);
+                });
+            });
+            
+            // Back button functionality
+            backBtn.addEventListener('click', () => {
+                showView('profile'); // Default back to profile for sub-views
+            });
+            
+            // Profile sub-navigation
+            document.addEventListener('click', (e) => {
+                // Subscription link
+                if (e.target.closest('[data-link="subscription"]') || 
+                    e.target.textContent?.includes('Suscripción')) {
+                    showView('subscription');
+                }
+                
+                // Edit profile link  
+                if (e.target.textContent?.includes('Editar') || 
+                    e.target.closest('[data-link="edit-profile"]')) {
+                    showView('edit-profile');
+                }
+                
+                // Notifications link
+                if (e.target.textContent?.includes('Notificaciones') || 
+                    e.target.closest('[data-link="notifications"]')) {
+                    showView('notifications');
+                }
+            });
+            
+            // Share modal functionality
+            const shareModal = document.getElementById('share-modal');
+            const closeShareModal = document.getElementById('close-share-modal');
+            
+            // Show share modal on share button click
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('[data-action="share"]') || 
+                    e.target.classList.contains('fa-share')) {
+                    shareModal.classList.remove('hidden');
+                    shareModal.classList.add('flex');
+                }
+            });
+            
+            // Close share modal
+            closeShareModal.addEventListener('click', () => {
+                shareModal.classList.add('hidden');
+                shareModal.classList.remove('flex');
+            });
+            
+            // Close modal on backdrop click
+            shareModal.addEventListener('click', (e) => {
+                if (e.target === shareModal) {
+                    shareModal.classList.add('hidden');
+                    shareModal.classList.remove('flex');
+                }
+            });
+            
+            // Toggle functionality for switches
+            document.addEventListener('click', (e) => {
+                const toggle = e.target.closest('.relative input[type="checkbox"]');
+                if (toggle) {
+                    const toggleDiv = toggle.nextElementSibling;
+                    const toggleButton = toggleDiv?.nextElementSibling;
+                    
+                    if (toggle.checked) {
+                        toggleDiv?.classList.remove('bg-primary');
+                        toggleDiv?.classList.add('bg-gray-300');
+                        toggleButton?.classList.remove('translate-x-6');
+                    } else {
+                        toggleDiv?.classList.add('bg-primary');
+                        toggleDiv?.classList.remove('bg-gray-300');
+                        toggleButton?.classList.add('translate-x-6');
+                    }
+                }
+            });
+            
+            // Initialize with dashboard view
+            showView('dashboard');
+            
+            // TODO: Implement business logic for:
+            // - Authentication and user management
+            // - Appointment booking and management
+            // - Payment processing for subscriptions
+            // - Real-time notifications
+            // - Image upload functionality
+            // - API integration for data persistence
+            // - Push notification handling
+            // - Location services for nearby search
+            // - Social media sharing integration
+            
+        })();
+    </script>
+</body>
+</html>
