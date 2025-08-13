@@ -330,7 +330,17 @@ export default function PostCard({
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-80 p-0 premium-post-card border-border">
+            <DialogContent 
+              className="w-80 p-0 premium-post-card border-border"
+              style={{
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                pointerEvents: 'auto',
+                zIndex: 50
+              }}
+            >
               <DialogTitle className="sr-only">Opciones del Post</DialogTitle>
               <div className="p-6 pt-[21px] pb-[21px]">
                 <div className="text-center mb-6">
