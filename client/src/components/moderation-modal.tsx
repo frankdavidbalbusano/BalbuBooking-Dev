@@ -54,6 +54,7 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/moderation/blocks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       toast({
         title: "Usuario desbloqueado",
         description: "El usuario ha sido desbloqueado exitosamente",
