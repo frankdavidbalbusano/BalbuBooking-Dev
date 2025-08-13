@@ -114,7 +114,16 @@ export default function ModerationModal({ isOpen, onClose }: ModerationModalProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md premium-post-card max-h-[80vh] overflow-hidden">
+      <DialogContent 
+        className="fixed inset-0 m-auto max-w-md w-[90vw] max-h-[80vh] overflow-hidden premium-post-card z-50"
+        style={{
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          pointerEvents: 'auto'
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <Shield className="w-5 h-5 text-red-500" />

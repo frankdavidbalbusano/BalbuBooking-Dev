@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -138,7 +138,10 @@ export default function Home() {
   };
 
   // Flatten paginated posts for display
-  const allPosts: Post[] = postsData?.pages?.flatMap(page => page.posts) || [];
+  const allPosts: Post[] = useMemo(() => {
+    if (!postsData?.pages) return [];
+    return postsData.pages.flatMap(page => page?.posts || []);
+  }, [postsData]);
 
   // Infinite scroll handler
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
